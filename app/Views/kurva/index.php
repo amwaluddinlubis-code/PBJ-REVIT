@@ -101,3 +101,6 @@ $resmi = ($mode ?? 'perkiraan') === 'resmi';
 <?php else: ?>
 <div class="panel"><p>Belum ada gedung dari dokumen perencana.</p></div>
 <?php endif; ?>
+
+<?= $this->include('kurva/_crud_minggu') ?>
+<?= $this->include('kurva/_crud_rencana') ?>

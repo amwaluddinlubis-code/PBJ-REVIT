@@ -2,6 +2,21 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 29 November 2026 — CRUD manual Kurva S (tanpa migrasi baru)
+
+- Halaman Kurva S: panel **Kalender Minggu Proyek** (`kurva_minggu`) dan
+  **Baris Rencana Kurva S** (`kurva_rencana`) dengan tambah/ubah/hapus
+  manual lewat helper `tabel_bantu()`/`form_modal()` (endpoint
+  `kurva-s/minggu-simpan`, `kurva-s/minggu-hapus`, `kurva-s/rencana-simpan`,
+  `kurva-s/rencana-hapus`; gerbang operator, tercatat audit) — jalur
+  manual di luar impor JSON untuk menyusun rencana dari nol atau
+  mengoreksi hasil impor. Nomor minggu yang pernah dihapus dihidupkan
+  kembali (kunci unik `sekolah_id` + `minggu_ke` tetap dipegang baris
+  terhapus); minggu yang dirujuk baris rencana/realisasi simulasi tidak
+  dapat dihapus atau diganti nomornya; satu bab hanya satu baris per
+  minggu per cakupan gedung; bobot minggu tidak melebihi bobot bab.
+  Impor JSON, Buat Rencana Belanja, dan Realisasi Simulasi tidak berubah.
+
 ## 26 November 2026 — migrasi 000034 (Generate SPK dari Biaya Non-Gedung)
 
 - 000034: tautan `spk_detail.biaya_lain_id` (+ indeks) ke baris
