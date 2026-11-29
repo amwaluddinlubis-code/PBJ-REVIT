@@ -58,6 +58,9 @@ class Kurva extends RencanaMingguan
                 }
             }
         }
+        // Peringatan tata kelola deviasi (pola SIBERES): deviasi kumulatif
+        // terkini dari baris mingguan tampilan ini (Total / per gedung).
+        $devTerkini = $this->deviasiTerkini($minggu);
         // Aksi per baris (mode resmi): rencana belanja minggu itu & realisasi simulasi.
         $petaRencana = [];
         $petaRealisasiSim = [];
@@ -147,6 +150,8 @@ class Kurva extends RencanaMingguan
             'opsiMinggu' => $opsiMinggu, 'opsiGedungCrud' => $opsiGedungCrud,
             'mingguBerikut' => $mingguBerikut, 'mulaiBerikut' => $mulaiBerikut, 'selesaiBerikut' => $selesaiBerikut,
             'kembaliCrud' => $kembaliCrud,
+            'deviasiTerkini' => $devTerkini['deviasi'], 'mingguTerkini' => $devTerkini['minggu_ke'],
+            'peringatanDeviasi' => $devTerkini['peringatan'],
         ], 'Kurva S Pelaksanaan — Aplikasi PBJ Sekolah');
     }
 
@@ -521,6 +526,41 @@ class Kurva extends RencanaMingguan
         $this->hapusLunak('kurva_rencana', ['id' => $id]);
         $this->catatAudit('kurva_rencana', $id, 'hapus', 'Baris rencana ' . $baris['grup'] . ' — ' . $baris['bab'] . ' (minggu ke-' . (int) $baris['minggu_ke'] . ') dihapus manual.');
         return $this->balasForm(true, 'Baris rencana "' . $baris['bab'] . '" dihapus.');
+    }
+
+    /**
+     * Deviasi kumulatif terkini untuk peringatan tata kelola deviasi
+     * (pola SIBERES: lencana "Deviasi ≤ -10%" + banner saran adendum;
+     * di sini sarannya BA Revisi Pekerjaan). Deviasi = realisasi
+     * kumulatif − rencana kumulatif pada minggu TERAKHIR yang sudah
+     * sepenuhnya lewat (tanggal selesai minggu ≤ hari ini). Minggu yang
+     * sedang berjalan / masa depan tidak dipakai karena realisasinya
+     * belum lengkap sehingga deviasinya pasti tampak sangat negatif dan
+     * menyesatkan. Bila belum ada minggu yang lewat, deviasi null dan
+     * tidak ada peringatan. Murni turunan tampilan — tidak mengubah
+     * hitungan kurva (hitungResmi()/hitung()).
+     *
+     * @return array{deviasi: ?float, minggu_ke: ?int, peringatan: bool}
+     */
+    private function deviasiTerkini(array $minggu, ?string $hariIni = null): array
+    {
+        $hariIni ??= date('Y-m-d');
+        $deviasi = null;
+        $ke = null;
+        $tanggalTerpilih = '';
+        foreach ($minggu as $m) {
+            $tanggal = (string) ($m['tanggal'] ?? '');
+            if ($tanggal !== '' && $tanggal <= $hariIni && $tanggal >= $tanggalTerpilih) {
+                $tanggalTerpilih = $tanggal;
+                $deviasi = (float) $m['realisasi'] - (float) $m['rencana'];
+                $ke = (int) $m['ke'];
+            }
+        }
+        return [
+            'deviasi' => $deviasi,
+            'minggu_ke' => $ke,
+            'peringatan' => $deviasi !== null && $deviasi <= -10.0,
+        ];
     }
 
     private function gedungPunyaRencana(int $gedungId): bool

@@ -16,6 +16,11 @@ Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
   dapat dihapus atau diganti nomornya; satu bab hanya satu baris per
   minggu per cakupan gedung; bobot minggu tidak melebihi bobot bab.
   Impor JSON, Buat Rencana Belanja, dan Realisasi Simulasi tidak berubah.
+- Halaman Kurva S: peringatan tata kelola deviasi (meniru pola SIBERES) —
+  bila deviasi kumulatif pada minggu terakhir yang sudah lewat ≤ -10%,
+  judul panel menampilkan lencana "Deviasi ≤ -10%" dan banner di atas
+  grafik menyarankan BA Revisi Pekerjaan. Tampilan saja; hitungan kurva
+  tidak berubah, tanpa migrasi.
 
 ## 26 November 2026 — migrasi 000034 (Generate SPK dari Biaya Non-Gedung)
 

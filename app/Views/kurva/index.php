@@ -2,6 +2,7 @@
 
 $tgl = static fn ($d) => $d ? date('d/m/Y', strtotime((string) $d)) : '';
 $resmi = ($mode ?? 'perkiraan') === 'resmi';
+$lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">Deviasi ≤ -10%</span>' : '';
 ?>
 <div class="panel">
   <h2>Kurva S Pelaksanaan Pekerjaan</h2>
@@ -35,9 +36,15 @@ $resmi = ($mode ?? 'perkiraan') === 'resmi';
 <?php if ($total || $g): ?>
 <div class="panel">
   <?php if ($total): ?>
-  <h2>Total Sekolah — Basis Nilai Realisasi <?= rp($basis) ?> (BOQ berjalan + biaya non-gedung)</h2>
+  <h2>Total Sekolah — Basis Nilai Realisasi <?= rp($basis) ?> (BOQ berjalan + biaya non-gedung)<?= $lencanaDeviasi ?></h2>
   <?php else: ?>
-  <h2><?= esc($g['nama']) ?> — Nilai BOQ <?= rp($g['nilai_boq']) ?> · Realisasi saat ini <?= number_format((float) $g['persen_fisik'], 1, ',', '.') ?>%</h2>
+  <h2><?= esc($g['nama']) ?> — Nilai BOQ <?= rp($g['nilai_boq']) ?> · Realisasi saat ini <?= number_format((float) $g['persen_fisik'], 1, ',', '.') ?>%<?= $lencanaDeviasi ?></h2>
+  <?php endif; ?>
+  <?php if (! empty($peringatanDeviasi)): ?>
+  <div class="peringatan">
+    <h2>Perlu perhatian</h2>
+    <p style="margin:0">Deviasi kumulatif mencapai <strong><?= number_format((float) $deviasiTerkini, 1, ',', '.') ?>%</strong> (≤ -10%) pada minggu ke-<?= (int) $mingguTerkini ?>. Disarankan mengajukan <a href="<?= base_url('revisi-pekerjaan') ?>">BA Revisi Pekerjaan</a> agar target kembali realistis.</p>
+  </div>
   <?php endif; ?>
   <?= $svg ?>
   <?php /* Tabel kurva dipertahankan manual: tiap baris memuat form aksi sendiri (Buat Rencana Belanja per minggu dan isian Realisasi Simulasi per baris). */ ?>
