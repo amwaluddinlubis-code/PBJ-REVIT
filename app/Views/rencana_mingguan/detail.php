@@ -42,9 +42,20 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
   <p class="kecil-teks" style="margin-top:0">Perlu Beli = kebutuhan dari target − stok tersedia (sudah di-BAST + saldo Buku Material) − pesanan berjalan (SPK yang belum di-BAST). Jumlah beli boleh diubah sebelum dibuatkan SPK. Estimasi total belanja bersih: <strong><?= rp($total_bersih) ?></strong> · sisa pagu sekolah saat ini: <strong><?= rp($sisa_pagu) ?></strong>.</p>
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/buat-spk') ?>">
     <?= csrf_field() ?>
+    <p class="kecil-teks" style="margin-top:0">Dua jenis SPK (keputusan 29 Nov 2026): satu <strong>SPK Pengingat</strong> internal berisi semua bahan terpilih tergabung + peruntukan per pekerjaan + kebutuhan tenaga kerja, dan satu <strong>SPK Penyedia</strong> per penyedia (baris bahan tergabung bersih, tanpa tenaga/peruntukan). Pilih penyedia per baris bahan; pilihan &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
+    <p style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <label>Penyedia untuk semua baris
+        <select data-select-cari id="penyedia-semua-rm" style="margin:0">
+          <option value="">— Belum dipilih —</option>
+          <?php foreach ($penyedia as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
+        </select>
+      </label>
+      <label><input type="checkbox" name="buat_pengingat" value="1" checked> Buat juga SPK Pengingat</label>
+      <label>Hari kerja target <input type="text" name="hari" value="6" style="width:60px;margin:0;text-align:right"></label>
+    </p>
     <?php /* Tabel belanja bersih dipertahankan manual: centang + isian jumlah beli per baris adalah inti simpan buat-spk. */ ?>
     <div class="bungkus-tabel"><table class="satu-baris" data-cari="Cari bahan…">
-      <tr><th data-tanpa-urut>Beli</th><th>Bahan</th><th>Satuan</th><th class="angka">Kebutuhan</th><th class="angka">Stok Tersedia</th><th class="angka">Dalam Pesanan</th><th class="angka" data-tanpa-urut>Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th></tr>
+      <tr><th data-tanpa-urut>Beli</th><th>Bahan</th><th>Satuan</th><th class="angka">Kebutuhan</th><th class="angka">Stok Tersedia</th><th class="angka">Dalam Pesanan</th><th class="angka" data-tanpa-urut>Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th><th data-tanpa-urut>Penyedia</th></tr>
       <?php foreach ($bahan as $b): ?>
       <tr>
         <td><input type="checkbox" name="pilih[]" value="<?= (int) $b['bahan_id'] ?>"<?= $b['bersih'] > 0 ? ' checked' : '' ?>></td>
@@ -56,12 +67,29 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
         <td class="angka"><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc($polos($b['bersih'])) ?>" style="width:100px;margin:0;text-align:right"></td>
         <td class="angka"><?= rp($b['harga']) ?></td>
         <td class="angka"><?= rp($b['nilai']) ?></td>
+        <td><select data-select-cari class="penyedia-baris-rm" name="penyedia[<?= (int) $b['bahan_id'] ?>]" style="margin:0">
+          <option value="">— Belum dipilih —</option>
+          <?php foreach ($penyedia as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
+        </select></td>
       </tr>
       <?php endforeach; ?>
-      <tr class="baris-total"><td colspan="8"><strong>Total estimasi belanja bersih</strong></td><td class="angka"><strong><?= rp($total_bersih) ?></strong></td></tr>
+      <tr class="baris-total"><td colspan="8"><strong>Total estimasi belanja bersih</strong></td><td class="angka"><strong><?= rp($total_bersih) ?></strong></td><td></td></tr>
     </table></div>
     <p style="margin-top:10px"><button type="submit" class="tombol">Buat SPK dari Daftar Ini</button></p>
   </form>
+  <script>
+  (function () {
+    var master = document.getElementById('penyedia-semua-rm');
+    if (!master) return;
+    master.addEventListener('change', function () {
+      document.querySelectorAll('select.penyedia-baris-rm').forEach(function (s) {
+        s.value = master.value;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof window.perbaruiSelectCari === 'function') window.perbaruiSelectCari(s);
+      });
+    });
+  })();
+  </script>
 </div>
 <?php endif; ?>
 
@@ -92,6 +120,6 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
       'baris' => $barisUpahRm,
   ]);
   ?></div>
-  <p class="kecil-teks">Oh = orang-hari. Bagi kebutuhan Oh dengan jumlah hari kerja untuk memperkirakan jumlah tukang/pekerja yang perlu hadir setiap hari.</p>
+  <p class="kecil-teks">Oh = orang-hari. Bagi kebutuhan Oh dengan jumlah hari kerja untuk memperkirakan jumlah tukang/pekerja yang perlu hadir setiap hari. Kebutuhan ini otomatis tercatat sebagai catatan tenaga kerja pada SPK Pengingat saat SPK dibuat dari daftar belanja di atas (target hari kerja diisi pada form Buat SPK).</p>
 </div>
 <?php endif; ?>

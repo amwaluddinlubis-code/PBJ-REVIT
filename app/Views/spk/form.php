@@ -34,6 +34,13 @@
       <?php endforeach; ?>
     </select>
   </label>
+  <label>Jenis SPK
+    <select data-select-cari name="jenis">
+      <option value="penyedia"<?= (old('jenis', $s['jenis'] ?? 'penyedia') !== 'pengingat') ? ' selected' : '' ?>>SPK Penyedia (untuk penyedia)</option>
+      <option value="pengingat"<?= (old('jenis', $s['jenis'] ?? 'penyedia') === 'pengingat') ? ' selected' : '' ?>>SPK Pengingat (internal)</option>
+    </select>
+    <span class="kecil-teks">SPK Pengingat hanya pengingat kebutuhan internal (peruntukan + tenaga); BAP/BAST/Invoice dan hitungan stok hanya pada SPK Penyedia.</span>
+  </label>
   <div class="aksi md:col-span-2">
     <button type="submit">Simpan</button>
     <a class="tombol abu" href="<?= base_url('spk') ?>">Batal</a>

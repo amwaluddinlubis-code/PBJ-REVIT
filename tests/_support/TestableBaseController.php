@@ -56,6 +56,16 @@ class TestableBaseController extends BaseController
         return $this->faktorSatuan($satuanKomponen, $bahan);
     }
 
+    public function pubAlokasiProporsional(float $total, array $bobot): array
+    {
+        return $this->alokasiProporsional($total, $bobot);
+    }
+
+    public function pubPeruntukanDariKontribusi(float $qtyBeli, array $kontribusi): array
+    {
+        return $this->peruntukanDariKontribusi($qtyBeli, $kontribusi);
+    }
+
     // --- Proxy mesin uang (butuh database tes grup 'tests') ---
 
     public function pubHargaBerjalan(array $p, ?int $sid = null): float

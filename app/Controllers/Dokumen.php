@@ -31,7 +31,7 @@ class Dokumen extends BaseController
                     (SELECT COUNT(*) FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0
                       WHERE bp.spk_id = s.id AND bd.is_deleted = 0) AS jumlah_terbap
              FROM spk s
-             LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.sekolah_id = ? AND s.is_deleted = 0 ORDER BY s.nomor',
+             LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.sekolah_id = ? AND s.is_deleted = 0' . $this->syaratSpkPenyedia('s') . ' ORDER BY s.nomor',
             [$this->sid()]
         )->getResultArray();
         $bap = [];
@@ -76,6 +76,11 @@ class Dokumen extends BaseController
         $statusSpk = $db->table('spk')->select('status')->where(['id' => (int) $spkId, 'sekolah_id' => $this->sid()])->get()->getRowArray()['status'] ?? null;
         if ($statusSpk === 'Batal') {
             return redirect()->to('dokumen')->with('galat', 'SPK ini berstatus Batal — BAP baru tidak bisa dibuat untuk SPK yang dibatalkan.');
+        }
+        // SPK Pengingat bersifat internal — BAP/BAST hanya untuk SPK Penyedia.
+        $spkRow = $db->table('spk')->where(['id' => (int) $spkId, 'sekolah_id' => $this->sid()])->get()->getRowArray();
+        if ($spkRow !== null && $this->jenisSpk($spkRow) === 'pengingat') {
+            return redirect()->to('dokumen')->with('galat', 'SPK Pengingat bersifat internal (pengingat kebutuhan) — BAP/BAST dibuat pada SPK Penyedia pasangannya.');
         }
         // Aturan ketat: BAP baru hanya bila masih ada rincian SPK yang belum
         // ter-BAP — jumlah item BAP tidak boleh melebihi jumlah rincian SPK.
@@ -269,7 +274,7 @@ class Dokumen extends BaseController
             return redirect()->to('dokumen')->with('galat', 'SPK tidak ditemukan.');
         }
         $detail = $db->query(
-            'SELECT COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan, d.qty, d.harga, d.qty*d.harga AS total,
+            'SELECT d.id AS detail_id, COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan, d.qty, d.harga, d.qty*d.harga AS total,
                     gd.nama AS gedung_rincian
              FROM spk_detail d LEFT JOIN bahan b ON b.id = d.bahan_id
              LEFT JOIN gedung gd ON gd.id = COALESCE(d.gedung_id, (SELECT s2.gedung_id FROM spk s2 WHERE s2.id = d.spk_id))
@@ -283,8 +288,26 @@ class Dokumen extends BaseController
         } catch (\Throwable $e) {
             // tabel spk_tenaga belum dimigrasi
         }
+        // Peruntukan per pekerjaan/gedung — hanya dicetak pada SPK Pengingat.
+        $peruntukan = [];
+        try {
+            foreach ($db->query(
+                'SELECT pu.detail_id, pu.qty, p.nama AS pekerjaan, gd.nama AS gedung
+                 FROM spk_detail_peruntukan pu
+                 JOIN spk_detail d ON d.id = pu.detail_id AND d.spk_id = ? AND d.is_deleted = 0
+                 LEFT JOIN pekerjaan p ON p.id = pu.pekerjaan_id
+                 LEFT JOIN gedung gd ON gd.id = COALESCE(pu.gedung_id, p.gedung_id)
+                 WHERE pu.sekolah_id = ? AND pu.is_deleted = 0 ORDER BY pu.id',
+                [(int) $spkId, $this->sid()]
+            )->getResultArray() as $pu) {
+                $peruntukan[(int) $pu['detail_id']][] = $pu;
+            }
+        } catch (\Throwable $e) {
+            // tabel spk_detail_peruntukan belum dimigrasi (000035)
+        }
         return view('cetak/spk', [
             'idn' => $this->identitas(), 's' => $s, 'detail' => $detail,
+            'jenis_spk' => $this->jenisSpk($s), 'peruntukan' => $peruntukan,
             'total' => $total, 'terbilang' => $this->terbilang($total),
             'nomor' => $this->nomorSurat('SPK', (int) $s['nomor']),
             'hariTanggal' => $this->hariTanggal($s['tanggal']),

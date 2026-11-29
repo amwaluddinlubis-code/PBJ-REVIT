@@ -318,7 +318,7 @@ abstract class BaseController extends Controller
             'SELECT d.bahan_id, SUM(d.qty) AS qty FROM spk_detail d
              JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
              JOIN bahan b ON b.id = d.bahan_id
-             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0
+             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s') . '
                AND (
                  EXISTS (SELECT 1 FROM bap_detail bd
                          JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0
@@ -363,7 +363,7 @@ abstract class BaseController extends Controller
              JOIN bap_detail bd ON bd.detail_id = d.id AND bd.is_deleted = 0 AND bd.kondisi NOT IN (\'Kurang\', \'Tidak Sesuai\')
              JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0
              JOIN bast x ON x.bap_id = bd.bap_id AND x.is_deleted = 0
-             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0',
+             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'),
             [$this->sid()]
         )->getResultArray() as $r) {
             $catat($r);
@@ -377,7 +377,7 @@ abstract class BaseController extends Controller
              JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
              JOIN bahan b ON b.id = d.bahan_id
              JOIN bast y ON y.spk_id = s.id AND y.bap_id IS NULL AND y.is_deleted = 0
-             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0',
+             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'),
             [$this->sid()]
         )->getResultArray() as $r) {
             $catat($r);
@@ -526,7 +526,7 @@ abstract class BaseController extends Controller
                 SELECT s.id,
                     (SELECT COALESCE(SUM(d.qty*d.harga),0) FROM spk_detail d WHERE d.spk_id = s.id AND d.is_deleted = 0) AS total,
                     (SELECT COALESCE(SUM(i.nilai),0) FROM invoice i WHERE i.spk_id = s.id AND i.is_deleted = 0 AND i.status = 'Sudah Bayar') AS bayar
-                FROM spk s WHERE s.sekolah_id = ? AND s.is_deleted = 0 AND s.status <> 'Batal'
+                FROM spk s WHERE s.sekolah_id = ? AND s.is_deleted = 0 AND s.status <> 'Batal'" . $this->syaratSpkPenyedia('s') . "
             ) t",
             [$this->sid()]
         )->getRowArray();
@@ -801,6 +801,203 @@ abstract class BaseController extends Controller
             [$sid ?? $this->sid()]
         )->getRow();
         return ((int) ($row->m ?? 0)) + 1;
+    }
+
+    /** @var bool|null cache keberadaan kolom spk.jenis (migrasi 000035) */
+    private ?bool $adaJenisSpk = null;
+
+    /** Apakah kolom spk.jenis (dua jenis SPK, migrasi 000035) sudah ada. */
+    protected function adaKolomJenisSpk(): bool
+    {
+        if ($this->adaJenisSpk === null) {
+            $this->adaJenisSpk = in_array('jenis', $this->db()->getFieldNames('spk'), true);
+        }
+        return $this->adaJenisSpk;
+    }
+
+    /**
+     * Fragmen SQL " AND <alias>.jenis = 'penyedia'" untuk menyaring SPK
+     * Pengingat keluar dari hitungan stok/pesanan/pencadangan (keputusan
+     * Wilda 29 Nov 2026: SPK Pengingat bersifat internal, nilai yang sama
+     * sudah terwakili SPK Penyedia-nya — menghitung keduanya menggandakan
+     * pesanan dan komitmen). Kosong bila migrasi 000035 belum dijalankan
+     * (semua SPK lama adalah SPK Penyedia).
+     */
+    protected function syaratSpkPenyedia(string $alias = 's'): string
+    {
+        return $this->adaKolomJenisSpk() ? " AND COALESCE({$alias}.jenis, 'penyedia') = 'penyedia'" : '';
+    }
+
+    /** Jenis satu baris SPK dengan bawaan 'penyedia' (baris lama/belum migrasi). */
+    protected function jenisSpk(array $spk): string
+    {
+        return ($spk['jenis'] ?? 'penyedia') === 'pengingat' ? 'pengingat' : 'penyedia';
+    }
+
+    /**
+     * Bagi $total ke kunci-kunci $bobot menurut porsi bobotnya (pola
+     * alokasi hitungGabungan): dibulatkan 3 desimal (presisi qty
+     * spk_detail), sisa pembulatan diberikan ke bobot terbesar agar
+     * jumlahnya persis $total. Kunci berbobot <= 0 dan hasil 0 dilewati.
+     *
+     * @param array<int|string, float> $bobot
+     * @return array<int|string, float>
+     */
+    protected function alokasiProporsional(float $total, array $bobot): array
+    {
+        $bobot = array_filter(array_map('floatval', $bobot), static fn ($v) => $v > 0);
+        if ($total <= 0 || $bobot === []) {
+            return [];
+        }
+        $jumlahBobot = array_sum($bobot);
+        $hasil = [];
+        $teralokasi = 0.0;
+        $kunciTerbesar = null;
+        foreach ($bobot as $k => $v) {
+            $a = round($total * $v / $jumlahBobot, 3);
+            $hasil[$k] = $a;
+            $teralokasi += $a;
+            if ($kunciTerbesar === null || $v > $bobot[$kunciTerbesar]) {
+                $kunciTerbesar = $k;
+            }
+        }
+        if ($kunciTerbesar !== null && abs($total - $teralokasi) >= 0.0005) {
+            $hasil[$kunciTerbesar] = round($hasil[$kunciTerbesar] + ($total - $teralokasi), 3);
+        }
+        return array_filter($hasil, static fn ($v) => $v > 0);
+    }
+
+    /**
+     * Alokasi qty beli satu bahan ke pekerjaan menurut kontribusi
+     * kebutuhan kotornya — menjadi baris peruntukan SPK Pengingat agar
+     * bahan yang digabung dalam satu baris rincian tetap tercatat
+     * peruntukannya per pekerjaan/gedung (audit + keluar-masuk material).
+     *
+     * @param array<int, array{gedung_id: ?int, kotor: float}> $kontribusi pekerjaan_id => kontribusi
+     * @return list<array{pekerjaan_id: int, gedung_id: ?int, qty: float}>
+     */
+    protected function peruntukanDariKontribusi(float $qtyBeli, array $kontribusi): array
+    {
+        $bobot = [];
+        foreach ($kontribusi as $pid => $k) {
+            $bobot[(int) $pid] = (float) ($k['kotor'] ?? 0);
+        }
+        $keluar = [];
+        foreach ($this->alokasiProporsional($qtyBeli, $bobot) as $pid => $qty) {
+            $keluar[] = [
+                'pekerjaan_id' => (int) $pid,
+                'gedung_id'    => isset($kontribusi[$pid]['gedung_id']) ? (int) $kontribusi[$pid]['gedung_id'] : null,
+                'qty'          => $qty,
+            ];
+        }
+        return $keluar;
+    }
+
+    /**
+     * Tulis baris peruntukan untuk satu rincian SPK Pengingat. Diam bila
+     * tabel spk_detail_peruntukan belum dimigrasi (000035).
+     *
+     * @param list<array{pekerjaan_id: ?int, gedung_id: ?int, qty: float}> $alokasi
+     */
+    protected function tulisPeruntukan(int $detailId, array $alokasi): void
+    {
+        if ($alokasi === [] || ! $this->db()->tableExists('spk_detail_peruntukan')) {
+            return;
+        }
+        $now = date('Y-m-d H:i:s');
+        foreach ($alokasi as $a) {
+            if ((float) ($a['qty'] ?? 0) <= 0) {
+                continue;
+            }
+            $this->db()->table('spk_detail_peruntukan')->insert([
+                'sekolah_id'   => $this->sid(),
+                'detail_id'    => $detailId,
+                'pekerjaan_id' => ! empty($a['pekerjaan_id']) ? (int) $a['pekerjaan_id'] : null,
+                'gedung_id'    => ! empty($a['gedung_id']) ? (int) $a['gedung_id'] : null,
+                'qty'          => (float) $a['qty'],
+                'created_at'   => $now, 'updated_at' => $now,
+            ]);
+        }
+    }
+
+    /**
+     * Tulis baris spk_tenaga dari kebutuhan upah terhitung untuk SPK
+     * Pengingat: jenis dikanonkan upahKanon() (Mandor/Kepala dilewati —
+     * sudah dihilangkan dari aplikasi), OH dijumlah per jenis kanonik,
+     * jumlah orang = ceil(OH / hari) seperti jalur Rencana Belanja.
+     *
+     * @param list<array<string, mixed>> $upah baris berlabel nama|jenis + oh|orang_hari
+     * @return int jumlah baris tenaga yang ditulis
+     */
+    protected function tulisTenagaSpk(int $spkId, array $upah, int $hari, string $keterangan): int
+    {
+        $perJenis = [];
+        foreach ($upah as $u) {
+            $kanon = $this->upahKanon((string) ($u['jenis'] ?? $u['nama'] ?? ''));
+            $oh = (float) ($u['orang_hari'] ?? $u['oh'] ?? 0);
+            if ($kanon === null || $oh <= 0) {
+                continue;
+            }
+            $perJenis[$kanon] = ($perJenis[$kanon] ?? 0.0) + $oh;
+        }
+        $now = date('Y-m-d H:i:s');
+        $n = 0;
+        foreach ($perJenis as $jenis => $oh) {
+            $this->db()->table('spk_tenaga')->insert([
+                'sekolah_id' => $this->sid(), 'spk_id' => $spkId, 'jenis' => $jenis, 'keahlian' => null,
+                'oh' => round($oh, 2), 'jumlah_orang' => (int) ceil($oh / max(1, $hari)),
+                'keterangan' => $keterangan,
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $n++;
+        }
+        return $n;
+    }
+
+    /**
+     * Tulis satu SPK baru dari rencana: kepala SPK + rincian tergabung
+     * (satu baris per bahan) + peruntukan + tenaga. Jalur bersama ketiga
+     * alur buat-SPK dari rencana (Rencana Mingguan, gabungan, Rencana
+     * Belanja) untuk kedua jenis SPK. Pemanggil membungkus transaksi dan
+     * mencatat audit; nomor diambil dari nomorSpkBerikutnya() di sini
+     * agar beberapa SPK dalam satu transaksi bernomor berurutan.
+     *
+     * @param array<string, mixed> $kepala kolom spk tanpa nomor/sekolah_id/timestamp ('jenis' wajib)
+     * @param list<array{bahan_id: int, qty: float, harga: int, gedung_id: ?int}> $baris
+     * @param array<int, list<array{pekerjaan_id: ?int, gedung_id: ?int, qty: float}>> $peruntukan bahan_id => alokasi
+     * @param list<array<string, mixed>> $tenaga baris upah terhitung (hanya SPK Pengingat)
+     * @return array{id: int, nomor: int}
+     */
+    protected function tulisSpkBaru(array $kepala, array $baris, array $peruntukan = [], array $tenaga = [], int $hariTenaga = 6, string $keteranganTenaga = ''): array
+    {
+        $db = $this->db();
+        $now = date('Y-m-d H:i:s');
+        $nomor = $this->nomorSpkBerikutnya();
+        if (! $this->adaKolomJenisSpk()) {
+            unset($kepala['jenis']); // migrasi 000035 belum dijalankan
+        }
+        $db->table('spk')->insert($kepala + [
+            'sekolah_id' => $this->sid(), 'nomor' => $nomor,
+            'status' => $kepala['status'] ?? 'Aktif',
+            'created_at' => $now, 'updated_at' => $now,
+        ]);
+        $spkId = (int) $db->insertID();
+        foreach ($baris as $b) {
+            $db->table('spk_detail')->insert([
+                'spk_id' => $spkId, 'bahan_id' => (int) $b['bahan_id'], 'sekolah_id' => $this->sid(),
+                'gedung_id' => $b['gedung_id'] ?? null,
+                'qty' => (float) $b['qty'], 'harga' => (int) $b['harga'],
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $detailId = (int) $db->insertID();
+            if (! empty($peruntukan[(int) $b['bahan_id']])) {
+                $this->tulisPeruntukan($detailId, $peruntukan[(int) $b['bahan_id']]);
+            }
+        }
+        if ($tenaga !== []) {
+            $this->tulisTenagaSpk($spkId, $tenaga, $hariTenaga, $keteranganTenaga);
+        }
+        return ['id' => $spkId, 'nomor' => $nomor];
     }
 
     /**

@@ -1,6 +1,6 @@
 # Arsitektur Data — Aplikasi Analisa Perencana
 
-- Terakhir diverifikasi: 26 November 2026 (migrasi 000033)
+- Terakhir diverifikasi: 29 November 2026 (migrasi 000035)
 - Cakupan: tabel aplikasi, relasi, soft delete, isolasi sekolah
 - Sumber aturan: `AGENTS.md` (bagian Data dan Database), `app/Database/Migrations/`
 
@@ -8,10 +8,10 @@
 
 Aplikasi memakai **43 tabel aplikasi** (44 termasuk tabel `migrations` yang dicatat
 CodeIgniter). Semua perubahan skema dibuat sebagai **migration baru** di
-`app/Database/Migrations/` (000001–000033); migration lama tidak diubah. Operasi
+`app/Database/Migrations/` (000001–000035); migration lama tidak diubah. Operasi
 yang menyentuh beberapa tabel memakai **transaksi** dengan rollback saat gagal.
 
-## 2. Tabel aplikasi (43)
+## 2. Tabel aplikasi (44)
 
 | Kelompok | Tabel |
 |---|---|
@@ -19,7 +19,7 @@ yang menyentuh beberapa tabel memakai **transaksi** dengan rollback saat gagal.
 | Gedung & BOQ | `gedung`, `pekerjaan`, `realisasi`, `revisi_pekerjaan`, `dokumen_spk` |
 | Analisa AHSP | `analisa`, `analisa_komponen`, `ahsp_acuan`, `ahsp_acuan_komponen` |
 | Bahan & konversi | `bahan`, `bahan_konversi`, `upah_master`, `upah_bayar` |
-| SPK & belanja | `spk`, `spk_detail`, `spk_tenaga`, `survei_harga`, `negosiasi`, `biaya_lain`, `penyedia` |
+| SPK & belanja | `spk`, `spk_detail`, `spk_detail_peruntukan`, `spk_tenaga`, `survei_harga`, `negosiasi`, `biaya_lain`, `penyedia` |
 | Dokumen SPJ | `bap`, `bap_detail`, `bast`, `invoice`, `pembayaran` |
 | Material & stok | `buku_material`, `rencana_mingguan`, `rencana_mingguan_detail`, `simulasi_realisasi` |
 | Kurva S | `kurva_minggu`, `kurva_rencana` |
@@ -27,10 +27,10 @@ yang menyentuh beberapa tabel memakai **transaksi** dengan rollback saat gagal.
 | Audit & impor | `audit_events`, `impor_log`, `foto_progres` |
 | Laporan | `laporan_template` |
 
-> Daftar lengkap terverifikasi dari berkas migrasi (44 baris termasuk
+> Daftar lengkap terverifikasi dari berkas migrasi (45 baris termasuk
 > `migrations` pada `SHOW TABLES`). Penerimaan dana tidak mempunyai tabel
 > sendiri — modul Penerimaan Dana mencatat ke `kas_transaksi`. Selalu
-> jalankan `php spark migrate` sampai 000033.
+> jalankan `php spark migrate` sampai 000035.
 
 ## 3. Isolasi sekolah (wajib)
 
@@ -65,6 +65,9 @@ relasi berbasis teks/kode/nama baru.
   lebih dulu, nama hanya fallback).
 - `spk_detail.gedung_id`, `buku_material.gedung_id` → `gedung.id` (opsional, NULL
   = gudang bersama / SPK tunggal).
+- `spk_detail_peruntukan.detail_id` → `spk_detail.id`, `.pekerjaan_id` →
+  `pekerjaan.id` (NULL = peruntukan gedung saja), `.gedung_id` → `gedung.id`
+  (migrasi 000035 — lihat bagian 8a).
 - `bast.bap_id` → `bap.id` (1 BAP = 1 BAST).
 - `bahan_konversi` unik per `(bahan_id, satuan_komponen)`.
 
@@ -92,9 +95,42 @@ komponen muncul di panel Belum Tertaut, bukan menunjuk bahan nonaktif.
 Operasi massal (gabung duplikat bahan) wajib memakai pola `Bahan::alihkanUnik()`
 agar tidak menabrak kunci unik.
 
+## 8a. Dua jenis SPK & peruntukan (migrasi 000035)
+
+Keputusan Wilda 29 November 2026: SPK mempunyai dua jenis (`spk.jenis`
+VARCHAR(20), bawaan `'penyedia'`; semua SPK lama = `'penyedia'`).
+
+- **SPK Penyedia** (`jenis='penyedia'`): SPK untuk penyedia — satu-satunya
+  yang dihitung pesanan/stok/pencadangan pagu dan yang dapat dilanjutkan ke
+  BAP/BAST/Invoice. Rinciannya bersih (satu baris per bahan, tanpa
+  peruntukan gedung, tanpa catatan tenaga dari rencana).
+- **SPK Pengingat** (`jenis='pengingat'`): SPK internal panitia. Rincian
+  bahan tergabung (satu baris per bahan), dilengkapi:
+  - `spk_detail_peruntukan` (id, sekolah_id, detail_id, pekerjaan_id NULL,
+    gedung_id NULL, qty DECIMAL(14,3) = presisi `spk_detail.qty`, soft
+    delete): alokasi qty beli per pekerjaan dari kontribusi kebutuhan kotor
+    pekerjaan itu pada rencana sumbernya (proporsional, sisa pembulatan ke
+    kontributor terbesar — jumlahnya selalu = qty baris rincian). Baris
+    manual tanpa sumber pekerjaan mencatat peruntukan gedung saja
+    (pekerjaan_id NULL). Mengubah qty baris menskalakan peruntukannya;
+    menghapus baris/SPK menghapuskannya lunak.
+  - `spk_tenaga`: kebutuhan upah terhitung rencana (jenis kanonik
+    Pekerja/Tukang, OH dijumlah per jenis, jumlah orang = ceil(OH/hari)).
+- Semua hitungan "sudah dipesan / berjalan / masuk BAST / pencadangan pagu /
+  total SPK laporan" menyaring `COALESCE(spk.jenis,'penyedia')='penyedia'`
+  lewat helper `syaratSpkPenyedia()` di BaseController (kosong bila kolom
+  belum dimigrasi — semua SPK lama adalah Penyedia). BAP/BAST/Invoice untuk
+  SPK Pengingat ditolak server (`Dokumen::bapBuat`, `Spk::tuntaskan`,
+  `Invoice::prosesSimpan`).
+- Pembuatan dari rencana menulis lewat helper `tulisSpkBaru()`: satu SPK
+  Pengingat (semua bahan terpilih) + satu SPK Penyedia per penyedia terpilih
+  per baris bahan; nomor berurutan via `nomorSpkBerikutnya()` di dalam satu
+  transaksi. Skema `buku_material` tidak berubah — peruntukan adalah acuan
+  tampil/audit di Detail & cetak SPK Pengingat.
+
 ## 8. Catatan upgrade
 
-- Selalu jalankan `php spark migrate` sampai 000033.
+- Selalu jalankan `php spark migrate` sampai 000035.
 - Backup database sebelum migrasi besar (Pemeliharaan Database → Backup SQL).
 - Migration bersifat idempoten untuk kolom yang ditambahkan (menambahkan bila belum ada).
 

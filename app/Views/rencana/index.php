@@ -114,9 +114,19 @@
     <input type="hidden" name="kerja[<?= (int) $pidK ?>]" value="<?= esc($polos($vK)) ?>">
     <?php endforeach; ?>
     <input type="hidden" name="hari" value="<?= (int) ($hari_kerja ?? 6) ?>">
+    <p class="kecil-teks" style="margin-top:0">Dua jenis SPK (keputusan 29 Nov 2026): satu <strong>SPK Pengingat</strong> internal berisi semua bahan terpilih tergabung + peruntukan per pekerjaan + catatan tenaga Langkah 4, dan satu <strong>SPK Penyedia</strong> per penyedia (baris bahan tergabung bersih, tanpa tenaga/peruntukan). Pilih penyedia per baris bahan; &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
+    <p style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <label>Penyedia untuk semua baris
+        <select data-select-cari id="penyedia-semua-rb" style="margin:0">
+          <option value="">— Belum dipilih —</option>
+          <?php foreach ($penyedia ?? [] as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
+        </select>
+      </label>
+      <label><input type="checkbox" name="buat_pengingat" value="1" checked> Buat juga SPK Pengingat</label>
+    </p>
     <?php /* Tabel Langkah 3 dipertahankan manual: centang + isian qty per baris adalah inti simpan buat-spk. */ ?>
     <table data-paginasi="25" data-cari="Cari bahan…">
-      <tr><th style="width:34px"></th><th>Bahan</th><th class="angka">Kebutuhan</th><th class="angka">Sudah Dipesan</th><th class="angka">Sisa Kebutuhan</th><th class="angka">Harga Acuan</th><th class="angka">Nilai Sisa</th><th style="width:130px">Qty Rencana</th><th data-tanpa-urut style="width:165px">Aksi</th></tr>
+      <tr><th style="width:34px"></th><th>Bahan</th><th class="angka">Kebutuhan</th><th class="angka">Sudah Dipesan</th><th class="angka">Sisa Kebutuhan</th><th class="angka">Harga Acuan</th><th class="angka">Nilai Sisa</th><th style="width:130px">Qty Rencana</th><th data-tanpa-urut style="width:165px">Aksi</th><th data-tanpa-urut>Penyedia</th></tr>
       <?php $totalSisa = 0; foreach ($hasil['kebutuhan']['tertaut'] as $b): $nilaiSisa = (float) $b['sisa'] * (float) $b['harga']; $totalSisa += $nilaiSisa; ?>
       <tr>
         <td><input type="checkbox" name="pilih[]" value="<?= (int) $b['bahan_id'] ?>"<?= $b['sisa'] > 0 ? ' checked' : '' ?> style="width:auto;margin:0"></td>
@@ -131,9 +141,13 @@
           <?php if (($b['analisa_pertama'] ?? 0) > 0): ?><a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini">Analisa</a> <?php endif; ?>
           <button type="submit" class="tombol kecil bahaya" form="hapus-rencana-bahan-<?= (int) $b['bahan_id'] ?>">Hapus</button>
         </td>
+        <td><select data-select-cari class="penyedia-baris-rb" name="penyedia[<?= (int) $b['bahan_id'] ?>]" style="margin:0">
+          <option value="">— Belum dipilih —</option>
+          <?php foreach ($penyedia ?? [] as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
+        </select></td>
       </tr>
       <?php endforeach; ?>
-      <tr class="total"><td colspan="6">Total Nilai Sisa Kebutuhan</td><td class="angka"><?= number_format($totalSisa, 0, ',', '.') ?></td><td></td><td></td></tr>
+      <tr class="total"><td colspan="6">Total Nilai Sisa Kebutuhan</td><td class="angka"><?= number_format($totalSisa, 0, ',', '.') ?></td><td></td><td></td><td></td></tr>
     </table>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3" style="margin-top:14px">
       <label>Gedung tujuan SPK
@@ -146,8 +160,21 @@
       </label>
       <div class="aksi"><button type="submit">Buat SPK dari Pilihan</button></div>
     </div>
-    <p class="kecil-teks">SPK dibuat dengan nomor berikutnya, tanggal hari ini, dan harga acuan saat ini. Penyedia dapat dilengkapi sesudahnya di Register SPK. Jumlah rencana bawaan = sisa kebutuhan; silakan sesuaikan (mis. dibeli bertahap).</p>
+    <p class="kecil-teks">SPK dibuat dengan nomor berikutnya (berurutan bila lebih dari satu), tanggal hari ini, dan harga acuan saat ini. Jumlah rencana bawaan = sisa kebutuhan; silakan sesuaikan (mis. dibeli bertahap). &quot;Sudah Dipesan&quot; hanya menghitung SPK Penyedia — SPK Pengingat tidak menggandakan pesanan.</p>
   </form>
+  <script>
+  (function () {
+    var master = document.getElementById('penyedia-semua-rb');
+    if (!master) return;
+    master.addEventListener('change', function () {
+      document.querySelectorAll('select.penyedia-baris-rb').forEach(function (s) {
+        s.value = master.value;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof window.perbaruiSelectCari === 'function') window.perbaruiSelectCari(s);
+      });
+    });
+  })();
+  </script>
   <?php foreach ($hasil['kebutuhan']['tertaut'] as $b): ?>
   <form id="hapus-rencana-bahan-<?= (int) $b['bahan_id'] ?>" method="post" action="<?= base_url('rencana-belanja/hapus-bahan/' . (int) $b['bahan_id']) ?>" data-konfirmasi="Hapus bahan <?= esc($b['nama']) ?> dari rencana belanja? Bahan ini berasal dari <?= (int) ($b['komponen_dari'] ?? 0) ?> komponen di <?= (int) ($b['analisa_dari'] ?? 0) ?> analisa — komponennya akan dihapus dari modul Analisa sehingga bahan hilang dari kebutuhan SEMUA gedung. SPK yang sudah terlanjur memakai bahan ini tidak berubah, dan penghapusan dapat dipulihkan lewat Pemeliharaan Database (Sampah)." hidden>
     <?= csrf_field() ?>

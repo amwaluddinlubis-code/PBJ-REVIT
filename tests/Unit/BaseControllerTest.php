@@ -133,4 +133,40 @@ class BaseControllerTest extends CIUnitTestCase
         $this->assertSame(1.0, $this->ctrl->pubFaktorSatuan('bh', ['id' => 0, 'nama' => 'Cat', 'satuan' => 'bh']));
         $this->assertSame(1.0, $this->ctrl->pubFaktorSatuan(null, ['id' => 0, 'nama' => 'X']));
     }
+
+    public function testAlokasiProporsional(): void
+    {
+        // Pembagian menurut porsi bobot; jumlahnya persis total.
+        $h = $this->ctrl->pubAlokasiProporsional(10.0, [1 => 3.0, 2 => 1.0]);
+        $this->assertSame(7.5, $h[1]);
+        $this->assertSame(2.5, $h[2]);
+        // Sisa pembulatan (3 desimal) diberikan ke bobot terbesar.
+        $h = $this->ctrl->pubAlokasiProporsional(1.0, [1 => 1.0, 2 => 1.0, 3 => 1.0]);
+        $this->assertEqualsWithDelta(1.0, array_sum($h), 1e-9);
+        $this->assertSame(0.334, $h[1]);
+        // Bobot nol/negatif dan total nol dilewati.
+        $this->assertSame([], $this->ctrl->pubAlokasiProporsional(0.0, [1 => 1.0]));
+        $this->assertSame([], $this->ctrl->pubAlokasiProporsional(5.0, [1 => 0.0]));
+        $h = $this->ctrl->pubAlokasiProporsional(5.0, [1 => 0.0, 2 => 2.0]);
+        $this->assertSame([2 => 5.0], $h);
+    }
+
+    public function testPeruntukanDariKontribusi(): void
+    {
+        // Qty beli dialokasikan menurut kontribusi kotor per pekerjaan;
+        // jumlah peruntukan = qty beli (kasus SPK 4: Kayu Kelas III Balok
+        // 0,70 RKB + 0,30 Administrasi dibeli 1,00 tergabung).
+        $h = $this->ctrl->pubPeruntukanDariKontribusi(1.0, [
+            11 => ['gedung_id' => 1, 'kotor' => 0.7],
+            12 => ['gedung_id' => 2, 'kotor' => 0.3],
+        ]);
+        $this->assertCount(2, $h);
+        $this->assertEqualsWithDelta(1.0, array_sum(array_column($h, 'qty')), 1e-9);
+        $this->assertSame(11, $h[0]['pekerjaan_id']);
+        $this->assertSame(1, $h[0]['gedung_id']);
+        $this->assertSame(0.7, $h[0]['qty']);
+        $this->assertSame(0.3, $h[1]['qty']);
+        // Tanpa kontribusi: tidak ada peruntukan pekerjaan.
+        $this->assertSame([], $this->ctrl->pubPeruntukanDariKontribusi(2.0, []));
+    }
 }

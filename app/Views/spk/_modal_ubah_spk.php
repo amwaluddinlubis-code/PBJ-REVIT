@@ -18,6 +18,7 @@ foreach ($gedung_list ?? [] as $g) {
     'kolom' => [
         ['nama' => 'nomor', 'label' => 'Nomor SPK', 'jenis' => 'angka', 'wajib' => true],
         ['nama' => 'status', 'label' => 'Status', 'jenis' => 'pilihan', 'opsi' => ['Aktif' => 'Aktif', 'Selesai' => 'Selesai', 'Batal' => 'Batal']],
+        ['nama' => 'jenis', 'label' => 'Jenis SPK', 'jenis' => 'pilihan', 'opsi' => ['penyedia' => 'SPK Penyedia (untuk penyedia)', 'pengingat' => 'SPK Pengingat (internal)'], 'petunjuk' => 'SPK Pengingat hanya pengingat kebutuhan internal (peruntukan + tenaga); BAP/BAST/Invoice dan hitungan stok hanya pada SPK Penyedia.'],
         ['nama' => 'paket', 'label' => 'Nama Paket', 'penuh' => true],
         ['nama' => 'penyedia_id', 'label' => 'Penyedia (dari daftar)', 'jenis' => 'pilihan', 'opsi' => $opsiPenyedia],
         ['nama' => 'penerima_manual', 'label' => 'Nama Penerima Manual (masyarakat)', 'petunjuk' => 'Diisi bila penyedianya perorangan/masyarakat, bukan penyedia terdaftar.'],

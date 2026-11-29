@@ -2,6 +2,45 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 29 November 2026 — Dua jenis SPK: Pengingat & Penyedia (migrasi 000035)
+
+- Keputusan Wilda: SPK kini berjenis dua — **SPK Pengingat** (internal:
+  bahan tergabung + peruntukan per pekerjaan/gedung + catatan tenaga dari
+  hitungan rencana) dan **SPK Penyedia** (untuk penyedia: baris bahan
+  tergabung bersih, tanpa tenaga/peruntukan). Migrasi 000035 menambah
+  kolom `spk.jenis` (bawaan `'penyedia'` — semua SPK lama berperilaku
+  persis seperti sebelumnya) dan tabel `spk_detail_peruntukan`.
+- Semua alur Buat SPK dari rencana (Rencana Mingguan, gabungan beberapa
+  rencana, Rencana Belanja) menulis satu baris rincian per bahan per SPK
+  dan — dalam sekali kirim — membuat 1 SPK Pengingat (semua bahan terpilih
+  + peruntukan proporsional dari kontribusi kebutuhan kotor per pekerjaan
+  + tenaga Pekerja/Tukang dari hitungan upah, jumlah orang =
+  ceil(OH/hari)) ditambah 1 SPK Penyedia per penyedia yang dipilih per
+  baris bahan (pemilih "Penyedia untuk semua" mengisi semua baris; kotak
+  centang SPK Pengingat bawaan aktif). Nomor SPK berurutan dalam satu
+  transaksi. Helper bersama `tulisSpkBaru()`/`tulisTenagaSpk()`/
+  `peruntukanDariKontribusi()` di BaseController; `hitung()` dan
+  `hitungPilihan()` kini mempertahankan kontribusi per pekerjaan.
+- Anti-dobel: hitungan pesanan/stok/pencadangan hanya membaca SPK Penyedia
+  (`syaratSpkPenyedia()` — dipakai masuk BAST, stok Buku Material lewat
+  masukBast, "berjalan"/"dipesan" rencana, sisa kebutuhan Detail SPK,
+  tab bahan dipesan Gedung, total SPK Laporan/Dashboard/LPJ/Template).
+  BAP/BAST/Invoice untuk SPK Pengingat ditolak server dan panelnya
+  disembunyikan di Detail SPK; daftar SPK di Dokumen/Invoice mengecualikan
+  Pengingat. Register SPK menampilkan lencana jenis + penyaring jenis;
+  jenis dapat dipilih pada formulir SPK manual.
+- Detail SPK Pengingat menampilkan panel **Peruntukan Bahan per
+  Pekerjaan/Gedung**; cetak SPK Pengingat berjudul "SPK Pengingat
+  (Internal)" tanpa blok PIHAK KEDUA dan memuat tabel peruntukan +
+  tenaga. Tambah baris manual menggabungkan bahan yang sama bila harga
+  dan pajaknya sama (harga berbeda = baris baru); mengubah qty menskalakan
+  peruntukan; menghapus baris/SPK menghapuskannya lunak. Skema
+  `buku_material` tidak berubah.
+- Uji: kontribusi per pekerjaan + pengecualian Pengingat dari "dipesan"
+  (HitungPilihanTest), alokasi proporsional + peruntukan (BaseControllerTest).
+  Sesudah `git pull`: jalankan `php spark migrate` (000035), lalu
+  `composer test` + uji visual.
+
 ## 29 November 2026 — CRUD manual Kurva S (tanpa migrasi baru)
 
 - Halaman Kurva S: panel **Kalender Minggu Proyek** (`kurva_minggu`) dan

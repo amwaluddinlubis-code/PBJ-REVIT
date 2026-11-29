@@ -14,7 +14,7 @@ class Laporan extends BaseController
         $sid = $this->sid();
 
         $totalRab = (float) $db->query('SELECT COALESCE(SUM((qty_rkb+qty_adm+qty_toilet)*harga_rab),0) t FROM bahan WHERE sekolah_id = ? AND is_deleted = 0', [$sid])->getRow()->t;
-        $totalSpk = (float) $db->query('SELECT COALESCE(SUM(qty*harga),0) t FROM spk_detail WHERE spk_id IS NOT NULL AND sekolah_id = ? AND is_deleted = 0', [$sid])->getRow()->t;
+        $totalSpk = (float) $db->query('SELECT COALESCE(SUM(d.qty*d.harga),0) t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE d.sekolah_id = ? AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'), [$sid])->getRow()->t;
 
         $realisasi = 0.0;
         $totalInvoice = 0.0;
@@ -43,7 +43,7 @@ class Laporan extends BaseController
                     (SELECT COALESCE(SUM(i.nilai),0) FROM invoice i WHERE i.spk_id = s.id AND i.is_deleted = 0) AS nilai_invoice,
                     (SELECT COUNT(*) FROM invoice i JOIN pembayaran pb ON pb.invoice_id = i.id AND pb.is_deleted = 0 WHERE i.spk_id = s.id AND i.is_deleted = 0) AS jumlah_bayar
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
-             WHERE s.sekolah_id = ? AND s.is_deleted = 0 GROUP BY s.id ORDER BY s.nomor',
+             WHERE s.sekolah_id = ? AND s.is_deleted = 0' . $this->syaratSpkPenyedia('s') . ' GROUP BY s.id ORDER BY s.nomor',
             [$sid]
         )->getResultArray();
 
