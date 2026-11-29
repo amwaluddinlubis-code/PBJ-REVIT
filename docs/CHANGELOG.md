@@ -21,6 +21,17 @@ Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
   judul panel menampilkan lencana "Deviasi ≤ -10%" dan banner di atas
   grafik menyarankan BA Revisi Pekerjaan. Tampilan saja; hitungan kurva
   tidak berubah, tanpa migrasi.
+- Halaman Kurva S: penyatuan tampilan menjadi satu tabel mingguan
+  (instruksi Wilda) — panel CRUD terpisah dihapus; CRUD minggu kini
+  tombol Tambah Minggu di atas tabel mingguan + tombol Ubah per baris
+  (hapus dari dalam formulir, penanda `__ID__`), dan baris rencana
+  diakses dari tombol Baris Rencana per baris yang membuka baris
+  rincian (`baris-detail`) berisi baris bobot minggu itu tersaring
+  cakupan tampilan, dengan tambah/ubah/hapus memakai endpoint yang
+  sama. Modal dipindah ke `kurva/_modal_crud.php`; berkas
+  `_crud_minggu.php`/`_crud_rencana.php` dikosongkan (hapus manual
+  dengan `git rm`). Impor JSON, Buat Rencana Belanja, Realisasi
+  Simulasi, dan peringatan deviasi tidak berubah.
 
 ## 26 November 2026 — migrasi 000034 (Generate SPK dari Biaya Non-Gedung)
 

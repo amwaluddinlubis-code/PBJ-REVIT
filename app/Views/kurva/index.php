@@ -1,8 +1,11 @@
 <?php
 
 $tgl = static fn ($d) => $d ? date('d/m/Y', strtotime((string) $d)) : '';
+$angka4 = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, ',', '.'), '0'), ',');
 $resmi = ($mode ?? 'perkiraan') === 'resmi';
 $lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">Deviasi ≤ -10%</span>' : '';
+// Jumlah kolom tabel mingguan (untuk colspan baris rincian baris rencana).
+$jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
 ?>
 <div class="panel">
   <h2>Kurva S Pelaksanaan Pekerjaan</h2>
@@ -47,11 +50,31 @@ $lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">D
   </div>
   <?php endif; ?>
   <?= $svg ?>
-  <?php /* Tabel kurva dipertahankan manual: tiap baris memuat form aksi sendiri (Buat Rencana Belanja per minggu dan isian Realisasi Simulasi per baris). */ ?>
+  <?php if (! empty($crudKurva)): ?>
+  <div style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-minggu', <?= htmlspecialchars(json_encode(['minggu_ke' => $mingguBerikut, 'tanggal_mulai' => $mulaiBerikut, 'tanggal_selesai' => $selesaiBerikut, 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">+ Tambah Minggu</button>
+    <?php if (! $resmi && ($opsiMinggu ?? []) !== []): ?>
+    <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['gedung_id' => ($g && ! $total) ? (string) (int) $g['id'] : '', 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">+ Tambah Baris Rencana</button>
+    <?php endif; ?>
+  </div>
+  <?php endif; ?>
+  <?php /* Tabel kurva dipertahankan manual: tiap baris memuat form aksi sendiri (Buat Rencana Belanja per minggu dan isian Realisasi Simulasi per baris), dan baris rincian (baris-detail) berisi baris rencana minggu itu. */ ?>
   <table data-paginasi="20" data-cari="Cari minggu…">
-    <tr><th>Minggu ke-</th><th>Periode</th><th class="angka">Rencana Kumulatif</th><th class="angka">Realisasi Kumulatif</th><th class="angka">Nilai Realisasi</th><th class="angka">Deviasi</th><?php if ($resmi): ?><th data-tanpa-urut>Rencana Belanja</th><?php if (! $total): ?><th class="angka" data-tanpa-urut>Realisasi Simulasi (%)</th><?php endif; ?><?php endif; ?></tr>
-    <?php foreach ($minggu as $m): $dev = $m['realisasi'] - $m['rencana']; ?>
-    <tr>
+    <tr><th>Minggu ke-</th><th>Periode</th><th class="angka">Rencana Kumulatif</th><th class="angka">Realisasi Kumulatif</th><th class="angka">Nilai Realisasi</th><th class="angka">Deviasi</th><?php if ($resmi): ?><th data-tanpa-urut>Rencana Belanja</th><?php if (! $total): ?><th class="angka" data-tanpa-urut>Realisasi Simulasi (%)</th><?php endif; ?><th data-tanpa-urut>Aksi</th><?php endif; ?></tr>
+    <?php foreach ($minggu as $m): $dev = $m['realisasi'] - $m['rencana'];
+    // Indeks cari backend: grup/bab/gedung baris rencana minggu ini agar
+    // pencarian tabel menemukan minggu dari nama babnya (isi baris
+    // rincian tidak ikut textContent baris pemilik).
+    $cariTeks = '';
+    if ($resmi) {
+        $bagianCari = [];
+        foreach ($rencanaPerMinggu[(int) $m['ke']] ?? [] as $rrCari) {
+            $bagianCari[] = $rrCari['grup'] . ' ' . $rrCari['bab'] . ' ' . $rrCari['nama_gedung'];
+        }
+        $cariTeks = implode(' ', $bagianCari);
+    }
+    ?>
+    <tr<?= $cariTeks !== '' ? ' data-cari-teks="' . esc($cariTeks, 'attr') . '"' : '' ?>>
       <td><?= (int) $m['ke'] ?></td>
       <td><?= ! empty($m['mulai']) ? $tgl($m['mulai']) . ' s/d ' . $tgl($m['tanggal']) : 's/d ' . $tgl($m['tanggal']) ?></td>
       <td class="angka"><?= number_format($m['rencana'], 1, ',', '.') ?>%</td>
@@ -95,12 +118,50 @@ $lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">D
         </form>
       </td>
       <?php endif; ?>
+      <td>
+        <div class="aksi-baris">
+          <button type="button" class="tombol kecil" data-buka-detail="kurva-<?= (int) $m['ke'] ?>" aria-expanded="false" title="Lihat/ubah baris rencana minggu ini"><span class="panah">&#9656;</span> Baris Rencana (<?= count($rencanaPerMinggu[(int) $m['ke']] ?? []) ?>)</button>
+          <?php $kmBaris = $kalenderPerKe[(int) $m['ke']] ?? null; if ($kmBaris !== null): ?>
+          <button type="button" class="tombol kecil ubah-baris" onclick="bukaFormModal('modal-kurva-minggu', <?= htmlspecialchars(json_encode(['id' => (int) $kmBaris['id'], 'minggu_ke' => (int) $kmBaris['minggu_ke'], 'tanggal_mulai' => $kmBaris['tanggal_mulai'], 'tanggal_selesai' => $kmBaris['tanggal_selesai'], 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)" title="Ubah minggu kalender ini (hapus dari dalam formulir)">Ubah</button>
+          <?php endif; ?>
+        </div>
+      </td>
       <?php endif; ?>
     </tr>
+    <?php if ($resmi): $keBaris = (int) $m['ke']; $barisRencanaMinggu = $rencanaPerMinggu[$keBaris] ?? []; ?>
+    <tr class="baris-detail" data-detail="kurva-<?= $keBaris ?>">
+      <td colspan="<?= $jmlKolom ?>">
+        <div class="detail-pekerjaan">
+          <div class="detail-kepala">Baris rencana minggu ke-<?= $keBaris ?> (<?= $tgl($m['mulai']) ?> s/d <?= $tgl($m['tanggal']) ?>) — <?= count($barisRencanaMinggu) ?> baris bobot<?= $total ? ' semua cakupan' : ' gedung ini' ?>. <strong>Bobot</strong> = persen total bab terhadap total proyek (sama pada semua baris bab itu); <strong>bobot minggu</strong> = jatah persen bab pada minggu ini.<?= $total ? ' Baris tanpa gedung hanya masuk kurva Total Sekolah.' : '' ?></div>
+          <?php if ($barisRencanaMinggu !== []): ?>
+          <table class="mini">
+            <tr><?php if ($total): ?><th>Gedung</th><?php endif; ?><th>Grup</th><th>Bab</th><th class="angka">Jumlah</th><th class="angka">Bobot Bab</th><th class="angka">Bobot Minggu</th><th>Aksi</th></tr>
+            <?php foreach ($barisRencanaMinggu as $rr): ?>
+            <tr>
+              <?php if ($total): ?><td><?= esc($rr['nama_gedung']) ?></td><?php endif; ?>
+              <td><?= esc($rr['grup']) ?></td>
+              <td><?= esc($rr['bab']) ?></td>
+              <td class="angka"><?= rp($rr['jumlah']) ?></td>
+              <td class="angka"><?= $angka4($rr['bobot']) ?>%</td>
+              <td class="angka"><?= $angka4($rr['bobot_minggu']) ?>%</td>
+              <td><button type="button" class="tombol kecil ubah-baris" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['id' => (int) $rr['id'], 'gedung_id' => $rr['gedung_id'] !== null ? (string) (int) $rr['gedung_id'] : '', 'grup' => $rr['grup'], 'bab' => $rr['bab'], 'jumlah' => (string) (int) round((float) $rr['jumlah']), 'bobot' => $angka4($rr['bobot']), 'minggu_ke' => (string) (int) $rr['minggu_ke'], 'bobot_minggu' => $angka4($rr['bobot_minggu']), 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">Ubah</button></td>
+            </tr>
+            <?php endforeach; ?>
+          </table>
+          <?php else: ?>
+          <p class="kecil-teks" style="margin:0">Belum ada baris rencana pada minggu ini untuk tampilan ini.</p>
+          <?php endif; ?>
+          <div style="margin-top:8px">
+            <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['gedung_id' => ($g && ! $total) ? (string) (int) $g['id'] : '', 'minggu_ke' => (string) $keBaris, 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">+ Tambah Baris Rencana</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <?php endif; ?>
     <?php endforeach; ?>
   </table>
   <?php if ($resmi): ?>
-  <p class="kecil-teks">Deviasi negatif (merah) berarti realisasi tertinggal dari rencana resmi perencana pada minggu itu. Persen realisasi gedung dihitung terhadap nilai BOQ berjalannya (hasil AHSP); persen total terhadap BOQ berjalan semua gedung didanai ditambah biaya non-gedung. Kolom <strong>Rencana Belanja</strong> membuat <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> untuk minggu itu dengan target pekerjaan terisi otomatis dari kurva ini — angka rencana kerja &amp; persen tidak perlu diketik ulang, dan rencana yang sudah bertarget tidak ditimpa. Kolom <strong>Realisasi Simulasi</strong> (tampilan per gedung) adalah masukan persen realisasi untuk <a href="<?= base_url('simulasi') ?>">Simulasi Mingguan</a>: nilai yang sama dengan formulir di halaman Simulasi, jadi cukup isi di salah satu tempat.</p>
+  <p class="kecil-teks">Deviasi negatif (merah) berarti realisasi tertinggal dari rencana resmi perencana pada minggu itu. Persen realisasi gedung dihitung terhadap nilai BOQ berjalannya (hasil AHSP); persen total terhadap BOQ berjalan semua gedung didanai ditambah biaya non-gedung. Kolom <strong>Rencana Belanja</strong> membuat <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> untuk minggu itu dengan target pekerjaan terisi otomatis dari kurva ini — angka rencana kerja &amp; persen tidak perlu diketik ulang, dan rencana yang sudah bertarget tidak ditimpa. Kolom <strong>Realisasi Simulasi</strong> (tampilan per gedung) adalah masukan persen realisasi untuk <a href="<?= base_url('simulasi') ?>">Simulasi Mingguan</a>: nilai yang sama dengan formulir di halaman Simulasi, jadi cukup isi di salah satu tempat. Kolom <strong>Aksi</strong> mengubah minggu kalender baris itu (nomor &amp; tanggal; hapus dari dalam formulirnya) dan membuka <strong>Baris Rencana</strong> minggu tersebut — baris bobot per bab dapat ditambah/diubah/dihapus dari sana, dan perubahan langsung mengubah kurva sesudah halaman dimuat ulang.</p>
   <?php else: ?>
   <p class="kecil-teks">Deviasi negatif berarti realisasi tertinggal dari rencana. Garis rencana digambar halus berbentuk S (lambat di awal dan akhir, cepat di tengah) sebagai pembanding; sesuaikan dengan jadwal resmi pada dokumen perencanaan.</p>
   <?php endif; ?>
@@ -109,5 +170,22 @@ $lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">D
 <div class="panel"><p>Belum ada gedung dari dokumen perencana.</p></div>
 <?php endif; ?>
 
-<?= $this->include('kurva/_crud_minggu') ?>
-<?= $this->include('kurva/_crud_rencana') ?>
+<?= $this->include('kurva/_modal_crud') ?>
+
+<script>
+// Buka/tutup baris rincian (baris-detail) pada tabel mingguan — pola yang
+// sama dengan rincian pekerjaan BOQ Gedung: kelas 'terbuka' dibaca
+// paginasi.js saat menggambar ulang (paginasi/pencarian/pengurutan),
+// jadi keadaan terbuka bertahan selama baris pemiliknya terlihat.
+document.querySelectorAll('[data-buka-detail]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var baris = document.querySelector('[data-detail="' + btn.getAttribute('data-buka-detail') + '"]');
+    if (!baris) return;
+    var buka = baris.classList.toggle('terbuka');
+    baris.style.display = buka ? '' : 'none';
+    btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
+    var panah = btn.querySelector('.panah');
+    if (panah) panah.innerHTML = buka ? '&#9662;' : '&#9656;';
+  });
+});
+</script>

@@ -97,10 +97,12 @@ class Kurva extends RencanaMingguan
                 }
             }
         }
-        // Data panel CRUD manual (kalender minggu + baris rencana) di bawah
-        // grafik/tabel mingguan. Warisan konteks: tombol Tambah mewarisi
-        // gedung tampilan serta saran minggu berikutnya (nomor + rentang
-        // tanggal sesudah minggu terakhir) agar tidak diketik ulang.
+        // Data CRUD manual (kalender minggu + baris rencana) yang menyatu
+        // ke tabel mingguan: tombol Tambah/Ubah minggu pada tabel itu dan
+        // baris rencana per minggu pada baris rincian tiap minggu.
+        // Warisan konteks: tombol Tambah mewarisi gedung tampilan serta
+        // saran minggu berikutnya (nomor + rentang tanggal sesudah minggu
+        // terakhir) agar tidak diketik ulang.
         $kalenderCrud = [];
         $rencanaCrud = [];
         $saranGrup = [];
@@ -109,7 +111,8 @@ class Kurva extends RencanaMingguan
         $mingguBerikut = 1;
         $mulaiBerikut = '';
         $selesaiBerikut = '';
-        if ($db->tableExists('kurva_minggu') && $db->tableExists('kurva_rencana')) {
+        $crudKurva = $db->tableExists('kurva_minggu') && $db->tableExists('kurva_rencana');
+        if ($crudKurva) {
             $kalenderCrud = $db->table('kurva_minggu')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])
                 ->orderBy('minggu_ke')->get()->getResultArray();
             foreach ($kalenderCrud as $km) {
@@ -140,12 +143,27 @@ class Kurva extends RencanaMingguan
             $opsiGedungCrud[(int) $row['id']] = $row['nama'];
         }
         $kembaliCrud = $total ? 'total' : ($g ? (string) (int) $g['id'] : '');
+        // Kelompokkan ulang untuk tabel mingguan tunggal: kalender per
+        // nomor minggu (data tombol Ubah per baris) dan baris rencana per
+        // minggu (isi baris rincian), tersaring cakupan tampilan — per
+        // gedung hanya baris gedung itu, Total semua baris.
+        $kalenderPerKe = [];
+        foreach ($kalenderCrud as $km) {
+            $kalenderPerKe[(int) $km['minggu_ke']] = $km;
+        }
+        $rencanaPerMinggu = [];
+        foreach ($rencanaCrud as $rr) {
+            if (! $total && $g && ($rr['gedung_id'] === null || (int) $rr['gedung_id'] !== (int) $g['id'])) {
+                continue;
+            }
+            $rencanaPerMinggu[(int) $rr['minggu_ke']][] = $rr;
+        }
         return $this->tampil('kurva/index', [
             'semua' => $semua, 'g' => $g, 'minggu' => $minggu, 'svg' => $svg,
             'mode' => $mode, 'total' => $total, 'adaRencana' => $adaRencana, 'basis' => $basis,
             'petaRencana' => $petaRencana, 'petaRealisasiSim' => $petaRealisasiSim,
             'rencanaAda' => $rencanaAda, 'jumlahGedungBerencana' => $jumlahGedungBerencana,
-            'kalenderCrud' => $kalenderCrud, 'rencanaCrud' => $rencanaCrud,
+            'crudKurva' => $crudKurva, 'kalenderPerKe' => $kalenderPerKe, 'rencanaPerMinggu' => $rencanaPerMinggu,
             'saranGrup' => $saranGrup, 'saranBab' => $saranBab,
             'opsiMinggu' => $opsiMinggu, 'opsiGedungCrud' => $opsiGedungCrud,
             'mingguBerikut' => $mingguBerikut, 'mulaiBerikut' => $mulaiBerikut, 'selesaiBerikut' => $selesaiBerikut,
