@@ -14,10 +14,10 @@
     'konfirmasi_hapus' => 'Hapus minggu kalender ini?',
     'tersembunyi' => ['kembali'],
     'kolom' => [
-        ['nama' => 'minggu_ke', 'label' => 'Minggu ke-', 'jenis' => 'angka', 'wajib' => true, 'placeholder' => '1',
+        ['nama' => 'minggu_ke', 'label' => 'Minggu ke-', 'jenis' => 'angka', 'wajib' => true, 'placeholder' => '1', 'penuh' => true,
             'petunjuk' => 'Nomor urut minggu kalender proyek'],
-        ['nama' => 'tanggal_mulai', 'label' => 'Tanggal Mulai', 'jenis' => 'tanggal', 'wajib' => true],
-        ['nama' => 'tanggal_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal', 'wajib' => true],
+        ['nama' => 'tanggal_mulai', 'label' => 'Tanggal Mulai', 'jenis' => 'tanggal', 'wajib' => true, 'penuh' => true],
+        ['nama' => 'tanggal_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal', 'wajib' => true, 'penuh' => true],
     ],
     'catatan' => 'Nomor minggu yang pernah dihapus akan dihidupkan kembali bila dipakai lagi. Minggu yang sudah dipakai baris rencana tidak dapat dihapus atau diganti nomornya.',
     'tombol' => ['simpan_teks' => 'Simpan Minggu', 'simpan_teks_ubah' => 'Simpan Perubahan'],
