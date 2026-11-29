@@ -11,17 +11,6 @@
 <?php endif; ?>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-spk','ids-spk')">
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
-    <?php if (! empty($ada_jenis_spk)): ?>
-    <form method="get" action="<?= base_url('spk') ?>" style="display:inline">
-      <label class="kecil-teks">Jenis
-        <select name="jenis" onchange="this.form.submit()" style="margin:0">
-          <option value=""<?= ($jenis_filter ?? '') === '' ? ' selected' : '' ?>>Semua</option>
-          <option value="penyedia"<?= ($jenis_filter ?? '') === 'penyedia' ? ' selected' : '' ?>>SPK Penyedia</option>
-          <option value="pengingat"<?= ($jenis_filter ?? '') === 'pengingat' ? ' selected' : '' ?>>SPK Pengingat</option>
-        </select>
-      </label>
-    </form>
-    <?php endif; ?>
     <form id="form-bulk-spk" method="post" action="<?= base_url('spk/hapus-massal') ?>" data-konfirmasi-judul="Hapus SPK Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-spk"></span>
@@ -38,7 +27,6 @@ foreach ($spk as $s) {
     $barisSpk[] = ['sel' => [
         ['html' => '<input type="checkbox" data-pilih value="' . (int) $s['id'] . '" x-model="terpilih">'],
         ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . (int) $s['nomor'] . '</a>'],
-        ['html' => (($s['jenis'] ?? 'penyedia') === 'pengingat') ? '<span class="lencana kuning">Pengingat</span>' : '<span class="lencana abu">Penyedia</span>'],
         (string) tgl($s['tanggal'] ?? null),
         (string) ($s['penyedia'] ?? '—'),
         (string) ($s['paket'] ?? '—'),
@@ -55,7 +43,6 @@ echo tabel_bantu([
     'kolom' => [
         ['judul_html' => '<input type="checkbox" title="Pilih semua SPK" @change="pilihSemua($event)">', 'lebar' => '34px'],
         ['judul' => 'No.'],
-        ['judul' => 'Jenis'],
         ['judul' => 'Tanggal'],
         ['judul' => 'Penyedia'],
         ['judul' => 'Paket'],

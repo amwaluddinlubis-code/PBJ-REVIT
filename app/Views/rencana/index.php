@@ -114,7 +114,7 @@
     <input type="hidden" name="kerja[<?= (int) $pidK ?>]" value="<?= esc($polos($vK)) ?>">
     <?php endforeach; ?>
     <input type="hidden" name="hari" value="<?= (int) ($hari_kerja ?? 6) ?>">
-    <p class="kecil-teks" style="margin-top:0">Dua jenis SPK (keputusan 29 Nov 2026): satu <strong>SPK Pengingat</strong> internal berisi semua bahan terpilih tergabung + peruntukan per pekerjaan + catatan tenaga Langkah 4, dan satu <strong>SPK Penyedia</strong> per penyedia (baris bahan tergabung bersih, tanpa tenaga/peruntukan). Pilih penyedia per baris bahan; &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
+    <p class="kecil-teks" style="margin-top:0">Satu SPK dibuat per penyedia (bahan sejenis tergabung satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan catatan tenaga Langkah 4 di SPK pertama. Pilih penyedia per baris bahan; &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
     <p style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
       <label>Penyedia untuk semua baris
         <select data-select-cari id="penyedia-semua-rb" style="margin:0">
@@ -122,7 +122,6 @@
           <?php foreach ($penyedia ?? [] as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
         </select>
       </label>
-      <label><input type="checkbox" name="buat_pengingat" value="1" checked> Buat juga SPK Pengingat</label>
     </p>
     <?php /* Tabel Langkah 3 dipertahankan manual: centang + isian qty per baris adalah inti simpan buat-spk. */ ?>
     <table data-paginasi="25" data-cari="Cari bahan…">
@@ -160,7 +159,7 @@
       </label>
       <div class="aksi"><button type="submit">Buat SPK dari Pilihan</button></div>
     </div>
-    <p class="kecil-teks">SPK dibuat dengan nomor berikutnya (berurutan bila lebih dari satu), tanggal hari ini, dan harga acuan saat ini. Jumlah rencana bawaan = sisa kebutuhan; silakan sesuaikan (mis. dibeli bertahap). &quot;Sudah Dipesan&quot; hanya menghitung SPK Penyedia — SPK Pengingat tidak menggandakan pesanan.</p>
+    <p class="kecil-teks">SPK dibuat dengan nomor berikutnya (berurutan bila lebih dari satu), tanggal hari ini, dan harga acuan saat ini. Jumlah rencana bawaan = sisa kebutuhan; silakan sesuaikan (mis. dibeli bertahap).</p>
   </form>
   <script>
   (function () {

@@ -50,7 +50,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
           ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . (int) $s['nomor'] . '</a>'],
           ['html' => esc($s['paket'] ?? '—') . ' · <span class="kecil-teks">' . esc($s['penyedia'] ?? '—') . '</span>'],
           ['html' => $selBapBast, 'gaya' => 'white-space:nowrap'],
-          ['html' => '<a class="tombol-cetak tc-spk" href="' . base_url('dokumen/cetak-spk/' . $s['id']) . '" target="_blank" title="Cetak SPK">' . $ikonCetak . ' Cetak</a>'],
+          ['html' => '<a class="tombol-cetak tc-spk" href="' . base_url('dokumen/cetak-spk/' . $s['id']) . '" target="_blank" title="Cetak SPK untuk Penyedia (tanpa informasi pekerja/peruntukan)">' . $ikonCetak . ' Cetak Penyedia</a> <a class="tombol-cetak tc-spk" href="' . base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') . '" target="_blank" title="Cetak SPK Pengingat internal (lengkap dengan peruntukan + tenaga)">' . $ikonCetak . ' Cetak Pengingat</a>'],
       ]];
   }
   echo tabel_bantu([

@@ -308,14 +308,19 @@ Menu **Perencanaan → Rencana Belanja** menyusun paket belanja dari pekerjaan y
 
 SPK yang dibuat dari rencana bernomor urut berikutnya, bertanggal hari ini, dan berisi baris bahan yang dicentang. **Catatan kebutuhan tenaga kerjanya ikut terisi otomatis** dari hitungan Langkah 4 (lihat Bab 11). Lengkapi penyedia dan tanggalnya di Register SPK atau halaman rincian SPK.
 
-### Dua Jenis SPK: Pengingat & Penyedia
+### Pembuatan SPK dari Rencana & Dua Jenis Halaman Cetak
 
-Sejak 29 November 2026, pembuatan SPK dari rencana (Rencana Belanja, Rencana Mingguan, dan gabungannya) menghasilkan **dua jenis SPK**:
+Pembuatan SPK dari rencana (Rencana Belanja, Rencana Mingguan, dan gabungannya) menghasilkan **satu SPK per penyedia** yang dipilih per baris bahan pada formulir Buat SPK (pilihan "Penyedia untuk semua" mengisi semua baris sekaligus; baris tanpa penyedia menjadi satu SPK tersendiri). Bahan yang sama **tergabung menjadi satu baris per bahan** di setiap SPK. Dua hal ikut tercatat otomatis:
 
-- **SPK Pengingat** — SPK internal panitia (satu per rencana, dapat dimatikan lewat kotak centang "Buat juga SPK Pengingat"). Isinya lengkap: semua bahan terpilih **tergabung menjadi satu baris per bahan**, **peruntukan bahan per pekerjaan/gedung** (dari kontribusi kebutuhan tiap pekerjaan pada rencana sumbernya — jumlah peruntukan sama dengan qty barisnya), dan **catatan kebutuhan tenaga kerja** dari hitungan upah (jenis Pekerja/Tukang, OH, perkiraan orang menurut target hari kerja). Panel **Peruntukan Bahan per Pekerjaan/Gedung** di Detail SPK menampilkan rinciannya untuk audit dan menjadi acuan pencatatan keluar-masuk material; cetakannya berjudul "SPK Pengingat (Internal)" dan memuat tabel peruntukan + tenaga.
-- **SPK Penyedia** — SPK untuk penyedia, **satu per penyedia** yang dipilih per baris bahan pada formulir Buat SPK (pilihan "Penyedia untuk semua" mengisi semua baris sekaligus; baris tanpa penyedia menjadi satu SPK tersendiri). Isinya bersih: baris bahan tergabung tanpa peruntukan gedung dan tanpa catatan tenaga. Inilah SPK yang dilanjutkan ke BAP → BAST → Invoice → pembayaran.
+- **Peruntukan bahan per pekerjaan/gedung** — ditulis ke **setiap** SPK menurut qty bahan pada SPK itu (dari kontribusi kebutuhan tiap pekerjaan pada rencana sumbernya — jumlah peruntukan sama dengan qty barisnya). Panel **Peruntukan Bahan per Pekerjaan/Gedung** di Detail SPK menampilkan rinciannya untuk audit dan menjadi acuan pencatatan keluar-masuk material.
+- **Catatan kebutuhan tenaga kerja** — dari hitungan upah (jenis Pekerja/Tukang, OH, perkiraan orang menurut target hari kerja), ditulis hanya ke **SPK pertama** dari satu pembuatan agar tidak dobel.
 
-Agar tidak dobel hitung, **semua hitungan pesanan/stok/pencadangan pagu hanya menghitung SPK Penyedia** — "Sudah Dipesan" pada Rencana Belanja, "Dalam Pesanan" pada Rencana Mingguan, stok masuk BAST, dan pencadangan pagu mengabaikan SPK Pengingat. BAP/BAST/Invoice tidak dapat dibuat untuk SPK Pengingat (panelnya disembunyikan di Detail SPK dan dijaga server). Register SPK menampilkan lencana **Pengingat/Penyedia** dan penyaring jenis; jenis SPK juga dapat dipilih pada formulir SPK manual. Bahan yang sama yang ditambahkan manual lewat Detail SPK digabungkan ke baris yang ada bila harga dan pajaknya sama (harga berbeda tetap menjadi baris baru); peruntukannya ikut diskalakan bila qty baris diubah. SPK lama semuanya berjenis Penyedia dan berperilaku seperti sebelumnya.
+Formulir SPK tetap **satu** (tidak ada jenis SPK), dan semua SPK dilanjutkan ke BAP → BAST → Invoice → pembayaran seperti biasa. Yang berjenis dua adalah **halaman cetaknya** (tombol di Detail SPK dan halaman Dokumen):
+
+- **Cetak untuk Penyedia** — halaman bersih untuk diserahkan kepada penyedia: baris bahan tergabung saja, **tanpa informasi pekerja/tenaga** dan tanpa peruntukan gedung.
+- **Cetak Pengingat (Internal)** — salinan lengkap untuk arsip panitia: baris bahan + tabel peruntukan per pekerjaan/gedung + tabel kebutuhan tenaga kerja.
+
+Bahan yang sama yang ditambahkan manual lewat Detail SPK digabungkan ke baris yang ada bila harga dan pajaknya sama (harga berbeda tetap menjadi baris baru); peruntukannya ikut diskalakan bila qty baris diubah.
 
 Harga satuan pada rencana boleh diisi melebihi harga dokumen — yang dikunci hanya **total keseluruhan terhadap pagu**.
 
@@ -328,7 +333,7 @@ Menu **Perencanaan → Rencana Mingguan** memecah pekerjaan menjadi target per m
 3. Aplikasi menghitung **daftar belanja bersih minggu itu**: kebutuhan kotor (target × koefisien analisa) dikurangi **stok tersedia** (barang sudah diterima/BAST dan saldo Buku Material) dan **pesanan berjalan** (SPK aktif yang belum di-BAST) — jadi yang dibeli hanya kekurangannya. Kebutuhan upah minggu itu tampil dalam OH.
 4. Dari daftar belanja bersih itu, SPK mingguannya dapat dibuat langsung dari halaman ini.
 
-**SPK gabungan** (tombol **Gabungkan Beberapa Rencana Jadi 1 SPK** di halaman ini): beberapa rencana mingguan beda gedung disatukan. Kebutuhan kotor per bahan per gedung dijumlahkan, stok tersedia & pesanan berjalan (sifatnya se-sekolah) dikurangkan **satu kali** dari gabungan lalu dialokasikan ke gedung menurut porsi kebutuhannya (sisa pembulatan ke gedung berporsi terbesar). Hasilnya mengikuti dua jenis SPK di atas: satu **SPK Pengingat** (bahan tergabung lintas gedung + peruntukan per pekerjaan + tenaga gabungan) dan satu **SPK Penyedia per penyedia** (baris tergabung bersih). SPK gabungan ber-gedung NULL bila mencakup lebih dari satu gedung.
+**SPK gabungan** (tombol **Gabungkan Beberapa Rencana Jadi 1 SPK** di halaman ini): beberapa rencana mingguan beda gedung disatukan. Kebutuhan kotor per bahan per gedung dijumlahkan, stok tersedia & pesanan berjalan (sifatnya se-sekolah) dikurangkan **satu kali** dari gabungan lalu dialokasikan ke gedung menurut porsi kebutuhannya (sisa pembulatan ke gedung berporsi terbesar). Hasilnya satu **SPK per penyedia** (bahan tergabung lintas gedung; peruntukan per pekerjaan tercatat di setiap SPK, tenaga gabungan di SPK pertama). SPK gabungan ber-gedung NULL bila mencakup lebih dari satu gedung.
 
 **Buku Material per gedung**: barang masuk tercatat otomatis dari BAST, sedangkan barang keluar dicatat per gedung (kolom Gedung Tujuan pada formulir, boleh kosong untuk gudang bersama); halaman Buku Material menampilkan panel **Rekap Keluar per Gedung** dan **Rekap Pemakaian Non-Gedung** (pemakaian tanpa gedung tujuan); saldo stok utama tetap gabungan se-sekolah.
 
@@ -348,7 +353,7 @@ Bila rencana mingguan beberapa gedung sudah dibuat dan belanjanya mau disatukan 
 
 1. Centang dua rencana atau lebih (boleh beda gedung), klik **Lihat Pratinjau Gabungan**.
 2. Di pratinjau, kebutuhan bahan semua rencana dijumlahkan; **stok tersedia & pesanan berjalan dikurangkan satu kali** dari gabungan (bukan sekali per gedung), lalu sisanya dibagi ke tiap gedung menurut porsi kebutuhannya. Jumlah beli masih bisa disesuaikan per baris, dan penyedia dipilih per bahan.
-3. Klik **Buat SPK dari Gabungan Ini**. Terbentuk satu **SPK Pengingat** (bahan yang sama tergabung menjadi satu baris, peruntukan per pekerjaan/gedungnya tetap tercatat) dan satu **SPK Penyedia per penyedia** (baris tergabung bersih). Lihat "Dua Jenis SPK" di Bab 8.
+3. Klik **Buat SPK dari Gabungan Ini**. Terbentuk satu **SPK per penyedia** (bahan yang sama tergabung menjadi satu baris; peruntukan per pekerjaan/gedungnya tetap tercatat di setiap SPK, kebutuhan tenaga gabungan di SPK pertama). Lihat "Pembuatan SPK dari Rencana" di Bab 8.
 
 Pemakaian material per gedung dicatat di **Buku Material** (barang masuk tercatat otomatis dari BAST): kolom **Gedung Tujuan** pada formulir catatan keluar (boleh dikosongkan untuk gudang bersama). Halaman Buku Material menampilkan **Rekap Keluar per Gedung** dan **Rekap Pemakaian Non-Gedung** — dari situlah terlihat berapa bahan yang dipakai masing-masing gedung dan berapa yang keluar tanpa gedung tujuan, termasuk bahan yang dibeli lewat SPK gabungan. Saldo stok utama tetap gabungan se-sekolah.
 
@@ -386,7 +391,7 @@ Halaman Master Bahan terbagi dua tab: **Dipakai Gedung** (bahan yang dipakai ana
 
 ## 11. SPK & Rincian — termasuk Belum Bernomor
 
-Menu **Belanja → Register SPK**: register Surat Perintah Kerja. Tambah SPK (nomor, tanggal, masa mulai–selesai, penyedia, paket, gedung tertaut bila dari rencana), ubah, atau hapus (menghapus SPK membuat rinciannya kembali **belum bernomor**, bukan ikut terhapus). Tambah dan ubah berjalan lewat jendela form di halaman register itu sendiri — tanpa berpindah halaman; sesudah SPK dibuat, isi rinciannya lewat tombol **Detail** pada barisnya. Kolom **Jenis** membedakan **SPK Penyedia** dan **SPK Pengingat** (internal — lihat "Dua Jenis SPK" di Bab 8) dan dapat disaring lewat pemilih Jenis di atas tabel; jenis juga dapat dipilih pada formulir SPK manual maupun modal Ubah SPK.
+Menu **Belanja → Register SPK**: register Surat Perintah Kerja. Tambah SPK (nomor, tanggal, masa mulai–selesai, penyedia, paket, gedung tertaut bila dari rencana), ubah, atau hapus (menghapus SPK membuat rinciannya kembali **belum bernomor**, bukan ikut terhapus). Tambah dan ubah berjalan lewat jendela form di halaman register itu sendiri — tanpa berpindah halaman; sesudah SPK dibuat, isi rinciannya lewat tombol **Detail** pada barisnya. SPK hanya satu jenis (formulirnya satu); yang berjenis dua adalah halaman cetaknya — **Cetak untuk Penyedia** dan **Cetak Pengingat (Internal)** — lihat "Pembuatan SPK dari Rencana" di Bab 8.
 
 **Urutan tanggal dan warisan formulir.** Tanggal mulai tidak boleh sebelum tanggal SPK, dan tanggal selesai tidak boleh sebelum tanggal mulai — server menolak urutan yang terbalik. Tanggal mulai yang dikosongkan **diwarisi dari tanggal SPK**, dan nama penandatangan penyedia yang dikosongkan diisi dari master penyedia. Nomor SPK diperiksa unik juga saat mengubah SPK. Penyedia bawaan sekolah (dari Pengaturan) muncul sebagai saran pada isian Penyedia Baru.
 
@@ -394,7 +399,7 @@ Menu **Belanja → Register SPK**: register Surat Perintah Kerja. Tambah SPK (no
 
 ### Rincian SPK
 
-Klik nomor SPK untuk membuka rinciannya: tambah baris bahan, isi jumlah dan harga. **Harga acuan berjenjang**: aplikasi menyarankan harga dari negosiasi → penawaran survei → harga RAB, dan Anda tetap dapat mengetik harga lain. Total SPK dan PPN (11% dari dasar pengenaan) terhitung otomatis. Menambah bahan yang **sama** dengan baris yang sudah ada **menggabungkan** jumlahnya ke baris itu bila harga dan pajaknya sama; harga berbeda tetap menjadi baris baru. Pada **SPK Pengingat**, panel **Peruntukan Bahan per Pekerjaan/Gedung** menampilkan rincian peruntukan tiap baris bahan (pekerjaan, gedung, qty) untuk audit — panel BAP/BAST/Invoice dan ceklis bukti belanja tidak ditampilkan karena dokumen itu dibuat pada SPK Penyedia pasangannya.
+Klik nomor SPK untuk membuka rinciannya: tambah baris bahan, isi jumlah dan harga. **Harga acuan berjenjang**: aplikasi menyarankan harga dari negosiasi → penawaran survei → harga RAB, dan Anda tetap dapat mengetik harga lain. Total SPK dan PPN (11% dari dasar pengenaan) terhitung otomatis. Menambah bahan yang **sama** dengan baris yang sudah ada **menggabungkan** jumlahnya ke baris itu bila harga dan pajaknya sama; harga berbeda tetap menjadi baris baru. Panel **Peruntukan Bahan per Pekerjaan/Gedung** menampilkan rincian peruntukan tiap baris bahan (pekerjaan, gedung, qty) untuk audit.
 
 **Rincian terkunci sesudah serah terima/pembayaran.** Bila SPK sudah punya BAST atau invoice yang sudah dibayar, rincian yang ada tidak dapat diubah atau dihapus, dan panel **Tambah Baris Barang** disembunyikan selama rincian terkunci. Jumlah (qty) harus lebih dari 0 dan harga tidak boleh negatif. Saat menambah bahan, qty **terisi otomatis sebesar sisa kebutuhan** gedung SPK untuk bahan itu. Pada tiap baris rincian, tombol **Simpan** (biru) berada di sebelah kiri tombol **Hapus**.
 
@@ -402,10 +407,10 @@ Klik nomor SPK untuk membuka rinciannya: tambah baris bahan, isi jumlah dan harg
 
 Panel **Kebutuhan Tenaga Kerja** pada halaman rincian SPK mencatat perkiraan tenaga kerja untuk paket itu: **jenis tenaga** (Pekerja/Tukang), **keahlian** (mis. Batu, Kayu, Besi, Cat), **kebutuhan OH** (orang-hari), dan **perkiraan jumlah orang** — supaya panitia tahu berapa tenaga yang harus disediakan sebelum pekerjaan dimulai.
 
-- Bila SPK dibuat dari **Rencana Belanja/Rencana Mingguan**, panel ini **terisi otomatis** pada SPK Pengingat dari hitungan kebutuhan pekerja (Langkah 4 / kebutuhan upah mingguan): OH per jenis tenaga, dan jumlah orang = OH dibagi target hari kerja. SPK Penyedia tidak menerima catatan tenaga.
+- Bila SPK dibuat dari **Rencana Belanja/Rencana Mingguan**, panel ini **terisi otomatis** pada SPK pertama dari hitungan kebutuhan pekerja (Langkah 4 / kebutuhan upah mingguan): OH per jenis tenaga, dan jumlah orang = OH dibagi target hari kerja. Bila satu rencana menjadi beberapa SPK (per penyedia), catatan tenaga hanya ditulis ke SPK pertama agar tidak dobel.
 - Untuk SPK yang dibuat manual, isi lewat formulir **+ Tambah Baris** di panel yang sama; baris dapat dihapus per baris, dan total OH serta total orang terhitung di kaki tabel. Jumlah orang yang dikosongkan **terisi otomatis** dari OH dibagi jumlah hari masa SPK (dibulatkan ke atas).
 - Catatan ini bersifat **perkiraan untuk panitia** — bukan dokumen pembayaran. Pembayaran upah yang sebenarnya tetap dicatat di menu Pembayaran Upah (Bab 9).
-- Bila ada barisnya, catatan ini **ikut tercetak pada SPK** (dan pada Cetak SPJ Lengkap).
+- Bila ada barisnya, catatan ini **ikut tercetak pada Cetak Pengingat (Internal)** — tidak tampil pada Cetak untuk Penyedia.
 
 ### Belum Bernomor
 

@@ -1,11 +1,12 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>SPK <?= esc($nomor) ?></title></head><body>
 <?= view('cetak/_gaya') ?>
 <?= view('cetak/_kop', ['idn' => $idn]) ?>
-<?php $pengingat = ($jenis_spk ?? 'penyedia') === 'pengingat'; ?>
+<?php /* Dua jenis halaman cetak untuk SPK yang sama (keputusan Wilda 30 Nov 2026): 'penyedia' = bersih untuk penyedia (baris bahan tergabung saja, tanpa informasi pekerja/tenaga dan tanpa peruntukan gedung); 'pengingat' = internal lengkap (baris bahan + peruntukan per pekerjaan/gedung + kebutuhan tenaga kerja). */ ?>
+<?php $pengingat = ($varian_cetak ?? 'penyedia') === 'pengingat'; ?>
 <h1><?= $pengingat ? 'SPK Pengingat (Internal)' : 'Surat Perintah Kerja (SPK)' ?></h1>
 <div class="nomor">Nomor : <?= esc($nomor) ?></div>
 <?php if ($pengingat): ?>
-<p><em>Dokumen internal panitia — pengingat kebutuhan bahan dan tenaga kerja. Bukan surat perintah kepada penyedia; pemesanan resmi dituangkan pada SPK Penyedia pasangannya.</em></p>
+<p><em>Dokumen internal panitia — salinan lengkap SPK ini beserta peruntukan bahan per pekerjaan/gedung dan perkiraan kebutuhan tenaga kerja. Halaman ini tidak diserahkan kepada penyedia.</em></p>
 <?php endif; ?>
 <p>Pada hari ini, <?= esc($hariTanggal) ?>, kami yang bertanda tangan di bawah ini:</p>
 <table>
@@ -14,22 +15,16 @@
   <tr><td>Alamat</td><td>: <?= esc($idn['alamat'] ?? '') ?>, <?= esc($idn['kecamatan'] ?? '') ?></td></tr>
 </table>
 <p style="text-align:center">Selanjutnya disebut <strong>PIHAK KESATU</strong></p>
-<?php if (! $pengingat): ?>
 <table>
   <tr><td style="width:170px">Nama Perusahaan</td><td>: <strong><?= esc($s['penyedia'] ?? '') ?></strong></td></tr>
   <tr><td>Nama Penandatangan</td><td>: <?= esc($s['ttd_penyedia'] ?? '') ?></td></tr>
   <tr><td>Alamat</td><td>: <?= esc($s['penyedia_alamat'] ?? '') ?></td></tr>
 </table>
 <p style="text-align:center">Selanjutnya disebut <strong>PIHAK KEDUA</strong></p>
-<?php endif; ?>
-<?php if ($pengingat): ?>
-<p>Kebutuhan bahan untuk pekerjaan <strong><?= esc($s['paket'] ?? '') ?></strong> pada paket <?= esc($idn['paket_pekerjaan'] ?? '') ?> Tahun Anggaran <?= esc($idn['tahun_anggaran'] ?? '') ?>, dengan rincian:</p>
-<?php else: ?>
 <p>PIHAK KESATU memerintahkan PIHAK KEDUA untuk melaksanakan pekerjaan <strong><?= esc($s['paket'] ?? '') ?></strong> pada paket <?= esc($idn['paket_pekerjaan'] ?? '') ?> Tahun Anggaran <?= esc($idn['tahun_anggaran'] ?? '') ?>, dengan rincian:</p>
-<?php endif; ?>
 <table class="baris">
   <tr><th>No</th><th>Nama Bahan</th><th class="angka">Qty</th><th>Satuan</th><th class="angka">Harga Satuan</th><th class="angka">Jumlah</th></tr>
-  <?php $no = 1; $multiGedung = count(array_unique(array_filter(array_map(static fn ($x) => $x['gedung_rincian'] ?? null, $detail)))) > 1; $gedungLalu = null; foreach ($detail as $d): ?>
+  <?php $no = 1; $multiGedung = $pengingat && count(array_unique(array_filter(array_map(static fn ($x) => $x['gedung_rincian'] ?? null, $detail)))) > 1; $gedungLalu = null; foreach ($detail as $d): ?>
   <?php if ($multiGedung && ($d['gedung_rincian'] ?? null) !== $gedungLalu): $gedungLalu = $d['gedung_rincian'] ?? null; ?>
   <tr><th colspan="6" style="text-align:left">Untuk Gedung: <?= esc($gedungLalu ?? '—') ?></th></tr>
   <?php endif; ?>
@@ -46,7 +41,7 @@
   <?php endforeach; endforeach; ?>
 </table>
 <?php endif; ?>
-<?php if (! empty($tenaga)): ?>
+<?php if ($pengingat && ! empty($tenaga)): ?>
 <p style="margin-bottom:4px">Perkiraan kebutuhan tenaga kerja untuk paket ini:</p>
 <table class="baris">
   <tr><th style="width:40px">No</th><th>Jenis Tenaga</th><th>Keahlian</th><th class="angka">Kebutuhan (OH)</th><th class="angka">Perkiraan Orang</th></tr>
@@ -58,7 +53,7 @@
 <?php endif; ?>
 <p>Nilai kontrak sebesar <strong><?= rp($total) ?></strong> (terbilang: <em><?= esc(trim($terbilang)) ?> Rupiah</em>). Jangka waktu pelaksanaan: <?= esc(tgl($s['tgl_mulai'] ?? null)) ?> s.d. <?= esc(tgl($s['tgl_selesai'] ?? null)) ?>. Pembayaran dilakukan setelah barang diterima dan dituangkan dalam Berita Acara Serah Terima.</p>
 <div class="ttd">
-  <?php if (! $pengingat): ?><div class="kol tengah">PIHAK KEDUA<br><?= esc($s['penyedia'] ?? '') ?><div class="ruang"></div><strong><?= esc($s['ttd_penyedia'] ?? '') ?></strong></div><?php endif; ?>
+  <div class="kol tengah">PIHAK KEDUA<br><?= esc($s['penyedia'] ?? '') ?><div class="ruang"></div><strong><?= esc($s['ttd_penyedia'] ?? '') ?></strong></div>
   <div class="kol tengah">PIHAK KESATU<br>Ketua Panitia P2SP<div class="ruang"></div><strong><?= esc($idn['ketua_nama'] ?? '') ?></strong></div>
 </div>
 <div class="ttd"><div class="kol tengah" style="margin:0 auto">Mengetahui,<br>Kepala Sekolah<div class="ruang"></div><strong><?= esc($idn['kepsek_nama'] ?? '') ?></strong><br>NIP. <?= esc($idn['kepsek_nip'] ?? '') ?></div></div>

@@ -83,11 +83,6 @@ class Invoice extends BaseController
         // BAST tidak sesudah tanggal invoice, dan nilai BAST belum habis
         // ter-invoice. Nilai kosong = otomatis sebesar sisa.
         if ((int) $data['spk_id'] > 0) {
-            // SPK Pengingat bersifat internal — invoice hanya untuk SPK Penyedia.
-            $spkRow = $this->db()->table('spk')->where(['id' => (int) $data['spk_id'], 'sekolah_id' => $this->sid()])->get()->getRowArray();
-            if ($spkRow !== null && $this->jenisSpk($spkRow) === 'pengingat') {
-                return $this->balasForm(false, 'SPK Pengingat bersifat internal (pengingat kebutuhan) — invoice dicatat pada SPK Penyedia pasangannya.');
-            }
             // SPK Batal tidak boleh di-invoice baru (invoice lama SPK yang
             // sama tetap bisa diubah).
             $statusSpk = $this->db()->table('spk')->select('status')->where(['id' => (int) $data['spk_id'], 'sekolah_id' => $this->sid()])->get()->getRowArray()['status'] ?? null;
@@ -292,7 +287,7 @@ class Invoice extends BaseController
             'SELECT s.id, s.nomor, s.paket, s.tanggal, s.status,
                     (SELECT COALESCE(SUM(d.qty*d.harga),0) FROM spk_detail d WHERE d.spk_id = s.id AND d.is_deleted = 0) AS total,
                     (SELECT COALESCE(SUM(i.nilai),0) FROM invoice i WHERE i.spk_id = s.id AND i.is_deleted = 0) AS terinvoice
-             FROM spk s WHERE s.sekolah_id = ? AND s.is_deleted = 0' . $this->syaratSpkPenyedia('s') . ' ORDER BY s.nomor',
+             FROM spk s WHERE s.sekolah_id = ? AND s.is_deleted = 0  ORDER BY s.nomor',
             [$this->sid()]
         )->getResultArray();
         $bap = [];

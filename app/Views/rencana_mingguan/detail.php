@@ -42,7 +42,7 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
   <p class="kecil-teks" style="margin-top:0">Perlu Beli = kebutuhan dari target − stok tersedia (sudah di-BAST + saldo Buku Material) − pesanan berjalan (SPK yang belum di-BAST). Jumlah beli boleh diubah sebelum dibuatkan SPK. Estimasi total belanja bersih: <strong><?= rp($total_bersih) ?></strong> · sisa pagu sekolah saat ini: <strong><?= rp($sisa_pagu) ?></strong>.</p>
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/buat-spk') ?>">
     <?= csrf_field() ?>
-    <p class="kecil-teks" style="margin-top:0">Dua jenis SPK (keputusan 29 Nov 2026): satu <strong>SPK Pengingat</strong> internal berisi semua bahan terpilih tergabung + peruntukan per pekerjaan + kebutuhan tenaga kerja, dan satu <strong>SPK Penyedia</strong> per penyedia (baris bahan tergabung bersih, tanpa tenaga/peruntukan). Pilih penyedia per baris bahan; pilihan &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
+    <p class="kecil-teks" style="margin-top:0">Satu SPK dibuat per penyedia (bahan sejenis tergabung satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan kebutuhan tenaga kerja di SPK pertama. Pilih penyedia per baris bahan; pilihan &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
     <p style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
       <label>Penyedia untuk semua baris
         <select data-select-cari id="penyedia-semua-rm" style="margin:0">
@@ -50,7 +50,6 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
           <?php foreach ($penyedia as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
         </select>
       </label>
-      <label><input type="checkbox" name="buat_pengingat" value="1" checked> Buat juga SPK Pengingat</label>
       <label>Hari kerja target <input type="text" name="hari" value="6" style="width:60px;margin:0;text-align:right"></label>
     </p>
     <?php /* Tabel belanja bersih dipertahankan manual: centang + isian jumlah beli per baris adalah inti simpan buat-spk. */ ?>
@@ -120,6 +119,6 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
       'baris' => $barisUpahRm,
   ]);
   ?></div>
-  <p class="kecil-teks">Oh = orang-hari. Bagi kebutuhan Oh dengan jumlah hari kerja untuk memperkirakan jumlah tukang/pekerja yang perlu hadir setiap hari. Kebutuhan ini otomatis tercatat sebagai catatan tenaga kerja pada SPK Pengingat saat SPK dibuat dari daftar belanja di atas (target hari kerja diisi pada form Buat SPK).</p>
+  <p class="kecil-teks">Oh = orang-hari. Bagi kebutuhan Oh dengan jumlah hari kerja untuk memperkirakan jumlah tukang/pekerja yang perlu hadir setiap hari. Kebutuhan ini otomatis tercatat sebagai catatan tenaga kerja pada SPK pertama saat SPK dibuat dari daftar belanja di atas (target hari kerja diisi pada form Buat SPK).</p>
 </div>
 <?php endif; ?>

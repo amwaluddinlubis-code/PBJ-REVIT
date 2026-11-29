@@ -211,7 +211,7 @@ class Gedung extends BaseController
             $kb = $this->kebutuhanBahan((int) $g['id']);
             $dipesan = [];
             foreach ($db->query(
-                'SELECT d.bahan_id, SUM(d.qty) q FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s') . ' GROUP BY d.bahan_id',
+                'SELECT d.bahan_id, SUM(d.qty) q FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0  GROUP BY d.bahan_id',
                 [$g['id']]
             )->getResultArray() as $r) {
                 $dipesan[(int) $r['bahan_id']] = (float) $r['q'];

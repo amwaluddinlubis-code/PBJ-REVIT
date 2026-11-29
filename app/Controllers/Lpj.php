@@ -26,7 +26,7 @@ class Lpj extends BaseController
             $nilaiUpahButuh += (float) $u['orang_hari'] * (float) $u['tarif'];
         }
         $spk = $db->query(
-            'SELECT COALESCE(SUM(d.qty * d.harga), 0) t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'),
+            'SELECT COALESCE(SUM(d.qty * d.harga), 0) t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.is_deleted = 0',
             [$gid]
         )->getRowArray();
         $inv = $db->query(
@@ -55,7 +55,7 @@ class Lpj extends BaseController
         // Belanja tanpa tautan gedung (pengecualian yang harus tampak di LPJ)
         $tanpaGedung = $this->db()->query(
             'SELECT COALESCE(SUM(d.qty * d.harga), 0) t, COUNT(DISTINCT s.id) n FROM spk_detail d JOIN spk s ON s.id = d.spk_id
-             WHERE s.sekolah_id = ? AND s.gedung_id IS NULL AND s.is_deleted = 0 AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'),
+             WHERE s.sekolah_id = ? AND s.gedung_id IS NULL AND s.is_deleted = 0 AND d.is_deleted = 0',
             [$this->sid()]
         )->getRowArray();
         return $this->tampil('lpj/index', [
@@ -83,7 +83,7 @@ class Lpj extends BaseController
         $kb = $this->kebutuhanBahan((int) $g['id']);
         $dipesan = [];
         foreach ($db->query(
-            'SELECT d.bahan_id, SUM(d.qty) q FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s') . ' GROUP BY d.bahan_id',
+            'SELECT d.bahan_id, SUM(d.qty) q FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0  GROUP BY d.bahan_id',
             [$g['id']]
         )->getResultArray() as $r) {
             $dipesan[(int) $r['bahan_id']] = (float) $r['q'];

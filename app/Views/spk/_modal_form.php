@@ -29,7 +29,6 @@ foreach ($semuaGedung ?? [] as $gd) {
         ['nama' => 'tgl_mulai', 'label' => 'Tanggal Mulai', 'jenis' => 'tanggal'],
         ['nama' => 'tgl_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal'],
         ['nama' => 'status', 'label' => 'Status', 'jenis' => 'pilihan', 'opsi' => ['Aktif' => 'Aktif', 'Selesai' => 'Selesai', 'Batal' => 'Batal']],
-        ['nama' => 'jenis', 'label' => 'Jenis SPK', 'jenis' => 'pilihan', 'opsi' => ['penyedia' => 'SPK Penyedia (untuk penyedia)', 'pengingat' => 'SPK Pengingat (internal)'], 'petunjuk' => 'SPK Pengingat hanya pengingat kebutuhan internal (peruntukan + tenaga); BAP/BAST/Invoice dan hitungan stok hanya pada SPK Penyedia.'],
     ],
     'tombol' => ['simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
 ]) ?>
@@ -45,7 +44,7 @@ foreach ($semuaGedung ?? [] as $gd) {
   };
   window.bukaSpkBaru = function () {
     formSpk().action = '<?= base_url('spk/simpan') ?>';
-    window.bukaFormModal('modal-spk', { nomor: <?= (int) ($nomor_baru ?? 1) ?>, status: 'Aktif', jenis: 'penyedia' });
+    window.bukaFormModal('modal-spk', { nomor: <?= (int) ($nomor_baru ?? 1) ?>, status: 'Aktif' });
     sinkronPilihan();
   };
   window.bukaSpkUbah = function (id) {
@@ -56,8 +55,7 @@ foreach ($semuaGedung ?? [] as $gd) {
       id: id, nomor: s.nomor, tanggal: s.tanggal || '', penyedia_id: s.penyedia_id || '',
       penerima_manual: s.penerima_manual || '', ttd_penyedia: s.ttd_penyedia || '',
       gedung_id: s.gedung_id || '', paket: s.paket || '',
-      tgl_mulai: s.tgl_mulai || '', tgl_selesai: s.tgl_selesai || '', status: s.status || 'Aktif',
-      jenis: s.jenis || 'penyedia'
+      tgl_mulai: s.tgl_mulai || '', tgl_selesai: s.tgl_selesai || '', status: s.status || 'Aktif'
     });
     sinkronPilihan();
   };

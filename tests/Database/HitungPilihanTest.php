@@ -122,7 +122,7 @@ class HitungPilihanTest extends PbjDatabaseTestCase
 
     public function testKontribusiPerPekerjaanMenjumlahKebutuhanKotor(): void
     {
-        // per_pekerjaan menjadi peruntukan SPK Pengingat: jumlah kontribusi
+        // per_pekerjaan menjadi peruntukan SPK: jumlah kontribusi
         // per pekerjaan harus sama dengan kebutuhan kotor bahan.
         $c     = new TestableRencana();
         $hasil = $c->pubHitungPilihan([$this->pekerjaanId => 10.0], [], 5);
@@ -132,18 +132,17 @@ class HitungPilihanTest extends PbjDatabaseTestCase
         $this->assertSame((float) $bahan['qty_butuh'], array_sum(array_map('floatval', $bahan['per_pekerjaan'])));
     }
 
-    public function testSpkPengingatTidakMengurangiSisa(): void
+    public function testSemuaSpkDihitungSebagaiPesanan(): void
     {
-        // SPK Pengingat bersifat internal: pesanan pada SPK Penyedia
-        // pasangannya yang dihitung — Pengingat tidak boleh menggandakan
-        // "sudah dipesan" (keputusan Wilda 29 Nov 2026).
+        // Konsep dua jenis SPK dihapus (koreksi Wilda 30 Nov 2026, migrasi
+        // 000036): tidak ada lagi SPK yang dikecualikan dari hitungan
+        // pesanan — setiap rincian SPK aktif mengurangi sisa kebutuhan.
         $spk = $this->buatSpk($this->sid, 1);
         $this->buatSpkDetail($spk, $this->bahanId, 5);
-        $this->db->table('spk')->where('id', $spk)->update(['jenis' => 'pengingat']);
         $c     = new TestableRencana();
         $hasil = $c->pubHitungPilihan([$this->pekerjaanId => 10.0], [], 5);
         $bahan = $this->cariBahan($hasil, $this->bahanId);
-        $this->assertSame(0.0, (float) $bahan['dipesan']);
-        $this->assertSame(20.0, (float) $bahan['sisa']);
+        $this->assertSame(5.0, (float) $bahan['dipesan']);
+        $this->assertSame(15.0, (float) $bahan['sisa']);
     }
 }

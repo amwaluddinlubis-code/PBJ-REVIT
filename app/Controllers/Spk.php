@@ -6,29 +6,19 @@ class Spk extends BaseController
 {
     public function index()
     {
-        // Penyaring jenis SPK (dua jenis sejak migrasi 000035): Pengingat
-        // (internal) atau Penyedia (untuk penyedia, bawaan semua SPK lama).
-        $jenisFilter = (string) $this->request->getGet('jenis');
-        if (! in_array($jenisFilter, ['pengingat', 'penyedia'], true)) {
-            $jenisFilter = '';
-        }
-        $pakaiJenis = $jenisFilter !== '' && $this->adaKolomJenisSpk();
         $spk = $this->db()->query(
             'SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
              LEFT JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
-             WHERE s.sekolah_id = ? AND s.is_deleted = 0'
-            . ($pakaiJenis ? " AND COALESCE(s.jenis, 'penyedia') = ?" : '') . '
+             WHERE s.sekolah_id = ? AND s.is_deleted = 0
              GROUP BY s.id ORDER BY s.nomor',
-            $pakaiJenis ? [$this->sid(), $jenisFilter] : [$this->sid()]
+            [$this->sid()]
         )->getResultArray();
         // Data untuk modal form SPK (baru & ubah) di halaman register —
         // daftar penyedia + nomor berikutnya, sama seperti Spk::baru().
         $this->penyediaMasyarakatId();
         return $this->tampil('spk/index', [
             'spk'           => $spk,
-            'jenis_filter'  => $jenisFilter,
-            'ada_jenis_spk' => $this->adaKolomJenisSpk(),
             'penyedia'      => $this->db()->table('penyedia')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray(),
             'nomor_baru'    => $this->nomorSpkBerikutnya(),
             'cadangan'      => $this->pencadanganPagu(),
@@ -257,7 +247,7 @@ class Spk extends BaseController
             }
             foreach ($db->query(
                 'SELECT d.bahan_id, COALESCE(SUM(d.qty),0) AS qty FROM spk_detail d JOIN spk sx ON sx.id = d.spk_id AND sx.is_deleted = 0
-                 WHERE COALESCE(d.gedung_id, sx.gedung_id) = ? AND d.is_deleted = 0 AND d.bahan_id IS NOT NULL' . $this->syaratSpkPenyedia('sx') . ' GROUP BY d.bahan_id',
+                 WHERE COALESCE(d.gedung_id, sx.gedung_id) = ? AND d.is_deleted = 0 AND d.bahan_id IS NOT NULL  GROUP BY d.bahan_id',
                 [(int) $s['gedung_id']]
             )->getResultArray() as $r) {
                 $bid = (int) $r['bahan_id'];
@@ -365,7 +355,7 @@ class Spk extends BaseController
             $templateSpk = [];
         }
         return $this->tampil('spk/detail', [
-            's' => $s, 'jenis_spk' => $this->jenisSpk($s), 'peruntukan' => $peruntukan,
+            's' => $s, 'peruntukan' => $peruntukan,
             'detail' => $detail, 'gabungan' => $gabungan, 'template_spk' => $templateSpk, 'bahan' => $bahan,
             'rincian_terkunci' => $this->rincianTerkunci((int) $id),
             'nilai_paket' => $nilaiPaket,
@@ -419,9 +409,6 @@ class Spk extends BaseController
         $s = $db->table('spk')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
         if (! $s) {
             return redirect()->to('spk')->with('galat', 'SPK tidak ditemukan di sekolah aktif.');
-        }
-        if ($this->jenisSpk($s) === 'pengingat') {
-            return redirect()->to('spk/detail/' . (int) $id)->with('galat', 'SPK Pengingat bersifat internal (pengingat kebutuhan) — BAP/BAST/Invoice dibuat pada SPK Penyedia pasangannya.');
         }
         $jmlBap = (int) $db->query('SELECT COUNT(*) AS j FROM bap WHERE spk_id = ? AND is_deleted = 0', [(int) $id])->getRow()->j;
         $jmlInv = (int) $db->query('SELECT COUNT(*) AS j FROM invoice WHERE spk_id = ? AND is_deleted = 0', [(int) $id])->getRow()->j;
@@ -682,9 +669,9 @@ class Spk extends BaseController
             $detailId = (int) $this->db()->insertID();
             $pesan = 'Baris ditambahkan.';
         }
-        // Baris manual pada SPK Pengingat: peruntukan gedung saja (tanpa
+        // Baris manual pada SPK bergedung: peruntukan gedung saja (tanpa
         // pekerjaan) agar jumlah peruntukan tetap sama dengan qty baris.
-        if ($s !== null && $this->jenisSpk($s) === 'pengingat' && ! empty($s['gedung_id'])) {
+        if ($s !== null && ! empty($s['gedung_id'])) {
             $this->tulisPeruntukan($detailId, [['pekerjaan_id' => null, 'gedung_id' => (int) $s['gedung_id'], 'qty' => $qty]]);
         }
         return redirect()->to('spk/detail/' . $spkId)->with('sukses', $pesan);
@@ -807,11 +794,6 @@ class Spk extends BaseController
             'paket' => trim((string) $r->getPost('paket')) ?: null,
             'status' => (string) $r->getPost('status') ?: 'Aktif',
         ];
-        // Jenis SPK (migrasi 000035): bawaan Penyedia; Pengingat hanya
-        // bila dipilih eksplisit di form.
-        if ($this->adaKolomJenisSpk()) {
-            $data['jenis'] = ((string) $r->getPost('jenis') === 'pengingat') ? 'pengingat' : 'penyedia';
-        }
         return $data;
     }
 

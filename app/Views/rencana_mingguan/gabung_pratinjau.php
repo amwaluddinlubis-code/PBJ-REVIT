@@ -4,7 +4,7 @@
   <p class="kecil-teks">Dari <?= count($rencana) ?> rencana mingguan:
     <?= implode('; ', array_map(static fn ($r) => '<strong>' . esc($r['gedung_nama']) . '</strong> (' . esc(tgl($r['minggu_mulai'])) . ')', $rencana)) ?>.
     Jumlah beli boleh disesuaikan per baris. Baris dengan jumlah 0 tidak ikut dibuatkan SPK.</p>
-  <p class="kecil-teks">Dua jenis SPK (keputusan 29 Nov 2026): satu <strong>SPK Pengingat</strong> internal berisi bahan yang sama tergabung lintas gedung + peruntukan per pekerjaan + kebutuhan tenaga gabungan, dan satu <strong>SPK Penyedia</strong> per penyedia (baris bahan tergabung bersih, tanpa peruntukan gedung). Penyedia dipilih per bahan (satu pilihan berlaku untuk semua gedung bahan itu); &quot;Penyedia untuk semua&quot; mengisi semua bahan sekaligus.</p>
+  <p class="kecil-teks">Satu SPK dibuat per penyedia (bahan yang sama tergabung lintas gedung menjadi satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan kebutuhan tenaga gabungan di SPK pertama. Penyedia dipilih per bahan (satu pilihan berlaku untuk semua gedung bahan itu); &quot;Penyedia untuk semua&quot; mengisi semua bahan sekaligus.</p>
   <form method="post" action="<?= base_url('rencana-mingguan/gabung-buat') ?>">
     <?= csrf_field() ?>
     <?php foreach ($rencana as $r): ?><input type="hidden" name="ids[]" value="<?= (int) $r['id'] ?>"><?php endforeach; ?>
@@ -15,7 +15,6 @@
           <?php foreach ($penyedia as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
         </select>
       </label>
-      <label><input type="checkbox" name="buat_pengingat" value="1" checked> Buat juga SPK Pengingat</label>
       <label>Hari kerja target <input type="text" name="hari" value="6" style="width:60px;margin:0;text-align:right"></label>
     </p>
     <?php /* Tabel pratinjau dipertahankan manual: isian jumlah beli per baris (bahan x gedung) adalah inti simpan gabung-buat. */ ?>
@@ -56,5 +55,5 @@
     });
   })();
   </script>
-  <p class="kecil-teks">Bahan yang sama dari beberapa gedung digabungkan menjadi satu baris rincian di setiap SPK; peruntukan per pekerjaan/gedungnya tetap tercatat di SPK Pengingat untuk audit dan keluar-masuk material. SPK terbentuk tanpa gedung tunggal (gabungan) bila mencakup lebih dari satu gedung.</p>
+  <p class="kecil-teks">Bahan yang sama dari beberapa gedung digabungkan menjadi satu baris rincian di setiap SPK; peruntukan per pekerjaan/gedungnya tetap tercatat di setiap SPK untuk audit dan keluar-masuk material. SPK terbentuk tanpa gedung tunggal (gabungan) bila mencakup lebih dari satu gedung.</p>
 </div>

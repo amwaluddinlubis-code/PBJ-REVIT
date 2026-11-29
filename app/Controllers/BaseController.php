@@ -318,7 +318,7 @@ abstract class BaseController extends Controller
             'SELECT d.bahan_id, SUM(d.qty) AS qty FROM spk_detail d
              JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
              JOIN bahan b ON b.id = d.bahan_id
-             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s') . '
+             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0
                AND (
                  EXISTS (SELECT 1 FROM bap_detail bd
                          JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0
@@ -363,7 +363,7 @@ abstract class BaseController extends Controller
              JOIN bap_detail bd ON bd.detail_id = d.id AND bd.is_deleted = 0 AND bd.kondisi NOT IN (\'Kurang\', \'Tidak Sesuai\')
              JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0
              JOIN bast x ON x.bap_id = bd.bap_id AND x.is_deleted = 0
-             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'),
+             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0',
             [$this->sid()]
         )->getResultArray() as $r) {
             $catat($r);
@@ -377,7 +377,7 @@ abstract class BaseController extends Controller
              JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
              JOIN bahan b ON b.id = d.bahan_id
              JOIN bast y ON y.spk_id = s.id AND y.bap_id IS NULL AND y.is_deleted = 0
-             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'),
+             WHERE b.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0',
             [$this->sid()]
         )->getResultArray() as $r) {
             $catat($r);
@@ -526,7 +526,7 @@ abstract class BaseController extends Controller
                 SELECT s.id,
                     (SELECT COALESCE(SUM(d.qty*d.harga),0) FROM spk_detail d WHERE d.spk_id = s.id AND d.is_deleted = 0) AS total,
                     (SELECT COALESCE(SUM(i.nilai),0) FROM invoice i WHERE i.spk_id = s.id AND i.is_deleted = 0 AND i.status = 'Sudah Bayar') AS bayar
-                FROM spk s WHERE s.sekolah_id = ? AND s.is_deleted = 0 AND s.status <> 'Batal'" . $this->syaratSpkPenyedia('s') . "
+                FROM spk s WHERE s.sekolah_id = ? AND s.is_deleted = 0 AND s.status <> 'Batal'
             ) t",
             [$this->sid()]
         )->getRowArray();
@@ -803,37 +803,6 @@ abstract class BaseController extends Controller
         return ((int) ($row->m ?? 0)) + 1;
     }
 
-    /** @var bool|null cache keberadaan kolom spk.jenis (migrasi 000035) */
-    private ?bool $adaJenisSpk = null;
-
-    /** Apakah kolom spk.jenis (dua jenis SPK, migrasi 000035) sudah ada. */
-    protected function adaKolomJenisSpk(): bool
-    {
-        if ($this->adaJenisSpk === null) {
-            $this->adaJenisSpk = in_array('jenis', $this->db()->getFieldNames('spk'), true);
-        }
-        return $this->adaJenisSpk;
-    }
-
-    /**
-     * Fragmen SQL " AND <alias>.jenis = 'penyedia'" untuk menyaring SPK
-     * Pengingat keluar dari hitungan stok/pesanan/pencadangan (keputusan
-     * Wilda 29 Nov 2026: SPK Pengingat bersifat internal, nilai yang sama
-     * sudah terwakili SPK Penyedia-nya — menghitung keduanya menggandakan
-     * pesanan dan komitmen). Kosong bila migrasi 000035 belum dijalankan
-     * (semua SPK lama adalah SPK Penyedia).
-     */
-    protected function syaratSpkPenyedia(string $alias = 's'): string
-    {
-        return $this->adaKolomJenisSpk() ? " AND COALESCE({$alias}.jenis, 'penyedia') = 'penyedia'" : '';
-    }
-
-    /** Jenis satu baris SPK dengan bawaan 'penyedia' (baris lama/belum migrasi). */
-    protected function jenisSpk(array $spk): string
-    {
-        return ($spk['jenis'] ?? 'penyedia') === 'pengingat' ? 'pengingat' : 'penyedia';
-    }
-
     /**
      * Bagi $total ke kunci-kunci $bobot menurut porsi bobotnya (pola
      * alokasi hitungGabungan): dibulatkan 3 desimal (presisi qty
@@ -869,9 +838,9 @@ abstract class BaseController extends Controller
 
     /**
      * Alokasi qty beli satu bahan ke pekerjaan menurut kontribusi
-     * kebutuhan kotornya — menjadi baris peruntukan SPK Pengingat agar
-     * bahan yang digabung dalam satu baris rincian tetap tercatat
-     * peruntukannya per pekerjaan/gedung (audit + keluar-masuk material).
+     * kebutuhan kotornya — menjadi baris peruntukan SPK agar bahan yang
+     * digabung dalam satu baris rincian tetap tercatat peruntukannya per
+     * pekerjaan/gedung (audit + keluar-masuk material).
      *
      * @param array<int, array{gedung_id: ?int, kotor: float}> $kontribusi pekerjaan_id => kontribusi
      * @return list<array{pekerjaan_id: int, gedung_id: ?int, qty: float}>
@@ -894,8 +863,8 @@ abstract class BaseController extends Controller
     }
 
     /**
-     * Tulis baris peruntukan untuk satu rincian SPK Pengingat. Diam bila
-     * tabel spk_detail_peruntukan belum dimigrasi (000035).
+     * Tulis baris peruntukan untuk satu rincian SPK. Diam bila tabel
+     * spk_detail_peruntukan belum dimigrasi (000035).
      *
      * @param list<array{pekerjaan_id: ?int, gedung_id: ?int, qty: float}> $alokasi
      */
@@ -921,10 +890,11 @@ abstract class BaseController extends Controller
     }
 
     /**
-     * Tulis baris spk_tenaga dari kebutuhan upah terhitung untuk SPK
-     * Pengingat: jenis dikanonkan upahKanon() (Mandor/Kepala dilewati —
-     * sudah dihilangkan dari aplikasi), OH dijumlah per jenis kanonik,
-     * jumlah orang = ceil(OH / hari) seperti jalur Rencana Belanja.
+     * Tulis baris spk_tenaga dari kebutuhan upah terhitung: jenis
+     * dikanonkan upahKanon() (Mandor/Kepala dilewati — sudah dihilangkan
+     * dari aplikasi), OH dijumlah per jenis kanonik, jumlah orang =
+     * ceil(OH / hari) seperti jalur Rencana Belanja. Pemanggil menulisnya
+     * hanya ke SPK pertama dari satu batch rencana agar tidak dobel.
      *
      * @param list<array<string, mixed>> $upah baris berlabel nama|jenis + oh|orang_hari
      * @return int jumlah baris tenaga yang ditulis
@@ -958,14 +928,14 @@ abstract class BaseController extends Controller
      * Tulis satu SPK baru dari rencana: kepala SPK + rincian tergabung
      * (satu baris per bahan) + peruntukan + tenaga. Jalur bersama ketiga
      * alur buat-SPK dari rencana (Rencana Mingguan, gabungan, Rencana
-     * Belanja) untuk kedua jenis SPK. Pemanggil membungkus transaksi dan
-     * mencatat audit; nomor diambil dari nomorSpkBerikutnya() di sini
-     * agar beberapa SPK dalam satu transaksi bernomor berurutan.
+     * Belanja). Pemanggil membungkus transaksi dan mencatat audit; nomor
+     * diambil dari nomorSpkBerikutnya() di sini agar beberapa SPK dalam
+     * satu transaksi bernomor berurutan.
      *
-     * @param array<string, mixed> $kepala kolom spk tanpa nomor/sekolah_id/timestamp ('jenis' wajib)
+     * @param array<string, mixed> $kepala kolom spk tanpa nomor/sekolah_id/timestamp
      * @param list<array{bahan_id: int, qty: float, harga: int, gedung_id: ?int}> $baris
      * @param array<int, list<array{pekerjaan_id: ?int, gedung_id: ?int, qty: float}>> $peruntukan bahan_id => alokasi
-     * @param list<array<string, mixed>> $tenaga baris upah terhitung (hanya SPK Pengingat)
+     * @param list<array<string, mixed>> $tenaga baris upah terhitung (pemanggil: hanya SPK pertama batch)
      * @return array{id: int, nomor: int}
      */
     protected function tulisSpkBaru(array $kepala, array $baris, array $peruntukan = [], array $tenaga = [], int $hariTenaga = 6, string $keteranganTenaga = ''): array
@@ -973,9 +943,6 @@ abstract class BaseController extends Controller
         $db = $this->db();
         $now = date('Y-m-d H:i:s');
         $nomor = $this->nomorSpkBerikutnya();
-        if (! $this->adaKolomJenisSpk()) {
-            unset($kepala['jenis']); // migrasi 000035 belum dijalankan
-        }
         $db->table('spk')->insert($kepala + [
             'sekolah_id' => $this->sid(), 'nomor' => $nomor,
             'status' => $kepala['status'] ?? 'Aktif',

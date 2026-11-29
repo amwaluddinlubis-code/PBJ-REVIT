@@ -2,6 +2,36 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Jenis SPK dihapus, diganti dua jenis halaman cetak (migrasi 000036)
+
+- Koreksi Wilda atas rancangan 29 November 2026: jenis SPK dinilai tidak
+  penting dan hanya membuat ribet. Migrasi 000036 menghapus kolom
+  `spk.jenis`; form SPK kembali satu (field Jenis SPK di modal Ubah/form
+  manual dan kotak centang "Buat juga SPK Pengingat" di ketiga formulir
+  Buat SPK dihapus; lencana + penyaring jenis di Register SPK dihapus).
+  Semua SPK normal kembali: dihitung pesanan/stok/pencadangan pagu dan
+  dapat dibuatkan BAP/BAST/Invoice (penyaring `syaratSpkPenyedia()` dan
+  penolakan berbasis jenis dihapus dari semua hitungan dan penjaga).
+- Yang tetap dari 000035: bahan sejenis tergabung satu baris per bahan
+  per SPK di semua alur (termasuk `detailTambah` menggabung bila harga +
+  pajak sama), pemilih penyedia per baris bahan (satu rencana menjadi
+  banyak SPK per penyedia), dan `spk_detail_peruntukan` — kini ditulis
+  otomatis ke **setiap** SPK menurut qty bahan pada SPK itu dan tampil di
+  Detail SPK untuk audit. Kebutuhan tenaga dari rencana kini ditulis
+  hanya ke **SPK pertama** dari satu batch pembuatan agar tidak dobel.
+- Dua jenis halaman cetak untuk SPK yang sama (`Dokumen::cetakSpk`,
+  parameter `?cetak=pengingat`; bawaan = penyedia): **Cetak untuk
+  Penyedia** (bersih — baris bahan tergabung saja, tanpa informasi
+  pekerja/tenaga, tanpa peruntukan gedung) dan **Cetak Pengingat
+  (Internal)** (lengkap — peruntukan per pekerjaan/gedung + kebutuhan
+  tenaga kerja). Tombol keduanya ada di Detail SPK dan halaman Dokumen;
+  Cetak SPJ Lengkap memakai varian Penyedia. Entri 29 November 2026 di
+  bawah ini digantikan oleh entri ini.
+- Uji: `HitungPilihanTest` — uji pengecualian Pengingat diganti uji
+  bahwa semua SPK dihitung sebagai pesanan. Sesudah `git pull`:
+  jalankan `php spark migrate` (000036), lalu `composer test` + uji
+  visual.
+
 ## 29 November 2026 — Dua jenis SPK: Pengingat & Penyedia (migrasi 000035)
 
 - Keputusan Wilda: SPK kini berjenis dua — **SPK Pengingat** (internal:

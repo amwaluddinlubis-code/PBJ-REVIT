@@ -67,7 +67,7 @@ class Dashboard extends BaseController
                     COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
              LEFT JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
-             WHERE s.sekolah_id = ? AND s.is_deleted = 0' . $this->syaratSpkPenyedia('s') . '
+             WHERE s.sekolah_id = ? AND s.is_deleted = 0
              GROUP BY s.id ORDER BY s.nomor',
             [$sid]
         )->getResultArray();

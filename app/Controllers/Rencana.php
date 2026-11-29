@@ -130,7 +130,7 @@ class Rencana extends BaseController
                 $gabung[$id] = $r + ['qty_butuh' => 0.0, 'dikonversi' => false, 'satuan_beda' => false, 'per_pekerjaan' => []];
             }
             $faktor = $this->faktorSatuan($r['satuan_komponen'] ?? null, $r);
-            // Kontribusi per pekerjaan dipertahankan untuk peruntukan SPK Pengingat.
+            // Kontribusi per pekerjaan dipertahankan untuk peruntukan SPK.
             $kontrib = ($volRencana[(int) $r['pid']] ?? 0) * (float) $r['koef_total'] * $faktor;
             $gabung[$id]['qty_butuh'] += $kontrib;
             $gabung[$id]['per_pekerjaan'][(int) $r['pid']] = ($gabung[$id]['per_pekerjaan'][(int) $r['pid']] ?? 0.0) + $kontrib;
@@ -157,7 +157,7 @@ class Rencana extends BaseController
         $dipesan = [];
         foreach ($db->query(
             'SELECT d.bahan_id, SUM(d.qty) q FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
-             WHERE s.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s') . ' GROUP BY d.bahan_id',
+             WHERE s.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0  GROUP BY d.bahan_id',
             [$this->sid()]
         )->getResultArray() as $r) {
             $dipesan[(int) $r['bahan_id']] = (float) $r['q'];
@@ -275,11 +275,11 @@ class Rencana extends BaseController
     }
 
     /**
-     * Buat SPK dari pilihan Rencana Belanja — dua jenis SPK (keputusan
-     * Wilda 29 Nov 2026): satu SPK Pengingat (semua bahan terpilih
-     * tergabung + peruntukan per pekerjaan + catatan tenaga dari
-     * Langkah 4) dan satu SPK Penyedia per penyedia terpilih per baris
-     * bahan (baris tergabung bersih, tanpa tenaga/peruntukan).
+     * Buat SPK dari pilihan Rencana Belanja: satu SPK per penyedia
+     * terpilih per baris bahan (bahan sejenis tergabung satu baris per
+     * SPK). Peruntukan per pekerjaan ditulis otomatis ke setiap SPK
+     * menurut qty bahan pada SPK itu; catatan tenaga dari Langkah 4
+     * hanya ke SPK pertama agar tidak dobel (keputusan Wilda 30 Nov 2026).
      */
     public function buatSpk()
     {
@@ -287,7 +287,6 @@ class Rencana extends BaseController
         $pilihan = (array) $this->request->getPost('pilih');
         $qtyPost = (array) $this->request->getPost('qty');
         $penyediaPost = (array) $this->request->getPost('penyedia');
-        $buatPengingat = (bool) $this->request->getPost('buat_pengingat');
         $gedungId = (int) $this->request->getPost('gedung_id') ?: null;
         if ($gedungId !== null && $this->ambilGedung($gedungId) === null) {
             $gedungId = null;
@@ -313,7 +312,7 @@ class Rencana extends BaseController
             return redirect()->to('/rencana-belanja')->with('galat', 'Centang minimal satu bahan dengan jumlah rencana lebih dari 0.');
         }
         // Pekerjaan terpilih Langkah 1 (kerja[pid]=volume + hari): sumber
-        // peruntukan per pekerjaan dan catatan tenaga SPK Pengingat.
+        // peruntukan per pekerjaan dan catatan tenaga SPK pertama.
         $volKerja = [];
         foreach ((array) $this->request->getPost('kerja') as $pid => $v) {
             $pid = (int) $pid;
@@ -347,12 +346,20 @@ class Rencana extends BaseController
         $paketDasar = 'Rencana belanja dari kebutuhan' . ($gedungId !== null ? ' — ' . ($this->ambilGedung($gedungId)['nama'] ?? '') : '');
         $dibuat = [];
         $db->transStart();
-        if ($buatPengingat) {
-            $barisPengingat = [];
+        // Satu SPK per penyedia terpilih (tanpa penyedia = satu kelompok).
+        // Peruntukan per pekerjaan ditulis ke setiap SPK menurut qty
+        // bahan pada SPK itu; catatan tenaga hanya ke SPK pertama.
+        $perPenyedia = [];
+        foreach ($baris as $b) {
+            $perPenyedia[$b['penyedia_id'] ?? 0][] = $b;
+        }
+        $pertama = true;
+        foreach ($perPenyedia as $penyediaId => $grup) {
+            $barisPenyedia = [];
             $peruntukan = [];
-            foreach ($baris as $b) {
+            foreach ($grup as $b) {
                 $bid = (int) $b['bahan']['id'];
-                $barisPengingat[] = ['bahan_id' => $bid, 'qty' => $b['qty'], 'harga' => $b['harga'], 'gedung_id' => $gedungId];
+                $barisPenyedia[] = ['bahan_id' => $bid, 'qty' => $b['qty'], 'harga' => $b['harga'], 'gedung_id' => $gedungId];
                 $peruntukan[$bid] = $this->peruntukanDariKontribusi($b['qty'], $kontribusi[$bid] ?? []);
                 // Tanpa kontribusi pekerjaan (kerja kosong): peruntukan gedung saja.
                 if ($peruntukan[$bid] === [] && $gedungId !== null) {
@@ -361,38 +368,24 @@ class Rencana extends BaseController
             }
             $hasilSpk = $this->tulisSpkBaru([
                 'tanggal' => date('Y-m-d'), 'gedung_id' => $gedungId,
-                'paket' => $paketDasar . ' (Pengingat)', 'jenis' => 'pengingat',
-            ], $barisPengingat, $peruntukan, $upah, $hari,
-                'Otomatis dari Rencana Belanja — ' . count($volKerja) . ' pekerjaan terpilih, target ' . $hari . ' hari kerja.');
-            $dibuat[] = ['jenis' => 'pengingat', 'penyedia' => '', 'jml' => count($barisPengingat)] + $hasilSpk;
-        }
-        $perPenyedia = [];
-        foreach ($baris as $b) {
-            $perPenyedia[$b['penyedia_id'] ?? 0][] = $b;
-        }
-        foreach ($perPenyedia as $penyediaId => $grup) {
-            $barisPenyedia = [];
-            foreach ($grup as $b) {
-                $barisPenyedia[] = ['bahan_id' => (int) $b['bahan']['id'], 'qty' => $b['qty'], 'harga' => $b['harga'], 'gedung_id' => $gedungId];
-            }
-            $hasilSpk = $this->tulisSpkBaru([
-                'tanggal' => date('Y-m-d'), 'gedung_id' => $gedungId,
                 'penyedia_id' => $penyediaId > 0 ? $penyediaId : null,
-                'paket' => $paketDasar, 'jenis' => 'penyedia',
-            ], $barisPenyedia);
-            $dibuat[] = ['jenis' => 'penyedia', 'penyedia' => $penyediaId > 0 ? ($penyediaSah[$penyediaId] ?? '') : '', 'jml' => count($barisPenyedia)] + $hasilSpk;
+                'paket' => $paketDasar,
+            ], $barisPenyedia, $peruntukan, $pertama ? $upah : [], $hari,
+                'Otomatis dari Rencana Belanja — ' . count($volKerja) . ' pekerjaan terpilih, target ' . $hari . ' hari kerja.');
+            $dibuat[] = ['penyedia' => $penyediaId > 0 ? ($penyediaSah[$penyediaId] ?? '') : '', 'jml' => count($barisPenyedia)] + $hasilSpk;
+            $pertama = false;
         }
         $db->transComplete();
         foreach ($dibuat as $d) {
-            $this->catatAudit('spk', $d['id'], 'buat', 'SPK ' . $d['nomor'] . ' (' . ($d['jenis'] === 'pengingat' ? 'Pengingat' : 'Penyedia' . ($d['penyedia'] !== '' ? ': ' . $d['penyedia'] : '')) . ') dibuat dari rencana belanja (' . $d['jml'] . ' bahan).');
+            $this->catatAudit('spk', $d['id'], 'buat', 'SPK ' . $d['nomor'] . ($d['penyedia'] !== '' ? ' (Penyedia: ' . $d['penyedia'] . ')' : '') . ' dibuat dari rencana belanja (' . $d['jml'] . ' bahan).');
         }
         $label = [];
         foreach ($dibuat as $d) {
-            $label[] = $d['jenis'] === 'pengingat' ? 'SPK Pengingat No. ' . $d['nomor'] : 'SPK Penyedia No. ' . $d['nomor'] . ($d['penyedia'] !== '' ? ' (' . $d['penyedia'] . ')' : '');
+            $label[] = 'SPK No. ' . $d['nomor'] . ($d['penyedia'] !== '' ? ' (' . $d['penyedia'] . ')' : '');
         }
-        $pesan = implode(' + ', $label) . ' dibuat dari rencana belanja (' . count($baris) . ' bahan). Lengkapi penyedia & tanggal SPK Penyedia bila perlu.';
-        if ($buatPengingat && $upah !== []) {
-            $pesan .= ' Catatan kebutuhan tenaga kerja ikut terisi otomatis di SPK Pengingat — lihat panel Kebutuhan Tenaga Kerja.';
+        $pesan = implode(' + ', $label) . ' dibuat dari rencana belanja (' . count($baris) . ' bahan). Lengkapi penyedia & tanggal SPK bila perlu.';
+        if ($upah !== []) {
+            $pesan .= ' Catatan kebutuhan tenaga kerja ikut terisi otomatis di SPK pertama — lihat panel Kebutuhan Tenaga Kerja.';
         }
         return redirect()->to('/spk/detail/' . $dibuat[0]['id'])->with('sukses', $pesan);
     }

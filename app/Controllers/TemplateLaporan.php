@@ -369,7 +369,7 @@ class TemplateLaporan extends BaseController
                 'REKAP_FISIK' => number_format($fisik, 1, ',', '.'),
             ];
         }
-        $totalSpk = (float) ($db->query('SELECT COALESCE(SUM(d.qty * d.harga), 0) AS t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.sekolah_id = ? AND d.is_deleted = 0' . $this->syaratSpkPenyedia('s'), [$this->sid()])->getRow()->t ?? 0);
+        $totalSpk = (float) ($db->query('SELECT COALESCE(SUM(d.qty * d.harga), 0) AS t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.sekolah_id = ? AND d.is_deleted = 0', [$this->sid()])->getRow()->t ?? 0);
         // Terbayar bersih: pembayaran tak menyimpan nominal — dihitung per
         // invoice lewat pajakPembelian, sama seperti Dashboard.
         $terbayar = 0.0;
@@ -377,7 +377,7 @@ class TemplateLaporan extends BaseController
         foreach ($db->table('pembayaran p')->select('i.nilai, i.spk_id')->join('invoice i', 'i.id = p.invoice_id AND i.is_deleted = 0')->join('spk s', 's.id = i.spk_id AND s.is_deleted = 0')->where(['s.sekolah_id' => $this->sid(), 'p.is_deleted' => 0])->get()->getResultArray() as $r) {
             $terbayar += $this->pajakPembelian((float) $r['nilai'], $this->ppnInvoice($petaPpn, (int) $r['spk_id'], (float) $r['nilai']))['dibayar'];
         }
-        $jmlSpk = (int) ($db->query('SELECT COUNT(*) AS j FROM spk WHERE sekolah_id = ? AND is_deleted = 0' . ($this->adaKolomJenisSpk() ? " AND COALESCE(jenis, 'penyedia') = 'penyedia'" : ''), [$this->sid()])->getRow()->j ?? 0);
+        $jmlSpk = (int) ($db->query('SELECT COUNT(*) AS j FROM spk WHERE sekolah_id = ? AND is_deleted = 0', [$this->sid()])->getRow()->j ?? 0);
         $skalar = $this->konteksUmum() + [
             'TOTAL_ANGGARAN_RP' => 'Rp ' . number_format($pagu, 0, ',', '.'),
             'TOTAL_BOQ_RP' => 'Rp ' . number_format($totalBoq, 0, ',', '.'),
