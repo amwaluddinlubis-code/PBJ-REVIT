@@ -1,6 +1,6 @@
 <style>
   @page { size: A4; margin: 18mm 16mm; }
-  body { font-family: "Times New Roman", serif; font-size: 12pt; color: #000; margin: 0; }
+  body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; font-size: 12pt; color: #000; margin: 0; }
   .kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 18px; }
   .kop .sekolah { font-size: 16pt; font-weight: bold; }
   .kop .kecil { font-size: 10pt; }

@@ -143,6 +143,6 @@ membandingkan 13 properti computed style sebelum vs sesudah:
   memakai `kepala-tempel`, mis. tabel Buku Material). Di cetakan wadah
   digulir dibuka (`overflow: visible`) agar tabel tidak terpotong.
 - **Beberapa nilai huruf di luar `app.css`.** Cetakan (`app/Views/cetak/*`,
-  `lpj/cetak_*`) punya skala dokumen sendiri (Times New Roman, mm/px cetak) dan
+  `lpj/cetak_*`) punya skala dokumen sendiri (Calibri, mm/px cetak) dan
   sengaja tidak memakai token layar; lencana inline di view masih memakai
   `font-size:11px` literal.

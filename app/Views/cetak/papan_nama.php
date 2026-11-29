@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Papan Nama Kegiatan</title>
 <style>
-  body{font-family:Arial,Helvetica,sans-serif;margin:24px;color:#000}
+  body{font-family:Calibri,Carlito,"Segoe UI",sans-serif;margin:24px;color:#000}
   .papan{border:4px solid #000;padding:28px 24px;text-align:center;max-width:900px;margin:0 auto}
   .papan h1{font-size:30px;margin:6px 0;letter-spacing:.5px}
   .papan h2{font-size:22px;margin:4px 0;font-weight:normal}

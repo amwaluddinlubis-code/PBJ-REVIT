@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>RAB Gabungan — <?= esc($sekolah['nama_sekolah'] ?? '') ?></title>
 <style>
-body { font-family: "Times New Roman", serif; margin: 28px 34px; color: #111; font-size: 13px; }
+body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; margin: 28px 34px; color: #111; font-size: 13px; }
 .kop { text-align: center; border-bottom: 3px double #111; padding-bottom: 8px; margin-bottom: 14px; }
 .kop .pem { font-size: 14px; } .kop .nama { font-size: 17px; font-weight: bold; }
 .kop .alamat { font-size: 11.5px; }
