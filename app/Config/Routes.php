@@ -102,6 +102,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('invoice/cetak/(:num)', 'Invoice::cetak/$1');
     $routes->get('invoice/jurnal', 'Invoice::jurnal');
     $routes->post('invoice/jurnal-tambah', 'Invoice::jurnalTambah');
+    $routes->post('invoice/jurnal-ubah', 'Invoice::jurnalUbah');
     $routes->post('invoice/jurnal-hapus/(:num)', 'Invoice::jurnalHapus/$1');
 
     // Buku material & sisa bahan
@@ -198,6 +199,7 @@ $routes->post('rencana-mingguan/(:num)/hapus', 'RencanaMingguan::hapus/$1', ['fi
 $routes->get('upah', 'Upah::index', ['filter' => 'auth']);
 $routes->get('upah/cetak-daftar', 'Upah::cetakDaftar', ['filter' => 'auth']);
 $routes->post('upah/simpan', 'Upah::simpan', ['filter' => 'auth']);
+$routes->post('upah/perbarui', 'Upah::perbarui', ['filter' => 'auth']);
 $routes->post('upah/master', 'Upah::masterSimpan', ['filter' => 'auth']);
 $routes->post('upah/tarif/(:num)', 'Upah::tarif/$1', ['filter' => 'auth']);
 $routes->post('upah/(:num)/hapus', 'Upah::hapus/$1', ['filter' => 'auth']);
@@ -210,6 +212,7 @@ $routes->post('penerimaan-dana/kosongkan', 'Penerimaan::kosongkan', ['filter' =>
 $routes->get('penerimaan-dana/kuitansi/(:num)', 'Penerimaan::cetakKuitansi/$1', ['filter' => 'auth']);
 $routes->get('buku-kas', 'BukuKas::index', ['filter' => 'auth']);
 $routes->post('buku-kas/simpan', 'BukuKas::simpan', ['filter' => 'auth']);
+$routes->post('buku-kas/perbarui', 'BukuKas::perbarui', ['filter' => 'auth']);
 $routes->post('buku-kas/hapus/(:num)', 'BukuKas::hapus/$1', ['filter' => 'auth']);
 $routes->post('buku-kas/hapus-massal', 'BukuKas::hapusMassal', ['filter' => 'auth']);
 $routes->post('buku-kas/kosongkan', 'BukuKas::kosongkan', ['filter' => 'auth']);

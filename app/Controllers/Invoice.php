@@ -556,6 +556,73 @@ class Invoice extends BaseController
         return $this->balasJurnal(true, 'Pembayaran dicatat; PPh 22 dan nilai bersih terhitung otomatis.');
     }
 
+    /**
+     * Ubah jurnal pembayaran (form Ubah per baris di Buku Kas):
+     * yang dapat diubah hanya tanggal bayar, kanal, dan keterangan.
+     * Jumlah pembayaran TIDAK disimpan di tabel pembayaran — nilainya
+     * selalu nilai invoice, dan invoice ber-jurnal aktif terkunci —
+     * sehingga PPN/PPh 22 serta baris pungut turunannya terhitung
+     * ulang otomatis dari nilai invoice dan mengikuti tanggal/kanal
+     * baru. Penjaga sama seperti pencatatan: bendahara, tanggal lama
+     * dan baru di Bulan Terbuka, tanggal bayar tidak sebelum tanggal
+     * invoice, rekening penyedia untuk kanal bank, dan saldo kanal
+     * terdampak tidak minus sesudah perubahan (dalam transaksi).
+     */
+    public function jurnalUbah()
+    {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
+        $id = (int) $this->request->getPost('id');
+        $p = $this->db()->query(
+            'SELECT p.*, i.tanggal AS tgl_inv, i.nomor_urut, i.nilai, i.spk_id, s.nomor AS spk_nomor
+             FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
+             JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
+             WHERE p.id = ? AND s.sekolah_id = ? AND p.is_deleted = 0',
+            [$id, $this->sid()]
+        )->getRowArray();
+        if ($p === null) {
+            return $this->balasJurnal(false, 'Jurnal pembayaran tidak ditemukan.');
+        }
+        $tglLama = (string) ($p['tanggal'] ?: $p['tgl_inv']);
+        if ($g = $this->galatBulanTertutup($tglLama)) {
+            return $this->balasJurnal(false, $g);
+        }
+        $tglBaruPost = (string) ($this->request->getPost('tanggal') ?: '');
+        if ($tglBaruPost !== '' && ! empty($p['tgl_inv']) && $tglBaruPost < (string) $p['tgl_inv']) {
+            return $this->balasJurnal(false, 'Tanggal bayar (' . tgl($tglBaruPost) . ') tidak boleh sebelum tanggal invoice (' . tgl($p['tgl_inv']) . ') — pembayaran dicatat sesudah tagihan diterbitkan.');
+        }
+        if ($g = $this->galatBulanTertutup($tglBaruPost ?: null)) {
+            return $this->balasJurnal(false, $g);
+        }
+        $kanal = (string) $this->request->getPost('kanal') === 'bank' ? 'bank' : 'tunai';
+        // Pembayaran bank butuh nomor rekening penyedia.
+        if ($kanal === 'bank' && ($g = $this->galatRekeningPenyedia((int) $p['spk_id']))) {
+            return $this->balasJurnal(false, $g);
+        }
+        $tglBaru = $tglBaruPost !== '' ? $tglBaruPost : (string) $p['tgl_inv'];
+        $db = $this->db();
+        $db->transBegin();
+        $db->table('pembayaran')->where('id', $id)->update([
+            'tanggal' => $tglBaruPost !== '' ? $tglBaruPost : null,
+            'kanal' => $kanal,
+            'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        // Saldo kanal terdampak (lama dan/atau baru) tidak boleh minus
+        // pada tanggal mana pun sesudah perubahan.
+        $dari = min($tglLama, $tglBaru);
+        foreach (array_unique([(string) ($p['kanal'] ?? 'tunai'), $kanal]) as $k) {
+            if ($g = $this->galatSaldoKanalSesudahUbah($k, $dari)) {
+                $db->transRollback();
+                return $this->balasJurnal(false, $g);
+            }
+        }
+        $db->transCommit();
+        $this->catatAudit('pembayaran', $id, 'ubah', 'Jurnal pembayaran Invoice ' . (int) $p['nomor_urut'] . ' (SPK ' . (int) $p['spk_nomor'] . ') diubah: tanggal ' . tgl($tglBaru) . ', kanal ' . $kanal . '.');
+        return $this->balasJurnal(true, 'Jurnal pembayaran diubah; PPh 22 dan nilai bersih terhitung otomatis.');
+    }
+
     public function jurnalHapus($id)
     {
         if ($d = $this->penjagaPeran(['bendahara'])) {

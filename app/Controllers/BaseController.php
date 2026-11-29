@@ -1443,6 +1443,50 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Penjaga saldo per kanal untuk PENGUBAHAN transaksi yang sudah
+     * tercatat (form Ubah di Buku Kas): sesudah baris diubah, saldo
+     * akhir hari kanal itu tidak boleh minus pada tanggal mana pun
+     * mulai dari tanggal terdampak. Pemeriksaan akhir hari (bukan per
+     * baris) selaras penjaga pencatatan baru yang memakai nilai bersih
+     * dibayar: baris pembayaran bruto dan baris pungutnya pada tanggal
+     * yang sama dinilai sebagai satu kesatuan hari itu. Entri sebelum
+     * $dariTanggal hanya menjadi saldo awal berjalan (data lama di luar
+     * jangkauan perubahan tidak ikut dinilai). Mengembalikan pesan
+     * galat atau null bila aman. Fungsi murni atas daftar entri
+     * gabungBukuKas() agar dapat diuji tanpa database.
+     */
+    protected function galatSaldoDariEntri(array $entri, string $kanal, string $dariTanggal): ?string
+    {
+        usort($entri, static fn ($a, $b) => ((string) ($a['tanggal'] ?? '9999-12-31')) <=> ((string) ($b['tanggal'] ?? '9999-12-31')));
+        $saldo = 0.0;
+        $i = 0;
+        $n = count($entri);
+        while ($i < $n) {
+            $tgl = (string) ($entri[$i]['tanggal'] ?? '9999-12-31');
+            while ($i < $n && (string) ($entri[$i]['tanggal'] ?? '9999-12-31') === $tgl) {
+                $saldo += (float) ($entri[$i]['masuk'] ?? 0) - (float) ($entri[$i]['keluar'] ?? 0);
+                $i++;
+            }
+            if ($tgl >= $dariTanggal && $saldo < -0.005) {
+                return 'Perubahan ini membuat saldo ' . ($kanal === 'tunai' ? 'kas tunai' : 'bank') . ' minus pada ' . tgl($tgl)
+                    . ' (saldo menjadi ' . $this->rp($saldo) . '). Saldo buku tidak boleh minus pada tanggal mana pun — periksa tanggal dan jumlahnya terhadap penerimaan yang mendanai.';
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Pemeriksaan saldo kanal sesudah pengubahan baris buku: baca ulang
+     * gabungan buku kanal itu (di dalam transaksi yang sama, sesudah
+     * update) lalu nilai dengan galatSaldoDariEntri(). Pemanggil wajib
+     * membatalkan transaksi bila hasilnya bukan null.
+     */
+    protected function galatSaldoKanalSesudahUbah(string $kanal, string $dariTanggal): ?string
+    {
+        return $this->galatSaldoDariEntri($this->gabungBukuKas($kanal), $kanal, $dariTanggal);
+    }
+
+    /**
      * Validasi kelengkapan penyedia untuk pembayaran non-tunai (bank):
      * penyedia SPK wajib punya nomor rekening. Dikecualikan pembelian
      * dari Masyarakat (penerima manual per SPK). Mengembalikan pesan

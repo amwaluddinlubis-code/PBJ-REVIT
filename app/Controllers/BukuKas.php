@@ -160,8 +160,55 @@ class BukuKas extends BaseController
                 ];
             }
         }
+        // Data form Ubah per baris buku: baris pembayaran dirujuk lewat
+        // nomor_urut invoice (ref_id gabungan buku), baris upah lewat id
+        // upah_bayar. Tombol Ubah hanya tampil pada bulan terbuka;
+        // penjaga server tetap menegakkannya.
+        $petaBayar = [];
+        $urutBayar = [];
+        $idUpah = [];
+        foreach ($baris as $e) {
+            if (($e['sumber'] ?? '') === 'invoice') {
+                $urutBayar[] = (int) $e['ref_id'];
+            } elseif (($e['sumber'] ?? '') === 'upah') {
+                $idUpah[] = (int) $e['ref_id'];
+            }
+        }
+        if ($urutBayar !== []) {
+            foreach ($this->db()->query(
+                'SELECT p.id, p.tanggal, p.kanal, p.keterangan, i.nomor_urut, i.nilai, i.tanggal AS tgl_inv, s.nomor AS spk_nomor
+                 FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
+                 JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
+                 WHERE s.sekolah_id = ? AND p.is_deleted = 0 AND i.nomor_urut IN (' . implode(',', array_map('intval', $urutBayar)) . ')',
+                [$this->sid()]
+            )->getResultArray() as $p) {
+                $petaBayar[(int) $p['nomor_urut']] = $p;
+            }
+        }
+        $petaUpah = [];
+        if ($idUpah !== []) {
+            foreach ($this->db()->table('upah_bayar')->whereIn('id', $idUpah)
+                ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $u) {
+                $petaUpah[(int) $u['id']] = $u;
+            }
+        }
+        $opsiGedungUpah = ['' => '— tanpa gedung —'];
+        foreach ($this->db()->table('gedung')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray() as $g) {
+            $opsiGedungUpah[(int) $g['id']] = (string) $g['nama'];
+        }
+        $opsiPekerjaanUpah = ['' => '— tidak tertaut pekerjaan —'];
+        foreach ($this->db()->query(
+            'SELECT p.id, p.nama, g.nama AS nama_gedung FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id AND g.is_deleted = 0
+             WHERE g.sekolah_id = ? AND p.is_deleted = 0 ORDER BY g.nama, p.urutan, p.id',
+            [$this->sid()]
+        )->getResultArray() as $p) {
+            $opsiPekerjaanUpah[(int) $p['id']] = $p['nama_gedung'] . ' — ' . $p['nama'];
+        }
         return $this->tampil('bukukas/index', [
             'buku' => $buku, 'nama_buku' => $this->namaBuku($buku), 'bulan' => $bulan,
+            'boleh_ubah' => $bt !== null && $bulan === $bt['ym'],
+            'peta_bayar' => $petaBayar, 'peta_upah' => $petaUpah,
+            'opsi_gedung_upah' => $opsiGedungUpah, 'opsi_pekerjaan_upah' => $opsiPekerjaanUpah,
             'saldo_awal' => $saldoAwal, 'baris' => $baris, 'saldo_akhir' => $saldoAkhir,
             'manual' => $manual, 'pilihan_koreksi' => $pilihanKoreksi,
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
@@ -268,6 +315,128 @@ class BukuKas extends BaseController
         ]);
         $this->catatAudit('kas', (int) $this->db()->insertID(), 'buat', 'Transaksi kas manual: ' . $uraian . ' ' . $this->rp($jumlah));
         return $this->balasForm(true, 'Transaksi kas dicatat dan masuk ke buku kas.' . $peringatan);
+    }
+
+    /**
+     * Ubah transaksi kas manual (form Ubah per baris di Buku Kas):
+     * penjaga sama seperti pencatatan — peran bendahara, tanggal lama
+     * dan baru wajib di Bulan Terbuka, kategori satu-pintu tetap
+     * ditegakkan, koreksi tetap jurnal balik berujukan bulan tertutup,
+     * dan saldo kanal terdampak tidak boleh minus sesudah perubahan
+     * (diperiksa di dalam transaksi; gagal = dibatalkan).
+     */
+    public function perbarui()
+    {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
+        $r = $this->request;
+        $id = (int) $r->getPost('id');
+        $lama = $this->db()->table('kas_transaksi')
+            ->where(['id' => $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])
+            ->get()->getRowArray();
+        if ($lama === null) {
+            return $this->balasForm(false, 'Transaksi kas tidak ditemukan.');
+        }
+        // Baris bulan tertutup tidak bisa diubah; koreksinya lewat jurnal balik.
+        if ($g = $this->galatBulanTertutup((string) $lama['tanggal'])) {
+            return $this->balasForm(false, $g);
+        }
+        $uraian = trim((string) $r->getPost('uraian'));
+        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $r->getPost('jumlah'));
+        $jenis = (string) $r->getPost('jenis') === 'keluar' ? 'keluar' : 'masuk';
+        $kanal = (string) $r->getPost('kanal') === 'tunai' ? 'tunai' : 'bank';
+        $kategori = (string) $r->getPost('kategori');
+        // Baris otomatis daftar periksa tutup buku (bunga/biaya bank)
+        // mempertahankan kategori dan arahnya; baris lain tidak bisa
+        // diubah menjadi kategori itu (sama seperti pencatatan baru).
+        if (in_array((string) $lama['kategori'], ['bunga_bank', 'biaya_bank'], true)) {
+            $kategori = (string) $lama['kategori'];
+            $jenis = (string) $lama['jenis'];
+        } else {
+            if ($kategori === 'penerimaan') {
+                return $this->balasForm(false, 'Penerimaan dana bantuan dicatat di modul Penerimaan Dana, bukan sebagai transaksi kas manual — agar tidak tercatat dua kali di Buku Kas.');
+            }
+            if (in_array($kategori, ['pajak', 'sisa_dana'], true)) {
+                return $this->balasForm(false, 'Setoran pajak dan pengembalian sisa dana dicatat di modul Bukti Setor & Pajak, bukan sebagai transaksi kas manual — agar tidak tercatat dua kali di Buku Kas.');
+            }
+            if (! in_array($kategori, ['lainnya', 'koreksi'], true)) {
+                $kategori = 'lainnya';
+            }
+        }
+        $koreksiRef = null;
+        if ($kategori === 'koreksi') {
+            $koreksiRef = trim((string) $r->getPost('koreksi_ref'));
+            if ($koreksiRef === '') {
+                return $this->balasForm(false, 'Koreksi wajib memilih transaksi asal di bulan tertutup yang dikoreksi.');
+            }
+            $asal = null;
+            foreach ($this->gabungBukuKas() as $e) {
+                if (($e['tanggal'] ?? '') . '|' . $e['sumber'] . '|' . (int) $e['ref_id'] === $koreksiRef) {
+                    $asal = $e;
+                    break;
+                }
+            }
+            if ($asal === null) {
+                return $this->balasForm(false, 'Transaksi asal koreksi tidak ditemukan di buku.');
+            }
+            $tertutup = $this->petaTutupBuku();
+            $ymAsal = substr((string) $asal['tanggal'], 0, 7);
+            $bulanAsal = (int) substr($ymAsal, 5, 2);
+            if (! isset($tertutup[$bulanAsal]) || sprintf('%04d-%02d', (int) $tertutup[$bulanAsal]['tahun'], $bulanAsal) !== $ymAsal) {
+                return $this->balasForm(false, 'Transaksi asal koreksi harus berada di bulan yang sudah ditutup; transaksi bulan terbuka dikoreksi langsung di modulnya.');
+            }
+            // Arah jurnal balik ditentukan server: lawan dari transaksi asal.
+            $jenis = ((float) $asal['masuk'] > 0) ? 'keluar' : 'masuk';
+            // Akhiran rujukan hanya ditambah bila belum ada (uraian baris
+            // koreksi yang sedang diubah sudah memuatnya).
+            if (! str_contains($uraian, '(koreksi atas transaksi')) {
+                $uraian .= ' (koreksi atas transaksi ' . tgl($asal['tanggal']) . ' — ' . $asal['uraian'] . ')';
+            }
+        }
+        if ($uraian === '' || $jumlah <= 0 || ! $r->getPost('tanggal')) {
+            return $this->balasForm(false, 'Tanggal, uraian, dan jumlah wajib diisi.');
+        }
+        $tglBaru = (string) $r->getPost('tanggal');
+        if ($g = $this->galatBulanTertutup($tglBaru)) {
+            return $this->balasForm(false, $g);
+        }
+        // Kenaikan pengeluaran melewati sisa pagu = peringatan, bukan
+        // blokir (sama seperti pencatatan baru).
+        $peringatan = '';
+        $keluarLama = (string) $lama['jenis'] === 'keluar' ? (float) $lama['jumlah'] : 0.0;
+        $keluarBaru = $jenis === 'keluar' ? $jumlah : 0.0;
+        if ($keluarBaru > $keluarLama) {
+            [$boleh, $sisaPagu, $anggaran] = $this->cekPagu($keluarBaru - $keluarLama);
+            if (! $boleh) {
+                $peringatan = ' Perhatian: pengeluaran ini melewati sisa pagu anggaran (' . $this->rp(max(0, $sisaPagu)) . ' dari total ' . $this->rp($anggaran) . ').';
+            }
+        }
+        $db = $this->db();
+        $db->transBegin();
+        $db->table('kas_transaksi')->where(['id' => $id, 'sekolah_id' => $this->sid()])->update([
+            'tanggal' => $tglBaru,
+            'uraian' => $uraian,
+            'kategori' => $kategori,
+            'kanal' => $kanal,
+            'jenis' => $jenis,
+            'jumlah' => $jumlah,
+            'koreksi_ref' => $koreksiRef,
+            'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        // Saldo kanal terdampak (lama dan/atau baru) tidak boleh minus
+        // pada tanggal mana pun sesudah perubahan.
+        $dari = min((string) $lama['tanggal'], $tglBaru);
+        foreach (array_unique([(string) $lama['kanal'], $kanal]) as $k) {
+            if ($g = $this->galatSaldoKanalSesudahUbah($k, $dari)) {
+                $db->transRollback();
+                return $this->balasForm(false, $g);
+            }
+        }
+        $db->transCommit();
+        $this->catatAudit('kas', $id, 'ubah', 'Transaksi kas manual diubah: ' . $uraian . ' ' . $this->rp($jumlah));
+        return $this->balasForm(true, 'Transaksi kas diubah.' . $peringatan);
     }
 
     public function hapus($id)

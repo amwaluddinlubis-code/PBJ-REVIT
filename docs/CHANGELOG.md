@@ -2,6 +2,37 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Form Ubah per baris Buku Kas (tanpa migrasi)
+
+- Permintaan Wilda: setiap transaksi kas tunai dapat diubah dari
+  halaman Buku Kas. Tabel buku (keempat tab) kini mempunyai kolom
+  **Aksi** dengan tombol **Ubah** per baris pada bulan terbuka, dan
+  daftar Transaksi Manual mendapat tombol Ubah yang sama. Tiga form
+  modal standar: transaksi manual diubah penuh (tanggal, uraian,
+  jumlah, kanal, kategori — termasuk koreksi jurnal balik dan baris
+  otomatis bunga/biaya bank yang kategorinya dipertahankan); jurnal
+  pembayaran diubah tanggal bayar, kanal, dan keterangannya (jumlah
+  tidak disimpan di tabel pembayaran — selalu nilai invoice yang
+  terkunci sesudah dibayar — sehingga PPN/PPh 22 dan baris pungut
+  turunannya terhitung ulang otomatis dan mengikuti tanggal/kanal
+  baru); pembayaran upah diubah isian upahnya (jumlah = OH × tarif,
+  pungut PPh 21 turunan mengikuti).
+- Penjaga pengubahan sama seperti pencatatan: peran bendahara/admin,
+  tanggal lama dan baru wajib di Bulan Terbuka, tanggal bayar tidak
+  sebelum tanggal invoice, rekening penyedia wajib untuk kanal bank,
+  kontrol pagu atas kenaikan jumlah upah, dan **saldo kanal tidak
+  minus sesudah perubahan** — penjaga baru
+  `galatSaldoDariEntri()`/`galatSaldoKanalSesudahUbah()` memeriksa
+  saldo akhir hari kanal terdampak mulai tanggal perubahan di dalam
+  transaksi (gagal = dibatalkan). Baris pungut pajak tidak diberi
+  tombol Ubah (turunan pembayaran); baris bukti setor tetap dikelola
+  di modul Bukti Setor & Pajak. Semua perubahan tercatat di audit
+  (`ubah`).
+- Endpoint baru: `buku-kas/perbarui`, `invoice/jurnal-ubah`,
+  `upah/perbarui` (POST, filter auth, balasan AJAX JSON pola
+  balasForm). Uji unit baru untuk penjaga saldo sesudah ubah di
+  `BaseControllerTest`.
+
 ## 30 November 2026 — Jenis SPK dihapus, diganti dua jenis halaman cetak (migrasi 000036)
 
 - Koreksi Wilda atas rancangan 29 November 2026: jenis SPK dinilai tidak

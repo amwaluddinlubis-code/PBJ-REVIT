@@ -136,6 +136,108 @@ class Upah extends BaseController
         return $this->balasForm(true, 'Pembayaran upah ' . $jenis . ' sebesar ' . $this->rp($jumlah) . ' dicatat.');
     }
 
+    /**
+     * Ubah pembayaran upah (form Ubah per baris di Buku Kas): validasi
+     * sama seperti pencatatan (gedung/pekerjaan seinduk, jenis kanonik
+     * Pekerja/Tukang, jumlah = OH x tarif), kontrol pagu atas selisih
+     * kenaikan jumlah, tanggal lama dan baru wajib di Bulan Terbuka,
+     * dan saldo kas tunai tidak minus sesudah perubahan (dalam
+     * transaksi). Baris pungut PPh 21 adalah turunan hitungan, jadi
+     * mengikuti nilai baru secara otomatis.
+     */
+    public function perbarui()
+    {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
+        $r = $this->request;
+        $id = (int) $r->getPost('id');
+        $lama = $this->db()->table('upah_bayar')
+            ->where(['id' => $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])
+            ->get()->getRowArray();
+        if ($lama === null) {
+            return $this->balasForm(false, 'Pembayaran upah tidak ditemukan.');
+        }
+        if ($g = $this->galatBulanTertutup((string) $lama['tanggal'])) {
+            return $this->balasForm(false, $g);
+        }
+        $gedungId = (int) $r->getPost('gedung_id') ?: null;
+        if ($gedungId !== null && $this->ambilGedung($gedungId) === null) {
+            $gedungId = null;
+        }
+        // Pekerjaan wajib milik gedung terpilih (atau gedung diwarisi dari
+        // pekerjaan bila gedung kosong) — mencegah upah tercatat silang gedung.
+        $pekerjaanId = (int) $r->getPost('pekerjaan_id') ?: null;
+        if ($pekerjaanId !== null) {
+            $pek = $this->db()->query(
+                'SELECT p.gedung_id FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id AND g.is_deleted = 0 WHERE p.id = ? AND g.sekolah_id = ? AND p.is_deleted = 0',
+                [$pekerjaanId, $this->sid()]
+            )->getRowArray();
+            if ($pek === null) {
+                return $this->balasForm(false, 'Pekerjaan yang dipilih tidak ditemukan. Pilih pekerjaan dari daftar gedung terpilih.');
+            }
+            if ($gedungId !== null && (int) $pek['gedung_id'] !== $gedungId) {
+                return $this->balasForm(false, 'Pekerjaan itu bukan milik gedung yang dipilih. Samakan gedung dengan pekerjaan, atau kosongkan pekerjaannya.');
+            }
+            $gedungId = (int) $pek['gedung_id'];
+        }
+        // Jenis tenaga dikanonkan ke 2 jenis master (Pekerja/Tukang);
+        // Mandor/Kepala Tukang ditolak (dihilangkan sejak 22 Nov 2026).
+        $jenisMentah = trim((string) $r->getPost('jenis_tenaga'));
+        $jenis = $this->upahKanon($jenisMentah);
+        if ($jenis === null && $jenisMentah !== '') {
+            return $this->balasForm(false, 'Jenis tenaga hanya "Pekerja" atau "Tukang" (Mandor & Kepala Tukang sudah dihilangkan). Pilih dari daftar jenis tenaga.');
+        }
+        $jenis = $jenis ?? '';
+        $oh = (float) str_replace(',', '.', (string) $r->getPost('orang_hari'));
+        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $r->getPost('tarif'));
+        if ($tarif <= 0) {
+            $m = $this->db()->table('upah_master')->where(['sekolah_id' => $this->sid(), 'jenis' => $jenis, 'is_deleted' => 0])->get()->getRowArray();
+            $tarif = (float) ($m['tarif'] ?? 0);
+        }
+        $jumlah = $oh * $tarif;
+        if ($jenis === '' || $oh <= 0 || $jumlah <= 0) {
+            return $this->balasForm(false, 'Jenis tenaga, orang-hari, dan tarif wajib terisi benar.');
+        }
+        $tanggalUpah = (string) ($r->getPost('tanggal') ?: date('Y-m-d'));
+        if ($g = $this->galatBulanTertutup($tanggalUpah)) {
+            return $this->balasForm(false, $g);
+        }
+        // Kontrol pagu atas kenaikan jumlah saja (jumlah lama sudah
+        // terhitung di total belanja).
+        $delta = $jumlah - (float) $lama['jumlah'];
+        if ($delta > 0) {
+            [$boleh, $sisaPagu, $anggaran] = $this->cekPagu($delta);
+            if (! $boleh) {
+                return $this->balasForm(false, sprintf(
+                    'Perubahan upah ditahan: jumlah baru %s melewati sisa pagu anggaran %s dari total anggaran %s.',
+                    $this->rp($jumlah),
+                    $this->rp(max(0, $sisaPagu)),
+                    $this->rp($anggaran)
+                ));
+            }
+        }
+        $db = $this->db();
+        $db->transBegin();
+        $db->table('upah_bayar')->where(['id' => $id, 'sekolah_id' => $this->sid()])->update([
+            'gedung_id' => $gedungId,
+            'pekerjaan_id' => $pekerjaanId,
+            'tanggal' => $tanggalUpah,
+            'jenis_tenaga' => $jenis,
+            'penerima' => trim((string) $r->getPost('penerima')) ?: null,
+            'orang_hari' => $oh, 'tarif' => $tarif, 'jumlah' => $jumlah,
+            'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
+        ]);
+        // Saldo kas tunai tidak boleh minus sesudah perubahan.
+        if ($g = $this->galatSaldoKanalSesudahUbah('tunai', min((string) $lama['tanggal'], $tanggalUpah))) {
+            $db->transRollback();
+            return $this->balasForm(false, $g);
+        }
+        $db->transCommit();
+        $this->catatAudit('upah_bayar', $id, 'ubah', 'Pembayaran upah ' . $jenis . ' diubah menjadi ' . $this->rp($jumlah));
+        return $this->balasForm(true, 'Pembayaran upah ' . $jenis . ' diubah menjadi ' . $this->rp($jumlah) . '.');
+    }
+
     public function hapus($id)
     {
         $row = $this->db()->table('upah_bayar')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();

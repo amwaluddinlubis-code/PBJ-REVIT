@@ -169,4 +169,47 @@ class BaseControllerTest extends CIUnitTestCase
         // Tanpa kontribusi: tidak ada peruntukan pekerjaan.
         $this->assertSame([], $this->ctrl->pubPeruntukanDariKontribusi(2.0, []));
     }
+
+    public function testGalatSaldoDariEntri(): void
+    {
+        $e = static fn (string $tgl, float $masuk, float $keluar) => ['tanggal' => $tgl, 'masuk' => $masuk, 'keluar' => $keluar];
+        // Saldo akhir hari tidak pernah minus sesudah tanggal
+        // terdampak (penerimaan mendanai pembayaran + pungutnya): lolos.
+        $this->assertNull($this->ctrl->pubGalatSaldoDariEntri([
+            $e('2026-05-13', 1043858000, 0),
+            $e('2026-05-18', 0, 5600000),
+            $e('2026-05-18', 84000, 0),
+        ], 'tunai', '2026-05-18'));
+        // Keluar melebihi saldo pada tanggal terdampak: ditolak, pesan
+        // menyebut saldo minusnya.
+        $g = $this->ctrl->pubGalatSaldoDariEntri([
+            $e('2026-05-13', 1000000, 0),
+            $e('2026-05-18', 0, 5600000),
+        ], 'tunai', '2026-05-18');
+        $this->assertNotNull($g);
+        $this->assertStringContainsString('minus', (string) $g);
+        // Minus hanya SEBELUM tanggal terdampak (data lama di luar
+        // jangkauan perubahan): tidak dinilai.
+        $this->assertNull($this->ctrl->pubGalatSaldoDariEntri([
+            $e('2026-04-10', 0, 500000),
+            $e('2026-05-13', 1043858000, 0),
+            $e('2026-05-18', 0, 5600000),
+        ], 'tunai', '2026-05-18'));
+        // Minus muncul pada tanggal SESUDAH perubahan (transaksi lain
+        // yang sudah tercatat ikut terdampak): ditolak.
+        $g = $this->ctrl->pubGalatSaldoDariEntri([
+            $e('2026-05-13', 6000000, 0),
+            $e('2026-05-18', 0, 5600000),
+            $e('2026-05-20', 0, 1000000),
+        ], 'bank', '2026-05-18');
+        $this->assertNotNull($g);
+        $this->assertStringContainsString('20/05/2026', (string) $g);
+        // Entri tidak terurut tetap dinilai menurut tanggal.
+        $this->assertNull($this->ctrl->pubGalatSaldoDariEntri([
+            $e('2026-05-18', 0, 5600000),
+            $e('2026-05-13', 1043858000, 0),
+        ], 'tunai', '2026-05-18'));
+        // Tanpa entri: aman.
+        $this->assertNull($this->ctrl->pubGalatSaldoDariEntri([], 'tunai', '2026-05-18'));
+    }
 }

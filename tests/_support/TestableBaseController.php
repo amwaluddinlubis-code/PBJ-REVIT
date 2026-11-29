@@ -66,6 +66,11 @@ class TestableBaseController extends BaseController
         return $this->peruntukanDariKontribusi($qtyBeli, $kontribusi);
     }
 
+    public function pubGalatSaldoDariEntri(array $entri, string $kanal, string $dariTanggal): ?string
+    {
+        return $this->galatSaldoDariEntri($entri, $kanal, $dariTanggal);
+    }
+
     // --- Proxy mesin uang (butuh database tes grup 'tests') ---
 
     public function pubHargaBerjalan(array $p, ?int $sid = null): float
