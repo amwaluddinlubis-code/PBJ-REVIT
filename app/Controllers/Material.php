@@ -163,7 +163,7 @@ class Material extends BaseController
             $rekapNonGedung[] = $r;
         }
         return $this->tampil('material/index', ['baris' => $baris, 'bahan' => $bahan, 'gedung' => $gedung, 'rekap_gedung' => $rekapGedung,
-            'rekap_non_gedung' => $rekapNonGedung,
+            'rekap_non_gedung' => $rekapNonGedung, 'stok_bahan' => $stok,
             'bahan_pilih' => $bahanPilih, 'kebutuhan_gedung' => $kebutuhanTampil, 'semua_kebutuhan_gedung' => $kebutuhanGedung,
             'f_gedung' => $fGedung, 'peta_info' => $petaInfo, 'no_bpb_baru' => (string) ($maxBpb + 1)], 'Buku Material — Aplikasi PBJ Sekolah');
     }
@@ -242,6 +242,128 @@ class Material extends BaseController
             'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
         ]);
         return $this->balasForm(true, 'Baris buku material dicatat.');
+    }
+
+    /**
+     * Sisa berjalan TERENDAH pada urutan kronologis buku besar satu
+     * bahan (urutan sama dengan bukuBesar(): tanggal, lalu baris
+     * manual sebelum baris BAST pada tanggal yang sama, lalu id).
+     * $kecualiId mengeluarkan satu baris keluar dari hitungan dan
+     * $barisBaru (['tanggal' => ..., 'keluar' => ...]) menyisipkan
+     * baris penggantinya — dipakai penjaga ubah agar perubahan tidak
+     * membuat sisa negatif di tengah urutan. Hasil: sisa minimum +
+     * tanggal terjadinya.
+     */
+    private function sisaMinimumBahan(int $bahanId, ?int $kecualiId, ?array $barisBaru): array
+    {
+        $peristiwa = [];
+        foreach ($this->barisMasukBast() as $r) {
+            if ((int) $r['bahan_id'] === $bahanId) {
+                $peristiwa[] = ['tanggal' => $r['tanggal'] ?? '9999-12-31', 'delta' => (float) $r['masuk'], 'otomatis' => true, 'id' => 0];
+            }
+        }
+        foreach ($this->db()->query(
+            'SELECT m.id, m.tanggal, m.keluar FROM buku_material m JOIN bahan b ON b.id = m.bahan_id
+             WHERE b.sekolah_id = ? AND m.bahan_id = ? AND m.is_deleted = 0 AND m.keluar > 0',
+            [$this->sid(), $bahanId]
+        )->getResultArray() as $r) {
+            if ($kecualiId !== null && (int) $r['id'] === $kecualiId) {
+                continue;
+            }
+            $peristiwa[] = ['tanggal' => $r['tanggal'] ?? '9999-12-31', 'delta' => -(float) $r['keluar'], 'otomatis' => false, 'id' => (int) $r['id']];
+        }
+        if ($barisBaru !== null) {
+            $peristiwa[] = ['tanggal' => $barisBaru['tanggal'], 'delta' => -(float) $barisBaru['keluar'], 'otomatis' => false, 'id' => $kecualiId ?? 0];
+        }
+        usort($peristiwa, static function ($a, $b) {
+            if ($a['tanggal'] !== $b['tanggal']) {
+                return strcmp((string) $a['tanggal'], (string) $b['tanggal']);
+            }
+            return ((int) $a['otomatis'] <=> (int) $b['otomatis']) ?: ($a['id'] <=> $b['id']);
+        });
+        $sisa = 0.0;
+        $min = 0.0;
+        $tglMin = null;
+        foreach ($peristiwa as $p) {
+            $sisa += $p['delta'];
+            if ($sisa < $min) {
+                $min = $sisa;
+                $tglMin = (string) $p['tanggal'];
+            }
+        }
+        return ['min' => $min, 'tanggal' => $tglMin];
+    }
+
+    /**
+     * Ubah baris KELUAR manual Buku Material (keputusan Wilda 1 Des
+     * 2026). Hanya baris keluar manual milik sekolah aktif yang bisa
+     * diubah — baris masuk otomatis dari BAST tidak punya baris di
+     * buku_material sehingga tidak bisa dituju dari sini, dan catatan
+     * masuk manual lama (keluar = 0) ditolak syarat keluar > 0.
+     * Validasi mengikuti simpan() (bahan milik sekolah, tanggal wajib,
+     * keluar > 0, gedung divalidasi) ditambah penjaga sisa kronologis:
+     * hasil ubahan tidak boleh membuat sisa berjalan bahan tujuan
+     * negatif (atau lebih buruk dari keadaan sebelum diubah, untuk
+     * data lama yang sudah negatif). Peran sama dengan simpan()
+     * (tanpa penjagaPeran tambahan); perubahan tercatat di audit.
+     */
+    public function perbarui()
+    {
+        $db = $this->db();
+        $id = (int) $this->request->getPost('id');
+        $lama = $db->query(
+            'SELECT m.*, b.kode, b.nama, b.satuan FROM buku_material m JOIN bahan b ON b.id = m.bahan_id
+             WHERE m.id = ? AND b.sekolah_id = ? AND m.is_deleted = 0 AND m.keluar > 0',
+            [$id, $this->sid()]
+        )->getRowArray();
+        if (! $lama) {
+            return $this->balasForm(false, 'Baris catatan keluar tidak ditemukan — hanya catatan keluar manual yang bisa diubah; baris masuk dari BAST diubah lewat dokumen BAST-nya.');
+        }
+        $bahanId = (int) $this->request->getPost('bahan_id');
+        $bahan = $db->table('bahan')->where(['id' => $bahanId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
+        if (! $bahan) {
+            return $this->balasForm(false, 'Bahan tidak ditemukan pada sekolah aktif.');
+        }
+        $tanggal = trim((string) $this->request->getPost('tanggal'));
+        if ($tanggal === '' || strtotime($tanggal) === false) {
+            return $this->balasForm(false, 'Tanggal catatan wajib diisi.');
+        }
+        $keluar = (float) str_replace(',', '.', (string) $this->request->getPost('keluar'));
+        if ($keluar <= 0) {
+            return $this->balasForm(false, 'Isi jumlah Keluar terlebih dahulu — barang masuk tercatat otomatis dari BAST.');
+        }
+        // Penjaga sisa kronologis pada bahan tujuan: bandingkan sisa
+        // berjalan terendah sebelum diubah (baris lama apa adanya bila
+        // bahan sama; tanpa baris ini bila bahan diganti) dengan
+        // sesudah diubah (baris lama diganti nilai baru).
+        $sebelum = $bahanId === (int) $lama['bahan_id']
+            ? $this->sisaMinimumBahan($bahanId, null, null)
+            : $this->sisaMinimumBahan($bahanId, $id, null);
+        $sesudah = $this->sisaMinimumBahan($bahanId, $id, ['tanggal' => $tanggal, 'keluar' => $keluar]);
+        if ($sesudah['min'] < -0.0005 && $sesudah['min'] < $sebelum['min'] - 0.0005) {
+            return $this->balasForm(false, 'Perubahan ini membuat sisa stok ' . $bahan['kode'] . ' — ' . $bahan['nama']
+                . ' negatif (' . number_format($sesudah['min'], 2, ',', '.') . ' ' . ($bahan['satuan'] ?? '')
+                . ' pada ' . tgl($sesudah['tanggal']) . ') — jumlah keluar melebihi stok yang tersedia pada tanggal itu. Kurangi jumlah keluar atau mundurkan tanggalnya sesudah penerimaan BAST.');
+        }
+        $gedungId = (int) $this->request->getPost('gedung_id') ?: null;
+        if ($gedungId !== null && $this->ambilGedung($gedungId) === null) {
+            $gedungId = null;
+        }
+        $db->table('buku_material')->where('id', $id)->update([
+            'tanggal' => $tanggal,
+            'no_bpb' => trim((string) $this->request->getPost('no_bpb')) ?: null,
+            'bahan_id' => $bahanId,
+            'gedung_id' => $gedungId,
+            'keluar' => $keluar,
+            'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $this->catatAudit('buku_material', $id, 'ubah',
+            'Catatan keluar diubah: ' . $lama['kode'] . ' — ' . $lama['nama'] . ' keluar '
+            . number_format((float) $lama['keluar'], 2, ',', '.') . ' → ' . number_format($keluar, 2, ',', '.') . ' ' . ($bahan['satuan'] ?? '')
+            . ($bahanId !== (int) $lama['bahan_id'] ? ', bahan diganti ke ' . $bahan['kode'] . ' — ' . $bahan['nama'] : '')
+            . ', tanggal ' . tgl($lama['tanggal'] ?? null) . ' → ' . tgl($tanggal) . '.');
+        return $this->balasForm(true, 'Baris buku material diperbarui.');
     }
 
     public function hapus($id)
