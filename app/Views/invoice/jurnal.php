@@ -1,7 +1,11 @@
 <?php /* Jurnal Pembayaran: form catat pembayaran memakai helper form_modal
    (simpan AJAX ke Invoice::jurnalTambah; penjaga bendahara, Bulan
-   Bekerja, dan kontrol pagu tetap di controller). Form hapus baris
-   jurnal tetap POST biasa. Tabel dirender tabel_bantu. */ ?>
+   Bekerja, dan kontrol pagu tetap di controller). Tombol Ubah per
+   baris membuka form_modal yang sama dengan Buku Kas ke endpoint
+   Invoice::jurnalUbah (tanggal/kanal/keterangan; jumlah tidak diubah;
+   penjaga Bulan Terbuka, peran, audit, dan saldo sesudah ubah tetap
+   di controller). Form hapus baris jurnal tetap POST biasa. Tabel
+   dirender tabel_bantu. */ ?>
 <div class="panel">
   <h2>Catat Pembayaran</h2>
   <button type="button" class="tombol" onclick="bukaJurnalBaru()">+ Catat Pembayaran</button>
@@ -142,6 +146,11 @@ foreach ($belum as $b) {
       $tot += (float) $r['dibayar'];
       $selNilai = rp($r['nilai']) . ((float) $r['nilai'] >= 5000000 ? '<br><span class="kecil-teks">kuitansi ≥ Rp5 jt: materai Rp10.000</span>' : '');
       $selPph = rp($r['pph22']) . ((float) $r['pph22'] <= 0 && (float) $r['dpp'] > 0 ? '<br><span class="kecil-teks">bebas: DPP ≤ Rp2 jt</span>' : '');
+      // Tombol Ubah hanya pada baris Bulan Terbuka (pola Buku Kas);
+      // penjaga server di Invoice::jurnalUbah tetap menegakkan semuanya.
+      $aksiJurnal = (substr((string) ($r['tanggal'] ?? ''), 0, 7) === ($buku_ym ?? '')
+          ? '<button type="button" class="kecil" onclick="bukaUbahJurnal(' . (int) $r['id'] . ')">Ubah</button> ' : '')
+          . '<form class="inline" method="post" action="' . base_url('invoice/jurnal-hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris jurnal ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
       $barisJurnal[] = ['sel' => [
           (string) tgl($r['tanggal'] ?? null, '— (belum diisi)'),
           (int) $r['nomor_urut'] . ' (' . ($r['no_toko'] ?? '') . ')',
@@ -153,7 +162,7 @@ foreach ($belum as $b) {
           ['teks' => rp($r['dibayar']), 'angka' => true],
           ['html' => '<span class="lencana ' . (($r['kanal'] ?? 'tunai') === 'bank' ? 'biru' : 'abu') . '">' . (($r['kanal'] ?? 'tunai') === 'bank' ? 'Bank' : 'Tunai') . '</span>'],
           (string) ($r['keterangan'] ?? ''),
-          ['html' => '<form class="inline" method="post" action="' . base_url('invoice/jurnal-hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris jurnal ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+          ['html' => $aksiJurnal],
       ]];
   }
   $barisJurnal[] = ['total' => [
@@ -182,3 +191,47 @@ foreach ($belum as $b) {
   ?>
   <p class="kecil-teks">Menurut Juknis Revitalisasi SMP 2026: PPh 22 sebesar 1,5% dihitung dari DPP (nilai di luar PPN) dan tidak dipungut untuk pembelian sampai dengan Rp2.000.000; PPN 11% dipungut bendahara dari bagian harga yang kena PPN; nilai dibayar = nilai tagihan − PPN dipungut − PPh 22.</p>
 </div>
+
+<?= form_modal([
+    'id' => 'modal-bayar-ubah',
+    'judul' => 'Ubah Jurnal Pembayaran',
+    'aksi' => base_url('invoice/jurnal-ubah'),
+    'info_html' => '<div id="info-bayar-ubah" class="kecil-teks" style="margin-bottom:10px"></div>',
+    'kolom' => [
+        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'kanal', 'label' => 'Kanal Pembayaran', 'jenis' => 'pilihan', 'opsi' => ['tunai' => 'Tunai (Buku Kas Tunai)', 'bank' => 'Bank / Non-Tunai (Buku Bank)'], 'petunjuk' => 'Baris pungut pajak mengikuti kanal yang sama'],
+        ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
+    ],
+    'catatan' => 'Jumlah pembayaran mengikuti nilai invoice dan tidak diubah di sini; PPN/PPh 22 serta baris pungutnya terhitung otomatis.',
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+]) ?>
+
+<?php
+// Peta data baris untuk form Ubah (dioper ke bukaFormModal menurut nama field).
+$dataUbahJurnal = [];
+foreach ($baris as $r) {
+    $dataUbahJurnal[(int) $r['id']] = [
+        'id' => (int) $r['id'], 'tanggal' => (string) ($r['tanggal'] ?? ''),
+        'kanal' => (string) ($r['kanal'] ?? 'tunai'), 'keterangan' => (string) ($r['keterangan'] ?? ''),
+        'info' => 'Invoice ' . (int) $r['nomor_urut'] . ' (SPK ' . (int) $r['spk_nomor'] . ') — ' . rp($r['nilai']),
+    ];
+}
+?>
+<script>
+// Jembatan form Ubah Jurnal Pembayaran: tombol Ubah membuka modal
+// dengan data baris itu; perilaku modal (isi, kirim AJAX ke
+// invoice/jurnal-ubah, validasi) sepenuhnya milik form-modal.js dan
+// penjaga server — termasuk validasi saldo kanal sesudah ubah.
+const dataUbahJurnal = <?= json_encode($dataUbahJurnal, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+function bukaUbahJurnal(id) {
+  var d = dataUbahJurnal[id];
+  if (!d) return;
+  var info = document.getElementById('info-bayar-ubah');
+  if (info) info.textContent = d.info || '';
+  window.bukaFormModal('modal-bayar-ubah', d);
+  var m = document.getElementById('modal-bayar-ubah');
+  if (m && window.perbaruiSelectCari) {
+    m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
+  }
+}
+</script>

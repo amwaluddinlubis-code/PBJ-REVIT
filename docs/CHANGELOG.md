@@ -2,6 +2,29 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Tombol Ubah pada halaman Jurnal Pembayaran (tanpa migrasi)
+
+- Permintaan Wilda: tambahkan edit pada halaman Jurnal Pembayaran.
+- Setiap baris jurnal pada Bulan Terbuka kini punya tombol **Ubah**
+  di samping Hapus (`app/Views/invoice/jurnal.php`), membuka
+  `form_modal` yang sama persis dengan form Ubah Jurnal Pembayaran
+  di Buku Kas (id `modal-bayar-ubah`) ke endpoint yang sudah ada
+  `invoice/jurnal-ubah` (`Invoice::jurnalUbah`) — **tanpa endpoint
+  baru dan tanpa perubahan penjaga server**: hanya tanggal bayar,
+  kanal, dan keterangan yang bisa diubah (jumlah mengikuti nilai
+  invoice; baris pungut pajak mengikuti hitung ulang), dengan
+  penjaga peran bendahara/admin, Bulan Terbuka untuk tanggal lama
+  dan baru, tanggal bayar tidak sebelum tanggal invoice, kewajiban
+  rekening penyedia untuk kanal bank, audit `ubah`, dan **validasi
+  saldo kanal sesudah ubah** (`galatSaldoKanalSesudahUbah`) — edit
+  yang membuat saldo kanal minus pada tanggal mana pun ditolak dan
+  dibatalkan, sama seperti dari Buku Kas.
+- Data baris dioper ke modal lewat peta JSON `dataUbahJurnal` +
+  jembatan `bukaUbahJurnal()` (pola `bukaUbahKas` di Buku Kas);
+  tombol hanya tampil bila bulan tanggal baris = Bulan Terbuka
+  (`buku_ym` dari `batasBuku()` yang sudah diteruskan controller).
+- Panduan Bab 14 (Jurnal Pembayaran) diperbarui.
+
 ## 30 November 2026 — Tarik Tunai dari Bank + tarik otomatis saat bayar tunai + saldo awal & urutan Buku Kas + pajak bunga otomatis (tanpa migrasi)
 
 - Permintaan Wilda: sederhanakan proses tarik tunai + pembayaran
