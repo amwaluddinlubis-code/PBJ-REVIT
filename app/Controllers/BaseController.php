@@ -413,6 +413,65 @@ abstract class BaseController extends Controller
         return $ada;
     }
 
+    /** Kolom bap.pemeriksa_barang (migrasi 000040) sudah ada? */
+    protected function adaPemeriksaBap(): bool
+    {
+        static $ada = null;
+        if ($ada === null) {
+            try {
+                $ada = $this->db()->fieldExists('pemeriksa_barang', 'bap');
+            } catch (\Throwable $e) {
+                $ada = false;
+            }
+        }
+        return $ada;
+    }
+
+    /**
+     * Nama-nama pemeriksa panitia yang terisi di Pengaturan
+     * (sekolah.pemeriksa1/2/3) — sumber opsi select "Pemeriksa
+     * Barang" pada formulir BAP. Urutan mengikuti isian Pengaturan;
+     * nama kosong dilewati.
+     */
+    protected function daftarPemeriksa(): array
+    {
+        $idn = $this->sekolahAktif();
+        $nama = [];
+        foreach (['pemeriksa1', 'pemeriksa2', 'pemeriksa3'] as $k) {
+            $n = trim((string) ($idn[$k] ?? ''));
+            if ($n !== '') {
+                $nama[] = $n;
+            }
+        }
+        return $nama;
+    }
+
+    /**
+     * Pemeriksa Barang yang berlaku untuk satu BAP (keputusan Wilda
+     * 1 Des 2026: cukup satu orang, bisa dipilih per BAP): pilihan
+     * tersimpan pada BAP (`bap.pemeriksa_barang`) bila terisi,
+     * selain itu pemeriksa pertama dari Pengaturan (perilaku
+     * identitas cetakan sebelumnya). $terpilih adalah nilai kolom
+     * BAP (null/kosong = belum dipilih).
+     */
+    protected function pemeriksaDari(?string $terpilih, array $daftar): string
+    {
+        $pilih = trim((string) ($terpilih ?? ''));
+        if ($pilih !== '') {
+            return $pilih;
+        }
+        return $daftar[0] ?? '';
+    }
+
+    /** Pemeriksa Barang berlaku untuk baris BAP (null = tanpa BAP). */
+    protected function pemeriksaBap(?array $bap): string
+    {
+        return $this->pemeriksaDari(
+            isset($bap['pemeriksa_barang']) ? (string) $bap['pemeriksa_barang'] : null,
+            $this->daftarPemeriksa()
+        );
+    }
+
     /**
      * Item serah terima satu BAST untuk formulir & cetakan (format resmi
      * 2.7): sumber item sama seperti cetakan BAST selama ini (rincian

@@ -94,6 +94,8 @@ class Dokumen extends BaseController
         return $this->tampil('dokumen/index', [
             'spk' => $spk, 'bap' => $bap, 'bap_items' => $bapItems,
             'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'bast_items' => $bastItems,
+            // Opsi select "Pemeriksa Barang" pada modal Ubah BAP.
+            'pemeriksa_opsi' => $this->daftarPemeriksa(),
         ] + $this->batasBuku(), 'BAP & BAST — Aplikasi PBJ Sekolah');
     }
 
@@ -159,6 +161,8 @@ class Dokumen extends BaseController
         return $this->tampil('dokumen/bap_form', [
             'bap' => $bap, 'items' => $items, 'spk' => $spk,
             'tgl_bawaan' => $this->tanggalDokumenBawaan($spk['tgl_selesai'] ?? null),
+            // Opsi select "Pemeriksa Barang" pada form mandiri.
+            'pemeriksa_opsi' => $this->daftarPemeriksa(),
         ] + $this->batasBuku(), 'BAP ' . $this->nomorSurat('BAP', (int) $bap['nomor_urut']));
     }
 
@@ -203,11 +207,22 @@ class Dokumen extends BaseController
                 return $this->galatDokumen('Tanggal pemeriksaan BAP (' . tgl($tanggal) . ') tidak boleh sebelum tanggal SPK (' . tgl($spk['tanggal']) . ') — pemeriksaan mengikuti perintah kerjanya.');
             }
         }
-        $db->table('bap')->where('id', (int) $bapId)->update([
+        // Pemeriksa Barang: satu orang dipilih dari pemeriksa panitia
+        // di Pengaturan; kosong = belum dipilih (cetakan memakai
+        // pemeriksa pertama). Nilai di luar daftar ditolak.
+        $pemeriksa = trim((string) ($this->request->getPost('pemeriksa_barang') ?? ''));
+        if ($pemeriksa !== '' && ! in_array($pemeriksa, $this->daftarPemeriksa(), true)) {
+            return $this->galatDokumen('Pemeriksa Barang "' . $pemeriksa . '" tidak ada di daftar pemeriksa panitia — pilih dari Pengaturan (Anggota Pemeriksa 1–3).');
+        }
+        $ubahBap = [
             'nomor_urut' => $nomor,
             'tanggal' => $tanggal ?: null,
             'updated_at' => date('Y-m-d H:i:s'),
-        ]);
+        ];
+        if ($this->adaPemeriksaBap()) {
+            $ubahBap['pemeriksa_barang'] = $pemeriksa !== '' ? $pemeriksa : null;
+        }
+        $db->table('bap')->where('id', (int) $bapId)->update($ubahBap);
         foreach ($this->request->getPost('kondisi') ?? [] as $bdId => $kondisi) {
             $ubah = [
                 'kondisi' => $kondisi,
@@ -435,6 +450,9 @@ class Dokumen extends BaseController
         )->getResultArray();
         return view('cetak/bap', [
             'idn' => $this->identitas(), 'bap' => $bap, 's' => $s, 'items' => $items,
+            // Satu Pemeriksa Barang terpilih pada BAP ini (bawaan:
+            // pemeriksa pertama dari Pengaturan).
+            'pemeriksa' => $this->pemeriksaBap($bap),
             'nomor' => $this->nomorSurat('BAP', (int) $bap['nomor_urut']),
             'nomorSpk' => $this->nomorSurat('SPK', (int) $s['nomor']),
             'hariTanggal' => $this->hariTanggal($bap['tanggal']),
@@ -451,8 +469,14 @@ class Dokumen extends BaseController
         }
         $s = $db->query('SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, p.alamat AS penyedia_alamat, COALESCE(NULLIF(TRIM(s.ttd_penyedia), ""), NULLIF(TRIM(s.penerima_manual), "")) AS ttd_penyedia FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.id = ? AND s.is_deleted = 0', [(int) $bast['spk_id']])->getRowArray();
         $items = $this->itemBast((int) $bastId, (int) $bast['spk_id'], ! empty($bast['bap_id']) ? (int) $bast['bap_id'] : null);
+        // Pemeriksa Barang pada BAST mengikuti pilihan pada BAP
+        // tertautnya; BAST lama tanpa BAP memakai pemeriksa pertama.
+        $bapTertaut = ! empty($bast['bap_id'])
+            ? $db->table('bap')->where(['id' => (int) $bast['bap_id'], 'is_deleted' => 0])->get()->getRowArray()
+            : null;
         return view('cetak/bast', [
             'idn' => $this->identitas(), 'bast' => $bast, 's' => $s, 'items' => $items,
+            'pemeriksa' => $this->pemeriksaBap($bapTertaut ?: null),
             'nomor' => $this->nomorSurat('BAST', (int) $bast['nomor_urut']),
             'nomorSpk' => $this->nomorSurat('SPK', (int) $s['nomor']),
             'hariTanggal' => $this->hariTanggal($bast['tanggal']),
