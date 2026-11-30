@@ -1,11 +1,40 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title><?= esc($nama_buku) ?> <?= esc($bulan) ?></title></head><body>
 <?= view('cetak/_gaya') ?>
-<?= view('cetak/_kop', ['idn' => $idn]) ?>
+<style>
+  /* Khusus keempat buku kas (keputusan Wilda 1 Des 2026): tanpa kop
+     surat dan orientasi A4 landscape. Aturan @page ini menimpa aturan
+     bersama di _gaya.php hanya untuk dokumen cetak buku kas. */
+  @page { size: A4 landscape; margin: 14mm 12mm; }
+  @media screen { body { max-width: 273mm; } }
+</style>
 <?php /* Cetakan buku kas selaras format resmi Program Revitalisasi SMP 2026 (1 Des 2026):
          BKU mengikuti format 4.1 (tata letak dua sisi Penerimaan | Pengeluaran + pernyataan
          penutupan resmi); Buku Bank (4.3), Buku Pembantu Kas Tunai (4.2), dan Buku Pajak
          (tanpa format resmi — mengikuti pola 4.2/4.3) memakai tabel satu dengan kepala
-         isian identitas. Angka, urutan baris, dan snapshot bulan tertutup tidak berubah. */ ?>
+         isian identitas. Tanpa kop surat, orientasi landscape. Baris pembayaran invoice
+         menampilkan rincian barang yang dibeli sebagai sub-baris keterangan pada uraian
+         (jumlah sub-baris sejajar di kolom jumlah) — angka terhitung tetap baris jurnal
+         pembayaran. Angka, urutan baris, dan snapshot bulan tertutup tidak berubah. */ ?>
+<?php
+// Format qty rincian belanja: desimal Indonesia tanpa nol ekor (1, 0,5, 1,25).
+$fmtQty = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
+// Sub-baris keterangan rincian belanja di sel Uraian ("Membeli {qty} {satuan} {nama} @Rp {harga}").
+$subUraianBelanja = static function (array $e) use ($fmtQty): string {
+    $html = '';
+    foreach (($e['rincian_belanja'] ?? []) as $r) {
+        $html .= '<br><span class="rincian-buku">Membeli ' . esc($fmtQty($r['qty'])) . ' ' . esc($r['satuan']) . ' ' . esc($r['nama']) . ' @' . rp($r['harga']) . '</span>';
+    }
+    return $html;
+};
+// Sub-baris jumlah rincian (qty × harga satuan) sejajar di kolom jumlah — keterangan saja.
+$subJumlahBelanja = static function (array $e): string {
+    $html = '';
+    foreach (($e['rincian_belanja'] ?? []) as $r) {
+        $html .= '<br><span class="rincian-buku">' . rp($r['total']) . '</span>';
+    }
+    return $html;
+};
+?>
 <?php if (($buku ?? 'bku') === 'bku'): ?>
 <h1><?= esc($judul_buku ?? 'BUKU KAS UMUM') ?></h1>
 <div class="nomor">PROGRAM REVITALISASI <?= esc(strtoupper((string) ($idn['nama_sekolah'] ?? ''))) ?><br>BULAN <?= esc(strtoupper(bulanTahun($bulan))) ?></div>
@@ -18,7 +47,7 @@ array_unshift($sisiMasuk, ['tanggal' => $tgl_saldo_awal ?? null, 'uraian' => $la
 $jumlahBaris = max(count($sisiMasuk), count($sisiKeluar));
 $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
 ?>
-<table class="baris buku-dua-sisi">
+<table class="baris buku-dua-sisi buku-kas">
   <tr><th colspan="4">PENERIMAAN</th><th colspan="6">PENGELUARAN</th></tr>
   <tr>
     <th style="width:8%">Tanggal</th><th style="width:15%">Uraian</th><th style="width:7%">No Bukti</th><th class="angka" style="width:10%">Jumlah (Rp)</th>
@@ -36,11 +65,11 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
     <?php endif; ?>
     <?php if ($k !== null): ?>
     <td><?= esc(tgl($k['tanggal'] ?? null)) ?></td>
-    <td><?= esc($k['uraian']) ?></td>
+    <td><?= esc($k['uraian']) ?><?= $subUraianBelanja($k) ?></td>
     <td class="angka"><?= rp($k['keluar']) ?></td>
     <td><?= esc((string) ($k['nomor'] ?? '')) ?></td>
     <td><?= esc($k['jenis_biaya'] ?? '—') ?></td>
-    <td class="angka"><?= rp($k['keluar']) ?></td>
+    <td class="angka"><?= rp($k['keluar']) ?><?= $subJumlahBelanja($k) ?></td>
     <?php else: ?>
     <td></td><td></td><td></td><td></td><td></td><td></td>
     <?php endif; ?>
@@ -71,17 +100,17 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
   <tr><td>Kabupaten</td><td>: <?= esc(($idn['kabupaten'] ?? '') !== '' ? $idn['kabupaten'] : '—') ?></td></tr>
   <tr><td>Provinsi</td><td>: <?= esc(($idn['provinsi'] ?? '') !== '' ? $idn['provinsi'] : '—') ?></td></tr>
 </table>
-<table class="baris">
+<table class="baris buku-kas">
   <tr><th style="width:36px">No</th><th style="width:100px">Tanggal</th><th>Uraian</th><th style="width:70px">No Bukti</th><th class="angka">Debet/Penerimaan (Rp.)</th><th class="angka">Kredit/Pengeluaran (Rp.)</th><th class="angka">Saldo (Rp.)</th></tr>
   <tr><td></td><td><strong><?= esc(tgl($tgl_saldo_awal ?? null)) ?></strong></td><td><strong><?= esc($label_saldo_awal ?? 'Saldo awal bulan') ?></strong></td><td></td><td></td><td></td><td class="angka"><strong><?= rp($saldo_awal) ?></strong></td></tr>
   <?php foreach ($baris as $i => $e): ?>
   <tr>
     <td><?= $i + 1 ?></td>
     <td><?= esc(tgl($e['tanggal'] ?? null)) ?></td>
-    <td><?= esc($e['uraian']) ?></td>
+    <td><?= esc($e['uraian']) ?><?= $subUraianBelanja($e) ?></td>
     <td><?= esc((string) ($e['nomor'] ?? '')) ?></td>
     <td class="angka"><?= $e['masuk'] > 0 ? rp($e['masuk']) : '—' ?></td>
-    <td class="angka"><?= $e['keluar'] > 0 ? rp($e['keluar']) : '—' ?></td>
+    <td class="angka"><?= $e['keluar'] > 0 ? rp($e['keluar']) . $subJumlahBelanja($e) : '—' ?></td>
     <td class="angka"><?= rp($e['saldo']) ?></td>
   </tr>
   <?php endforeach; ?>
