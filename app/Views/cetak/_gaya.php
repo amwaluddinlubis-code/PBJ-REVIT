@@ -15,6 +15,10 @@
   table.baris th, table.baris td { border: 1px solid #000; padding: 4px 7px; font-size: 11pt; }
   /* Tabel dua sisi BKU (format resmi 4.1): 10 kolom, huruf lebih kecil agar muat A4. */
   table.buku-dua-sisi th, table.buku-dua-sisi td { font-size: 9.5pt; padding: 3px 4px; }
+  /* Tabel buku kas (landscape, tanpa kop): sel rata atas agar sub-baris
+     rincian belanja pada uraian sejajar dengan jumlahnya di kolom jumlah. */
+  table.buku-kas td { vertical-align: top; }
+  .rincian-buku { font-size: 10pt; }
   /* Kepala isian identitas (format 4.2/4.3) & rincian pernyataan penutupan BKU: tanpa garis. */
   table.identitas { width: auto; margin: 4px 0 10px; }
   table.identitas td { padding: 1px 8px 1px 0; font-size: 11pt; }
