@@ -2,6 +2,44 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Pembayaran Upah satu transaksi satu baris (migrasi 000037)
+
+- Keputusan Wilda: pembayaran upah Pekerja + Tukang tetap **satu
+  baris** di Buku Kas dan tabel Pembayaran Upah (sebelumnya satu
+  formulir menghasilkan dua baris), dengan uraian menampilkan
+  **keterangan** pembayaran; tabel upah menampilkan kolom
+  **Pekerja (OH)** | **Tukang (OH)**; halaman Pembayaran Upah dapat
+  membuka **detail** per transaksi untuk CRUD per jenis.
+- **Pengelompokan (migrasi 000037)**: kolom baru `upah_bayar.grup_id`
+  mengikat baris-baris satu transaksi (= id baris pertama); baris
+  lama tanpa grup adalah transaksi tunggal. Migrasi ikut
+  menggabungkan pasangan Pekerja+Tukang yang sudah tersimpan dua
+  baris oleh formulir sederhana (sidik jari: sekolah, tanggal,
+  keterangan, dan created_at yang sama, tanpa
+  gedung/pekerjaan/penerima). Jumlah per baris tidak berubah —
+  pagu, kewajiban PPh 21, dan penjaga saldo membaca jumlah yang
+  sama; snapshot bulan tertutup tidak berubah.
+- **Buku Kas**: `gabungBukuKas()` menggabungkan baris upah per grup
+  menjadi satu baris keluar senilai total keseluruhan (uraian =
+  keterangan, atau susunan jenis + OH bila kosong; baris tunggal
+  lama berpenerima mempertahankan format uraian lamanya) dan satu
+  baris pungut PPh 21 per transaksi.
+- **Tabel Pembayaran Upah**: satu baris per transaksi — Tanggal,
+  Keterangan (gedung/pekerjaan/penerima lama sebagai subteks),
+  Pekerja (OH), Tukang (OH) dengan subteks × Tarif = Total, Jumlah,
+  PPh 21, Bersih, Aksi. Tombol **Detail** membuka modal berisi
+  rincian Pekerja & Tukang yang dapat diubah (endpoint baru
+  `upah/perbarui-grup`: ubah OH/tarif per jenis, kosongkan OH =
+  hapus baris jenis, isi OH = tambah baris jenis; penjaga Bulan
+  Terbuka, lantai tanggal terhadap pencatatan lain, pagu atas
+  kenaikan, validasi saldo sesudah ubah, audit, bendahara). Form
+  Ubah di Buku Kas memakai endpoint yang sama untuk transaksi utuh.
+  Hapus & hapus terpilih kini per transaksi. Endpoint lama
+  `upah/perbarui` (per baris) dipertahankan.
+- Cetakan Daftar Pembayaran Upah tidak berubah (tetap per baris
+  jenis sesuai format Juknis). Panduan Bab 9 diperbarui; tes unit
+  baru `UpahGrupTest` (pengelompokan, uraian, lantai multi-baris).
+
 ## 30 November 2026 — Formulir Pembayaran Upah disederhanakan (tanpa migrasi)
 
 - Keputusan Wilda: formulir pencatatan pembayaran upah disederhanakan

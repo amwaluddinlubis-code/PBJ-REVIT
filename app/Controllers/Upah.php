@@ -20,15 +20,30 @@ class Upah extends BaseController
             [$this->sid()]
         )->getResultArray();
         $total = array_sum(array_map(static fn ($r) => (float) $r['jumlah'], $daftar));
+        // Satu transaksi pembayaran = satu baris tabel (keputusan Wilda
+        // 30 Nov 2026): baris Pekerja + Tukang satu formulir digabung
+        // menurut grup_id; baris lama tanpa grup tampil tunggal.
+        $transaksi = $this->kelompokUpah($daftar);
         $totalPph21 = 0.0;
-        foreach ($daftar as &$u) {
-            $u['pph21'] = $this->pph21UpahHarian((float) $u['tarif'], (float) $u['orang_hari']);
-            $u['bersih'] = (float) $u['jumlah'] - $u['pph21'];
-            $totalPph21 += $u['pph21'];
+        $daftarTgl = $this->daftarTanggalPencatatan();
+        $awalBulan = $this->bulanTerbuka()['awal'] ?? null;
+        foreach ($transaksi as &$t) {
+            $t['pph21'] = 0.0;
+            foreach ($t['baris'] as $u) {
+                $t['pph21'] += $this->pph21UpahHarian((float) $u['tarif'], (float) $u['orang_hari']);
+            }
+            $t['bersih'] = $t['jumlah'] - $t['pph21'];
+            $totalPph21 += $t['pph21'];
+            // Lantai tanggal per transaksi untuk form Detail: tanggal
+            // hasil edit tidak boleh mendahului pencatatan terakhir
+            // selain baris-baris transaksi ini sendiri.
+            $lantai = $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan, 'upah_bayar', null, array_map(static fn ($u) => (int) $u['id'], $t['baris']));
+            $t['lantai'] = min($t['tanggal'], $lantai !== '' ? $lantai : $t['tanggal']);
         }
-        unset($u);
+        unset($t);
         return $this->tampil('upah/index', [
-            'daftar' => $daftar, 'total' => $total, 'total_pph21' => $totalPph21,
+            'transaksi' => $transaksi, 'total_baris' => count($daftar),
+            'total' => $total, 'total_pph21' => $totalPph21,
             'master' => $db->table('upah_master')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('jenis')->get()->getResultArray(),
             'pekerjaan_per_gedung' => $this->pekerjaanPerGedung(),
             'penerima_saran' => array_column($db->query(
@@ -106,7 +121,9 @@ class Upah extends BaseController
      * baris jenis tenaga (Pekerja & Tukang: OH, Tarif, Total) dengan
      * total keseluruhan terhitung otomatis. Tersimpan sebagai baris
      * upah_bayar per jenis yang terisi (tanggal + keterangan sama;
-     * gedung/pekerjaan/penerima dikosongkan) dalam satu transaksi.
+     * gedung/pekerjaan/penerima dikosongkan) dalam satu transaksi,
+     * terikat satu grup_id agar tampil sebagai satu baris transaksi
+     * di Buku Kas dan tabel Pembayaran Upah.
      * Penjaga sama seperti sebelumnya: bendahara, Bulan Terbuka,
      * lantai tanggal pencatatan terakhir, kontrol pagu atas total,
      * dan saldo kas tunai tidak minus (sebelum + verifikasi akhir
@@ -154,8 +171,14 @@ class Upah extends BaseController
         $db = $this->db();
         $db->transBegin();
         $rincian = [];
+        // Satu transaksi = satu grup (keputusan Wilda 30 Nov 2026):
+        // grup_id = id baris pertama; baris jenis berikutnya memakai
+        // grup yang sama agar Buku Kas & tabel upah menampilkannya
+        // sebagai satu baris.
+        $grupId = null;
         foreach ($baris as $b) {
             $db->table('upah_bayar')->insert([
+                'grup_id' => $grupId,
                 'sekolah_id' => $this->sid(), 'gedung_id' => null,
                 'pekerjaan_id' => null,
                 'tanggal' => $tanggalUpah,
@@ -165,7 +188,12 @@ class Upah extends BaseController
                 'keterangan' => $keterangan,
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
-            $this->catatAudit('upah_bayar', (int) $db->insertID(), 'buat', 'Pembayaran upah ' . $b['jenis'] . ' sebesar ' . $this->rp($b['jumlah']));
+            $idBaru = (int) $db->insertID();
+            if ($grupId === null) {
+                $grupId = $idBaru;
+                $db->table('upah_bayar')->where('id', $idBaru)->update(['grup_id' => $grupId]);
+            }
+            $this->catatAudit('upah_bayar', $idBaru, 'buat', 'Pembayaran upah ' . $b['jenis'] . ' sebesar ' . $this->rp($b['jumlah']));
             $rincian[] = $b['jenis'] . ' ' . $this->rp($b['jumlah']);
         }
         // Verifikasi akhir di dalam transaksi (selaras Jurnal
@@ -270,35 +298,170 @@ class Upah extends BaseController
         return $this->balasForm(true, 'Pembayaran upah ' . $jenis . ' diubah menjadi ' . $this->rp($jumlah) . '.');
     }
 
-    public function hapus($id)
+    /**
+     * Baris-baris anggota satu transaksi pembayaran upah menurut
+     * kunci grupnya (grup_id, atau id baris tunggal lama): baris
+     * ber-grup_id = kunci, ditambah baris ber-id = kunci yang belum
+     * bergrup. Hanya milik sekolah aktif yang belum terhapus.
+     */
+    private function barisGrupUpah(int $kunci): array
     {
-        $row = $this->db()->table('upah_bayar')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
-        if ($row && ($g = $this->galatBulanTertutup($row['tanggal']))) {
-            return redirect()->to('/upah')->with('galat', $g);
-        }
-        $this->hapusLunak('upah_bayar', ['id' => (int) $id, 'sekolah_id' => $this->sid()]);
-        $this->catatAudit('upah_bayar', (int) $id, 'hapus', 'Catatan pembayaran upah dihapus.');
-        return redirect()->to('/upah')->with('sukses', 'Catatan pembayaran upah dihapus.');
+        return $this->db()->table('upah_bayar')
+            ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])
+            ->groupStart()->where('grup_id', $kunci)->orWhere('id', $kunci)->groupEnd()
+            ->orderBy('id')
+            ->get()->getResultArray();
     }
 
+    /**
+     * Ubah satu transaksi pembayaran upah (form Detail di halaman
+     * Pembayaran Upah dan form Ubah di Buku Kas — keputusan Wilda
+     * 30 Nov 2026): kedua baris jenis (Pekerja & Tukang) dapat diubah
+     * OH/tarifnya, jenis yang baru terisi ditambahkan, dan jenis yang
+     * OH-nya dikosongkan dihapus dari transaksi — CRUD per jenis
+     * dalam satu simpan. Tanggal + keterangan berlaku untuk seluruh
+     * transaksi; gedung/pekerjaan/penerima baris lama dipertahankan.
+     * Penjaga sama seperti pencatatan: bendahara, Bulan Terbuka
+     * (tanggal lama & baru), lantai tanggal edit terhadap pencatatan
+     * lain, pagu atas kenaikan total, dan saldo kas tunai tidak minus
+     * sesudah perubahan (dalam transaksi). Baris pungut PPh 21 adalah
+     * turunan hitungan, mengikuti nilai baru otomatis.
+     */
+    public function perbaruiGrup()
+    {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
+        $r = $this->request;
+        $kunci = (int) $r->getPost('id');
+        $anggota = $this->barisGrupUpah($kunci);
+        if ($anggota === []) {
+            return $this->balasForm(false, 'Transaksi pembayaran upah tidak ditemukan.');
+        }
+        $tglLama = (string) $anggota[0]['tanggal'];
+        if ($g = $this->galatBulanTertutup($tglLama)) {
+            return $this->balasForm(false, $g);
+        }
+        $baris = $this->barisUpahDariPost($r->getPost() ?? [], $this->tarifMasterUpah());
+        if ($baris === []) {
+            return $this->balasForm(false, 'Isi orang-hari Pekerja dan/atau Tukang terlebih dahulu — untuk menghapus seluruh transaksi gunakan tombol Hapus.');
+        }
+        $tanggalUpah = (string) ($r->getPost('tanggal') ?: date('Y-m-d'));
+        if ($g = $this->galatBulanTertutup($tanggalUpah)) {
+            return $this->balasForm(false, $g);
+        }
+        $idAnggota = array_map(static fn ($u) => (int) $u['id'], $anggota);
+        if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tanggalUpah, 'upah_bayar', null, $tglLama, $idAnggota)) {
+            return $this->balasForm(false, $g);
+        }
+        $totalLama = array_sum(array_map(static fn ($u) => (float) $u['jumlah'], $anggota));
+        $totalBaru = array_sum(array_column($baris, 'jumlah'));
+        $delta = $totalBaru - $totalLama;
+        if ($delta > 0) {
+            [$boleh, $sisaPagu, $anggaran] = $this->cekPagu($delta);
+            if (! $boleh) {
+                return $this->balasForm(false, sprintf(
+                    'Perubahan upah ditahan: total baru %s melewati sisa pagu anggaran %s dari total anggaran %s.',
+                    $this->rp($totalBaru),
+                    $this->rp(max(0, $sisaPagu)),
+                    $this->rp($anggaran)
+                ));
+            }
+        }
+        $keterangan = trim((string) $r->getPost('keterangan')) ?: null;
+        // Petakan anggota lama per jenis kanonik (pertama menang;
+        // baris ganda/non-kanonik ikut dihapus agar transaksi bersih).
+        $perJenis = [];
+        $sisaHapus = [];
+        foreach ($anggota as $u) {
+            $kanon = $this->upahKanon((string) $u['jenis_tenaga']);
+            if ($kanon !== null && ! isset($perJenis[$kanon])) {
+                $perJenis[$kanon] = $u;
+            } else {
+                $sisaHapus[] = $u;
+            }
+        }
+        $db = $this->db();
+        $db->transBegin();
+        $dipakai = [];
+        foreach ($baris as $b) {
+            $lama = $perJenis[$b['jenis']] ?? null;
+            if ($lama !== null) {
+                $db->table('upah_bayar')->where(['id' => (int) $lama['id'], 'sekolah_id' => $this->sid()])->update([
+                    'grup_id' => $kunci,
+                    'tanggal' => $tanggalUpah,
+                    'jenis_tenaga' => $b['jenis'],
+                    'orang_hari' => $b['oh'], 'tarif' => $b['tarif'], 'jumlah' => $b['jumlah'],
+                    'keterangan' => $keterangan,
+                ]);
+                $this->catatAudit('upah_bayar', (int) $lama['id'], 'ubah', 'Pembayaran upah ' . $b['jenis'] . ' diubah menjadi ' . $this->rp($b['jumlah']));
+                $dipakai[] = (int) $lama['id'];
+            } else {
+                $db->table('upah_bayar')->insert([
+                    'grup_id' => $kunci,
+                    'sekolah_id' => $this->sid(), 'gedung_id' => null, 'pekerjaan_id' => null,
+                    'tanggal' => $tanggalUpah,
+                    'jenis_tenaga' => $b['jenis'],
+                    'penerima' => null,
+                    'orang_hari' => $b['oh'], 'tarif' => $b['tarif'], 'jumlah' => $b['jumlah'],
+                    'keterangan' => $keterangan,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+                $this->catatAudit('upah_bayar', (int) $db->insertID(), 'buat', 'Pembayaran upah ' . $b['jenis'] . ' sebesar ' . $this->rp($b['jumlah']));
+            }
+        }
+        foreach (array_merge($sisaHapus, array_values(array_diff_key($perJenis, array_flip(array_column($baris, 'jenis'))))) as $u) {
+            if (in_array((int) $u['id'], $dipakai, true)) {
+                continue;
+            }
+            $this->hapusLunak('upah_bayar', ['id' => (int) $u['id'], 'sekolah_id' => $this->sid()]);
+            $this->catatAudit('upah_bayar', (int) $u['id'], 'hapus', 'Baris ' . $u['jenis_tenaga'] . ' dihapus dari transaksi pembayaran upah.');
+        }
+        if ($g = $this->galatSaldoKanalSesudahUbah('tunai', min($tglLama, $tanggalUpah))) {
+            $db->transRollback();
+            return $this->balasForm(false, $g);
+        }
+        $db->transCommit();
+        return $this->balasForm(true, 'Transaksi pembayaran upah diubah — total ' . $this->rp($totalBaru) . '.');
+    }
+
+    /** Hapus satu transaksi pembayaran upah (seluruh baris jenisnya). */
+    public function hapus($id)
+    {
+        $anggota = $this->barisGrupUpah((int) $id);
+        if ($anggota !== [] && ($g = $this->galatBulanTertutup($anggota[0]['tanggal']))) {
+            return redirect()->to('/upah')->with('galat', $g);
+        }
+        foreach ($anggota as $u) {
+            $this->hapusLunak('upah_bayar', ['id' => (int) $u['id'], 'sekolah_id' => $this->sid()]);
+            $this->catatAudit('upah_bayar', (int) $u['id'], 'hapus', 'Catatan pembayaran upah dihapus.');
+        }
+        return redirect()->to('/upah')->with('sukses', 'Transaksi pembayaran upah dihapus.');
+    }
+
+    /** Hapus transaksi terpilih (centang per transaksi, kunci grup). */
     public function hapusMassal()
     {
         $n = 0;
         $terkunci = 0;
-        foreach ($this->idsTerpilih() as $id) {
-            $row = $this->db()->table('upah_bayar')->where(['id' => $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
-            if ($row) {
-                if ($this->galatBulanTertutup($row['tanggal'])) {
-                    $terkunci++;
-                    continue;
-                }
-                $this->hapusLunak('upah_bayar', ['id' => $id, 'sekolah_id' => $this->sid()]);
-                $n++;
+        foreach ($this->idsTerpilih() as $kunci) {
+            $anggota = $this->barisGrupUpah($kunci);
+            if ($anggota === []) {
+                continue;
             }
+            if ($this->galatBulanTertutup($anggota[0]['tanggal'])) {
+                $terkunci++;
+                continue;
+            }
+            foreach ($anggota as $u) {
+                $this->hapusLunak('upah_bayar', ['id' => (int) $u['id'], 'sekolah_id' => $this->sid()]);
+                $this->catatAudit('upah_bayar', (int) $u['id'], 'hapus', 'Catatan pembayaran upah dihapus (massal).');
+            }
+            $n++;
         }
-        $pesan = $n > 0 ? $n . ' catatan pembayaran upah terpilih dihapus.' : 'Tidak ada catatan yang diproses.';
+        $pesan = $n > 0 ? $n . ' transaksi pembayaran upah terpilih dihapus.' : 'Tidak ada transaksi yang diproses.';
         if ($terkunci > 0) {
-            $pesan .= ' ' . $terkunci . ' catatan dilewati karena bukunya sudah ditutup.';
+            $pesan .= ' ' . $terkunci . ' transaksi dilewati karena bukunya sudah ditutup.';
         }
         return redirect()->to('/upah')->with($n > 0 ? 'sukses' : 'galat', $pesan);
     }

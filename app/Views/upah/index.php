@@ -18,45 +18,70 @@
     <form id="form-bulk-upah" method="post" action="<?= base_url('upah/hapus-massal') ?>" data-konfirmasi-judul="Hapus Catatan Upah Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-upahbayar"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan pembayaran upah terpilih? Total bayar dan kontrol pagu akan berubah.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi pembayaran upah terpilih? Total bayar dan kontrol pagu akan berubah.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('upah/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat pembayaran upah sekolah ini? Semua <?= count($daftar) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+    <form method="post" action="<?= base_url('upah/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat pembayaran upah sekolah ini? Semua <?= (int) ($total_baris ?? 0) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="bahaya">Kosongkan Riwayat Upah</button>
     </form>
   </div>
   <?php
-  // Angka riwayat upah tampil polos tanpa awalan Rp (persis seperti sebelumnya).
+  // Satu transaksi pembayaran = satu baris (keputusan Wilda 30 Nov
+  // 2026): kolom Pekerja (OH) dan Tukang (OH) memperlihatkan rincian
+  // per jenis (OH × Tarif = Total sebagai subteks); angka tampil
+  // polos tanpa awalan Rp seperti sebelumnya. Catatan lama yang
+  // memuat gedung/pekerjaan/penerima menampilkannya sebagai subteks
+  // keterangan agar tidak ada informasi yang hilang.
+  $selJenis = static function ($r): array {
+      if ($r === null) {
+          return ['teks' => '—', 'angka' => true];
+      }
+      return ['html' => '<span style="display:block;text-align:right">' . number_format((float) $r['orang_hari'], 2, ',', '.')
+          . '<br><span class="kecil-teks">× ' . number_format((float) $r['tarif'], 0, ',', '.') . ' = ' . number_format((float) $r['jumlah'], 0, ',', '.') . '</span></span>'];
+  };
   $barisUpah = [];
-  foreach ($daftar as $u) {
+  foreach ($transaksi as $t) {
+      $sub = [];
+      foreach ($t['baris'] as $u) {
+          if (! empty($u['nama_gedung'])) {
+              $sub[] = $u['nama_gedung'] . (! empty($u['nama_pekerjaan']) ? ' — ' . $u['nama_pekerjaan'] : '');
+              break;
+          }
+      }
+      $penerima = array_filter(array_map(static fn ($u) => trim((string) ($u['penerima'] ?? '')), $t['baris']));
+      if ($penerima !== []) {
+          $sub[] = implode(', ', array_unique($penerima));
+      }
+      foreach ($t['lain'] as $u) {
+          $sub[] = $u['jenis_tenaga'] . ' ' . number_format((float) $u['orang_hari'], 2, ',', '.') . ' OH';
+      }
+      $ketHtml = esc($t['keterangan'] ?? '—')
+          . ($sub !== [] ? '<br><span class="kecil-teks">' . esc(implode(' · ', $sub)) . '</span>' : '');
       $barisUpah[] = ['sel' => [
-          ['html' => '<input type="checkbox" data-pilih value="' . (int) $u['id'] . '" x-model="terpilih">'],
-          (string) tgl($u['tanggal']),
-          ['html' => esc($u['nama_gedung'] ?? '—') . ($u['nama_pekerjaan'] ? '<br><span class="kecil-teks">' . esc($u['nama_pekerjaan']) . '</span>' : '')],
-          (string) $u['jenis_tenaga'],
-          (string) ($u['penerima'] ?? '—'),
-          ['teks' => number_format((float) $u['orang_hari'], 2, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $u['tarif'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $u['jumlah'], 0, ',', '.'), 'angka' => true],
-          ['teks' => (float) $u['pph21'] > 0 ? number_format((float) $u['pph21'], 0, ',', '.') : '—', 'angka' => true],
-          ['teks' => number_format((float) $u['bersih'], 0, ',', '.'), 'angka' => true],
-          ['html' => '<form class="inline" method="post" action="' . base_url('upah/' . $u['id'] . '/hapus') . '" data-konfirmasi="Hapus catatan ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+          ['html' => '<input type="checkbox" data-pilih value="' . (int) $t['kunci'] . '" x-model="terpilih">'],
+          (string) tgl($t['tanggal']),
+          ['html' => $ketHtml],
+          $selJenis($t['pekerja']),
+          $selJenis($t['tukang']),
+          ['teks' => number_format((float) $t['jumlah'], 0, ',', '.'), 'angka' => true],
+          ['teks' => (float) $t['pph21'] > 0 ? number_format((float) $t['pph21'], 0, ',', '.') : '—', 'angka' => true],
+          ['teks' => number_format((float) $t['bersih'], 0, ',', '.'), 'angka' => true],
+          ['html' => '<button type="button" class="kecil" onclick="bukaDetailUpah(' . (int) $t['kunci'] . ')">Detail</button> '
+              . '<form class="inline" method="post" action="' . base_url('upah/' . $t['kunci'] . '/hapus') . '" data-konfirmasi="Hapus transaksi pembayaran upah ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
       ]];
   }
-  if ($daftar === []) {
-      $barisUpah[] = ['sel' => [['teks' => 'Belum ada pembayaran upah tercatat.', 'colspan' => 11]]];
+  if ($transaksi === []) {
+      $barisUpah[] = ['sel' => [['teks' => 'Belum ada pembayaran upah tercatat.', 'colspan' => 9]]];
   }
   echo tabel_bantu([
       'cari' => 'Cari pembayaran upah…',
       'paginasi' => 25,
       'kolom' => [
-          ['judul_html' => '<input type="checkbox" title="Pilih semua catatan" @change="pilihSemua($event)">', 'lebar' => '34px'],
+          ['judul_html' => '<input type="checkbox" title="Pilih semua transaksi" @change="pilihSemua($event)">', 'lebar' => '34px'],
           ['judul' => 'Tanggal'],
-          ['judul' => 'Gedung'],
-          ['judul' => 'Jenis Tenaga'],
-          ['judul' => 'Penerima'],
-          ['judul' => 'OH', 'angka' => true],
-          ['judul' => 'Tarif', 'angka' => true],
+          ['judul' => 'Keterangan'],
+          ['judul' => 'Pekerja (OH)', 'angka' => true],
+          ['judul' => 'Tukang (OH)', 'angka' => true],
           ['judul' => 'Jumlah', 'angka' => true],
           ['judul' => 'PPh 21', 'angka' => true],
           ['judul' => 'Bersih', 'angka' => true],
@@ -116,20 +141,24 @@ $tarifMaster = [];
 foreach ($master as $m) {
     $tarifMaster[(string) $m['jenis']] = (int) round((float) $m['tarif']);
 }
-$barisJenisUpah = '';
-foreach (['Pekerja' => 'pekerja', 'Tukang' => 'tukang'] as $jenisUpah => $kunciUpah) {
-    $barisJenisUpah .= '<tr><td style="padding:4px 8px 4px 0;white-space:nowrap"><strong>' . $jenisUpah . '</strong></td>'
-        . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="decimal" name="oh_' . $kunciUpah . '" placeholder="mis. 12,5" style="width:110px" aria-label="Orang-hari ' . $jenisUpah . '"></td>'
-        . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="numeric" data-uang name="tarif_' . $kunciUpah . '" value="' . ($tarifMaster[$jenisUpah] ?? 0) . '" style="width:150px" aria-label="Tarif ' . $jenisUpah . '"></td>'
-        . '<td style="padding:4px 0;text-align:right;white-space:nowrap"><span id="total-upah-' . $kunciUpah . '">Rp0</span></td></tr>';
-}
-$gridUpah = '<div style="margin-top:4px"><table style="border-collapse:collapse;width:100%"><thead><tr>'
-    . '<th style="text-align:left;padding:0 8px 4px 0">Jenis Tenaga</th><th style="text-align:left;padding:0 8px 4px 0">Orang-Hari (OH)</th>'
-    . '<th style="text-align:left;padding:0 8px 4px 0">Tarif</th><th style="text-align:right;padding:0 0 4px">Total</th></tr></thead><tbody>'
-    . $barisJenisUpah
-    . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
-    . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="total-upah-semua">Rp0</strong></td></tr>'
-    . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">Baris dengan orang-hari kosong dilewati; total per baris = OH × Tarif.</p></div>';
+$buatGridUpah = static function (string $prefix, string $catatan) use ($tarifMaster): string {
+    $barisJenis = '';
+    foreach (['Pekerja' => 'pekerja', 'Tukang' => 'tukang'] as $jenisUpah => $kunciUpah) {
+        $barisJenis .= '<tr><td style="padding:4px 8px 4px 0;white-space:nowrap"><strong>' . $jenisUpah . '</strong></td>'
+            . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="decimal" name="oh_' . $kunciUpah . '" placeholder="mis. 12,5" style="width:110px" aria-label="Orang-hari ' . $jenisUpah . '"></td>'
+            . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="numeric" data-uang name="tarif_' . $kunciUpah . '" value="' . ($tarifMaster[$jenisUpah] ?? 0) . '" style="width:150px" aria-label="Tarif ' . $jenisUpah . '"></td>'
+            . '<td style="padding:4px 0;text-align:right;white-space:nowrap"><span id="' . $prefix . '-' . $kunciUpah . '">Rp0</span></td></tr>';
+    }
+    return '<div style="margin-top:4px"><table style="border-collapse:collapse;width:100%"><thead><tr>'
+        . '<th style="text-align:left;padding:0 8px 4px 0">Jenis Tenaga</th><th style="text-align:left;padding:0 8px 4px 0">Orang-Hari (OH)</th>'
+        . '<th style="text-align:left;padding:0 8px 4px 0">Tarif</th><th style="text-align:right;padding:0 0 4px">Total</th></tr></thead><tbody>'
+        . $barisJenis
+        . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
+        . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="' . $prefix . '-semua">Rp0</strong></td></tr>'
+        . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">' . $catatan . '</p></div>';
+};
+$gridUpah = $buatGridUpah('total-upah', 'Baris dengan orang-hari kosong dilewati; total per baris = OH × Tarif.');
+$gridDetailUpah = $buatGridUpah('total-detail-upah', 'Ubah OH/tarif per jenis lalu simpan; kosongkan OH untuk menghapus baris jenis itu dari transaksi, isi OH pada jenis yang belum ada untuk menambahkannya.');
 ?>
 <?= form_modal([
     'id' => 'modal-upah',
@@ -142,6 +171,38 @@ $gridUpah = '<div style="margin-top:4px"><table style="border-collapse:collapse;
     ],
     'catatan_html' => $gridUpah,
     'tombol' => ['hapus' => false, 'simpan_teks' => 'Catat Pembayaran'],
+]) ?>
+<?php
+// Detail satu transaksi pembayaran upah (CRUD per jenis — keputusan
+// Wilda 30 Nov 2026): modal yang sama bentuknya dengan formulir
+// pencatatan, terisi rincian Pekerja & Tukang transaksi itu; simpan
+// memperbarui/menambah/menghapus baris jenis dalam satu transaksi.
+$dataDetailUpah = [];
+foreach ($transaksi as $t) {
+    $d = [
+        'id' => (int) $t['kunci'], 'tanggal' => (string) $t['tanggal'],
+        'keterangan' => (string) ($t['keterangan'] ?? ''),
+        'lantai' => (string) ($t['lantai'] ?? ''),
+    ];
+    foreach (['pekerja' => 'Pekerja', 'tukang' => 'Tukang'] as $kunci => $jenis) {
+        $r = $t[$kunci];
+        $d['oh_' . $kunci] = $r !== null ? rtrim(rtrim(number_format((float) $r['orang_hari'], 2, ',', '.'), '0'), ',') : '';
+        $d['tarif_' . $kunci] = $r !== null ? (string) (int) round((float) $r['tarif']) : (string) ($tarifMaster[$jenis] ?? 0);
+    }
+    $dataDetailUpah[(int) $t['kunci']] = $d;
+}
+?>
+<?= form_modal([
+    'id' => 'modal-upah-detail',
+    'judul' => 'Detail Pembayaran Upah',
+    'aksi' => base_url('upah/perbarui-grup'),
+    'lebar' => 720,
+    'kolom' => [
+        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '') . ' · tanggal yang diubah tidak boleh sebelum pencatatan terakhir'],
+        ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'placeholder' => 'mis. Upah pasang pondasi minggu ke-3'],
+    ],
+    'catatan_html' => $gridDetailUpah,
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
 ]) ?>
 <?php if ($kanonKurang !== []): ?>
 <?= form_modal([
@@ -193,8 +254,44 @@ function bukaMasterBaru() {
   window.bukaFormModal('modal-upah-master');
   sinkronSelectUpah('modal-upah-master');
 }
+// Jembatan modal Detail transaksi upah: data per transaksi dioper
+// sebagai peta JSON; lantai tanggal per transaksi dipasang pada
+// pemilih tanggal (server tetap menegakkannya saat simpan).
+const dataDetailUpah = <?= json_encode($dataDetailUpah, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+function hitungTotalDetailUpah() {
+  var m = document.getElementById('modal-upah-detail');
+  if (!m) return;
+  var semua = 0;
+  ['pekerja', 'tukang'].forEach(function (k) {
+    var oh = m.querySelector('input[name="oh_' + k + '"]');
+    var tf = m.querySelector('input[name="tarif_' + k + '"]');
+    var tot = angkaOh(oh ? oh.value : '') * angkaTarif(tf ? tf.value : '');
+    semua += tot;
+    var sel = document.getElementById('total-detail-upah-' + k);
+    if (sel) sel.textContent = rpUpah(tot);
+  });
+  var selSemua = document.getElementById('total-detail-upah-semua');
+  if (selSemua) selSemua.textContent = rpUpah(semua);
+}
+function bukaDetailUpah(kunci) {
+  var d = dataDetailUpah[kunci];
+  if (!d) return;
+  window.bukaFormModal('modal-upah-detail', d);
+  var m = document.getElementById('modal-upah-detail');
+  if (m && d.lantai) {
+    var inpTgl = m.querySelector('input[name="tanggal"]');
+    if (inpTgl) {
+      inpTgl.min = d.lantai;
+      var pik = inpTgl.parentNode ? inpTgl.parentNode.querySelector('.tanggal-pilih') : null;
+      if (pik) pik.min = d.lantai;
+    }
+  }
+  sinkronSelectUpah('modal-upah-detail');
+  hitungTotalDetailUpah();
+}
 document.addEventListener('input', function (e) {
-  if (!e.target || !e.target.closest || !e.target.closest('#modal-upah')) return;
-  if (/^(oh_|tarif_)/.test(e.target.name || '')) hitungTotalUpah();
+  if (!e.target || !e.target.closest || !/^(oh_|tarif_)/.test(e.target.name || '')) return;
+  if (e.target.closest('#modal-upah')) hitungTotalUpah();
+  if (e.target.closest('#modal-upah-detail')) hitungTotalDetailUpah();
 });
 </script>

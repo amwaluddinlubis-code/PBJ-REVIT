@@ -200,6 +200,7 @@ $routes->get('upah', 'Upah::index', ['filter' => 'auth']);
 $routes->get('upah/cetak-daftar', 'Upah::cetakDaftar', ['filter' => 'auth']);
 $routes->post('upah/simpan', 'Upah::simpan', ['filter' => 'auth']);
 $routes->post('upah/perbarui', 'Upah::perbarui', ['filter' => 'auth']);
+$routes->post('upah/perbarui-grup', 'Upah::perbaruiGrup', ['filter' => 'auth']);
 $routes->post('upah/master', 'Upah::masterSimpan', ['filter' => 'auth']);
 $routes->post('upah/tarif/(:num)', 'Upah::tarif/$1', ['filter' => 'auth']);
 $routes->post('upah/(:num)/hapus', 'Upah::hapus/$1', ['filter' => 'auth']);

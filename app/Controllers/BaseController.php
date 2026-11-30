@@ -1166,12 +1166,13 @@ abstract class BaseController extends Controller
      * lantai edit dihitung terhadap pencatatan lain. Fungsi murni agar
      * dapat diuji tanpa database; '' bila tidak ada dasar sama sekali.
      */
-    protected function lantaiDariDaftarTanggal(array $daftar, ?string $awalBulanTerbuka, ?string $kecualiTabel = null, ?int $kecualiId = null): string
+    protected function lantaiDariDaftarTanggal(array $daftar, ?string $awalBulanTerbuka, ?string $kecualiTabel = null, ?int $kecualiId = null, array $kecualiIds = []): string
     {
         $lantai = (string) ($awalBulanTerbuka ?? '');
         foreach ($daftar as $d) {
-            if ($kecualiTabel !== null && $kecualiId !== null
-                && (string) ($d['tabel'] ?? '') === $kecualiTabel && (int) ($d['id'] ?? 0) === $kecualiId) {
+            if ($kecualiTabel !== null
+                && (string) ($d['tabel'] ?? '') === $kecualiTabel
+                && (($kecualiId !== null && (int) ($d['id'] ?? 0) === $kecualiId) || in_array((int) ($d['id'] ?? 0), $kecualiIds, true))) {
                 continue;
             }
             $tgl = (string) ($d['tanggal'] ?? '');
@@ -1195,10 +1196,10 @@ abstract class BaseController extends Controller
      * yang sudah ditutup, lantainya awal Bulan Terbuka. Satu baris
      * dapat dikecualikan untuk form edit baris itu sendiri.
      */
-    protected function lantaiTanggalBayar(?string $kecualiTabel = null, ?int $kecualiId = null): string
+    protected function lantaiTanggalBayar(?string $kecualiTabel = null, ?int $kecualiId = null, array $kecualiIds = []): string
     {
         $bt = $this->bulanTerbuka();
-        return $this->lantaiDariDaftarTanggal($this->daftarTanggalPencatatan(), $bt['awal'] ?? null, $kecualiTabel, $kecualiId);
+        return $this->lantaiDariDaftarTanggal($this->daftarTanggalPencatatan(), $bt['awal'] ?? null, $kecualiTabel, $kecualiId, $kecualiIds);
     }
 
     /**
@@ -1231,9 +1232,9 @@ abstract class BaseController extends Controller
      * nilai dengan galatLantaiTanggal(). Dipanggil sesudah
      * galatBulanTertutup() pada semua pintu pencatatan pembayaran.
      */
-    protected function galatTanggalSebelumPencatatanTerakhir(string $tanggal, ?string $kecualiTabel = null, ?int $kecualiId = null, ?string $tglLama = null): ?string
+    protected function galatTanggalSebelumPencatatanTerakhir(string $tanggal, ?string $kecualiTabel = null, ?int $kecualiId = null, ?string $tglLama = null, array $kecualiIds = []): ?string
     {
-        return $this->galatLantaiTanggal($tanggal, $this->lantaiTanggalBayar($kecualiTabel, $kecualiId), $tglLama);
+        return $this->galatLantaiTanggal($tanggal, $this->lantaiTanggalBayar($kecualiTabel, $kecualiId, $kecualiIds), $tglLama);
     }
 
     /** Batas pemilih tanggal + label Bulan Terbuka untuk formulir pencatatan uang. */
@@ -1409,6 +1410,89 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Kelompokkan baris upah_bayar menjadi transaksi pembayaran upah
+     * (keputusan Wilda 30 Nov 2026: satu transaksi = satu baris di
+     * Buku Kas dan tabel Pembayaran Upah). Baris ber-grup_id sama
+     * adalah satu transaksi; baris tanpa grup_id (data lama) adalah
+     * transaksi tunggal. Setiap transaksi: 'kunci' (grup_id ?? id),
+     * 'tanggal', 'keterangan' (isian pertama yang tidak kosong),
+     * 'pekerja'/'tukang' (baris jenis kanonik itu, atau null), 'lain'
+     * (baris jenis non-kanonik / ganda — data lama, tetap ditampilkan),
+     * 'baris' (semua baris anggota), 'jumlah' (total), 'dibuat'
+     * (created_at terawal). Urutan transaksi mengikuti kemunculan
+     * pertama pada masukan. Fungsi murni agar dapat diuji tanpa DB.
+     */
+    protected function kelompokUpah(array $rows): array
+    {
+        $grup = [];
+        $urutan = [];
+        foreach ($rows as $r) {
+            $kunci = ! empty($r['grup_id']) ? (int) $r['grup_id'] : (int) $r['id'];
+            if (! isset($grup[$kunci])) {
+                $grup[$kunci] = [
+                    'kunci' => $kunci, 'tanggal' => (string) ($r['tanggal'] ?? ''),
+                    'keterangan' => null, 'pekerja' => null, 'tukang' => null,
+                    'lain' => [], 'baris' => [], 'jumlah' => 0.0, 'dibuat' => null,
+                ];
+                $urutan[] = $kunci;
+            }
+            $g = &$grup[$kunci];
+            $g['baris'][] = $r;
+            $g['jumlah'] += (float) ($r['jumlah'] ?? 0);
+            if ($g['keterangan'] === null && trim((string) ($r['keterangan'] ?? '')) !== '') {
+                $g['keterangan'] = trim((string) $r['keterangan']);
+            }
+            $dibuat = (string) ($r['created_at'] ?? '');
+            if ($dibuat !== '' && ($g['dibuat'] === null || $dibuat < $g['dibuat'])) {
+                $g['dibuat'] = $dibuat;
+            }
+            $kanon = $this->upahKanon((string) ($r['jenis_tenaga'] ?? ''));
+            if ($kanon === 'Pekerja' && $g['pekerja'] === null) {
+                $g['pekerja'] = $r;
+            } elseif ($kanon === 'Tukang' && $g['tukang'] === null) {
+                $g['tukang'] = $r;
+            } else {
+                $g['lain'][] = $r;
+            }
+            unset($g);
+        }
+        return array_map(static fn ($k) => $grup[$k], $urutan);
+    }
+
+    /**
+     * Uraian satu baris Buku Kas untuk satu transaksi pembayaran upah:
+     * keterangan pembayaran ditampilkan apa adanya bila diisi (mis.
+     * "Pembayaran Upah dan Pekerja minggu ke-3"); tanpa keterangan,
+     * uraian disusun dari jenis + orang-harinya. Baris tunggal lama
+     * berpenerima mempertahankan format lamanya agar data lama tetap
+     * terbaca sama. Fungsi murni agar dapat diuji tanpa database.
+     */
+    protected function uraianUpahGrup(array $grup): string
+    {
+        $ket = trim((string) ($grup['keterangan'] ?? ''));
+        if ($ket !== '') {
+            return $ket;
+        }
+        $oh = static fn ($r) => rtrim(rtrim(number_format((float) ($r['orang_hari'] ?? 0), 2, ',', '.'), '0'), ',');
+        $baris = $grup['baris'] ?? [];
+        if (count($baris) === 1 && trim((string) ($baris[0]['penerima'] ?? '')) !== '') {
+            $u = $baris[0];
+            return 'Upah ' . $u['jenis_tenaga'] . ' — ' . $u['penerima']
+                . ' (' . $oh($u) . ' OH × ' . $this->rp($u['tarif'] ?? 0) . ')';
+        }
+        $bagian = [];
+        foreach (['pekerja' => 'Pekerja', 'tukang' => 'Tukang'] as $kunci => $label) {
+            if (! empty($grup[$kunci])) {
+                $bagian[] = $label . ' ' . $oh($grup[$kunci]) . ' OH';
+            }
+        }
+        foreach ($grup['lain'] ?? [] as $r) {
+            $bagian[] = (string) ($r['jenis_tenaga'] ?? '') . ' ' . $oh($r) . ' OH';
+        }
+        return 'Pembayaran Upah ' . implode(' & ', $bagian);
+    }
+
+    /**
      * Gabungan seluruh transaksi kas sekolah aktif untuk pembukuan
      * (BKU / Buku Bank / Buku Pembantu Kas Tunai menurut Juknis):
      * transaksi manual (kas_transaksi) + pembayaran invoice (keluar via
@@ -1484,25 +1568,35 @@ abstract class BaseController extends Controller
             }
         }
 
-        foreach ($db->table('upah_bayar')->where(['sekolah_id' => $sid, 'is_deleted' => 0])->get()->getResultArray() as $u) {
-            $pph21 = $this->pph21UpahHarian((float) $u['tarif'], (float) $u['orang_hari']);
+        // Satu transaksi pembayaran upah = SATU baris buku (keputusan
+        // Wilda 30 Nov 2026): baris Pekerja + Tukang satu formulir
+        // digabung menurut grup_id (baris lama tanpa grup = tunggal),
+        // uraian menampilkan keterangan pembayaran, jumlah = total
+        // keseluruhan; pungut PPh 21 juga satu baris sebesar jumlah
+        // pungutan anggota grupnya.
+        $barisUpah = $db->table('upah_bayar')->where(['sekolah_id' => $sid, 'is_deleted' => 0])->orderBy('id')->get()->getResultArray();
+        foreach ($this->kelompokUpah($barisUpah) as $g) {
+            $pph21 = 0.0;
+            foreach ($g['baris'] as $u) {
+                $pph21 += $this->pph21UpahHarian((float) $u['tarif'], (float) $u['orang_hari']);
+            }
+            $uraian = $this->uraianUpahGrup($g);
             $entri[] = [
-                'tanggal' => $u['tanggal'],
-                'uraian' => 'Upah ' . $u['jenis_tenaga'] . ($u['penerima'] ? ' — ' . $u['penerima'] : '')
-                    . ' (' . rtrim(rtrim(number_format((float) $u['orang_hari'], 2, ',', '.'), '0'), ',') . ' OH × ' . $this->rp($u['tarif']) . ')',
-                'masuk' => 0.0, 'keluar' => (float) $u['jumlah'],
-                'kanal' => 'tunai', 'sumber' => 'upah', 'ref_id' => (int) $u['id'],
+                'tanggal' => $g['tanggal'],
+                'uraian' => $uraian,
+                'masuk' => 0.0, 'keluar' => $g['jumlah'],
+                'kanal' => 'tunai', 'sumber' => 'upah', 'ref_id' => $g['kunci'],
                 'kategori' => 'belanja',
-                'dibuat' => $u['created_at'] ?? null, 'urut_id' => (int) $u['id'], 'urut_sub' => 0,
+                'dibuat' => $g['dibuat'], 'urut_id' => $g['kunci'], 'urut_sub' => 0,
             ];
             if ($pph21 > 0) {
                 $entri[] = [
-                    'tanggal' => $u['tanggal'],
-                    'uraian' => 'Pungut PPh 21 atas Upah ' . $u['jenis_tenaga'] . ($u['penerima'] ? ' — ' . $u['penerima'] : ''),
+                    'tanggal' => $g['tanggal'],
+                    'uraian' => 'Pungut PPh 21 atas ' . $uraian,
                     'masuk' => $pph21, 'keluar' => 0.0,
-                    'kanal' => 'tunai', 'sumber' => 'pungut', 'ref_id' => (int) $u['id'],
+                    'kanal' => 'tunai', 'sumber' => 'pungut', 'ref_id' => $g['kunci'],
                     'kategori' => 'pajak',
-                    'dibuat' => $u['created_at'] ?? null, 'urut_id' => (int) $u['id'], 'urut_sub' => 1,
+                    'dibuat' => $g['dibuat'], 'urut_id' => $g['kunci'], 'urut_sub' => 1,
                 ];
             }
         }

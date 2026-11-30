@@ -354,8 +354,9 @@ document.addEventListener('change', function (ev) {
 
 <?php
 // Grid dua baris jenis tenaga yang sama dengan formulir pencatatan
-// (keputusan Wilda 30 Nov 2026): pada form Ubah hanya baris jenis
-// milik catatan ini yang aktif; baris jenis lain nonaktif.
+// (keputusan Wilda 30 Nov 2026): form Ubah mengedit satu transaksi
+// utuh — kedua baris jenis (Pekerja & Tukang) aktif; kosongkan OH
+// untuk menghapus baris jenis itu, isi OH untuk menambahkannya.
 $barisJenisUbah = '';
 foreach (['Pekerja' => 'pekerja', 'Tukang' => 'tukang'] as $jenisUpah => $kunciUpah) {
     $barisJenisUbah .= '<tr data-baris-jenis="' . $kunciUpah . '"><td style="padding:4px 8px 4px 0;white-space:nowrap"><strong>' . $jenisUpah . '</strong></td>'
@@ -369,12 +370,12 @@ $gridUpahUbah = '<div style="margin-top:4px"><table style="border-collapse:colla
     . $barisJenisUbah
     . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
     . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="total-ubah-upah-semua">Rp0</strong></td></tr>'
-    . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">Hanya baris jenis tenaga catatan ini yang diubah; total = OH × Tarif.</p></div>';
+    . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">Ubah OH/tarif per jenis lalu simpan; kosongkan OH untuk menghapus baris jenis itu dari transaksi. Total = OH × Tarif.</p></div>';
 ?>
 <?= form_modal([
     'id' => 'modal-upah-ubah',
     'judul' => 'Ubah Pembayaran Upah',
-    'aksi' => base_url('upah/perbarui'),
+    'aksi' => base_url('upah/perbarui-grup'),
     'lebar' => 720,
     'kolom' => [
         ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '') . ' · tanggal yang diubah tidak boleh sebelum pencatatan terakhir'],
@@ -405,16 +406,18 @@ foreach ($peta_bayar as $p) {
     ];
 }
 $dataUbahUpah = [];
-foreach ($peta_upah as $u) {
-    $kunciJenis = (string) $u['jenis_tenaga'] === 'Tukang' ? 'tukang' : 'pekerja';
-    $dataUbahUpah[(int) $u['id']] = [
-        'id' => (int) $u['id'], 'tanggal' => (string) $u['tanggal'],
-        'lantai' => (string) ($u['lantai'] ?? ''),
-        'jenis_baris' => $kunciJenis,
-        'oh_' . $kunciJenis => rtrim(rtrim(number_format((float) $u['orang_hari'], 2, ',', '.'), '0'), ','),
-        'tarif_' . $kunciJenis => (string) (int) $u['tarif'],
-        'keterangan' => (string) ($u['keterangan'] ?? ''),
+foreach ($peta_upah as $g) {
+    $d = [
+        'id' => (int) $g['kunci'], 'tanggal' => (string) $g['tanggal'],
+        'lantai' => (string) ($g['lantai'] ?? ''),
+        'keterangan' => (string) ($g['keterangan'] ?? ''),
     ];
+    foreach (['pekerja', 'tukang'] as $kunciJenis) {
+        $r = $g[$kunciJenis] ?? null;
+        $d['oh_' . $kunciJenis] = $r !== null ? rtrim(rtrim(number_format((float) $r['orang_hari'], 2, ',', '.'), '0'), ',') : '';
+        $d['tarif_' . $kunciJenis] = $r !== null ? (string) (int) round((float) $r['tarif']) : '';
+    }
+    $dataUbahUpah[(int) $g['kunci']] = $d;
 }
 ?>
 <script>
@@ -451,11 +454,11 @@ function bukaUbahKas(jenis, id) {
     m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
   }
   if (jenis === 'manual') segarkanKoreksiKas(m);
-  if (jenis === 'upah') segarkanBarisUpahUbah(m, d.jenis_baris || 'pekerja');
+  if (jenis === 'upah') hitungTotalUpahUbah();
 }
-// Form Ubah upah: hanya baris jenis milik catatan ini yang aktif;
-// total per baris (OH x Tarif) dan total keseluruhan terhitung
-// otomatis. Server menghitung ulang saat simpan.
+// Form Ubah upah mengedit satu transaksi utuh (kedua baris jenis
+// aktif); total per baris (OH x Tarif) dan total keseluruhan
+// terhitung otomatis. Server menghitung ulang saat simpan.
 function rpUpahUbah(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
 function hitungTotalUpahUbah() {
   var m = document.getElementById('modal-upah-ubah');
@@ -472,16 +475,6 @@ function hitungTotalUpahUbah() {
   });
   var selSemua = document.getElementById('total-ubah-upah-semua');
   if (selSemua) selSemua.textContent = rpUpahUbah(semua);
-}
-function segarkanBarisUpahUbah(m, jenisAktif) {
-  if (!m) return;
-  ['pekerja', 'tukang'].forEach(function (k) {
-    var aktif = k === jenisAktif;
-    m.querySelectorAll('[data-baris-jenis="' + k + '"] input').forEach(function (inp) { inp.disabled = !aktif; });
-    var baris = m.querySelector('[data-baris-jenis="' + k + '"]');
-    if (baris) baris.style.opacity = aktif ? '' : '0.45';
-  });
-  hitungTotalUpahUbah();
 }
 document.addEventListener('input', function (e) {
   if (!e.target || !e.target.closest || !e.target.closest('#modal-upah-ubah')) return;

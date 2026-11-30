@@ -86,9 +86,19 @@ class TestableBaseController extends BaseController
         return $this->urutkanEntriDibuat($entri);
     }
 
-    public function pubLantaiDariDaftarTanggal(array $daftar, ?string $awalBulanTerbuka, ?string $kecualiTabel = null, ?int $kecualiId = null): string
+    public function pubLantaiDariDaftarTanggal(array $daftar, ?string $awalBulanTerbuka, ?string $kecualiTabel = null, ?int $kecualiId = null, array $kecualiIds = []): string
     {
-        return $this->lantaiDariDaftarTanggal($daftar, $awalBulanTerbuka, $kecualiTabel, $kecualiId);
+        return $this->lantaiDariDaftarTanggal($daftar, $awalBulanTerbuka, $kecualiTabel, $kecualiId, $kecualiIds);
+    }
+
+    public function pubKelompokUpah(array $rows): array
+    {
+        return $this->kelompokUpah($rows);
+    }
+
+    public function pubUraianUpahGrup(array $grup): string
+    {
+        return $this->uraianUpahGrup($grup);
     }
 
     public function pubGalatLantaiTanggal(string $tanggal, string $lantai, ?string $tglLama = null): ?string

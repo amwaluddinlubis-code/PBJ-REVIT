@@ -214,13 +214,19 @@ class BukuKas extends BaseController
                 $petaBayar[(int) $p['nomor_urut']] = $p;
             }
         }
+        // Baris upah di buku kini satu per transaksi (ref_id = kunci
+        // grup): peta Ubah memuat seluruh baris jenis transaksi itu
+        // agar form Ubah mengedit transaksi utuh (Pekerja + Tukang).
         $petaUpah = [];
         if ($idUpah !== []) {
-            foreach ($this->db()->table('upah_bayar')->whereIn('id', $idUpah)
-                ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $u) {
-                $lantaiBaris = $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan, 'upah_bayar', (int) $u['id']);
-                $u['lantai'] = min((string) $u['tanggal'], $lantaiBaris !== '' ? $lantaiBaris : (string) $u['tanggal']);
-                $petaUpah[(int) $u['id']] = $u;
+            $anggotaUpah = $this->db()->table('upah_bayar')
+                ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])
+                ->groupStart()->whereIn('grup_id', $idUpah)->orWhereIn('id', $idUpah)->groupEnd()
+                ->orderBy('id')->get()->getResultArray();
+            foreach ($this->kelompokUpah($anggotaUpah) as $g) {
+                $lantaiBaris = $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan, 'upah_bayar', null, array_map(static fn ($u) => (int) $u['id'], $g['baris']));
+                $g['lantai'] = min($g['tanggal'], $lantaiBaris !== '' ? $lantaiBaris : $g['tanggal']);
+                $petaUpah[$g['kunci']] = $g;
             }
         }
         $opsiGedungUpah = ['' => '— tanpa gedung —'];
