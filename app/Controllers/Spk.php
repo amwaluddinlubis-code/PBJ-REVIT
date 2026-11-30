@@ -384,6 +384,8 @@ class Spk extends BaseController
             'tuntas' => $tuntas,
             'tenaga' => $tenaga,
             'daftar_bap' => $daftarBap, 'items_per_bap' => $itemsPerBap,
+            // Opsi select "Pemeriksa Barang" pada modal Ubah BAP panel.
+            'pemeriksa_opsi' => $this->daftarPemeriksa(),
             'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'items_per_bast' => $itemsPerBast,
             'jml_terbap' => $jmlTerbap,
             'penyedia_list' => $penyediaList, 'gedung_list' => $gedungList,

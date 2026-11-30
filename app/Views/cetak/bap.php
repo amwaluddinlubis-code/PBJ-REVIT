@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Surat Pemeriksaan <?= esc($nomor) ?></title></head><body>
 <?= view('cetak/_gaya') ?>
 <?= view('cetak/_kop', ['idn' => $idn]) ?>
-<?php /* Cetakan BAP mengikuti struktur format resmi 2.6 Surat Pemeriksaan persis (keputusan Wilda 1 Des 2026): judul + nomor, pembuka "Pada hari ini …, sesuai dengan:", rujukan No Surat Pemesanan/Tanggal/Nama Pekerjaan/Tahun, identitas pemeriksa, tabel No | Nama Barang/Jasa | Jumlah | Spesifikasi | Kondisi (tanpa kolom Satuan/Keterangan), penutup resmi, tanda tangan PIHAK KEDUA + PIHAK PERTAMA + PEMERIKSA BARANG. Identitas pemeriksa memakai pemeriksa pertama; anggota tim lain tetap tercantum pada blok PEMERIKSA BARANG. Field tanpa sumber data (jabatan & no. telepon pemeriksa) tampil "—". */ ?>
+<?php /* Cetakan BAP mengikuti struktur format resmi 2.6 Surat Pemeriksaan persis (keputusan Wilda 1 Des 2026): judul + nomor, pembuka "Pada hari ini …, sesuai dengan:", rujukan No Surat Pemesanan/Tanggal/Nama Pekerjaan/Tahun, identitas pemeriksa, tabel No | Nama Barang/Jasa | Jumlah | Spesifikasi | Kondisi (tanpa kolom Satuan/Keterangan), penutup resmi, tanda tangan PIHAK KEDUA + PIHAK PERTAMA + PEMERIKSA BARANG + Mengetahui Kepala Sekolah. Pemeriksa Barang cukup SATU orang terpilih per BAP (`bap.pemeriksa_barang`, dipilih di formulir BAP; belum dipilih = pemeriksa pertama dari Pengaturan) — identitas dan tanda tangan menampilkan orang itu saja. Field tanpa sumber data (jabatan & no. telepon pemeriksa) tampil "—". */ ?>
 <?php
-$pemeriksa = array_values(array_filter(array_map(static fn ($k) => trim((string) ($idn[$k] ?? '')), ['pemeriksa1', 'pemeriksa2', 'pemeriksa3'])));
+$namaPemeriksa = trim((string) ($pemeriksa ?? '')) ?: trim((string) ($idn['pemeriksa1'] ?? ''));
 $alamatSekolah = trim(implode(', ', array_filter(array_map(static fn ($k) => trim((string) ($idn[$k] ?? '')), ['alamat', 'desa', 'kecamatan', 'kabupaten']))));
 $namaPekerjaan = trim((string) ($s['paket'] ?? '')) ?: trim((string) ($idn['paket_pekerjaan'] ?? ''));
 $tahun = trim((string) ($idn['tahun_anggaran'] ?? '')) ?: (! empty($s['tanggal']) ? date('Y', strtotime((string) $s['tanggal'])) : '');
@@ -19,7 +19,7 @@ $tahun = trim((string) ($idn['tahun_anggaran'] ?? '')) ?: (! empty($s['tanggal']
 </table>
 <p>Yang bertandatangan dibawah ini :</p>
 <table class="identitas">
-  <tr><td style="width:200px">Nama</td><td>: <?= esc($pemeriksa[0] ?? '—') ?></td></tr>
+  <tr><td style="width:200px">Nama</td><td>: <?= esc($namaPemeriksa !== '' ? $namaPemeriksa : '—') ?></td></tr>
   <tr><td>Jabatan</td><td>: —</td></tr>
   <tr><td>Nama Satuan Pendidikan</td><td>: <?= esc($idn['nama_sekolah'] ?? '') ?></td></tr>
   <tr><td>Alamat Satuan Pendidikan</td><td>: <?= esc($alamatSekolah !== '' ? $alamatSekolah : '—') ?></td></tr>
@@ -38,10 +38,7 @@ $tahun = trim((string) ($idn['tahun_anggaran'] ?? '')) ?: (! empty($s['tanggal']
   <div class="kol tengah">PIHAK PERTAMA<br><?= esc($s['penyedia'] ?? '') ?><div class="ruang"></div><strong><?= esc($s['ttd_penyedia'] ?? '') ?></strong></div>
 </div>
 <div style="margin-top:34px">PEMERIKSA BARANG
-  <?php if ($pemeriksa): foreach ($pemeriksa as $i => $nama): ?>
-  <div style="margin-top:30px"><?= $i + 1 ?>. <?= esc($nama) ?><br><span style="border-top:1px dotted #000; display:inline-block; width:260px; margin-top:44px">&nbsp;</span></div>
-  <?php endforeach; else: ?>
-  <div style="margin-top:30px">—<br><span style="border-top:1px dotted #000; display:inline-block; width:260px; margin-top:44px">&nbsp;</span></div>
-  <?php endif; ?>
+  <div style="margin-top:30px"><?= esc($namaPemeriksa !== '' ? $namaPemeriksa : '—') ?><br><span style="border-top:1px dotted #000; display:inline-block; width:260px; margin-top:44px">&nbsp;</span></div>
 </div>
+<div class="ttd"><div class="kol tengah" style="margin:0 auto">Mengetahui,<br>Kepala Sekolah<div class="ruang"></div><strong><?= esc($idn['kepsek_nama'] ?? '') ?></strong><br>NIP. <?= esc($idn['kepsek_nip'] ?? '') ?></div></div>
 </body></html>
