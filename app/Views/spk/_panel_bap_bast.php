@@ -37,7 +37,7 @@
         <span class="kecil-teks"><?= esc($bs['surat']) ?></span>
         <?php if (! empty($bs['tanggal'])): ?><span><?= esc(tgl($bs['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
         <span style="margin-left:auto">
-          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaFormModal('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
+          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaModalBap('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
           <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bast/' . $bs['id']) ?>" target="_blank">Cetak BAST</a>
         </span>
       </div>
@@ -60,7 +60,7 @@
         <span class="kecil-teks"><?= esc($bs['surat']) ?> · belum tertaut BAP</span>
         <?php if (! empty($bs['tanggal'])): ?><span><?= esc(tgl($bs['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
         <span style="margin-left:auto">
-          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaFormModal('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
+          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaModalBap('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
           <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bast/' . $bs['id']) ?>" target="_blank">Cetak BAST</a>
         </span>
       </div>
@@ -111,8 +111,13 @@
 
 <?php foreach ($daftar_bap ?? [] as $b): $itemsB = $items_per_bap[(int) $b['id']] ?? []; ?>
 <?php
-$tabelItem = '<div class="bungkus-tabel"><table><tr><th>Nama Barang</th><th class="angka">Jumlah</th><th>Satuan</th><th>Kondisi</th><th>Keterangan</th></tr>';
+$tabelItem = '<div class="bungkus-tabel"><table><tr><th>Nama Barang</th><th class="angka">Jumlah</th><th>Satuan</th><th>Spesifikasi</th><th>Kondisi</th><th>Keterangan</th></tr>';
 foreach ($itemsB as $it) {
+    $selSpek = '<select data-select-cari name="spesifikasi[' . (int) $it['bd_id'] . ']" style="width:150px">';
+    foreach (['Sesuai', 'Belum Sesuai'] as $sp) {
+        $selSpek .= '<option' . (($it['spesifikasi'] ?? 'Sesuai') === $sp ? ' selected' : '') . '>' . $sp . '</option>';
+    }
+    $selSpek .= '</select>';
     $selKondisi = '<select data-select-cari name="kondisi[' . (int) $it['bd_id'] . ']" style="width:140px">';
     foreach (['Baik', 'Cukup', 'Kurang', 'Tidak Sesuai'] as $k) {
         $selKondisi .= '<option' . ($it['kondisi'] === $k ? ' selected' : '') . '>' . $k . '</option>';
@@ -121,6 +126,7 @@ foreach ($itemsB as $it) {
     $tabelItem .= '<tr><td>' . esc($it['nama']) . '</td>'
         . '<td class="angka">' . number_format((float) $it['qty'], 2, ',', '.') . '</td>'
         . '<td>' . esc($it['satuan'] ?? '') . '</td>'
+        . '<td>' . $selSpek . '</td>'
         . '<td>' . $selKondisi . '</td>'
         . '<td><input name="keterangan[' . (int) $it['bd_id'] . ']" value="' . esc($it['keterangan'] ?? '', 'attr') . '" style="width:100%"></td></tr>';
 }
@@ -151,24 +157,42 @@ foreach ($bast_per_bap ?? [] as $daftarBs) {
 }
 ?>
 <?php foreach ($semuaBast as $bs): ?>
+<?php
+$tabelBast = '<div class="bungkus-tabel"><table><tr><th>Nama Barang</th><th class="angka">Jumlah diserahkan</th><th class="angka">Jumlah diterima</th><th>Satuan</th><th>Kondisi</th></tr>';
+foreach ($items_per_bast[(int) $bs['id']] ?? [] as $it) {
+    $selKondisiBast = '<select data-select-cari name="kondisi_bast[' . (int) $it['detail_id'] . ']" style="width:120px">';
+    foreach (['Baik', 'Rusak'] as $k) {
+        $selKondisiBast .= '<option' . (($it['kondisi'] ?? 'Baik') === $k ? ' selected' : '') . '>' . $k . '</option>';
+    }
+    $selKondisiBast .= '</select>';
+    $tabelBast .= '<tr><td>' . esc($it['nama']) . '</td>'
+        . '<td class="angka">' . number_format((float) $it['qty'], 2, ',', '.') . '</td>'
+        . '<td><input name="diterima[' . (int) $it['detail_id'] . ']" value="' . esc(number_format((float) $it['diterima'], 2, '.', ''), 'attr') . '" inputmode="decimal" style="width:110px;text-align:right"></td>'
+        . '<td>' . esc($it['satuan'] ?? '') . '</td>'
+        . '<td>' . $selKondisiBast . '</td></tr>';
+}
+$tabelBast .= '</table></div><p class="kecil-teks" style="margin:8px 0 0">Jumlah diterima terisi sama dengan jumlah diserahkan; ubah bila yang diterima berbeda. Nilai BAST untuk invoice tetap dihitung dari hasil pemeriksaan BAP.</p>';
+?>
 <?= form_modal([
     'id' => 'modal-bast-' . (int) $bs['id'],
     'judul' => 'Ubah BAST',
     'judul_ubah' => 'Ubah BAST urut ' . (int) $bs['nomor_urut'] . ' — SPK Nomor ' . (int) $s['nomor'],
     'aksi' => base_url('dokumen/bast-simpan/' . $bs['id']),
-    'lebar' => 560,
+    'lebar' => 860,
     'info_html' => '<p class="kecil-teks" style="margin:0 0 12px">Nomor surat: <strong>' . esc($bs['surat']) . '</strong>' . (! empty($bs['bap_id']) ? ' · BAP urut ' . (int) ($bs['bap_nomor_urut'] ?? 0) . ' tanggal <strong>' . esc(tgl($bs['bap_tanggal'] ?? null, '(tanggal belum diisi)')) . '</strong>' : ' · <em>belum tertaut BAP</em>') . '</p>',
     'kolom' => [
         ['nama' => 'nomor_urut', 'label' => 'Nomor Urut BAST', 'jenis' => 'angka', 'wajib' => true],
         ['nama' => 'tanggal', 'label' => 'Tanggal Serah Terima', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
     ],
+    'catatan_html' => $tabelBast,
     'tombol' => ['simpan_teks' => 'Simpan BAST', 'hapus' => false],
 ]) ?>
 <?php endforeach; ?>
 
 <script>
-// Jembatan modal BAP: sesudah form_modal membuka (form.reset mengembalikan
-// pilihan kondisi ke nilai tersimpan), sinkronkan ulang widget select-cari.
+// Jembatan modal BAP/BAST: sesudah form_modal membuka (form.reset
+// mengembalikan pilihan kondisi/spesifikasi ke nilai tersimpan),
+// sinkronkan ulang widget select-cari.
 function bukaModalBap(id, data) {
   window.bukaFormModal(id, data);
   var m = document.getElementById(id);

@@ -2,6 +2,42 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Penyelarasan format resmi: cetak Buku Material, BAP "Surat Pemeriksaan", BAST (migrasi 000039)
+
+- Keputusan Wilda: tiga dokumen teratas dari laporan perbandingan
+  format resmi Program Revitalisasi SMP 2026 diselaraskan.
+- **Cetak Buku Material (baru, murni tampilan)** — lembar cetak
+  `cetak/buku_material` mengikuti kolom format 2.8 persis
+  (NO | TANGGAL | NO URUT BPB *) | MATERIAL: MASUK/SAT/KELUAR/SAT/
+  SISA/SAT | KETERANGAN), dikelompokkan per bahan (format resmi tidak
+  punya kolom nama material) dengan saldo sisa berjalan, catatan
+  "BPB : Buku Penerimaan Barang", dan tanda tangan Ketua P2SP,
+  Kepala Pelaksana, Sekretaris/Logistik. Data dari buku besar yang
+  sama dengan halaman Material (masuk otomatis BAST + keluar manual);
+  tombol **Cetak Buku Material** di panel buku besar; route
+  `material/cetak` (grup auth).
+- **BAP selaras format 2.6** — cetakan berjudul **Surat Pemeriksaan**
+  dengan kolom **Spesifikasi (Sesuai/Belum Sesuai)** per item
+  (kolom baru `bap_detail.spesifikasi`, migrasi 000039, bawaan
+  "Sesuai"); isian tersedia di panel Detail SPK, halaman Dokumen,
+  dan form mandiri. Istilah pihak pada cetakan mengikuti resmi:
+  penyedia = PIHAK PERTAMA, kepala pelaksana = PIHAK KEDUA, tim
+  pemeriksa = Pemeriksa Barang.
+- **BAST selaras format 2.7** — cetakan berjudul **Berita Acara
+  Serah Terima**; kolom Jumlah dipisah menjadi **Jumlah
+  diserahkan** dan **Jumlah diterima**, ditambah kolom **Kondisi
+  (Baik/Rusak)**; istilah PIHAK KESATU diganti **PIHAK PERTAMA**;
+  kalimat pencatatan ke buku penerimaan ditambahkan. Jumlah
+  diterima + kondisi dicatat per item di tabel baru `bast_detail`
+  (migrasi 000039) lewat formulir BAST (panel Detail SPK, halaman
+  Dokumen, form mandiri); bawaan diterima = diserahkan dan kondisi
+  mengikuti BAP tertaut atau "Baik".
+- **Nilai BAST tidak berubah**: sisa nilai BAST untuk invoice tetap
+  dihitung dari `bap_detail` (saringan kondisi) seperti sebelumnya;
+  jumlah diterima/kondisi BAST murni catatan serah terima. Aplikasi
+  aman sebelum migrasi dijalankan (kolom/tabel baru dibaca dengan
+  penjaga; cetakan memakai nilai bawaan).
+
 ## 30 November 2026 — Semua informasi bantuan panel memakai modal "?", semua tabel layar berpaginasi, panel Kebutuhan Bahan per Gedung menjadi panel lipat
 
 - Keputusan Wilda: **semua informasi bantuan setingkat panel**

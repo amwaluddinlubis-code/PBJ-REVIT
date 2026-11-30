@@ -71,6 +71,7 @@
       <?= csrf_field() ?>
       <button type="submit" class="bahaya">Kosongkan Buku Material</button>
     </form>
+    <a class="tombol abu" href="<?= base_url('material/cetak') ?>" target="_blank" style="margin-left:auto">Cetak Buku Material</a>
   </div>
   <p class="kecil-teks" style="margin:0 0 10px">Baris bertanda <strong>Otomatis</strong> berasal dari BAST (tanggal = tanggal BAST) dan tidak dapat dihapus dari sini. Catatan masuk manual lama tidak lagi ditampilkan dan tidak dihitung — stok murni penerimaan BAST dikurangi catatan keluar.</p>
   <?php
