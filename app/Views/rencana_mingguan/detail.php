@@ -19,7 +19,7 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/target') ?>">
     <?= csrf_field() ?>
     <?php /* Tabel target dipertahankan manual: isian target per baris adalah inti simpan target mingguan. */ ?>
-    <div class="bungkus-tabel"><table class="satu-baris" data-cari="Cari pekerjaan…">
+    <div class="bungkus-tabel"><table class="satu-baris" data-paginasi="25" data-cari="Cari pekerjaan…">
       <tr><th>Pekerjaan</th><th>Analisa</th><th class="angka">Volume Berjalan</th><th class="angka">Sudah Realisasi</th><th class="angka">Sisa</th><th class="angka" data-tanpa-urut>Target Minggu Ini</th></tr>
       <?php foreach ($pekerjaan as $p): $sisa = max(0, (float) $p['vol_berjalan'] - (float) $p['terealisasi']); ?>
       <tr>
@@ -38,8 +38,8 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
 
 <?php if ($bahan !== []): ?>
 <div class="panel">
-  <h2 style="margin-top:0">Daftar Belanja Bersih Minggu Ini</h2>
-  <p class="kecil-teks" style="margin-top:0">Perlu Beli = kebutuhan dari target − stok tersedia (sudah di-BAST + saldo Buku Material) − pesanan berjalan (SPK yang belum di-BAST). Jumlah beli boleh diubah sebelum dibuatkan SPK. Estimasi total belanja bersih: <strong><?= rp($total_bersih) ?></strong> · sisa pagu sekolah saat ini: <strong><?= rp($sisa_pagu) ?></strong>.</p>
+  <h2 style="margin-top:0">Daftar Belanja Bersih Minggu Ini<?= tombol_info('modal-info-daftar-belanja-bersih', 'Informasi daftar belanja bersih') ?></h2>
+  <?= modal_info('modal-info-daftar-belanja-bersih', 'Informasi Daftar Belanja Bersih', '<p style="margin-top:0;text-align:left">Perlu Beli = kebutuhan dari target − stok tersedia (sudah di-BAST + saldo Buku Material) − pesanan berjalan (SPK yang belum di-BAST). Jumlah beli boleh diubah sebelum dibuatkan SPK. Estimasi total belanja bersih: <strong>' . rp($total_bersih) . '</strong> · sisa pagu sekolah saat ini: <strong>' . rp($sisa_pagu) . '</strong>.</p>') ?>
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/buat-spk') ?>">
     <?= csrf_field() ?>
     <p class="kecil-teks" style="margin-top:0">Satu SPK dibuat per penyedia (bahan sejenis tergabung satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan kebutuhan tenaga kerja di SPK pertama. Pilih penyedia per baris bahan; pilihan &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
@@ -53,7 +53,7 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
       <label>Hari kerja target <input type="text" name="hari" value="6" style="width:60px;margin:0;text-align:right"></label>
     </p>
     <?php /* Tabel belanja bersih dipertahankan manual: centang + isian jumlah beli per baris adalah inti simpan buat-spk. */ ?>
-    <div class="bungkus-tabel"><table class="satu-baris" data-cari="Cari bahan…">
+    <div class="bungkus-tabel"><table class="satu-baris" data-paginasi="25" data-cari="Cari bahan…">
       <tr><th data-tanpa-urut>Beli</th><th>Bahan</th><th>Satuan</th><th class="angka">Kebutuhan</th><th class="angka">Stok Tersedia</th><th class="angka">Dalam Pesanan</th><th class="angka" data-tanpa-urut>Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th><th data-tanpa-urut>Penyedia</th></tr>
       <?php foreach ($bahan as $b): ?>
       <tr>

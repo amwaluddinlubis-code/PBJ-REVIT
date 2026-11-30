@@ -1,13 +1,13 @@
 <div class="panel">
-  <h2 style="margin-top:0">Gabungkan Rencana Mingguan Jadi 1 SPK</h2>
-  <p class="kecil-teks">Centang dua rencana atau lebih — boleh beda gedung — lalu lanjut ke pratinjau. Kebutuhan bahan semua rencana dijumlahkan; stok tersedia &amp; pesanan berjalan dikurangkan <strong>satu kali</strong> dari gabungan, dan sisanya dibagi ke tiap gedung menurut porsi kebutuhannya. SPK yang terbentuk berisi rincian terpisah per gedung, jadi kebutuhan tiap gedung tetap terbaca di SPK, cetakan, dan Buku Material.</p>
+  <h2 style="margin-top:0">Gabungkan Rencana Mingguan Jadi 1 SPK<?= tombol_info('modal-info-gabung-rencana-mingguan', 'Informasi gabung rencana mingguan') ?></h2>
+  <?= modal_info('modal-info-gabung-rencana-mingguan', 'Informasi Gabung Rencana Mingguan', '<p style="margin-top:0;text-align:left">Centang dua rencana atau lebih — boleh beda gedung — lalu lanjut ke pratinjau. Kebutuhan bahan semua rencana dijumlahkan; stok tersedia &amp; pesanan berjalan dikurangkan <strong>satu kali</strong> dari gabungan, dan sisanya dibagi ke tiap gedung menurut porsi kebutuhannya. SPK yang terbentuk berisi rincian terpisah per gedung, jadi kebutuhan tiap gedung tetap terbaca di SPK, cetakan, dan Buku Material.</p>') ?>
   <?php if ($daftar === []): ?>
   <p class="kecil-teks">Belum ada rencana mingguan yang punya target. Buat dan isi target dulu dari halaman <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a>.</p>
   <?php else: ?>
   <form method="post" action="<?= base_url('rencana-mingguan/gabung-pratinjau') ?>">
     <?= csrf_field() ?>
     <?php /* Tabel pilihan dipertahankan manual: centang per baris adalah inti kiriman ke pratinjau gabungan (ids[]). */ ?>
-    <div class="bungkus-tabel"><table class="satu-baris" data-cari="Cari rencana…">
+    <div class="bungkus-tabel"><table class="satu-baris" data-paginasi="25" data-cari="Cari rencana…">
       <tr><th style="width:34px" data-tanpa-urut>Pilih</th><th>Gedung</th><th>Minggu</th><th>Keterangan</th><th class="angka">Pekerjaan Ditargetkan</th></tr>
       <?php foreach ($daftar as $r): ?>
       <tr>

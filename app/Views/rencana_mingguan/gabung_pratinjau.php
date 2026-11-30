@@ -1,10 +1,10 @@
 <?php $num = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
 <div class="panel">
-  <h2 style="margin-top:0">Pratinjau SPK Gabungan</h2>
+  <h2 style="margin-top:0">Pratinjau SPK Gabungan<?= tombol_info('modal-info-pratinjau-spk-gabungan', 'Informasi pratinjau SPK gabungan') ?></h2>
   <p class="kecil-teks">Dari <?= count($rencana) ?> rencana mingguan:
     <?= implode('; ', array_map(static fn ($r) => '<strong>' . esc($r['gedung_nama']) . '</strong> (' . esc(tgl($r['minggu_mulai'])) . ')', $rencana)) ?>.
     Jumlah beli boleh disesuaikan per baris. Baris dengan jumlah 0 tidak ikut dibuatkan SPK.</p>
-  <p class="kecil-teks">Centang bahan yang akan dibuatkan SPK (satu centang berlaku untuk semua gedung bahan itu). Terbentuk <strong>satu SPK</strong> berisi bahan tercentang (bahan yang sama tergabung lintas gedung menjadi satu baris), <strong>tanpa penyedia</strong> — penyedia bisa berbeda-beda, jadi dilengkapi belakangan di rincian SPK. Peruntukan per pekerjaan dan kebutuhan tenaga gabungan tercatat otomatis di SPK itu.</p>
+  <?= modal_info('modal-info-pratinjau-spk-gabungan', 'Informasi Pratinjau SPK Gabungan', '<p style="margin-top:0;text-align:left">Centang bahan yang akan dibuatkan SPK (satu centang berlaku untuk semua gedung bahan itu). Terbentuk <strong>satu SPK</strong> berisi bahan tercentang (bahan yang sama tergabung lintas gedung menjadi satu baris), <strong>tanpa penyedia</strong> — penyedia bisa berbeda-beda, jadi dilengkapi belakangan di rincian SPK. Peruntukan per pekerjaan dan kebutuhan tenaga gabungan tercatat otomatis di SPK itu.</p>') ?>
   <form method="post" action="<?= base_url('rencana-mingguan/gabung-buat') ?>">
     <?= csrf_field() ?>
     <?php foreach ($rencana as $r): ?><input type="hidden" name="ids[]" value="<?= (int) $r['id'] ?>"><?php endforeach; ?>
@@ -12,7 +12,7 @@
       <label>Hari kerja target <input type="text" name="hari" value="6" style="width:60px;margin:0;text-align:right"></label>
     </p>
     <?php /* Tabel pratinjau dipertahankan manual: isian jumlah beli per baris (bahan x gedung) adalah inti simpan gabung-buat. */ ?>
-    <div class="bungkus-tabel"><table class="satu-baris" data-cari="Cari bahan…">
+    <div class="bungkus-tabel"><table class="satu-baris" data-paginasi="25" data-cari="Cari bahan…">
       <tr><th data-tanpa-urut>Pilih</th><th>Bahan</th><th>Gedung Tujuan</th><th class="angka">Kebutuhan Gedung Ini</th><th class="angka">Stok + Berjalan (se-sekolah)</th><th class="angka">Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th></tr>
       <?php $sudahPilih = []; foreach ($baris as $b): ?>
       <tr data-bahan="<?= (int) $b['bahan_id'] ?>" data-harga="<?= esc(number_format((float) $b['harga'], 2, '.', '')) ?>">
