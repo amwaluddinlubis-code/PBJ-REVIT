@@ -850,6 +850,47 @@ class BukuKas extends BaseController
         ], 'SPJ Bulanan — Aplikasi PBJ Sekolah');
     }
 
+    /**
+     * Rincian barang yang dibeli untuk baris pembayaran invoice pada
+     * cetakan buku kas (keputusan Wilda 1 Des 2026): baris spk_detail
+     * dari SPK milik invoice yang dibayar, dipetakan per nomor urut
+     * invoice (ref_id baris buku sumber 'invoice' — juga tersimpan di
+     * snapshot tutup_buku_baris, sehingga bulan tertutup ikut tampil
+     * selama invoice/SPK/rinciannya masih ada). Murni keterangan pada
+     * uraian cetakan: jumlah terhitung tetap baris jurnal pembayaran.
+     * Pembayaran sebagian tetap menampilkan rincian SPK apa adanya.
+     */
+    private function rincianBelanjaInvoice(array $baris): array
+    {
+        $urut = [];
+        foreach ($baris as $e) {
+            if (($e['sumber'] ?? '') === 'invoice' && (float) ($e['keluar'] ?? 0) > 0) {
+                $urut[] = (int) $e['ref_id'];
+            }
+        }
+        $urut = array_values(array_unique(array_filter($urut, static fn ($u) => $u > 0)));
+        if ($urut === []) {
+            return [];
+        }
+        $peta = [];
+        foreach ($this->db()->query(
+            'SELECT i.nomor_urut, d.qty, d.harga, d.qty * d.harga AS total,
+                    COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
+             FROM invoice i JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
+             JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
+             LEFT JOIN bahan b ON b.id = d.bahan_id
+             WHERE s.sekolah_id = ? AND i.is_deleted = 0 AND i.nomor_urut IN (' . implode(',', $urut) . ')
+             ORDER BY i.nomor_urut, d.id',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $peta[(int) $r['nomor_urut']][] = [
+                'nama' => (string) ($r['nama'] ?? ''), 'satuan' => (string) ($r['satuan'] ?? ''),
+                'qty' => (float) $r['qty'], 'harga' => (float) $r['harga'], 'total' => (float) $r['total'],
+            ];
+        }
+        return $peta;
+    }
+
     public function cetak()
     {
         $buku = (string) ($this->request->getGet('buku') ?? 'bku');
@@ -873,6 +914,12 @@ class BukuKas extends BaseController
         // bulan tertutup — saldo bank + kas tunai akhir bulan untuk
         // pernyataan penutupan resmi. Angka buku tidak berubah.
         $baris = array_map(fn ($e) => $e + ['jenis_biaya' => $this->jenisBiaya($e)], $baris);
+        // Rincian barang yang dibeli pada baris pembayaran invoice
+        // (keterangan uraian cetakan; angka terhitung tidak berubah).
+        $rincianBelanja = $this->rincianBelanjaInvoice($baris);
+        if ($rincianBelanja !== []) {
+            $baris = array_map(static fn ($e) => $e + ['rincian_belanja' => ($e['sumber'] ?? '') === 'invoice' ? ($rincianBelanja[(int) ($e['ref_id'] ?? 0)] ?? []) : []], $baris);
+        }
         $saldoBankAkhir = null;
         $saldoTunaiAkhir = null;
         if ($buku === 'bku' && $tutup !== null) {
