@@ -164,12 +164,12 @@ class BiayaLain extends BaseController
 
         $kelompokList = array_values(array_unique(array_map(static fn ($r) => (string) $r['kelompok'], $proses)));
         $nomor = $this->nomorSpkBerikutnya();
-        $hariIni = date('Y-m-d');
+        $tglDok = $this->tanggalBulanBekerja();
         $now = date('Y-m-d H:i:s');
         $db->transStart();
         $db->table('spk')->insert([
             'sekolah_id' => $this->sid(), 'nomor' => $nomor,
-            'tanggal' => $hariIni, 'tgl_mulai' => $hariIni,
+            'tanggal' => $tglDok, 'tgl_mulai' => $tglDok,
             'gedung_id' => null, 'penyedia_id' => null,
             'paket' => 'Biaya Non-Gedung — ' . implode(', ', $kelompokList),
             'status' => 'Aktif', 'created_at' => $now, 'updated_at' => $now,

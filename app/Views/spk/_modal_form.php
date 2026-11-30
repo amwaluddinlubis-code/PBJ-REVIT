@@ -19,7 +19,7 @@ foreach ($semuaGedung ?? [] as $gd) {
     'lebar' => 720,
     'kolom' => [
         ['nama' => 'nomor', 'label' => 'Nomor SPK', 'jenis' => 'angka', 'wajib' => true],
-        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal'],
+        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'penyedia_id', 'label' => 'Penyedia', 'jenis' => 'pilihan', 'opsi' => $opsiPenyediaReg],
         ['nama' => 'penyedia_baru', 'label' => 'Penyedia Baru (bila belum ada)', 'saran' => array_values(array_filter([(string) ($sekolahAktif['penyedia_default_nama'] ?? '')])), 'petunjuk' => 'Penyedia bawaan sekolah (dari Pengaturan) muncul sebagai saran'],
         ['nama' => 'penerima_manual', 'label' => 'Nama Penerima (khusus penyedia "Masyarakat")', 'penuh' => true, 'petunjuk' => 'Bila penyedia dipilih "Masyarakat", isi nama orangnya di sini — nama ini yang tampil menggantikan nama penyedia di SPK, BAP, BAST, invoice, dan cetakan turunannya.'],
@@ -44,7 +44,7 @@ foreach ($semuaGedung ?? [] as $gd) {
   };
   window.bukaSpkBaru = function () {
     formSpk().action = '<?= base_url('spk/simpan') ?>';
-    window.bukaFormModal('modal-spk', { nomor: <?= (int) ($nomor_baru ?? 1) ?>, status: 'Aktif' });
+    window.bukaFormModal('modal-spk', { nomor: <?= (int) ($nomor_baru ?? 1) ?>, status: 'Aktif', tanggal: <?= json_encode($tgl_dok_default ?? date('Y-m-d')) ?> });
     sinkronPilihan();
   };
   window.bukaSpkUbah = function (id) {

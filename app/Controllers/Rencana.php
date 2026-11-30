@@ -364,7 +364,7 @@ class Rencana extends BaseController
                 }
             }
             $hasilSpk = $this->tulisSpkBaru([
-                'tanggal' => date('Y-m-d'), 'gedung_id' => $gedungId,
+                'tanggal' => $this->tanggalBulanBekerja(), 'gedung_id' => $gedungId,
                 'penyedia_id' => $penyediaId > 0 ? $penyediaId : null,
                 'paket' => $paketDasar,
             ], $barisPenyedia, $peruntukan, $pertama ? $upah : [], $hari,

@@ -36,8 +36,12 @@ class Dokumen extends BaseController
         )->getResultArray();
         $bap = [];
         $bapById = [];
+        $tglSelesaiSpk = array_column($spk, 'tgl_selesai', 'id');
         foreach ($db->table('bap')->where('is_deleted', 0)->get()->getResultArray() as $r) {
             $r['surat'] = $this->nomorSurat('BAP', (int) $r['nomor_urut']);
+            // Bawaan tanggal BAP bila belum diisi: tgl_selesai SPK bila di
+            // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
+            $r['tanggal_bawaan'] = $this->tanggalDokumenBawaan($tglSelesaiSpk[(int) $r['spk_id']] ?? null);
             $bap[$r['spk_id']][] = $r;
             $bapById[(int) $r['id']] = $r;
         }
@@ -57,6 +61,9 @@ class Dokumen extends BaseController
             // Tanggal BAP tertaut ditampilkan di form BAST (info baca-saja).
             $r['bap_tanggal'] = ! empty($r['bap_id']) ? ($bapById[(int) $r['bap_id']]['tanggal'] ?? null) : null;
             $r['bap_nomor_urut'] = ! empty($r['bap_id']) ? ($bapById[(int) $r['bap_id']]['nomor_urut'] ?? null) : null;
+            // Bawaan tanggal BAST bila belum diisi: tanggal BAP bila di
+            // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
+            $r['tanggal_bawaan'] = $this->tanggalDokumenBawaan($r['bap_tanggal'] ?: null);
             if (! empty($r['bap_id'])) {
                 $bastPerBap[$r['bap_id']][] = $r;
             } else {
@@ -66,7 +73,7 @@ class Dokumen extends BaseController
         return $this->tampil('dokumen/index', [
             'spk' => $spk, 'bap' => $bap, 'bap_items' => $bapItems,
             'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum,
-        ], 'BAP & BAST — Aplikasi PBJ Sekolah');
+        ] + $this->batasBuku(), 'BAP & BAST — Aplikasi PBJ Sekolah');
     }
 
     public function bapBuat($spkId)
@@ -127,7 +134,10 @@ class Dokumen extends BaseController
             [(int) $bapId]
         )->getResultArray();
         $spk = $db->query('SELECT nomor, tanggal, tgl_mulai, tgl_selesai FROM spk WHERE id = ?', [(int) $bap['spk_id']])->getRowArray();
-        return $this->tampil('dokumen/bap_form', ['bap' => $bap, 'items' => $items, 'spk' => $spk], 'BAP ' . $this->nomorSurat('BAP', (int) $bap['nomor_urut']));
+        return $this->tampil('dokumen/bap_form', [
+            'bap' => $bap, 'items' => $items, 'spk' => $spk,
+            'tgl_bawaan' => $this->tanggalDokumenBawaan($spk['tgl_selesai'] ?? null),
+        ] + $this->batasBuku(), 'BAP ' . $this->nomorSurat('BAP', (int) $bap['nomor_urut']));
     }
 
     /** Balasan galat simpan BAP/BAST: AJAX -> JSON ok=false; non-AJAX -> kembali dengan flash galat. */
@@ -224,7 +234,10 @@ class Dokumen extends BaseController
         $bap = ! empty($bast['bap_id'])
             ? $db->table('bap')->where(['id' => (int) $bast['bap_id'], 'is_deleted' => 0])->get()->getRowArray()
             : null;
-        return $this->tampil('dokumen/bast_form', ['bast' => $bast, 'bap' => $bap], 'BAST ' . $this->nomorSurat('BAST', (int) $bast['nomor_urut']));
+        return $this->tampil('dokumen/bast_form', [
+            'bast' => $bast, 'bap' => $bap,
+            'tgl_bawaan' => $this->tanggalDokumenBawaan($bap['tanggal'] ?? null),
+        ] + $this->batasBuku(), 'BAST ' . $this->nomorSurat('BAST', (int) $bast['nomor_urut']));
     }
 
     public function bastSimpan($bastId)

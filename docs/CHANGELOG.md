@@ -2,6 +2,34 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Tanggal SPK/BAP/BAST memakai Bulan Terbuka
+
+- Keputusan Wilda: pemilih tanggal pada formulir **SPK, BAP, dan BAST**
+  memakai bulan yang ditetapkan di Pengaturan — yaitu **Bulan Terbuka**
+  (bulan terkecil yang belum ditutup; tampil baca-saja di Pengaturan,
+  kolom `sekolah.bulan_bekerja` hanya cache-nya). Sebelumnya SPK dari
+  rencana/gabungan bertanggal hari ini (mis. 30 Nov 2026) padahal bulan
+  kerja proyek Mei 2026.
+- Nilai bawaan tanggal = `tanggalBulanBekerja()` (hari ini bila di Bulan
+  Terbuka, selain itu hari pertama bulan itu) — pola yang sama dengan
+  formulir uang/invoice. Untuk BAP/BAST/tanggal terima, tanggal warisan
+  (tgl_selesai SPK / tanggal BAP) tetap dipakai bila jatuh di Bulan
+  Terbuka (`tanggalDokumenBawaan()`); selain itu bawaan mengarah ke
+  Bulan Terbuka.
+- Pemilih tanggal dibatasi `buku_min`–`buku_max` (awal–akhir Bulan
+  Terbuka) dengan petunjuk "Buku terbuka: <bulan>" pada: modal SPK
+  (Register), form SPK mandiri, modal Ubah SPK (Detail), modal Ubah
+  BAP/BAST (Detail SPK & halaman Dokumen), form BAP/BAST mandiri, dan
+  isian tanggal terima panel Tuntaskan. Jalur pembuatan SPK dari
+  Rencana Belanja, Rencana Mingguan, gabungan, dan Biaya Non-Gedung kini
+  menulis tanggal Bulan Terbuka (bukan hari ini).
+- Tanggal lama yang sudah tersimpan di luar Bulan Terbuka tetap tampil
+  apa adanya saat formulir ubah dibuka — batas hanya berlaku untuk
+  pilihan baru di kalender. **Tanpa penjaga server baru**: tanggal
+  dokumen operasional tetap tidak dikunci (penjaga rantai SPK ≤ BAP ≤
+  BAST dan urutan tanggal SPK tidak berubah); masa mulai–selesai SPK
+  juga tidak dibatasi. Tanpa migrasi.
+
 ## 30 November 2026 — Perbaikan regresi SPK gabungan (gabungBuat)
 
 - Ujicoba read-only menemukan regresi pada jalur **Gabungan Rencana

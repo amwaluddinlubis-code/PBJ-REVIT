@@ -1099,6 +1099,33 @@ abstract class BaseController extends Controller
         return $bt['awal'];
     }
 
+    /**
+     * Tanggal bawaan dokumen operasional (SPK/BAP/BAST) dari tanggal
+     * warisan (keputusan Wilda 30 Nov 2026: pemilih tanggal SPK, BAP,
+     * dan BAST memakai bulan yang ditetapkan di Pengaturan — yaitu
+     * Bulan Terbuka). Tanggal warisan (tgl_selesai SPK untuk BAP,
+     * tanggal BAP untuk BAST) dipakai bila jatuh di Bulan Terbuka;
+     * selain itu hari ini bila di Bulan Terbuka, atau hari pertama
+     * Bulan Terbuka (pola tanggalBulanBekerja()). Fungsi murni agar
+     * dapat diuji tanpa database.
+     */
+    protected function tanggalDokumenDari(?string $warisan, ?array $bt, string $hariIni): string
+    {
+        if ($bt !== null && $warisan !== null && $warisan !== '' && substr($warisan, 0, 7) === ($bt['ym'] ?? '')) {
+            return $warisan;
+        }
+        if ($bt === null || substr($hariIni, 0, 7) === ($bt['ym'] ?? '')) {
+            return $hariIni;
+        }
+        return (string) ($bt['awal'] ?? $hariIni);
+    }
+
+    /** Tanggal bawaan dokumen operasional dari data hidup (Bulan Terbuka sekolah aktif). */
+    protected function tanggalDokumenBawaan(?string $warisan): string
+    {
+        return $this->tanggalDokumenDari($warisan, $this->bulanTerbuka(), date('Y-m-d'));
+    }
+
     /** Tanggal pembayaran (jurnal) terakhir yang tercatat di sekolah aktif. */
     protected function tanggalPembayaranTerakhir(): ?string
     {

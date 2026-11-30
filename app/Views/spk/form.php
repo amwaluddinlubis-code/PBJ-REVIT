@@ -2,7 +2,7 @@
 <form class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3" method="post" action="<?= base_url($aksi) ?>">
   <?= csrf_field() ?>
   <label>Nomor SPK <input type="number" name="nomor" min="1" value="<?= esc(old('nomor', $s['nomor'] ?? '')) ?>" required></label>
-  <label>Tanggal <input type="date" name="tanggal" value="<?= esc(old('tanggal', $s['tanggal'] ?? '')) ?>"></label>
+  <label>Tanggal <input type="date" name="tanggal" value="<?= esc(old('tanggal', $s['tanggal'] ?? '')) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>"><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
   <label>Penyedia
     <select name="penyedia_id" data-select-cari data-placeholder="— pilih / isi baru di kanan —">
       <option value="">— pilih / isi baru di kanan —</option>

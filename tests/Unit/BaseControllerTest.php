@@ -309,4 +309,26 @@ class BaseControllerTest extends CIUnitTestCase
         // Tanpa lantai (belum ada pencatatan & bulan terbuka): lolos.
         $this->assertNull($this->ctrl->pubGalatLantaiTanggal('2026-05-01', ''));
     }
+
+    public function testTanggalDokumenDari(): void
+    {
+        // Bulan Terbuka contoh: Mei 2026 (bulan kerja proyek Wilda).
+        $bt = ['bulan' => 5, 'tahun' => 2026, 'ym' => '2026-05', 'label' => 'Mei 2026', 'awal' => '2026-05-01', 'akhir' => '2026-05-31'];
+        // Tanggal warisan di dalam Bulan Terbuka: dipakai apa adanya
+        // (mis. tgl_selesai SPK untuk BAP, tanggal BAP untuk BAST).
+        $this->assertSame('2026-05-20', $this->ctrl->pubTanggalDokumenDari('2026-05-20', $bt, '2026-11-30'));
+        // Warisan di luar Bulan Terbuka: jatuh ke hari pertama bulan itu
+        // (hari ini 30 Nov 2026 di luar bulan terbuka).
+        $this->assertSame('2026-05-01', $this->ctrl->pubTanggalDokumenDari('2026-04-15', $bt, '2026-11-30'));
+        $this->assertSame('2026-05-01', $this->ctrl->pubTanggalDokumenDari('2026-06-10', $bt, '2026-11-30'));
+        // Tanpa warisan: hari pertama Bulan Terbuka.
+        $this->assertSame('2026-05-01', $this->ctrl->pubTanggalDokumenDari(null, $bt, '2026-11-30'));
+        $this->assertSame('2026-05-01', $this->ctrl->pubTanggalDokumenDari('', $bt, '2026-11-30'));
+        // Hari ini di dalam Bulan Terbuka: hari ini yang dipakai.
+        $this->assertSame('2026-05-12', $this->ctrl->pubTanggalDokumenDari(null, $bt, '2026-05-12'));
+        $this->assertSame('2026-05-12', $this->ctrl->pubTanggalDokumenDari('2026-03-01', $bt, '2026-05-12'));
+        // Semua bulan tertutup (bt null): hari ini, tanpa batas.
+        $this->assertSame('2026-11-30', $this->ctrl->pubTanggalDokumenDari(null, null, '2026-11-30'));
+        $this->assertSame('2026-11-30', $this->ctrl->pubTanggalDokumenDari('2026-05-20', null, '2026-11-30'));
+    }
 }

@@ -490,7 +490,7 @@ class RencanaMingguan extends BaseController
                 $peruntukan[$bid] = $this->peruntukanDariKontribusi($b['qty'], $kontribusi[$bid] ?? []);
             }
             $hasil = $this->tulisSpkBaru([
-                'tanggal' => date('Y-m-d'), 'gedung_id' => (int) $r['gedung_id'],
+                'tanggal' => $this->tanggalBulanBekerja(), 'gedung_id' => (int) $r['gedung_id'],
                 'penyedia_id' => $penyediaId > 0 ? $penyediaId : null,
                 'paket' => $paketDasar,
             ], $barisPenyedia, $peruntukan, $pertama ? $hitung['upah'] : [], $hari,
@@ -724,7 +724,7 @@ class RencanaMingguan extends BaseController
             }
             $gedungGrup = array_values(array_unique($gedungGrup));
             $hasil = $this->tulisSpkBaru([
-                'tanggal' => date('Y-m-d'),
+                'tanggal' => $this->tanggalBulanBekerja(),
                 'gedung_id' => count($gedungGrup) === 1 ? $gedungGrup[0] : null,
                 'penyedia_id' => $penyediaId > 0 ? $penyediaId : null,
                 'paket' => $paketDasar,

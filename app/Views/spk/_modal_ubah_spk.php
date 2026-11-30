@@ -23,7 +23,7 @@ foreach ($gedung_list ?? [] as $g) {
         ['nama' => 'penerima_manual', 'label' => 'Nama Penerima Manual (masyarakat)', 'petunjuk' => 'Diisi bila penyedianya perorangan/masyarakat, bukan penyedia terdaftar.'],
         ['nama' => 'penyedia_baru', 'label' => 'Penyedia Baru (bila belum ada di daftar)', 'petunjuk' => 'Diisi hanya untuk membuat penyedia baru; otomatis menjadi penyedia SPK ini.'],
         ['nama' => 'ttd_penyedia', 'label' => 'Nama Penanda Tangan Penyedia'],
-        ['nama' => 'tanggal', 'label' => 'Tanggal SPK', 'jenis' => 'tanggal'],
+        ['nama' => 'tanggal', 'label' => 'Tanggal SPK', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'tgl_mulai', 'label' => 'Tanggal Mulai', 'jenis' => 'tanggal'],
         ['nama' => 'tgl_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal'],
         ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedung],

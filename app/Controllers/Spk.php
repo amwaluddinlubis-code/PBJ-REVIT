@@ -22,17 +22,19 @@ class Spk extends BaseController
             'penyedia'      => $this->db()->table('penyedia')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray(),
             'nomor_baru'    => $this->nomorSpkBerikutnya(),
             'cadangan'      => $this->pencadanganPagu(),
-        ], 'Register SPK — Aplikasi PBJ Sekolah');
+            // Tanggal SPK memakai Bulan Terbuka (keputusan Wilda 30 Nov 2026).
+            'tgl_dok_default' => $this->tanggalBulanBekerja(),
+        ] + $this->batasBuku(), 'Register SPK — Aplikasi PBJ Sekolah');
     }
 
     public function baru()
     {
         $this->penyediaMasyarakatId();
         return $this->tampil('spk/form', [
-            's' => ['nomor' => $this->nomorSpkBerikutnya(), 'status' => 'Aktif'],
+            's' => ['nomor' => $this->nomorSpkBerikutnya(), 'status' => 'Aktif', 'tanggal' => $this->tanggalBulanBekerja()],
             'penyedia' => $this->db()->table('penyedia')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray(),
             'aksi' => 'spk/simpan',
-        ], 'SPK Baru');
+        ] + $this->batasBuku(), 'SPK Baru');
     }
 
     public function simpan()
@@ -65,7 +67,7 @@ class Spk extends BaseController
             's' => $s,
             'penyedia' => $this->db()->table('penyedia')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray(),
             'aksi' => 'spk/perbarui/' . $id,
-        ], 'Ubah SPK ' . $s['nomor']);
+        ] + $this->batasBuku(), 'Ubah SPK ' . $s['nomor']);
     }
 
     public function perbarui($id)
@@ -302,7 +304,9 @@ class Spk extends BaseController
             'jml_bast' => $hitung('SELECT COUNT(*) AS j FROM bast WHERE spk_id = ? AND is_deleted = 0'),
             'invoice' => $invTuntas,
             'pajak' => $pajakTuntas,
-            'tgl_terima' => $s['tgl_selesai'] ?: date('Y-m-d'),
+            // Tanggal terima (BAP+BAST+Invoice) memakai Bulan Terbuka;
+            // tgl_selesai SPK dipakai bila berada di bulan itu.
+            'tgl_terima' => $this->tanggalDokumenBawaan($s['tgl_selesai'] ?: null),
             // Rekomendasi tanggal bayar: pencatatan terakhir / tanggal invoice, dijepit Bulan Terbuka.
             'tgl_bayar' => $this->tanggalBayarRekomendasi($invTuntas['tanggal'] ?? null),
             // Lantai tanggal bayar: pencatatan terakhir di pembukuan (min pemilih tanggal).
@@ -325,6 +329,9 @@ class Spk extends BaseController
         $itemsPerBap = [];
         foreach ($daftarBap as &$b) {
             $b['surat'] = $this->nomorSurat('BAP', (int) $b['nomor_urut']);
+            // Bawaan tanggal BAP bila belum diisi: tgl_selesai SPK bila di
+            // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
+            $b['tanggal_bawaan'] = $this->tanggalDokumenBawaan($s['tgl_selesai'] ?: null);
             $itemsPerBap[(int) $b['id']] = $db->query(
                 'SELECT bd.id AS bd_id, bd.kondisi, bd.keterangan, d.qty,
                         COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
@@ -345,6 +352,9 @@ class Spk extends BaseController
             // Tanggal BAP tertaut ditampilkan di form BAST (info baca-saja).
             $bs['bap_tanggal'] = ! empty($bs['bap_id']) ? ($bapById[(int) $bs['bap_id']]['tanggal'] ?? null) : null;
             $bs['bap_nomor_urut'] = ! empty($bs['bap_id']) ? ($bapById[(int) $bs['bap_id']]['nomor_urut'] ?? null) : null;
+            // Bawaan tanggal BAST bila belum diisi: tanggal BAP bila di
+            // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
+            $bs['tanggal_bawaan'] = $this->tanggalDokumenBawaan($bs['bap_tanggal'] ?: null);
             if (! empty($bs['bap_id'])) {
                 $bastPerBap[(int) $bs['bap_id']][] = $bs;
             } else {
@@ -427,7 +437,7 @@ class Spk extends BaseController
         }
         $tgl = (string) ($this->request->getPost('tanggal_terima') ?: '');
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl)) {
-            $tgl = $s['tgl_selesai'] ?: date('Y-m-d');
+            $tgl = $this->tanggalDokumenBawaan($s['tgl_selesai'] ?: null);
         }
         // Tanggal terima menjadi tanggal BAP+BAST+Invoice sekaligus —
         // tidak boleh mendahului tanggal SPK (rantai SPK → BAP → BAST).
