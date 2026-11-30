@@ -9,12 +9,19 @@
     <label>Tanggal Selesai SPK <input type="date" value="<?= esc($spk['tgl_selesai'] ?? '') ?>" readonly></label>
   </div>
   <table data-paginasi="25" style="margin-top:14px">
-    <tr><th>Nama Barang</th><th class="angka">Jumlah</th><th>Satuan</th><th>Kondisi</th><th>Keterangan</th></tr>
+    <tr><th>Nama Barang</th><th class="angka">Jumlah</th><th>Satuan</th><th>Spesifikasi</th><th>Kondisi</th><th>Keterangan</th></tr>
     <?php foreach ($items as $it): ?>
     <tr>
       <td><?= esc($it['nama']) ?></td>
       <td class="angka"><?= number_format((float) $it['qty'], 2, ',', '.') ?></td>
       <td><?= esc($it['satuan'] ?? '') ?></td>
+      <td>
+        <select data-select-cari name="spesifikasi[<?= (int) $it['bd_id'] ?>]" style="width:150px">
+          <?php foreach (['Sesuai', 'Belum Sesuai'] as $sp): ?>
+            <option<?= ($it['spesifikasi'] ?? 'Sesuai') === $sp ? ' selected' : '' ?>><?= $sp ?></option>
+          <?php endforeach; ?>
+        </select>
+      </td>
       <td>
         <select data-select-cari name="kondisi[<?= (int) $it['bd_id'] ?>]" style="width:140px">
           <?php foreach (['Baik', 'Cukup', 'Kurang', 'Tidak Sesuai'] as $k): ?>
