@@ -17,6 +17,23 @@ class Dokumen extends BaseController
             . ' (' . date('d/m/Y', $ts) . ')';
     }
 
+    /**
+     * Pembuka tanggal ala format resmi 2.6/2.7: "Senin, Tanggal lima
+     * Bulan Mei Tahun dua ribu dua puluh enam" (tanpa angka dd/mm/yyyy
+     * dalam kurung seperti hariTanggal()).
+     */
+    private function hariTanggalResmi(?string $tgl): string
+    {
+        if (! $tgl) {
+            return '……………, Tanggal …………… Bulan …………… Tahun ……………';
+        }
+        $ts = strtotime($tgl);
+        $hari = ['Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa', 'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'];
+        $bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        return $hari[date('l', $ts)] . ', Tanggal ' . $this->terbilang((int) date('j', $ts)) . ' Bulan '
+            . $bulan[(int) date('n', $ts)] . ' Tahun ' . $this->terbilang((int) date('Y', $ts));
+    }
+
     private function identitas(): array
     {
         return $this->sekolahAktif();
@@ -421,6 +438,7 @@ class Dokumen extends BaseController
             'nomor' => $this->nomorSurat('BAP', (int) $bap['nomor_urut']),
             'nomorSpk' => $this->nomorSurat('SPK', (int) $s['nomor']),
             'hariTanggal' => $this->hariTanggal($bap['tanggal']),
+            'hariTanggalResmi' => $this->hariTanggalResmi($bap['tanggal']),
         ]);
     }
 
@@ -431,13 +449,14 @@ class Dokumen extends BaseController
         if (! $bast) {
             return redirect()->to('dokumen')->with('galat', 'BAST tidak ditemukan.');
         }
-        $s = $db->query('SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COALESCE(NULLIF(TRIM(s.ttd_penyedia), ""), NULLIF(TRIM(s.penerima_manual), "")) AS ttd_penyedia FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.id = ? AND s.is_deleted = 0', [(int) $bast['spk_id']])->getRowArray();
+        $s = $db->query('SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, p.alamat AS penyedia_alamat, COALESCE(NULLIF(TRIM(s.ttd_penyedia), ""), NULLIF(TRIM(s.penerima_manual), "")) AS ttd_penyedia FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.id = ? AND s.is_deleted = 0', [(int) $bast['spk_id']])->getRowArray();
         $items = $this->itemBast((int) $bastId, (int) $bast['spk_id'], ! empty($bast['bap_id']) ? (int) $bast['bap_id'] : null);
         return view('cetak/bast', [
             'idn' => $this->identitas(), 'bast' => $bast, 's' => $s, 'items' => $items,
             'nomor' => $this->nomorSurat('BAST', (int) $bast['nomor_urut']),
             'nomorSpk' => $this->nomorSurat('SPK', (int) $s['nomor']),
             'hariTanggal' => $this->hariTanggal($bast['tanggal']),
+            'hariTanggalResmi' => $this->hariTanggalResmi($bast['tanggal']),
         ]);
     }
 
