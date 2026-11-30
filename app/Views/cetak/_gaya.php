@@ -23,9 +23,16 @@
   /* Kepala isian identitas (format 4.2/4.3) & rincian pernyataan penutupan BKU: tanpa garis. */
   table.identitas { width: auto; margin: 4px 0 10px; }
   table.identitas td { padding: 1px 8px 1px 0; font-size: 11pt; }
+  /* Tabel menyatu Cetak SPK untuk Penyedia (contoh resmi Wilda 1 Des 2026):
+     seluruh badan dokumen dalam satu tabel berbingkai di bawah kop. */
+  table.spk-resmi td, table.spk-resmi th { vertical-align: top; }
+  table.spk-resmi .judul-spk { font-size: 14pt; font-weight: bold; vertical-align: middle; }
+  table.spk-resmi .judul-rincian { text-align: center; font-weight: bold; }
+  table.spk-resmi .label-isi { display: inline-block; min-width: 170px; }
   td.angka, th.angka { text-align: right; }
   .ttd { display: flex; justify-content: space-between; margin-top: 34px; gap: 30px; }
   .ttd .kol { width: 45%; }
+  .ttd .kol3 { width: 33%; }
   .ttd .tengah { text-align: center; }
   .ruang { height: 70px; }
   p { text-align: justify; line-height: 1.25; }

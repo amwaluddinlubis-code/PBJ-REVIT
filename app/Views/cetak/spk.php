@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>SPK <?= esc($nomor) ?></title></head><body>
 <?= view('cetak/_gaya') ?>
 <?= view('cetak/_kop', ['idn' => $idn]) ?>
-<?php /* Dua jenis halaman cetak untuk SPK yang sama (keputusan Wilda 30 Nov 2026): 'penyedia' = bersih untuk penyedia (baris bahan tergabung saja, tanpa informasi pekerja/tenaga dan tanpa peruntukan gedung); 'pengingat' = internal lengkap (baris bahan + peruntukan per pekerjaan/gedung + kebutuhan tenaga kerja). Sejak 1 Des 2026 varian Penyedia mengikuti struktur format resmi 2.5 Surat Perintah Kerja (kepala isian + RINCIAN PEKERJAAN + PPN/Pengiriman/Asuransi/Total Pembayaran + INSTRUKSI KE PENYEDIA + tanda tangan Penyedia/Pelaksana + Mengetahui Kepala Sekolah); varian Pengingat tidak berubah. */ ?>
+<?php /* Dua jenis halaman cetak untuk SPK yang sama (keputusan Wilda 30 Nov 2026): 'penyedia' = bersih untuk penyedia (baris bahan tergabung saja, tanpa informasi pekerja/tenaga dan tanpa peruntukan gedung); 'pengingat' = internal lengkap (baris bahan + peruntukan per pekerjaan/gedung + kebutuhan tenaga kerja). Sejak 1 Des 2026 varian Penyedia mengikuti struktur format resmi 2.5 Surat Perintah Kerja (kepala isian + RINCIAN PEKERJAAN + PPN/Pengiriman/Asuransi/Total Pembayaran + INSTRUKSI KE PENYEDIA + tanda tangan Penyedia/Pelaksana + Mengetahui Kepala Sekolah), dan tata letaknya disamakan persis contoh resmi yang diunggah Wilda (1 Des 2026): satu tabel berbingkai menyatu + tanda tangan tiga kolom (Mengetahui kiri, Dibuat Oleh Pelaksana tengah, Penyedia kanan); varian Pengingat tidak berubah. */ ?>
 <?php $pengingat = ($varian_cetak ?? 'penyedia') === 'pengingat'; ?>
 <?php if ($pengingat): ?>
 <h1><?= $pengingat ? 'SPK Pengingat (Internal)' : 'Surat Perintah Kerja (SPK)' ?></h1>
@@ -59,44 +59,40 @@
 </div>
 <div class="ttd"><div class="kol tengah" style="margin:0 auto">Mengetahui,<br>Kepala Sekolah<div class="ruang"></div><strong><?= esc($idn['kepsek_nama'] ?? '') ?></strong><br>NIP. <?= esc($idn['kepsek_nip'] ?? '') ?></div></div>
 <?php else: ?>
-<?php /* Cetak untuk Penyedia — struktur format resmi 2.5 Surat Perintah Kerja. Harga rincian sudah termasuk PPN (konvensi aplikasi, sama dengan invoice): baris PPN menampilkan PPN yang terkandung di harga baris bertanda pajak, Biaya Pengiriman/Asuransi Rp 0 (tidak ada datanya), Total Pembayaran = jumlah TOTAL HARGA = nilai SPK seperti sebelumnya. */ ?>
-<?php $tempat = trim((string) ($idn['kabupaten'] ?? '')) ?: trim((string) ($idn['kecamatan'] ?? '')); ?>
-<div style="display:flex; justify-content:space-between; gap:30px; align-items:flex-start">
-  <div>
-    <h1 style="text-align:left; margin-bottom:10px">Surat Perintah Kerja (SPK)</h1>
-    <table class="identitas" style="margin:0">
-      <tr><td>Paket Pekerjaan</td><td>: <?= esc($s['paket'] ?? '') ?></td></tr>
-    </table>
-  </div>
-  <table class="identitas" style="margin:0">
-    <tr><td>Nama Satuan Pendidikan</td><td>: <?= esc($idn['nama_sekolah'] ?? '') ?></td></tr>
-    <tr><td>No SPK</td><td>: <?= esc($nomor) ?></td></tr>
-    <tr><td>Tanggal SPK</td><td>: <?= esc(tgl($s['tanggal'] ?? null)) ?></td></tr>
-    <tr><td>Tanggal Negosiasi</td><td>: <?= esc($tanggalNegosiasi ?? '—') ?></td></tr>
-  </table>
-</div>
-<p>SPK ini mulai berlaku efektif terhitung sejak tanggal ditetapkan dan penyelesaian keseluruhan pekerjaan sebagaimana dimaksud dalam SPK ini.</p>
-<table>
-  <tr><td style="width:300px"><strong>WAKTU PELAKSANAAN PEKERJAAN</strong></td><td>: <?= esc(tgl($s['tgl_mulai'] ?? null)) ?></td></tr>
-  <tr><td><strong>WAKTU PENYELESAIAN PEKERJAAN</strong></td><td>: <?= esc(tgl($s['tgl_selesai'] ?? null)) ?></td></tr>
-</table>
-<p style="margin-bottom:4px"><strong>RINCIAN PEKERJAAN</strong></p>
-<table class="baris">
-  <tr><th>No</th><th>URAIAN BARANG/JASA</th><th class="angka">JUMLAH (QTY)</th><th>SPESIFIKASI/SATUAN UKURAN</th><th class="angka">HARGA SATUAN</th><th class="angka">TOTAL HARGA</th></tr>
+<?php /* Cetak untuk Penyedia — satu tabel berbingkai menyatu persis contoh resmi yang diunggah Wilda (1 Des 2026), mengikuti struktur format resmi 2.5 Surat Perintah Kerja; tanda tangan tiga kolom di luar tabel (Mengetahui Kepala Sekolah kiri, Dibuat Oleh Pelaksana tengah, Penyedia kanan). Harga rincian sudah termasuk PPN (konvensi aplikasi, sama dengan invoice): baris PPN menampilkan PPN yang terkandung di harga baris bertanda pajak, Biaya Pengiriman/Asuransi Rp 0 (tidak ada datanya), Total Pembayaran = jumlah TOTAL HARGA = nilai SPK seperti sebelumnya. */ ?>
+<?php $kecamatan = trim((string) ($idn['kecamatan'] ?? '')); $tempat = $kecamatan !== '' ? 'Kec. ' . $kecamatan : trim((string) ($idn['kabupaten'] ?? '')); ?>
+<table class="baris spk-resmi">
+  <tr>
+    <td class="judul-spk" rowspan="3" colspan="3">SURAT PERINTAH KERJA (SPK)</td>
+    <td colspan="3"><span class="label-isi">Nama Satuan Pendidikan</span>: <?= esc($idn['nama_sekolah'] ?? '') ?></td>
+  </tr>
+  <tr><td colspan="3"><span class="label-isi">No SPK</span>: <?= esc($nomor) ?></td></tr>
+  <tr><td colspan="3"><span class="label-isi">Tanggal SPK</span>: <?= esc(tgl($s['tanggal'] ?? null)) ?></td></tr>
+  <tr>
+    <td rowspan="2" colspan="3"><?= esc($s['paket'] ?? '') ?></td>
+    <td colspan="3"><span class="label-isi">Tanggal Negosiasi</span>: <?= esc($tanggalNegosiasi ?? '—') ?></td>
+  </tr>
+  <tr><td colspan="3">SPK ini mulai berlaku efektif terhitung sejak tanggal ditetapkan dan penyelesaian keseluruhan pekerjaan sebagaimana dimaksud dalam SPK ini.</td></tr>
+  <tr>
+    <td colspan="3"><strong>WAKTU PELAKSANAAN PEKERJAAN</strong><br><strong>WAKTU PENYELESAIAN PEKERJAAN</strong></td>
+    <td colspan="3">: <?= esc(tgl($s['tgl_mulai'] ?? null)) ?><br>: <?= esc(tgl($s['tgl_selesai'] ?? null)) ?></td>
+  </tr>
+  <tr><td class="judul-rincian" colspan="6">RINCIAN PEKERJAAN</td></tr>
+  <tr><th style="width:4%">No</th><th style="width:27%">Uraian Barang/jasa</th><th class="angka" style="width:11%">Jumlah (qty)</th><th style="width:17%">Spesifikasi / Satuan Ukuran</th><th class="angka" style="width:16%">Harga Satuan</th><th class="angka" style="width:25%">Total Harga</th></tr>
   <?php $no = 1; foreach ($detail as $d): ?>
   <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= number_format((float) $d['qty'], 2, ',', '.') ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
   <?php endforeach; ?>
-  <tr><td colspan="5" style="text-align:right">PPN</td><td class="angka"><?= rp($ppnTotal ?? 0) ?></td></tr>
-  <tr><td colspan="5" style="text-align:right">Biaya Pengiriman</td><td class="angka"><?= rp(0) ?></td></tr>
-  <tr><td colspan="5" style="text-align:right">Asuransi</td><td class="angka"><?= rp(0) ?></td></tr>
-  <tr><th colspan="5" style="text-align:right">Total Pembayaran</th><th class="angka"><?= rp($total) ?></th></tr>
+  <tr><td rowspan="4" colspan="3"></td><td colspan="2">PPN</td><td class="angka"><?= rp($ppnTotal ?? 0) ?></td></tr>
+  <tr><td colspan="2">Biaya Pengiriman</td><td class="angka"><?= rp(0) ?></td></tr>
+  <tr><td colspan="2">Asuransi</td><td class="angka"><?= rp(0) ?></td></tr>
+  <tr><th colspan="2" style="text-align:left">Total Pembayaran</th><th class="angka"><?= rp($total) ?></th></tr>
+  <tr><td colspan="6">Terbilang : <em><?= esc(trim($terbilang)) ?> Rupiah</em></td></tr>
+  <tr><td colspan="6"><strong>INSTRUKSI KE PENYEDIA :</strong><br><em>Penagihan hanya dapat dilakukan setelah penyelesaian pekerjaan yang diperintahkan dalam SPK ini dan dibuktikan dengan Surat Hasil Pemeriksaan dan Berita Acara Serah Terima</em></td></tr>
 </table>
-<p>Terbilang : <em><?= esc(trim($terbilang)) ?> Rupiah</em></p>
-<p><strong>INSTRUKSI KE PENYEDIA :</strong><br>Penagihan hanya dapat dilakukan setelah penyelesaian pekerjaan yang diperintahkan dalam SPK ini dan dibuktikan dengan Surat Hasil Pemeriksaan dan Berita Acara Serah Terima</p>
 <div class="ttd">
-  <div class="kol tengah">Penyedia<br><?= esc($s['penyedia'] ?? '') ?><div class="ruang"></div><strong><?= esc($s['ttd_penyedia'] ?? '') ?></strong></div>
-  <div class="kol tengah"><?= $tempat !== '' ? esc($tempat) . ', ' : '' ?><?= esc(tgl($s['tanggal'] ?? null)) ?><br>Pelaksana<div class="ruang"></div><strong><?= esc($idn['pelaksana_nama'] ?? '') ?></strong></div>
+  <div class="kol3"><?= $tempat !== '' ? esc($tempat) . ', ' : '' ?><?= esc(tglPanjang($s['tanggal'] ?? null)) ?><br>Mengetahui<br>Kepala Sekolah<div class="ruang"></div><strong><?= esc($idn['kepsek_nama'] ?? '') ?></strong><br>NIP. <?= esc($idn['kepsek_nip'] ?? '') ?></div>
+  <div class="kol3"><br>Dibuat Oleh<br>Pelaksana<div class="ruang"></div><strong><?= esc($idn['pelaksana_nama'] ?? '') ?></strong></div>
+  <div class="kol3"><br>Penyedia<br><?= esc($s['penyedia'] ?? '') ?><div class="ruang"></div><strong><?= esc($s['ttd_penyedia'] ?? '') ?></strong></div>
 </div>
-<div class="ttd"><div class="kol tengah" style="margin:0 auto">Mengetahui,<br>Kepala Sekolah<div class="ruang"></div><strong><?= esc($idn['kepsek_nama'] ?? '') ?></strong><br>NIP. <?= esc($idn['kepsek_nip'] ?? '') ?></div></div>
 <?php endif; ?>
 </body></html>
