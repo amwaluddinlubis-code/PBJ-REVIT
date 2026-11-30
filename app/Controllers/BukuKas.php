@@ -528,6 +528,9 @@ class BukuKas extends BaseController
 
     public function hapus($id)
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $row = $this->db()->table('kas_transaksi')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
         // Baris penerimaan dana milik modul Penerimaan Dana — dihapus di sana.
         if ($row && ($row['kategori'] ?? '') === 'penerimaan') {
@@ -543,6 +546,9 @@ class BukuKas extends BaseController
 
     public function hapusMassal()
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $n = 0;
         $terkunci = 0;
         $milikPenerimaan = 0;
@@ -561,6 +567,9 @@ class BukuKas extends BaseController
                 $this->hapusLunak('kas_transaksi', ['id' => $id, 'sekolah_id' => $this->sid()]);
                 $n++;
             }
+        }
+        if ($n > 0) {
+            $this->catatAudit('kas', null, 'hapus-massal', $n . ' transaksi kas manual dihapus.');
         }
         $pesan = $n > 0 ? $n . ' transaksi kas terpilih dihapus dari buku.' : 'Tidak ada transaksi yang diproses.';
         if ($terkunci > 0) {

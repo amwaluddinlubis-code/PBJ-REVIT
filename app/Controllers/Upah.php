@@ -428,6 +428,9 @@ class Upah extends BaseController
     /** Hapus satu transaksi pembayaran upah (seluruh baris jenisnya). */
     public function hapus($id)
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $anggota = $this->barisGrupUpah((int) $id);
         if ($anggota !== [] && ($g = $this->galatBulanTertutup($anggota[0]['tanggal']))) {
             return redirect()->to('/upah')->with('galat', $g);
@@ -442,6 +445,9 @@ class Upah extends BaseController
     /** Hapus transaksi terpilih (centang per transaksi, kunci grup). */
     public function hapusMassal()
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $n = 0;
         $terkunci = 0;
         foreach ($this->idsTerpilih() as $kunci) {
@@ -522,14 +528,21 @@ class Upah extends BaseController
     /** Ubah tarif satu jenis tenaga pada master upah. */
     public function tarif($id)
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif'));
         $this->db()->table('upah_master')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->update(['tarif' => $tarif]);
+        $this->catatAudit('upah_master', (int) $id, 'ubah-tarif', 'Tarif master upah diperbarui menjadi ' . $this->rp($tarif) . '.');
         return redirect()->to('/upah')->with('sukses', 'Tarif upah diperbarui.');
     }
 
     /** Tambah jenis tenaga kanonik (Pekerja/Tukang) ke master upah. */
     public function masterSimpan()
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $jenis = $this->upahKanon((string) $this->request->getPost('jenis'));
         $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif'));
         if ($jenis === null) {
@@ -545,6 +558,7 @@ class Upah extends BaseController
         $this->db()->table('upah_master')->ignore(true)->insert([
             'sekolah_id' => $this->sid(), 'jenis' => $jenis, 'satuan' => 'OH', 'tarif' => $tarif,
         ]);
+        $this->catatAudit('upah_master', (int) $this->db()->insertID(), 'buat', 'Master upah ' . $jenis . ' ditambahkan dengan tarif ' . $this->rp($tarif) . '.');
         return $this->balasForm(true, 'Jenis tenaga "' . $jenis . '" ditambahkan ke master upah.');
     }
 }

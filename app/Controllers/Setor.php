@@ -133,6 +133,9 @@ class Setor extends BaseController
 
     public function hapus($id)
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $row = $this->db()->table('bukti_setor')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
         if ($row && ($g = $this->galatBulanTertutup($row['tanggal_setor']))) {
             return redirect()->to('/bukti-setor')->with('galat', $g);
@@ -144,6 +147,9 @@ class Setor extends BaseController
 
     public function hapusMassal()
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $n = 0;
         $terkunci = 0;
         foreach ($this->idsTerpilih() as $id) {
@@ -156,6 +162,9 @@ class Setor extends BaseController
                 $this->hapusLunak('bukti_setor', ['id' => $id, 'sekolah_id' => $this->sid()]);
                 $n++;
             }
+        }
+        if ($n > 0) {
+            $this->catatAudit('bukti_setor', null, 'hapus-massal', $n . ' bukti setor dihapus.');
         }
         $pesan = $n > 0 ? $n . ' bukti setor terpilih dihapus.' : 'Tidak ada bukti setor yang diproses.';
         if ($terkunci > 0) {

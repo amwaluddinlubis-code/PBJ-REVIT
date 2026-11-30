@@ -115,6 +115,9 @@ class Penerimaan extends BaseController
 
     public function hapusMassal()
     {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
         $n = 0;
         $terkunci = 0;
         foreach ($this->idsTerpilih() as $id) {
@@ -127,6 +130,9 @@ class Penerimaan extends BaseController
                 $this->hapusLunak('kas_transaksi', ['id' => $id, 'sekolah_id' => $this->sid()]);
                 $n++;
             }
+        }
+        if ($n > 0) {
+            $this->catatAudit('penerimaan', null, 'hapus-massal', $n . ' catatan penerimaan dihapus.');
         }
         $pesan = $n > 0 ? $n . ' catatan penerimaan terpilih dihapus (ikut hilang dari Buku Kas).' : 'Tidak ada catatan yang diproses.';
         if ($terkunci > 0) {
