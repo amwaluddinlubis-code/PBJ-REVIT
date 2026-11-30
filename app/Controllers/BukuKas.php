@@ -36,6 +36,48 @@ class BukuKas extends BaseController
             || (($e['sumber'] ?? '') === 'manual' && ($e['kategori'] ?? '') === 'pajak_bunga');
     }
 
+    /**
+     * Jenis Biaya untuk kolom resmi sisi pengeluaran BKU (format 4.1):
+     * dipetakan dari sumber + kategori baris buku; baris tanpa pemetaan
+     * tampil "—". Murni label cetakan — tidak mengubah angka apa pun.
+     */
+    private function jenisBiaya(array $e): string
+    {
+        $sumber = (string) ($e['sumber'] ?? '');
+        $kategori = (string) ($e['kategori'] ?? '');
+        if ($sumber === 'invoice') {
+            return 'Belanja Barang/Jasa';
+        }
+        if ($sumber === 'upah') {
+            return 'Upah Pekerja';
+        }
+        if ($sumber === 'setor') {
+            return $kategori === 'sisa_dana' ? 'Pengembalian Sisa Dana' : 'Setoran Pajak';
+        }
+        if ($sumber === 'manual') {
+            if ($kategori === 'biaya_bank') {
+                return 'Biaya Bank';
+            }
+            if ($kategori === 'koreksi') {
+                return 'Koreksi';
+            }
+            if ($kategori === 'pajak') {
+                return 'Setoran Pajak';
+            }
+            if ($kategori === 'sisa_dana') {
+                return 'Pengembalian Sisa Dana';
+            }
+            // Baris keluar Tarik Tunai dari Bank (uraian otomatis aplikasi).
+            if (str_starts_with((string) ($e['uraian'] ?? ''), 'Pengeluaran - Tarik Tunai')) {
+                return 'Tarik Tunai dari Bank';
+            }
+            if ($kategori === 'lainnya') {
+                return 'Lainnya';
+            }
+        }
+        return '—';
+    }
+
     private function kanalBuku(string $buku): ?string
     {
         return ['bank' => 'bank', 'tunai' => 'tunai'][$buku] ?? null;
@@ -825,11 +867,33 @@ class BukuKas extends BaseController
         $tutup = $this->db()->tableExists('tutup_buku')
             ? $this->db()->table('tutup_buku')->where(['sekolah_id' => $this->sid(), 'tahun' => $thn, 'bulan' => $bln, 'is_deleted' => 0])->get()->getRowArray()
             : null;
+        // Persiapan cetakan selaras format resmi 4.1/4.2/4.3 (1 Des 2026):
+        // total mutasi bulan, label Jenis Biaya per baris (kolom resmi
+        // sisi pengeluaran BKU), judul resmi per buku, dan — khusus BKU
+        // bulan tertutup — saldo bank + kas tunai akhir bulan untuk
+        // pernyataan penutupan resmi. Angka buku tidak berubah.
+        $baris = array_map(fn ($e) => $e + ['jenis_biaya' => $this->jenisBiaya($e)], $baris);
+        $saldoBankAkhir = null;
+        $saldoTunaiAkhir = null;
+        if ($buku === 'bku' && $tutup !== null) {
+            [, , $saldoBankAkhir] = $this->susunBulan('bank', $bulan);
+            [, , $saldoTunaiAkhir] = $this->susunBulan('tunai', $bulan);
+        }
+        $idn = $this->sekolahAktif();
+        $tglTutup = ! empty($tutup['ditutup_pada'])
+            ? substr((string) $tutup['ditutup_pada'], 0, 10)
+            : date('Y-m-t', strtotime($bulan . '-01'));
         return view('cetak/buku_kas', [
-            'idn' => $this->sekolahAktif(),
+            'idn' => $idn, 'buku' => $buku,
+            'judul_buku' => ['bku' => 'BUKU KAS UMUM', 'bank' => 'BUKU BANK (BB)', 'tunai' => 'BUKU PEMBANTU KAS TUNAI', 'pajak' => 'BUKU PAJAK'][$buku],
             'nama_buku' => $this->namaBuku($buku), 'bulan' => $bulan,
             'label_saldo_awal' => $this->labelSaldoAwal($buku, $bulan), 'tgl_saldo_awal' => $bulan . '-01',
             'saldo_awal' => $saldoAwal, 'baris' => $baris, 'saldo_akhir' => $saldoAkhir,
+            'total_masuk' => array_sum(array_column($baris, 'masuk')),
+            'total_keluar' => array_sum(array_column($baris, 'keluar')),
+            'saldo_bank_akhir' => $saldoBankAkhir, 'saldo_tunai_akhir' => $saldoTunaiAkhir,
+            'tgl_tutup' => $tglTutup,
+            'tempat_ttd' => trim((string) ($idn['kabupaten'] ?? '')) ?: trim((string) ($idn['kecamatan'] ?? '')),
             'tutup' => $tutup,
         ]);
     }

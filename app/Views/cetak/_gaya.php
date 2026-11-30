@@ -13,6 +13,11 @@
   .nomor { text-align: center; margin-bottom: 16px; }
   table { width: 100%; border-collapse: collapse; margin: 10px 0; }
   table.baris th, table.baris td { border: 1px solid #000; padding: 4px 7px; font-size: 11pt; }
+  /* Tabel dua sisi BKU (format resmi 4.1): 10 kolom, huruf lebih kecil agar muat A4. */
+  table.buku-dua-sisi th, table.buku-dua-sisi td { font-size: 9.5pt; padding: 3px 4px; }
+  /* Kepala isian identitas (format 4.2/4.3) & rincian pernyataan penutupan BKU: tanpa garis. */
+  table.identitas { width: auto; margin: 4px 0 10px; }
+  table.identitas td { padding: 1px 8px 1px 0; font-size: 11pt; }
   td.angka, th.angka { text-align: right; }
   .ttd { display: flex; justify-content: space-between; margin-top: 34px; gap: 30px; }
   .ttd .kol { width: 45%; }

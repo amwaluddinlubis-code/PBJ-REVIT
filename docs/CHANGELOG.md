@@ -2,6 +2,41 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Cetak buku kas selaras format resmi 4.1/4.2/4.3
+
+- Keputusan Wilda: lembar cetak keempat buku kas diselaraskan ke
+  format resmi Program Revitalisasi SMP 2026 (hanya cetakan; halaman
+  layar Buku Kas tidak berubah, tanpa migrasi).
+- **BKU (format 4.1)** kini bertata letak **dua sisi**: judul
+  "BUKU KAS UMUM / PROGRAM REVITALISASI {nama satuan pendidikan} /
+  BULAN {bulan tahun}", sisi kiri **PENERIMAAN** (Tanggal | Uraian |
+  No Bukti | Jumlah (Rp)) dan sisi kanan **PENGELUARAN** (Tanggal |
+  Uraian | Jml (Rp) | No Bukti | **Jenis Biaya** | Jumlah (Rp)) —
+  baris saldo awal bulan menjadi baris pertama sisi penerimaan.
+  Di bawah tabel: **Total Pengeluaran**, **Saldo Kas Umum**, dan
+  **Total Penerimaan** (termasuk saldo awal), lalu — khusus bulan
+  tertutup — **pernyataan penutupan resmi** (Saldo Buku Kas Umum
+  terdiri dari Saldo Bank + Saldo Kas Tunai, Perbedaan; tanggal dari
+  catatan tutup buku). Paragraf rekonsiliasi akhir bulan yang sudah
+  ada dipertahankan sesudah pernyataan itu.
+- **Jenis Biaya** dipetakan dari sumber + kategori baris buku
+  (`BukuKas::jenisBiaya`): pembayaran invoice → Belanja Barang/Jasa,
+  upah → Upah Pekerja, setor pajak → Setoran Pajak, setor sisa dana
+  → Pengembalian Sisa Dana, biaya bank → Biaya Bank, koreksi →
+  Koreksi, tarik tunai → Tarik Tunai dari Bank, manual lainnya →
+  Lainnya, selain itu "—".
+- **Buku Bank (4.3, judul "BUKU BANK (BB)")**, **Buku Pembantu Kas
+  Tunai (4.2)**, dan **Buku Pajak** (tanpa format resmi, mengikuti
+  pola 4.2/4.3) kini memakai kepala isian identitas (Bulan, Nama
+  Sekolah, NPSN, Kabupaten, Provinsi — dari data sekolah) dan tabel
+  **No | Tanggal | Uraian | No Bukti | Debet/Penerimaan (Rp.) |
+  Kredit/Pengeluaran (Rp.) | Saldo (Rp.)** dengan baris **Jumlah**
+  (total debet & kredit bulan itu) sebelum baris saldo akhir.
+- Tanda tangan keempat buku: Mengetahui, Kepala Satuan Pendidikan /
+  Ketua P2SP / Bendahara, dengan baris tempat (kabupaten) + tanggal
+  di atasnya. Perhitungan saldo, urutan baris, dan snapshot bulan
+  tertutup tidak berubah.
+
 ## 1 Desember 2026 — Cetak SPK untuk Penyedia selaras format resmi 2.5
 
 - Keputusan Wilda: varian **Cetak untuk Penyedia** pada `cetak/spk`
