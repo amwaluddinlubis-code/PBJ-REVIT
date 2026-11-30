@@ -32,7 +32,7 @@ $svg = static fn (string $k): string => ikonSvg($k);
         'gedung'      => in_array($seg, ['gedung', 'foto-progres', 'kurva-s', 'laporan-kemajuan', 'revisi-pekerjaan'], true),
         'belanja'     => in_array($seg, ['spk', 'belum-bernomor', 'survei', 'negosiasi', 'dokumen'], true),
         'material'    => in_array($seg, ['bahan', 'material', 'sisa-bahan'], true),
-        'keuangan'    => in_array($seg, ['invoice', 'buku-kas', 'penerimaan-dana', 'bukti-setor', 'upah'], true),
+        'keuangan'    => in_array($seg, ['keuangan', 'invoice', 'buku-kas', 'penerimaan-dana', 'bukti-setor', 'upah'], true),
         'laporan'     => in_array($seg, ['lpj', 'laporan', 'template-laporan'], true),
         'pengaturan'  => in_array($seg, ['pengaturan', 'sekolah', 'pengguna', 'profil', 'pemeliharaan-db', 'audit'], true),
       ];
@@ -42,7 +42,7 @@ $svg = static fn (string $k): string => ikonSvg($k);
         'gedung'      => $bolehMenu('gedung') || $bolehMenu('foto-progres') || $bolehMenu('kurva-s') || $bolehMenu('laporan-kemajuan') || $bolehMenu('revisi-pekerjaan'),
         'belanja'     => $bolehMenu('spk') || $bolehMenu('belum-bernomor') || $bolehMenu('survei') || $bolehMenu('negosiasi') || $bolehMenu('dokumen'),
         'material'    => $bolehMenu('bahan') || $bolehMenu('material') || $bolehMenu('sisa-bahan'),
-        'keuangan'    => $bolehMenu('penerimaan-dana') || $bolehMenu('invoice') || $bolehMenu('buku-kas') || $bolehMenu('bukti-setor') || $bolehMenu('upah'),
+        'keuangan'    => $bolehMenu('keuangan') || $bolehMenu('penerimaan-dana') || $bolehMenu('invoice') || $bolehMenu('buku-kas') || $bolehMenu('bukti-setor') || $bolehMenu('upah'),
         'laporan'     => $bolehMenu('lpj') || $bolehMenu('laporan') || $bolehMenu('template-laporan'),
         'pengaturan'  => $bolehMenu('pengaturan') || $bolehMenu('sekolah') || (($pengguna['peran'] ?? '') === 'admin'),
       ];
@@ -99,6 +99,7 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php endif; ?>
       <?php if ($grupAda['keuangan']): ?>
       <?php $induk('keuangan', 'jurnal', 'Keuangan'); ?>
+        <?php if ($bolehMenu('keuangan')): ?><a href="<?= base_url('keuangan') ?>"<?= $aktif('keuangan') ?>>Workspace Keuangan</a><?php endif; ?>
         <?php if ($bolehMenu('penerimaan-dana')): ?><a href="<?= base_url('penerimaan-dana') ?>"<?= $aktif('penerimaan-dana') ?>>Penerimaan Dana</a><?php endif; ?>
         <?php if ($bolehMenu('invoice')): ?><a href="<?= base_url('invoice') ?>"<?= ($uriPenuh === 'invoice' || $uriPenuh === 'invoice/jurnal') ? ' class="aktif"' : '' ?>>Invoice &amp; Pembayaran</a><?php endif; ?>
         <?php if ($bolehMenu('buku-kas')): ?><a href="<?= base_url('buku-kas') ?>"<?= $aktif('buku-kas') ?>>Buku Kas (BKU)</a><?php endif; ?>

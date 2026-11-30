@@ -7,8 +7,13 @@ Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 - Register SPK menjadi satu pintu mulai pembuatan: manual, dari Rencana Belanja,
   Rencana Mingguan, atau Biaya Non-Gedung; semua tetap berakhir di Register dan
   Detail SPK yang sama.
+- Pengelompokan hasil pembuatan SPK dari rencana dipusatkan pada helper bersama:
+  satu kelompok per penyedia, sedangkan baris tanpa penyedia tetap satu kelompok
+  tersendiri.
 - Register Invoice mendapat workspace keuangan ringkas yang memisahkan tagihan
   dari arus kas keluar, dengan pintu utama **Catat Pembayaran** dan **Buku Kas**.
+- Ditambahkan **Workspace Keuangan** sebagai halaman pusat lintas modul untuk
+  invoice, pembayaran, penerimaan dana, pajak, upah, dan status bulan terbuka.
 - Dashboard menampilkan satu **Langkah berikutnya** dari daftar tindak lanjut
   agar pengguna langsung mengetahui pekerjaan yang harus diselesaikan.
 - Menu Keuangan menyatukan label Invoice dan Pembayaran; Jurnal Pembayaran

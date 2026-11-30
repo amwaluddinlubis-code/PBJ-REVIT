@@ -454,6 +454,8 @@ Pengisian BAP & BAST kini juga lengkap **langsung di halaman Detail SPK** (panel
 
 Menu **Keuangan → Invoice**: catat tagihan penyedia (nomor urut, toko, tanggal, SPK terkait, nilai, status). Invoice dapat diubah, dihapus, dan **dicetak** (nomor `422/INV/<urut>/<tahun>`).
 
+Menu **Keuangan → Workspace Keuangan** adalah halaman ringkas untuk memantau invoice belum dibayar, pembayaran invoice, dana diterima, pajak belum disetor, total upah, dan bulan terbuka. Gunakan kartu atau tombol di halaman ini untuk masuk ke modul pemilik pencatatan; halaman ini tidak membuat pencatatan ganda.
+
 **BAP & BAST diwarisi dari SPK.** Formulir invoice tidak lagi meminta memilih BAP/BAST: memilih SPK menampilkan keterangan warisannya (tanggal SPK, BAP terakhir, dan BAST milik BAP itu beserta tanggal dan nilainya), dan aplikasi menentukan BAP/BAST-nya sendiri di server. **Nilai invoice terisi otomatis sebesar sisa nilai BAST** (nilai BAST dikurangi invoice yang sudah ada) — boleh diubah untuk invoice sebagian, tetapi tidak boleh melebihi sisa.
 
 **SPK yang bisa di-invoice dibatasi.** Pemilih SPK hanya mengaktifkan SPK yang **sudah punya BAST**, yang **tanggal BAST-nya tidak sesudah tanggal invoice**, dan yang **sisa nilai BAST-nya belum habis** — SPK yang nilainya sudah habis ter-invoice tidak muncul lagi. SPK berstatus **Batal** juga tidak bisa di-invoice baru. Aturan yang sama ditegakkan di server, bukan hanya di pemilih.

@@ -479,10 +479,7 @@ class RencanaMingguan extends BaseController
         // Satu SPK per penyedia terpilih (tanpa penyedia = satu kelompok).
         // Peruntukan per pekerjaan ditulis ke setiap SPK menurut qty
         // bahan pada SPK itu; kebutuhan tenaga hanya ke SPK pertama.
-        $perPenyedia = [];
-        foreach ($baris as $b) {
-            $perPenyedia[$b['penyedia_id'] ?? 0][] = $b;
-        }
+        $perPenyedia = $this->kelompokSpkPerPenyedia($baris);
         $pertama = true;
         foreach ($perPenyedia as $penyediaId => $grup) {
             $barisPenyedia = [];
@@ -710,8 +707,10 @@ class RencanaMingguan extends BaseController
         // Peruntukan per pekerjaan ditulis ke setiap SPK menurut qty
         // bahan pada SPK itu; kebutuhan tenaga gabungan hanya ke SPK pertama.
         $perPenyedia = [];
-        foreach ($perBahan as $bid => $pb) {
-            $perPenyedia[$pb['penyedia_id'] ?? 0][$bid] = $pb;
+        foreach ($this->kelompokSpkPerPenyedia(array_values($perBahan)) as $penyediaId => $grup) {
+            foreach ($grup as $pb) {
+                $perPenyedia[$penyediaId][(int) $pb['id']] = $pb;
+            }
         }
         $pertama = true;
         foreach ($perPenyedia as $penyediaId => $grup) {

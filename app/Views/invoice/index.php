@@ -11,7 +11,7 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="tombol" href="<?= base_url('invoice/jurnal') ?>">Catat Pembayaran</a>
-      <a class="tombol abu" href="<?= base_url('buku-kas') ?>">Buka Buku Kas</a>
+      <a class="tombol abu" href="<?= base_url('keuangan') ?>">Workspace Keuangan</a>
     </div>
   </div>
   <div class="kartu-kpi ringkas" style="margin-top:10px">

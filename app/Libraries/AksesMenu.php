@@ -54,6 +54,7 @@ class AksesMenu
                 'sisa-bahan' => 'Sisa Bahan',
             ],
             'Keuangan' => [
+                'keuangan'        => 'Workspace Keuangan',
                 'penerimaan-dana' => 'Penerimaan Dana',
                 'invoice'         => 'Invoice & Jurnal Pembayaran',
                 'buku-kas'        => 'Buku Kas (BKU)',

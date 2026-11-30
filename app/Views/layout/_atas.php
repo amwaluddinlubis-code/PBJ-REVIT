@@ -36,6 +36,7 @@ if ($segJejak !== []) {
         'material'          => ['Material', 'Buku Material'],
         'sisa-bahan'        => ['Material', 'Sisa Bahan'],
         'penerimaan-dana'   => ['Keuangan', 'Penerimaan Dana'],
+        'keuangan'          => ['Keuangan', 'Workspace Keuangan'],
         'invoice'           => ['Keuangan', 'Invoice'],
         'buku-kas'          => ['Keuangan', 'Buku Kas (BKU)'],
         'bukti-setor'       => ['Keuangan', 'Bukti Setor & Pajak'],

@@ -349,10 +349,7 @@ class Rencana extends BaseController
         // Satu SPK per penyedia terpilih (tanpa penyedia = satu kelompok).
         // Peruntukan per pekerjaan ditulis ke setiap SPK menurut qty
         // bahan pada SPK itu; catatan tenaga hanya ke SPK pertama.
-        $perPenyedia = [];
-        foreach ($baris as $b) {
-            $perPenyedia[$b['penyedia_id'] ?? 0][] = $b;
-        }
+        $perPenyedia = $this->kelompokSpkPerPenyedia($baris);
         $pertama = true;
         foreach ($perPenyedia as $penyediaId => $grup) {
             $barisPenyedia = [];

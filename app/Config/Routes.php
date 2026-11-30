@@ -10,6 +10,7 @@ $routes->get('logout', 'Auth::keluar');
 
 $routes->group('', ['filter' => 'auth'], static function (RouteCollection $routes) {
     $routes->get('/', 'Dashboard::index');
+    $routes->get('keuangan', 'Keuangan::index');
 
     // Master bahan
     $routes->get('analisa', 'Analisa::index');

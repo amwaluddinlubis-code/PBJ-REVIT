@@ -803,6 +803,17 @@ abstract class BaseController extends Controller
         return ((int) ($row->m ?? 0)) + 1;
     }
 
+    /** Kelompokkan baris sumber SPK per penyedia; 0 = tanpa penyedia. */
+    protected function kelompokSpkPerPenyedia(array $baris): array
+    {
+        $kelompok = [];
+        foreach ($baris as $barisSumber) {
+            $penyediaId = (int) ($barisSumber['penyedia_id'] ?? 0);
+            $kelompok[$penyediaId][] = $barisSumber;
+        }
+        return $kelompok;
+    }
+
     /**
      * Bagi $total ke kunci-kunci $bobot menurut porsi bobotnya (pola
      * alokasi hitungGabungan): dibulatkan 3 desimal (presisi qty
