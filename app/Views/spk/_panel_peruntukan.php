@@ -1,7 +1,6 @@
 <?php /* Partial spk/detail: panel Peruntukan Bahan — rincian bahan yang digabung tetap tercatat per pekerjaan/gedung untuk audit dan acuan keluar-masuk material (keputusan Wilda 29 Nov 2026); tampil pada Cetak Pengingat (Internal). */ ?>
 <details class="panel panel-lipat" data-lipat-id="spk-detail-peruntukan-bahan" open>
-  <summary>Peruntukan Bahan per Pekerjaan/Gedung</summary>
-  <p class="kecil-teks" style="margin-top:0">SPK ini menggabungkan bahan yang sama menjadi satu baris rincian; tabel ini mencatat peruntukan tiap baris per pekerjaan/gedung (dari kontribusi kebutuhan pekerjaan pada rencana sumbernya) agar tetap bisa diaudit dan menjadi acuan pencatatan keluar-masuk material. Jumlah peruntukan tiap bahan sama dengan qty baris rinciannya.</p>
+  <summary>Peruntukan Bahan per Pekerjaan/Gedung<?= tombol_info('modal-info-peruntukan-bahan', 'Informasi peruntukan bahan') ?></summary>
 <?php if (! empty($peruntukan)): ?>
 <?php
 $barisPu = [];
@@ -32,3 +31,4 @@ echo tabel_bantu([
   <p style="margin-top:0">Belum ada peruntukan tercatat untuk SPK ini. Peruntukan terisi otomatis bila SPK dibuat dari Rencana Mingguan/Rencana Belanja; baris yang ditambah manual mencatat peruntukan gedung saja.</p>
 <?php endif; ?>
 </details>
+<?= modal_info('modal-info-peruntukan-bahan', 'Informasi Peruntukan Bahan', '<p style="margin-top:0;text-align:left">SPK ini menggabungkan bahan yang sama menjadi satu baris rincian; tabel ini mencatat peruntukan tiap baris per pekerjaan/gedung (dari kontribusi kebutuhan pekerjaan pada rencana sumbernya) agar tetap bisa diaudit dan menjadi acuan pencatatan keluar-masuk material. Jumlah peruntukan tiap bahan sama dengan qty baris rinciannya.</p>') ?>

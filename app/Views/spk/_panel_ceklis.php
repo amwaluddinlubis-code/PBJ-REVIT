@@ -1,7 +1,5 @@
 <?php /* Partial spk/detail: panel Ceklis Kelengkapan Dokumen Bukti Belanja. Tabel dirender helper tabel_bantu(). */ ?><details class="panel panel-lipat" data-lipat-id="spk-detail-ceklis-kelengkapan-dokumen-bukti-belanja">
-  <summary>Ceklis Kelengkapan Dokumen Bukti Belanja</summary>
-
-  <p class="kecil-teks" style="margin-top:0">Menurut Juknis, pengadaan di luar SIPLah dibuktikan dengan dokumen perencanaan, hasil pembandingan, hasil negosiasi, surat pemesanan, hasil pemeriksaan barang, dan BAST. Status modul terisi otomatis; dokumen fisik ditandai manual.</p>
+  <summary>Ceklis Kelengkapan Dokumen Bukti Belanja<?= tombol_info('modal-info-ceklis-dokumen', 'Informasi ceklis kelengkapan dokumen') ?></summary>
 <?php
 $barisCeklis = [];
 foreach ($ceklis as $c) {
@@ -35,3 +33,4 @@ echo tabel_bantu([
 ]);
 ?>
 </details>
+<?= modal_info('modal-info-ceklis-dokumen', 'Informasi Ceklis Kelengkapan Dokumen', '<p style="margin-top:0;text-align:left">Menurut Juknis, pengadaan di luar SIPLah dibuktikan dengan dokumen perencanaan, hasil pembandingan, hasil negosiasi, surat pemesanan, hasil pemeriksaan barang, dan BAST. Status modul terisi otomatis; dokumen fisik ditandai manual.</p>') ?>

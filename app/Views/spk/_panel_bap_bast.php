@@ -1,8 +1,6 @@
 <?php /* Partial spk/detail: panel BAP & BAST — pengisian lengkap di halaman ini (desain ulang 26 Nov 2026). Buat BAP/BAST memakai endpoint Dokumen dengan balik=spk; Ubah BAP/BAST lewat modal helper form_modal (simpan AJAX ke Dokumen::bapSimpan/bastSimpan). Aturan: satu BAP hanya satu BAST. */ ?>
 <details class="panel panel-lipat" data-lipat-id="spk-detail-bap-bast" id="panel-bap-bast" open>
-  <summary>BAP, BAST &amp; Invoice — Pemeriksaan, Serah Terima &amp; Penagihan</summary>
-
-  <p class="kecil-teks" style="margin-top:0">BAP dibuat dari rincian SPK; lengkapi tanggal pemeriksaan dan kondisi setiap barang lewat tombol Ubah BAP. <strong>Satu BAP hanya mempunyai satu BAST.</strong> Nomor surat mengikuti pola 422/&lt;JENIS&gt;/&lt;urut&gt;/&lt;tahun&gt;. Pengelolaan yang sama juga tersedia di halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
+  <summary>BAP, BAST &amp; Invoice — Pemeriksaan, Serah Terima &amp; Penagihan<?= tombol_info('modal-info-bap-bast', 'Informasi BAP, BAST & invoice') ?></summary>
 
   <?php if ($detail === []): ?>
   <p><strong>SPK ini belum mempunyai rincian</strong> — BAP belum bisa dibuat. Tambahkan rincian lebih dulu lewat panel Tambah Rincian di halaman ini.</p>
@@ -109,6 +107,7 @@
     <a class="tombol abu" href="<?= base_url('template-laporan/render/' . $tpl['id'] . '?spk=' . $s['id']) ?>" title="Render SPK ini dari Template Laporan (.xlsx)">Unduh dari Template: <?= esc($tpl['nama']) ?></a>
   <?php endforeach; ?></p>
 </details>
+<?= modal_info('modal-info-bap-bast', 'Informasi BAP, BAST & Invoice', '<p style="margin-top:0;text-align:left">BAP dibuat dari rincian SPK; lengkapi tanggal pemeriksaan dan kondisi setiap barang lewat tombol Ubah BAP. <strong>Satu BAP hanya mempunyai satu BAST.</strong> Nomor surat mengikuti pola 422/&lt;JENIS&gt;/&lt;urut&gt;/&lt;tahun&gt;. Pengelolaan yang sama juga tersedia di halaman <a href="' . base_url('dokumen') . '">Dokumen</a>.</p>') ?>
 
 <?php foreach ($daftar_bap ?? [] as $b): $itemsB = $items_per_bap[(int) $b['id']] ?? []; ?>
 <?php
