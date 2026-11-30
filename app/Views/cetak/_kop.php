@@ -4,7 +4,7 @@
     <img class="logo-pemda" src="<?= base_url($idn['logo_pemda']) ?>" alt="">
     <div class="teks">
 <?php endif; ?>
-  <div><?= esc($idn['kop_pemerintah'] ?? '') ?></div>
+  <div class="pemerintah"><?= esc($idn['kop_pemerintah'] ?? '') ?></div>
   <div><?= esc($idn['kop_dinas'] ?? '') ?></div>
   <div class="sekolah"><?= esc($idn['nama_sekolah'] ?? '') ?></div>
   <div class="kecil"><?= esc($idn['alamat_kop'] ?? '') ?></div>

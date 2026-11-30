@@ -9,9 +9,9 @@ body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; margin: 28px 34px;
 .kop { text-align: center; border-bottom: 3px double #111; padding-bottom: 8px; margin-bottom: 14px; }
 .kop .baris { display: flex; align-items: center; gap: 14px; }
 .kop .baris .teks { flex: 1; }
-.kop img.logo-pemda { width: 60px; height: auto; max-height: 72px; object-fit: contain; }
-.kop .pem { font-size: 14px; } .kop .nama { font-size: 17px; font-weight: bold; text-transform: uppercase; }
-.kop .alamat { font-size: 11.5px; }
+.kop img.logo-pemda { width: 78px; height: auto; max-height: 94px; object-fit: contain; }
+.kop .pemerintah { font-size: 18px; font-weight: bold; } .kop .pem { font-size: 14px; } .kop .nama { font-size: 17px; font-weight: bold; text-transform: uppercase; }
+.kop .alamat { font-size: 8pt; }
 h1 { font-size: 15px; text-align: center; margin: 10px 0 2px; text-transform: uppercase; }
 .sub { text-align: center; margin-bottom: 14px; font-size: 12.5px; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
@@ -32,7 +32,7 @@ tr.total td { font-weight: bold; background: #f4f4f4; }
     <img class="logo-pemda" src="<?= base_url($sekolah['logo_pemda']) ?>" alt="">
     <div class="teks">
 <?php endif; ?>
-  <div class="pem"><?= esc($sekolah['kop_pemerintah'] ?? 'PEMERINTAH KABUPATEN') ?></div>
+  <div class="pemerintah"><?= esc($sekolah['kop_pemerintah'] ?? 'PEMERINTAH KABUPATEN') ?></div>
   <div class="pem"><?= esc($sekolah['kop_dinas'] ?? 'DINAS PENDIDIKAN') ?></div>
   <div class="nama"><?= esc($sekolah['nama_sekolah'] ?? '') ?></div>
   <div class="alamat"><?= esc(trim(($sekolah['alamat'] ?? '') . ' ' . ($sekolah['desa'] ?? '') . ' Kec. ' . ($sekolah['kecamatan'] ?? '') . ' Kab. ' . ($sekolah['kabupaten'] ?? ''))) ?> · NPSN <?= esc($sekolah['npsn'] ?? '') ?></div>

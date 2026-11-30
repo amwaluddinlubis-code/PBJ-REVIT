@@ -2,6 +2,21 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Ukuran font & logo kop surat disesuaikan
+
+- Keputusan Wilda: **baris pemerintah pada kop 18px tebal** (kelas
+  baru `.pemerintah` di kop bersama `cetak/_kop` + `cetak/_gaya`
+  dan kop LPJ gedung/sekolah/RAB gabungan); baris dinas tidak
+  berubah (12pt di kop bersama, 14px di LPJ). **Alamat dan baris
+  NPSN/Email/Kode Pos 8pt** (kelas `.kecil` kop bersama dari 10pt;
+  kelas `.alamat` LPJ dari 11.5px — di LPJ alamat dan NPSN satu
+  baris). **Logo pemda diperbesar 30%**: kop bersama 64px →
+  83px (max-height 76px → 99px), LPJ 60px → 78px (max-height
+  72px → 94px), tetap proporsional (`object-fit: contain`).
+  Nama sekolah tidak berubah (16pt tebal huruf besar di kop
+  bersama, 17px di LPJ); papan nama kegiatan tidak disentuh.
+  Tanpa migrasi.
+
 ## 30 November 2026 — Informasi pembukuan Buku Kas pindah ke modal
 
 - Keputusan Wilda: paragraf informasi pembukuan di halaman **Buku Kas**

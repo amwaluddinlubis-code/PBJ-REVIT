@@ -4,9 +4,10 @@
   .kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 18px; }
   .kop .baris { display: flex; align-items: center; gap: 14px; }
   .kop .baris .teks { flex: 1; }
-  .kop img.logo-pemda { width: 64px; height: auto; max-height: 76px; object-fit: contain; }
+  .kop img.logo-pemda { width: 83px; height: auto; max-height: 99px; object-fit: contain; }
+  .kop .pemerintah { font-size: 18px; font-weight: bold; }
   .kop .sekolah { font-size: 16pt; font-weight: bold; text-transform: uppercase; }
-  .kop .kecil { font-size: 10pt; }
+  .kop .kecil { font-size: 8pt; }
   h1 { font-size: 13pt; text-align: center; margin: 0 0 2px; text-transform: uppercase; }
   .nomor { text-align: center; margin-bottom: 16px; }
   table { width: 100%; border-collapse: collapse; margin: 10px 0; }
