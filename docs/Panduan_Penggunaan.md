@@ -2,7 +2,7 @@
 
 **Aplikasi pengelolaan pembangunan/revitalisasi sekolah berbasis dokumen perencana** — dari impor RAB perencana, perhitungan kebutuhan bahan & upah, perencanaan belanja, sampai LPJ.
 
-Versi panduan: 26 November 2026 · Terakhir diverifikasi terhadap kode: 26 November 2026 (migrasi 000033) · Aplikasi: PBJ-REVIT (CodeIgniter 4) · Contoh data: SMP Negeri 3 Ranto Baek SATAP
+Versi panduan: 30 November 2026 · Terakhir diverifikasi terhadap kode: 30 November 2026 (migrasi 000033) · Aplikasi: PBJ-REVIT (CodeIgniter 4) · Contoh data: SMP Negeri 3 Ranto Baek SATAP
 
 > Catatan: tangkapan layar belum disertakan pada versi ini. Setiap bab menyebut menu, tombol, dan hasil yang harus terlihat agar tetap dapat diikuti.
 
@@ -59,7 +59,7 @@ Prinsip-prinsip penting:
 - **Referensi resmi berasal dari dokumen perencana.** Satuan dan harga bahan/upah diambil dari **sheet Analisa** (setiap komponen analisa mencantumkan satuan dan harga satuannya), dan harga satuan pekerjaan resmi diambil dari **sheet Harsat Pekerjaan**.
 - **Harga satuan belanja boleh melebihi harga dokumen** (fluktuasi lapangan wajar; selisihnya ditampilkan), tetapi **total belanja keseluruhan tidak boleh melebihi pagu anggaran sekolah** — aplikasi menahan transaksi yang menembus pagu.
 - **Rencana belanja adalah turunan kebutuhan**, bukan daftar bebas: paket belanja dibuat dari hitungan kebutuhan bahan/upah per pekerjaan, dan terhitung ulang bila volume pekerjaan berubah.
-- **Alur SPK → SPJ bisa diselesaikan dari satu panel.** Sesudah barang diterima, panel gabungan **BAP, BAST & Invoice** di halaman rincian SPK membuat BAP, BAST, dan Invoice sekaligus dari satu tanggal terima (tombol **Buat BAP + BAST + Invoice Sekaligus** bila belum ada BAP), mencatat pembayarannya, dan mencetak keempat dokumen dalam satu berkas — lihat Bab 13.
+- **Alur SPK → SPJ bisa diselesaikan dari satu panel.** Sesudah barang diterima, panel gabungan **BAP, BAST & Invoice** di halaman rincian SPK membuat BAP, BAST, dan Invoice sekaligus dari satu tanggal terima (tombol **Buat BAP + BAST + Invoice Sekaligus** bila belum ada BAP), mengarahkan pembayaran ke Jurnal Pembayaran, dan mencetak keempat dokumen dalam satu berkas — lihat Bab 13.
 - **Setiap peringatan membawa jalan keluarnya.** Bila suatu halaman menyatakan ada yang kurang — SPK belum punya rincian, bahan belum punya harga, komponen belum tertaut, invoice belum cocok — kalimatnya selalu disertai tautan langsung ke halaman tempat kekurangan itu dilengkapi, jadi tidak perlu bolak-balik mencari menu. Ceklis dokumen di Detail SPK juga menaut ke modul pemilik tiap dokumen (Survei, Negosiasi, Invoice, Jurnal); khusus BAP & BAST, tautannya menuju panel **BAP, BAST & Invoice** di halaman Detail SPK itu sendiri karena pengisiannya kini lengkap di sana.
 
 ## 2. Memulai — masuk, tampilan, profil & sandi

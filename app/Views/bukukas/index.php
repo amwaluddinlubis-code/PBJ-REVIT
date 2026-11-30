@@ -112,10 +112,13 @@
       <span id="ids-kas"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi kas terpilih dari buku?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('buku-kas/kosongkan') ?>" data-konfirmasi="Kosongkan transaksi kas manual sekolah ini? Semua <?= count($manual_panel) ?> transaksi kas yang dicatat manual akan dihapus (hapus lunak). Baris buku dari jurnal pembayaran, upah, bukti setor, dan penerimaan dana tidak ikut terhapus — dikelola di modul masing-masing." data-konfirmasi-judul="Kosongkan Transaksi Kas Manual" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Transaksi Manual</button>
-    </form>
+    <details class="aksi-lanjutan" style="margin-left:auto">
+      <summary class="tombol kecil abu">Aksi lanjutan</summary>
+      <form method="post" action="<?= base_url('buku-kas/kosongkan') ?>" data-konfirmasi="Kosongkan transaksi kas manual sekolah ini? Semua <?= count($manual_panel) ?> transaksi kas yang dicatat manual akan dihapus (hapus lunak). Baris buku dari jurnal pembayaran, upah, bukti setor, dan penerimaan dana tidak ikut terhapus — dikelola di modul masing-masing." data-konfirmasi-judul="Kosongkan Transaksi Kas Manual" data-konfirmasi-tombol="Ya, Kosongkan" style="margin-top:8px">
+        <?= csrf_field() ?>
+        <button type="submit" class="bahaya kecil">Kosongkan Transaksi Manual</button>
+      </form>
+    </details>
     <?php endif; ?>
   </div>
   <p class="kecil-teks">Pembayaran invoice, pembayaran upah, penerimaan dana, dan penyetoran pajak/sisa dana tidak dicatat di sini — sudah masuk buku secara otomatis dari modulnya masing-masing: <a href="<?= base_url('penerimaan-dana') ?>">Penerimaan Dana</a> · <a href="<?= base_url('bukti-setor') ?>">Bukti Setor &amp; Pajak</a> · <a href="<?= base_url('invoice/jurnal') ?>">Jurnal Pembayaran</a> · <a href="<?= base_url('upah') ?>">Pembayaran Upah</a>. Panel ini hanya untuk transaksi kas lain-lain di luar modul tersebut.</p>

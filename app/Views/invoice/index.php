@@ -11,10 +11,13 @@
       <span id="ids-invoice"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} invoice terpilih?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('invoice/kosongkan') ?>" data-konfirmasi="Kosongkan daftar invoice sekolah ini? Semua <?= count($inv) ?> invoice aktif akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Invoice" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline;margin-left:auto">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Daftar Invoice</button>
-    </form>
+    <details class="aksi-lanjutan" style="margin-left:auto">
+      <summary class="tombol kecil abu">Aksi lanjutan</summary>
+      <form method="post" action="<?= base_url('invoice/kosongkan') ?>" data-konfirmasi="Kosongkan daftar invoice sekolah ini? Semua <?= count($inv) ?> invoice aktif akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Invoice" data-konfirmasi-tombol="Ya, Kosongkan" style="margin-top:8px">
+        <?= csrf_field() ?>
+        <button type="submit" class="bahaya kecil">Kosongkan Daftar Invoice</button>
+      </form>
+    </details>
   </div>
 <?php
 $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span>';

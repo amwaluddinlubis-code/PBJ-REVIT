@@ -5,6 +5,13 @@
   <div class="kpi"><div class="label">Sisa Pagu</div><div class="nilai"><?= $sisa_pagu !== null ? rp($sisa_pagu) : '—' ?></div></div>
   <div class="kpi"><div class="label">Gedung Tercakup</div><div class="nilai"><?= count($semuaGedung ?? []) ?> gedung</div></div>
 </div>
+<div class="panel" aria-label="Alur rencana belanja">
+  <strong>Alur kerja:</strong>
+  <span class="lencana biru">1 Pilih pekerjaan</span> →
+  <span class="lencana biru">2 Hitung kebutuhan</span> →
+  <span class="lencana biru">3 Pilih bahan &amp; penyedia</span> →
+  <span class="lencana hijau">4 Buat SPK</span>
+</div>
 <?php if ($anggaran > 0): $persen = min(100, $terbayar / $anggaran * 100); ?>
 <details class="panel panel-lipat" data-lipat-id="rencana-kontrol-pagu-total-belanja-total-anggaran" open>
   <summary>Kontrol Pagu (Total Belanja ≤ Total Anggaran)</summary>

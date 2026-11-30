@@ -23,6 +23,15 @@
 <?php endif; ?>
 
 <?php if (! empty($tindakLanjut)): ?>
+<?php $tugasUtama = $tindakLanjut[0]; ?>
+<div class="panel" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid var(--ui-primary,#0049b8)">
+  <div>
+    <span class="dashboard-kicker">Langkah berikutnya</span>
+    <strong style="display:block;font-size:var(--ui-text-lg)"><?= esc($tugasUtama['jenis']) ?></strong>
+    <span class="kecil-teks"><?= esc($tugasUtama['uraian']) ?></span>
+  </div>
+  <a class="tombol" href="<?= base_url($tugasUtama['tautan']) ?>">Buka dan selesaikan</a>
+</div>
 <details class="panel panel-lipat" data-lipat-id="dash-tindak-lanjut" open>
   <summary>Perlu Tindak Lanjut (<?= count($tindakLanjut) ?>)</summary>
   <?php

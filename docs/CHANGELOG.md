@@ -2,6 +2,16 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Penyederhanaan UX tahap pertama
+
+- Dashboard menampilkan satu **Langkah berikutnya** dari daftar tindak lanjut
+  agar pengguna langsung mengetahui pekerjaan yang harus diselesaikan.
+- Menu Keuangan menyatukan label Invoice dan Pembayaran; Jurnal Pembayaran
+  tetap tersedia dari Register Invoice dan tautan kontekstual.
+- Alur Rencana Belanja menampilkan urutan empat langkah secara ringkas.
+- Aksi pengosongan data pada Invoice, SPK, dan Buku Kas dipindahkan ke
+  **Aksi lanjutan** agar tidak bersaing dengan pekerjaan utama.
+
 ## 30 November 2026 — Satu gerbang pembayaran invoice
 
 - Formulir Invoice sekarang hanya mencatat tagihan dan selalu berstatus
