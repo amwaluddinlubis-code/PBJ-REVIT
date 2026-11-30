@@ -695,6 +695,29 @@ button.kecil,
   font-size: var(--ui-text-xs);
 }
 
+/* Tombol info lingkaran "?" di judul panel (mis. Buku Kas): membuka
+   modal informasi baca-saja. Satu keluarga tombol — bentuknya
+   lingkaran kecil (radius pil pada kotak persegi). */
+.tombol-info {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent-ring);
+  color: var(--ui-accent-500);
+  font-size: var(--ui-text-sm);
+  line-height: 1;
+}
+
+.tombol-info:hover {
+  background: var(--ui-accent-ring);
+}
+
 button.abu,
 .tombol.abu {
   background: var(--ui-surface);

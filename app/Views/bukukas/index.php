@@ -1,8 +1,7 @@
 <?php $namaBulan = static fn ($ym) => bulanTahun($ym); ?>
 <details class="panel panel-lipat" data-lipat-id="bukukas-panel" open>
-  <summary><?= esc($nama_buku) ?> — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></summary>
+  <summary><?= esc($nama_buku) ?> — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><button type="button" class="tombol-info" aria-label="Informasi pembukuan" title="Informasi pembukuan" onclick="bukaInfoBukuKas(event)">?</button></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Pembukuan menurut Juknis Revitalisasi SMP 2026. Isi buku tergabung otomatis dari pembayaran invoice (sesuai kanal pembayarannya — tunai atau bank), pembayaran upah (tunai), bukti setor ke kas negara, dan transaksi manual (dicatat di tab Buku Kas Umum). Baris pembayaran dan baris pungut/setor pajak dicatat terpisah — pungutan pajak tampil sebagai baris penerimaan tersendiri dan dirangkum di Buku Pajak (saldo = pajak belum disetor). Buku ditutup setiap akhir bulan. Baris pada bulan terbuka dapat diubah lewat tombol <strong>Ubah</strong> (transaksi manual, jurnal pembayaran, pembayaran upah); baris pungut pajak adalah turunan pembayaran dan mengikuti perubahan pembayarannya.</p>
   <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">
     <div class="tab">
       <?php foreach (['bku' => 'Buku Kas Umum', 'bank' => 'Buku Bank', 'tunai' => 'Buku Kas Tunai', 'pajak' => 'Buku Pajak'] as $k => $label): ?>
@@ -19,6 +18,21 @@
     </div>
   </div>
 </details>
+
+<!-- Modal informasi pembukuan (baca-saja): dibuka tombol "?" di judul
+     panel di atas; ditutup lewat tombol Tutup, klik latar, atau Escape
+     (perilaku tutup bersama form-modal.js lewat data-form-modal). -->
+<div id="modal-info-bukukas" class="mk-lapik" hidden data-form-modal>
+  <div class="mk-kartu fm-kartu" role="dialog" aria-modal="true" aria-labelledby="modal-info-bukukas-judul" style="max-width:640px;width:94vw">
+    <div class="fm-kepala"><h3 id="modal-info-bukukas-judul">Informasi Pembukuan</h3></div>
+    <div class="fm-isi">
+      <p style="margin-top:0;text-align:left">Pembukuan menurut Juknis Revitalisasi SMP 2026. Isi buku tergabung otomatis dari pembayaran invoice (sesuai kanal pembayarannya — tunai atau bank), pembayaran upah (tunai), bukti setor ke kas negara, dan transaksi manual (dicatat di tab Buku Kas Umum). Baris pembayaran dan baris pungut/setor pajak dicatat terpisah — pungutan pajak tampil sebagai baris penerimaan tersendiri dan dirangkum di Buku Pajak (saldo = pajak belum disetor). Buku ditutup setiap akhir bulan. Baris pada bulan terbuka dapat diubah lewat tombol <strong>Ubah</strong> (transaksi manual, jurnal pembayaran, pembayaran upah); baris pungut pajak adalah turunan pembayaran dan mengikuti perubahan pembayarannya.</p>
+    </div>
+    <div class="fm-kaki">
+      <button type="button" data-fm-tutup>Tutup</button>
+    </div>
+  </div>
+</div>
 
 <details class="panel panel-lipat" data-lipat-id="bukukas-bulan">
   <summary><?= esc($nama_buku) ?> — Bulan <?= esc($namaBulan($bulan)) ?></summary>
@@ -298,6 +312,17 @@ function bukaTarikTunai() {
   window.bukaFormModal('modal-tarik-tunai', { tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
 }
 <?php endif; ?>
+// Jembatan modal informasi pembukuan: tombol "?" di judul panel
+// membuka modal baca-saja; kliknya tidak boleh melipat/membuka panel
+// (summary), jadi cegah aksi bawaan + hentikan rambatan.
+function bukaInfoBukuKas(ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  var m = document.getElementById('modal-info-bukukas');
+  if (!m) return;
+  m.hidden = false;
+  var tutup = m.querySelector('[data-fm-tutup]');
+  if (tutup) tutup.focus();
+}
 // Kategori Koreksi: tampilkan pemilih transaksi asal; memilih asal
 // mengisi jumlah & arah lawan (server tetap menentukan arah akhir).
 // Berlaku untuk modal Catat maupun modal Ubah transaksi kas.

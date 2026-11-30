@@ -2,6 +2,16 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Informasi pembukuan Buku Kas pindah ke modal
+
+- Keputusan Wilda: paragraf informasi pembukuan di halaman **Buku Kas**
+  tidak lagi tampil sebagai teks di halaman. Isinya (redaksi tidak
+  berubah) kini berada di modal baca-saja **Informasi Pembukuan** yang
+  dibuka tombol ikon **?** berbentuk lingkaran tepat sesudah judul
+  panel; klik tombol itu tidak melipat/membuka panel. Modal memakai
+  pola modal standar aplikasi (ditutup lewat tombol Tutup, klik
+  latar, atau Escape). Tanpa migrasi.
+
 ## 30 November 2026 — Logo pemda di kop, kertas A4, nama sekolah huruf besar, Bendahara panitia
 
 - Keputusan Wilda: **logo pemda untuk kop surat** — diunggah dari
