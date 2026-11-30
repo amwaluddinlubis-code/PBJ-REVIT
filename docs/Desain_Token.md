@@ -29,6 +29,7 @@ penimpa baru di akhir berkas.
 | Teks | `--ui-text` / `--ui-text-2` / `--ui-text-3` / `--ui-label` | `#1f1f1f` / `#525252` / `#737373` / `#526175` |
 | Aksen | `--ui-accent` / `--ui-accent-500` / `--ui-accent-soft` / `--ui-accent-hover` / `--ui-accent-ring` | `#0049b8` / `#0968f6` / `#eff5fd` / `#003a94` / `#dbeafe` |
 | Status | `--ui-danger` / `--ui-danger-hover` | `#800000` / `#660000` |
+| Emas | `--ui-gold` / `--ui-gold-soft` / `--ui-gold-ring` | `#855f00` / `#fff9eb` / `#fff8d5` (skala kuning IDDS; gelap: `#ffcc14` / `rgba(238,187,4,.18)`) |
 | Tipografi | `--ui-font` | `"Inter", "Segoe UI", system-ui, sans-serif` |
 | | `--ui-text-2xs` / `-xs` / `-sm` / `-base` / `-lg` / `-xl` / `-2xl` / `-3xl` | `10px` / `11.5px` / `13px` / `14.5px` / `17px` / `20px` / `24px` / `28px` |
 | | `--ui-text-display` | `clamp(36px, 5vw, 70px)` (judul layar masuk) |

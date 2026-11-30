@@ -2,6 +2,32 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Ikon bantuan "?" menjadi gold
+
+- Keputusan Wilda: tombol ikon **?** (`.tombol-info`, pemicu modal
+  Informasi Pembukuan di Buku Kas) kini **berwarna emas**. Belum ada
+  token emas `--ui-*`, jadi ditambahkan token semantik baru di blok
+  token `app.css` mengikuti kontrak `docs/Desain_Token.md`:
+  `--ui-gold` (`--ina-yellow-600` #855f00), `--ui-gold-soft`
+  (#fff9eb), `--ui-gold-ring` (#fff8d5) dari skala kuning IDDS,
+  dengan tukar gelap di `html.gelap` (`#ffcc14` /
+  `rgba(238,187,4,.18)`). Bentuk lingkaran dan perilaku klik tidak
+  berubah. Tanpa migrasi.
+
+## 30 November 2026 — Baris pemerintah & dinas kop menjadi 20px tebal, spasi antarbaris dirapatkan
+
+- Keputusan Wilda: **baris pemerintah dan baris dinas pada kop
+  menjadi 20px tebal** — kop bersama (`cetak/_kop` + `cetak/_gaya`:
+  `.pemerintah` 18px → 20px, baris dinas kini berkelas `.dinas`
+  20px tebal) dan kop LPJ gedung/sekolah/RAB gabungan
+  (`.pemerintah` 18px → 20px, `.pem` 14px → 20px tebal). Ukuran
+  lain tidak berubah (nama sekolah, alamat/NPSN 8pt, logo pemda);
+  papan nama kegiatan tidak disentuh. **Spasi antarbaris seluruh
+  lembar cetak dirapatkan** (kop dan isi): `line-height` body
+  1,15 di gaya bersama dan 3 lembar LPJ; paragraf isi kop bersama
+  1,45 → 1,25 agar tetap nyaman dibaca. Ukuran huruf isi dan
+  padding tabel tidak berubah. Tanpa migrasi.
+
 ## 30 November 2026 — Ukuran font & logo kop surat disesuaikan
 
 - Keputusan Wilda: **baris pemerintah pada kop 18px tebal** (kelas

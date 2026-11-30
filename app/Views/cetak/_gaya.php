@@ -1,11 +1,12 @@
 <style>
   @page { size: A4; margin: 18mm 16mm; }
-  body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; font-size: 12pt; color: #000; margin: 0; }
+  body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; font-size: 12pt; line-height: 1.15; color: #000; margin: 0; }
   .kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 18px; }
   .kop .baris { display: flex; align-items: center; gap: 14px; }
   .kop .baris .teks { flex: 1; }
   .kop img.logo-pemda { width: 83px; height: auto; max-height: 99px; object-fit: contain; }
-  .kop .pemerintah { font-size: 18px; font-weight: bold; }
+  .kop .pemerintah { font-size: 20px; font-weight: bold; }
+  .kop .dinas { font-size: 20px; font-weight: bold; }
   .kop .sekolah { font-size: 16pt; font-weight: bold; text-transform: uppercase; }
   .kop .kecil { font-size: 8pt; }
   h1 { font-size: 13pt; text-align: center; margin: 0 0 2px; text-transform: uppercase; }
@@ -17,7 +18,7 @@
   .ttd .kol { width: 45%; }
   .ttd .tengah { text-align: center; }
   .ruang { height: 70px; }
-  p { text-align: justify; line-height: 1.45; }
+  p { text-align: justify; line-height: 1.25; }
   .takcetak { text-align: center; margin-bottom: 14px; }
   @media print { .takcetak { display: none; } }
   @media screen {

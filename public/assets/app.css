@@ -46,6 +46,10 @@
   --ui-accent-ring: var(--ina-blue-100, #dbeafe);
   --ui-danger: #800000;
   --ui-danger-hover: #660000;
+  /* Emas (gold) — skala kuning IDDS; dipakai tombol info "?" */
+  --ui-gold: var(--ina-yellow-600, #855f00);
+  --ui-gold-soft: var(--ina-yellow-100, #fff9eb);
+  --ui-gold-ring: var(--ina-yellow-200, #fff8d5);
 
   /* Tipografi — satu skala 7 langkah (Fase 1, 26 Nov 2026).
      Sebelumnya 38 ukuran berbeda (8.8/9.2/9.6/10.4/10.8/11.2/11.6/12.4/
@@ -697,7 +701,8 @@ button.kecil,
 
 /* Tombol info lingkaran "?" di judul panel (mis. Buku Kas): membuka
    modal informasi baca-saja. Satu keluarga tombol — bentuknya
-   lingkaran kecil (radius pil pada kotak persegi). */
+   lingkaran kecil (radius pil pada kotak persegi), berwarna emas
+   (token --ui-gold*). */
 .tombol-info {
   width: 22px;
   height: 22px;
@@ -707,15 +712,15 @@ button.kecil,
   align-items: center;
   justify-content: center;
   border-radius: var(--ui-radius-pill);
-  background: var(--ui-accent-soft);
-  border-color: var(--ui-accent-ring);
-  color: var(--ui-accent-500);
+  background: var(--ui-gold-soft);
+  border-color: var(--ui-gold-ring);
+  color: var(--ui-gold);
   font-size: var(--ui-text-sm);
   line-height: 1;
 }
 
 .tombol-info:hover {
-  background: var(--ui-accent-ring);
+  background: var(--ui-gold-ring);
 }
 
 button.abu,
@@ -1535,6 +1540,8 @@ html.gelap {
   --ui-surface-tint: #16263f;
   --ui-surface-raised: #1c2534;
   --ui-accent-soft: rgba(9, 104, 246, .18);
+  --ui-gold: var(--ina-yellow-400, #ffcc14);
+  --ui-gold-soft: rgba(238, 187, 4, .18);
 }
 
 /* P2: padu gelap — tambah palet --ina-neutral-* gelap (hover/border tersedia di gelap). */

@@ -5,12 +5,12 @@
 <title>LPJ Gedung <?= esc($g['nama']) ?></title>
 <style>
 @page { size: A4; margin: 12mm; }
-body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; margin: 28px 34px; color: #111; font-size: 13px; }
+body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; margin: 28px 34px; color: #111; font-size: 13px; line-height: 1.15; }
 .kop { text-align: center; border-bottom: 3px double #111; padding-bottom: 8px; margin-bottom: 14px; }
 .kop .baris { display: flex; align-items: center; gap: 14px; }
 .kop .baris .teks { flex: 1; }
 .kop img.logo-pemda { width: 78px; height: auto; max-height: 94px; object-fit: contain; }
-.kop .pemerintah { font-size: 18px; font-weight: bold; } .kop .pem { font-size: 14px; } .kop .nama { font-size: 17px; font-weight: bold; text-transform: uppercase; }
+.kop .pemerintah { font-size: 20px; font-weight: bold; } .kop .pem { font-size: 20px; font-weight: bold; } .kop .nama { font-size: 17px; font-weight: bold; text-transform: uppercase; }
 .kop .alamat { font-size: 8pt; }
 h1 { font-size: 15px; text-align: center; margin: 10px 0 2px; text-transform: uppercase; }
 .sub { text-align: center; margin-bottom: 14px; font-size: 12.5px; }
