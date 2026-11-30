@@ -1,6 +1,6 @@
 <div class="panel">
-  <h2>Dokumentasi Foto Progres — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></h2>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Juknis mewajibkan dokumentasi foto kondisi <b>sebelum</b> pekerjaan, <b>selama tahap-tahap pekerjaan</b> (mingguan), dan di <b>akhir</b> pekerjaan. Foto menjadi bagian laporan kemajuan, laporan akhir, dan LPJ. Saat ini tersimpan: sebelum <?= (int) $hitung['sebelum'] ?> foto · proses <?= (int) $hitung['proses'] ?> foto · akhir <?= (int) $hitung['akhir'] ?> foto.</p>
+  <h2>Dokumentasi Foto Progres — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-foto-progres', 'Informasi dokumentasi foto progres') ?></h2>
+  <?= modal_info('modal-info-foto-progres', 'Informasi Dokumentasi Foto Progres', '<p style="margin-top:0;text-align:left">Juknis mewajibkan dokumentasi foto kondisi <b>sebelum</b> pekerjaan, <b>selama tahap-tahap pekerjaan</b> (mingguan), dan di <b>akhir</b> pekerjaan. Foto menjadi bagian laporan kemajuan, laporan akhir, dan LPJ. Saat ini tersimpan: sebelum ' . (int) $hitung['sebelum'] . ' foto · proses ' . (int) $hitung['proses'] . ' foto · akhir ' . (int) $hitung['akhir'] . ' foto.</p>') ?>
   <form method="post" action="<?= base_url('foto-progres/unggah') ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-3">

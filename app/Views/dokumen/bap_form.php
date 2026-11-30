@@ -8,7 +8,7 @@
     <label>Tanggal Mulai SPK <input type="date" value="<?= esc($spk['tgl_mulai'] ?? '') ?>" readonly></label>
     <label>Tanggal Selesai SPK <input type="date" value="<?= esc($spk['tgl_selesai'] ?? '') ?>" readonly></label>
   </div>
-  <table style="margin-top:14px">
+  <table data-paginasi="25" style="margin-top:14px">
     <tr><th>Nama Barang</th><th class="angka">Jumlah</th><th>Satuan</th><th>Kondisi</th><th>Keterangan</th></tr>
     <?php foreach ($items as $it): ?>
     <tr>

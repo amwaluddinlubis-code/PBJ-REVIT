@@ -1,6 +1,6 @@
 <div class="panel">
-  <h2>Laporan Kemajuan &amp; Laporan Akhir — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></h2>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Mengikuti format dokumen Juknis Revitalisasi SMP 2026. <b>Laporan Kemajuan</b> dipakai untuk pengajuan pencairan dana tahap 2 (syarat: kemajuan penyelesaian pekerjaan minimal 50%, dilampiri foto). <b>Laporan Akhir</b> dibuat setelah pekerjaan selesai 100%, memuat dana awal, dana yang digunakan, dan sisa dana. Nomor SK PPK dan nomor PKS pada format resmi diisi manual pada hasil cetak karena tidak tersimpan di aplikasi.</p>
+  <h2>Laporan Kemajuan &amp; Laporan Akhir — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-laporan-kemajuan', 'Informasi laporan kemajuan & akhir') ?></h2>
+  <?= modal_info('modal-info-laporan-kemajuan', 'Informasi Laporan Kemajuan & Akhir', '<p style="margin-top:0;text-align:left">Mengikuti format dokumen Juknis Revitalisasi SMP 2026. <b>Laporan Kemajuan</b> dipakai untuk pengajuan pencairan dana tahap 2 (syarat: kemajuan penyelesaian pekerjaan minimal 50%, dilampiri foto). <b>Laporan Akhir</b> dibuat setelah pekerjaan selesai 100%, memuat dana awal, dana yang digunakan, dan sisa dana. Nomor SK PPK dan nomor PKS pada format resmi diisi manual pada hasil cetak karena tidak tersimpan di aplikasi.</p>') ?>
   <div class="kartu-kpi">
     <div class="kpi"><div class="label">Kemajuan Fisik Keseluruhan</div><div class="nilai"><?= number_format($fisik, 1, ',', '.') ?>%</div></div>
     <div class="kpi"><div class="label">Dana Diterima</div><div class="nilai"><?= rp($diterima) ?></div></div>

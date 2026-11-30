@@ -37,8 +37,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
   });
 });
 </script>
-  <h2>Impor Dokumen Perencana — Satu Klik</h2>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Dokumen RAB perencana dibaca otomatis: daftar harga bahan &amp; upah, analisa AHSP, BOQ tiap gedung, dan total bantuan dari Rekap RAB. Pilih sekolah tujuan, lalu pakai salah satu dari tiga cara di bawah — sesudah berkas dipilih, Anda masuk ke tahap <b>Tinjau &amp; Petakan</b>: memilih sheet mana saja yang diimpor dan memetakannya ke Gedung atau Biaya Non-Gedung, sebelum apa pun ditulis ke tabel. Mengimpor ulang berkas yang sama aman — gedung dari sheet yang sama diperbarui, bukan digandakan.</p>
+  <h2>Impor Dokumen Perencana — Satu Klik<?= tombol_info('modal-info-impor-perencana', 'Informasi impor dokumen perencana') ?></h2>
 
   <h3 style="margin:18px 0 8px">Cara 1 — Dari Folder (disarankan, tanpa batas ukuran)</h3>
   <p class="kecil-teks" style="margin-top:0">Salin berkas .xlsx ke folder ini lewat Explorer: <code style="word-break:break-all"><?= esc($folder_impor) ?></code></p>
@@ -84,6 +83,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
     <p class="kecil-teks">Cara unggah kena batas ukuran PHP server — bila berkas besar gagal, pakai Cara 1 (folder). Impor workbook besar berjalan beberapa detik sampai ±1 menit; jangan tutup halaman selama proses.</p>
   </form>
 </details>
+<?= modal_info('modal-info-impor-perencana', 'Informasi Impor Dokumen Perencana', '<p style="margin-top:0;text-align:left">Dokumen RAB perencana dibaca otomatis: daftar harga bahan &amp; upah, analisa AHSP, BOQ tiap gedung, dan total bantuan dari Rekap RAB. Pilih sekolah tujuan, lalu pakai salah satu dari tiga cara di bawah — sesudah berkas dipilih, Anda masuk ke tahap <b>Tinjau &amp; Petakan</b>: memilih sheet mana saja yang diimpor dan memetakannya ke Gedung atau Biaya Non-Gedung, sebelum apa pun ditulis ke tabel. Mengimpor ulang berkas yang sama aman — gedung dari sheet yang sama diperbarui, bukan digandakan.</p>') ?>
 
 <?php if (isset($verifikasi)): ?>
 <details class="panel panel-lipat" data-lipat-id="impor-verifikasi-anggaran">
@@ -132,20 +132,19 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
 <?php endif; ?>
 
 <details class="panel panel-lipat" data-lipat-id="impor-template-manual-jalur-pasti-untuk-rab-form">
-  <summary>Template Manual — Jalur Pasti untuk RAB Format Apa Pun</summary>
+  <summary>Template Manual — Jalur Pasti untuk RAB Format Apa Pun<?= tombol_info('modal-info-impor-template', 'Informasi template manual') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Bila workbook perencana tidak terbaca rapi (format perencana lain, PDF, atau hitungan manual), isi <b>template 7 sheet</b> (Sekolah, Harga, Analisa, Harsat, BOQ, BiayaLain, dan Petunjuk) lalu impor berkasnya lewat salah satu cara di atas — aplikasi mengenali format template secara otomatis. Sebaliknya, data sekolah aktif juga bisa <b>dieksper sebagai template terisi</b> untuk diperiksa/dikoreksi di Excel lalu diimpor kembali.</p>
   <div class="aksi" style="justify-content:flex-start;gap:10px">
     <a class="tombol" href="<?= base_url('impor/unduh-template') ?>">Unduh Template Kosong</a>
     <a class="tombol" href="<?= base_url('impor/ekspor-template') ?>">Ekspor Template Terisi (Sekolah Aktif)</a>
   </div>
 </details>
+<?= modal_info('modal-info-impor-template', 'Informasi Template Manual', '<p style="margin-top:0;text-align:left">Bila workbook perencana tidak terbaca rapi (format perencana lain, PDF, atau hitungan manual), isi <b>template 7 sheet</b> (Sekolah, Harga, Analisa, Harsat, BOQ, BiayaLain, dan Petunjuk) lalu impor berkasnya lewat salah satu cara di atas — aplikasi mengenali format template secara otomatis. Sebaliknya, data sekolah aktif juga bisa <b>dieksper sebagai template terisi</b> untuk diperiksa/dikoreksi di Excel lalu diimpor kembali.</p>') ?>
 
 <?php if ($tak_tertaut !== []): ?>
 <details class="panel panel-lipat" data-lipat-id="impor-komponen-belum-tertaut-ke-master-bahan-nam">
-  <summary>Komponen Belum Tertaut ke Master Bahan — <?= count($tak_tertaut) ?> nama</summary>
+  <summary>Komponen Belum Tertaut ke Master Bahan — <?= count($tak_tertaut) ?> nama<?= tombol_info('modal-info-impor-taktertaut', 'Informasi komponen belum tertaut') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Komponen ini belum punya padanan di master bahan sehingga belum terhitung di kebutuhan. Aplikasi menyarankan padanan terdekat — periksa, lalu tautkan satu-satu atau massal untuk saran yang meyakinkan (skor ≥ 80).</p>
   <?php if ($jumlah_massal > 0): ?>
   <form method="post" action="<?= base_url('impor/tautkan-massal') ?>" data-konfirmasi="Tautkan <?= (int) $jumlah_massal ?> nama komponen sesuai saran skor ≥ 80?">
     <?= csrf_field() ?>
@@ -185,6 +184,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
   ]);
   ?>
 </details>
+<?= modal_info('modal-info-impor-taktertaut', 'Informasi Komponen Belum Tertaut', '<p style="margin-top:0;text-align:left">Komponen ini belum punya padanan di master bahan sehingga belum terhitung di kebutuhan. Aplikasi menyarankan padanan terdekat — periksa, lalu tautkan satu-satu atau massal untuk saran yang meyakinkan (skor ≥ 80).</p>') ?>
 <?php endif; ?>
 
 <?php if (! empty($log)): ?>

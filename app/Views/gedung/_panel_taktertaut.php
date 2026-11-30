@@ -1,7 +1,7 @@
 <?php /* Partial gedung/detail tab Bahan: panel Komponen Belum Tertaut ke Master Bahan + form tautkan. Tabel dirender helper tabel_bantu(); form tautkan per baris tetap sebaris. */ ?><?php if (! empty($kebutuhan['tak_tertaut'])): ?>
 <div class="panel">
-  <h2>Komponen Belum Tertaut ke Master Bahan (<?= count($kebutuhan['tak_tertaut']) ?>)</h2>
-  <p style="margin-top:0" class="kecil-teks">Komponen AHSP berikut belum punya padanan di master bahan sehingga belum terhitung. Tautkan ke bahan yang sesuai — penautan berlaku untuk semua gedung.</p>
+  <h2>Komponen Belum Tertaut ke Master Bahan (<?= count($kebutuhan['tak_tertaut']) ?>)<?= tombol_info('modal-info-gedung-taktertaut', 'Informasi komponen belum tertaut') ?></h2>
+  <?= modal_info('modal-info-gedung-taktertaut', 'Informasi Komponen Belum Tertaut', '<p style="margin-top:0;text-align:left">Komponen AHSP berikut belum punya padanan di master bahan sehingga belum terhitung. Tautkan ke bahan yang sesuai — penautan berlaku untuk semua gedung.</p>') ?>
   <div class="bungkus-tabel"><?php
   $opsiBahan = '<option value="">— pilih bahan —</option>';
   foreach ($semuaBahan as $sb) {
