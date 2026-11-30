@@ -2,6 +2,53 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Impersonate user (khusus admin)
+
+- Keputusan Wilda: admin dapat **masuk/bertindak sebagai pengguna
+  lain** untuk keperluan bantuan/pengujian lewat tombol
+  **Impersonate** pada daftar pengguna di **Manajemen User**
+  (konfirmasi dulu, tercatat di Jejak Audit sebagai
+  `impersonate-mulai`). Selama aktif, strip emas di semua halaman
+  menyatakan "Anda sedang masuk sebagai {nama} — impersonate oleh
+  {admin}" dengan tombol **Kembali ke akun saya** yang memulihkan
+  sesi admin asli tanpa login ulang (tercatat sebagai
+  `impersonate-selesai`).
+- Identitas admin asli disimpan di kunci sesi
+  `impersonate_admin_*`; identitas sesi beralih ke target sehingga
+  **semua penjaga peran bekerja sebagai target** — impersonate
+  tidak menaikkan hak melebihi peran target. Larangan: bukan
+  admin, akun sendiri, target nonaktif/terhapus, dan berantai
+  (impersonate di dalam impersonate) ditolak server lewat
+  `BaseController::galatImpersonate()`. Tindakan selama
+  impersonate tercatat atas nama target dengan penanda
+  `[impersonate oleh {username admin}]` pada keterangan audit.
+  Keluar (logout) saat impersonate mengakhiri sesi sepenuhnya.
+  Tanpa migrasi.
+
+## 1 Desember 2026 — Tampilan Cetak SPK untuk Penyedia persis contoh resmi (satu tabel menyatu)
+
+- Keputusan Wilda: tampilan **Cetak SPK untuk Penyedia**
+  disamakan persis contoh PDF resmi yang ia unggah. Seluruh badan
+  dokumen di bawah kop kini **satu tabel berbingkai menyatu**:
+  judul **SURAT PERINTAH KERJA (SPK)** + teks Paket Pekerjaan di
+  kiri, kepala isian (Nama Satuan Pendidikan, No SPK, Tanggal
+  SPK, Tanggal Negosiasi) + kalimat keberlakuan di kanan, baris
+  WAKTU PELAKSANAAN/PENYELESAIAN, judul **RINCIAN PEKERJAAN**,
+  tabel rincian, baris PPN/Biaya Pengiriman/Asuransi/Total
+  Pembayaran, Terbilang, dan **INSTRUKSI KE PENYEDIA** — semua
+  dalam satu tabel.
+- Tanda tangan menjadi **tiga kolom sejajar** di luar tabel:
+  kiri tempat + tanggal SPK (format panjang) lalu **Mengetahui /
+  Kepala Sekolah** (nama + NIP), tengah **Dibuat Oleh /
+  Pelaksana**, kanan **Penyedia**. Tempat tanda tangan memakai
+  kecamatan sekolah ("Kec. …") dengan cadangan kabupaten.
+- Hanya tampilan yang berubah: semua angka dan data sama seperti
+  sebelumnya (PPN tetap yang terkandung di harga, Total
+  Pembayaran = nilai SPK, Pengiriman/Asuransi Rp 0, Tanggal
+  Negosiasi tetap "—"), varian **Pengingat tidak berubah**, dan
+  `cetakSpj` (memakai varian Penyedia) ikut bertampilan baru.
+  Tanpa migrasi.
+
 ## 1 Desember 2026 — Pemeriksa Barang satu orang per BAP + Mengetahui Kepala Sekolah pada BAP/BAST (migrasi 000040)
 
 - Keputusan Wilda: **Pemeriksa Barang cukup satu orang dan bisa

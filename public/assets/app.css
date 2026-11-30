@@ -559,6 +559,23 @@ tr.total th {
   margin-bottom: 16px;
 }
 
+/* Strip penanda impersonate (admin bertindak sebagai pengguna lain):
+   selalu tampil di semua halaman layout selama impersonate aktif. */
+.strip-impersonate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--ui-gold);
+  background: var(--ui-gold-soft);
+  color: var(--ui-text);
+  border-radius: var(--ui-radius-md);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: var(--ui-text-sm);
+}
+
 .peringatan h2 {
   margin: 0 0 8px;
   font-size: var(--ui-text-sm);
