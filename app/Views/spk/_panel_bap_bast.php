@@ -26,7 +26,7 @@
         <?php if (! empty($b['tanggal'])): ?><span><?= esc(tgl($b['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
         <span class="kecil-teks"><?= count($itemsB) ?> item diperiksa</span>
         <span style="margin-left:auto">
-          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaModalBap('modal-bap-<?= (int) $b['id'] ?>', <?= esc(json_encode(['id' => (int) $b['id'], 'nomor_urut' => (int) $b['nomor_urut'], 'tanggal' => (string) (! empty($b['tanggal']) ? $b['tanggal'] : ($b['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAP</button>
+          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaModalBap('modal-bap-<?= (int) $b['id'] ?>', <?= esc(json_encode(['id' => (int) $b['id'], 'nomor_urut' => (int) $b['nomor_urut'], 'tanggal' => (string) (! empty($b['tanggal']) ? $b['tanggal'] : ($b['tanggal_bawaan'] ?? '')), 'pemeriksa_barang' => (string) ($b['pemeriksa_barang'] ?? '')], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAP</button>
           <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bap/' . $b['id']) ?>" target="_blank">Cetak BAP</a>
         </span>
       </div>
@@ -131,6 +131,18 @@ foreach ($itemsB as $it) {
         . '<td><input name="keterangan[' . (int) $it['bd_id'] . ']" value="' . esc($it['keterangan'] ?? '', 'attr') . '" style="width:100%"></td></tr>';
 }
 $tabelItem .= '</table></div>';
+// Opsi select Pemeriksa Barang: nama pemeriksa panitia terisi dari
+// Pengaturan; kosong = belum dipilih (cetakan memakai pemeriksa
+// pertama). Nilai tersimpan yang sudah tidak ada di daftar tetap
+// ditampilkan sebagai opsi agar tidak hilang diam-diam.
+$opsiPemeriksa = ['' => '(Pemeriksa pertama di Pengaturan)'];
+foreach ($pemeriksa_opsi ?? [] as $np) {
+    $opsiPemeriksa[$np] = $np;
+}
+$pilihPemeriksa = trim((string) ($b['pemeriksa_barang'] ?? ''));
+if ($pilihPemeriksa !== '' && ! isset($opsiPemeriksa[$pilihPemeriksa])) {
+    $opsiPemeriksa[$pilihPemeriksa] = $pilihPemeriksa;
+}
 ?>
 <?= form_modal([
     'id' => 'modal-bap-' . (int) $b['id'],
@@ -142,6 +154,7 @@ $tabelItem .= '</table></div>';
     'kolom' => [
         ['nama' => 'nomor_urut', 'label' => 'Nomor Urut BAP', 'jenis' => 'angka', 'wajib' => true],
         ['nama' => 'tanggal', 'label' => 'Tanggal Pemeriksaan', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'pemeriksa_barang', 'label' => 'Pemeriksa Barang', 'jenis' => 'pilihan', 'opsi' => $opsiPemeriksa, 'petunjuk' => 'Satu orang pemeriksa untuk BAP ini (dari Pengaturan).'],
     ],
     'catatan_html' => $tabelItem,
     'tombol' => ['simpan_teks' => 'Simpan BAP', 'hapus' => false],

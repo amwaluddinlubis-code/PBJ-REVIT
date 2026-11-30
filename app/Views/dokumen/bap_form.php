@@ -4,6 +4,19 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
     <label>Nomor Urut BAP <input type="number" name="nomor_urut" min="1" value="<?= esc($bap['nomor_urut']) ?>" required></label>
     <label>Tanggal Pemeriksaan <input type="date" name="tanggal" value="<?= esc(! empty($bap['tanggal']) ? $bap['tanggal'] : ($tgl_bawaan ?? '')) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>"><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
+    <label>Pemeriksa Barang
+      <select data-select-cari name="pemeriksa_barang">
+        <option value="">(Pemeriksa pertama di Pengaturan)</option>
+        <?php $pilihPemeriksa = trim((string) ($bap['pemeriksa_barang'] ?? '')); ?>
+        <?php foreach ($pemeriksa_opsi ?? [] as $np): ?>
+          <option value="<?= esc($np, 'attr') ?>"<?= $pilihPemeriksa === $np ? ' selected' : '' ?>><?= esc($np) ?></option>
+        <?php endforeach; ?>
+        <?php if ($pilihPemeriksa !== '' && ! in_array($pilihPemeriksa, $pemeriksa_opsi ?? [], true)): ?>
+          <option value="<?= esc($pilihPemeriksa, 'attr') ?>" selected><?= esc($pilihPemeriksa) ?></option>
+        <?php endif; ?>
+      </select>
+      <span class="kecil-teks" style="display:block">Satu orang pemeriksa untuk BAP ini (dari Pengaturan).</span>
+    </label>
     <label>Tanggal SPK <input type="date" value="<?= esc($spk['tanggal'] ?? '') ?>" readonly></label>
     <label>Tanggal Mulai SPK <input type="date" value="<?= esc($spk['tgl_mulai'] ?? '') ?>" readonly></label>
     <label>Tanggal Selesai SPK <input type="date" value="<?= esc($spk['tgl_selesai'] ?? '') ?>" readonly></label>

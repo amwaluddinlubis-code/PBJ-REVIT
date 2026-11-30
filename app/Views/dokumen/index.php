@@ -23,7 +23,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
       foreach ($bap[$s['id']] ?? [] as $b) {
           $selBapBast .= ($pisah ? ' <span class="kecil-teks">|</span> ' : '')
               . 'BAP urut ' . (int) $b['nomor_urut'] . ' · ' . esc(tgl($b['tanggal'] ?? null, '(tanggal belum diisi)'))
-              . ' <button type="button" class="tombol kecil abu" onclick="bukaModalBap(\'modal-bap-' . (int) $b['id'] . '\', ' . esc(json_encode(['id' => (int) $b['id'], 'nomor_urut' => (int) $b['nomor_urut'], 'tanggal' => (string) (! empty($b['tanggal']) ? $b['tanggal'] : ($b['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') . ')">' . $ikonPensil . ' Ubah</button>'
+              . ' <button type="button" class="tombol kecil abu" onclick="bukaModalBap(\'modal-bap-' . (int) $b['id'] . '\', ' . esc(json_encode(['id' => (int) $b['id'], 'nomor_urut' => (int) $b['nomor_urut'], 'tanggal' => (string) (! empty($b['tanggal']) ? $b['tanggal'] : ($b['tanggal_bawaan'] ?? '')), 'pemeriksa_barang' => (string) ($b['pemeriksa_barang'] ?? '')], JSON_UNESCAPED_UNICODE), 'attr') . ')">' . $ikonPensil . ' Ubah</button>'
               . '<a class="tombol-cetak tc-bap" href="' . base_url('dokumen/cetak-bap/' . $b['id']) . '" target="_blank" title="Cetak BAP">' . $ikonCetak . ' Cetak</a>';
           foreach ($bast_per_bap[$b['id']] ?? [] as $bs) {
               $selBapBast .= ' → BAST urut ' . (int) $bs['nomor_urut'] . ' · ' . esc(tgl($bs['tanggal'] ?? null, '(tanggal belum diisi)'))
@@ -90,6 +90,18 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
           . '<td><input name="keterangan[' . (int) $it['bd_id'] . ']" value="' . esc($it['keterangan'] ?? '', 'attr') . '" style="width:100%"></td></tr>';
   }
   $tabelItem .= '</table></div>';
+  // Opsi select Pemeriksa Barang: nama pemeriksa panitia terisi dari
+  // Pengaturan; kosong = belum dipilih (cetakan memakai pemeriksa
+  // pertama). Nilai tersimpan yang sudah tidak ada di daftar tetap
+  // ditampilkan sebagai opsi agar tidak hilang diam-diam.
+  $opsiPemeriksa = ['' => '(Pemeriksa pertama di Pengaturan)'];
+  foreach ($pemeriksa_opsi ?? [] as $np) {
+      $opsiPemeriksa[$np] = $np;
+  }
+  $pilihPemeriksa = trim((string) ($b['pemeriksa_barang'] ?? ''));
+  if ($pilihPemeriksa !== '' && ! isset($opsiPemeriksa[$pilihPemeriksa])) {
+      $opsiPemeriksa[$pilihPemeriksa] = $pilihPemeriksa;
+  }
   ?>
   <?= form_modal([
       'id' => 'modal-bap-' . (int) $b['id'],
@@ -101,6 +113,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
       'kolom' => [
           ['nama' => 'nomor_urut', 'label' => 'Nomor Urut BAP', 'jenis' => 'angka', 'wajib' => true],
           ['nama' => 'tanggal', 'label' => 'Tanggal Pemeriksaan', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
+          ['nama' => 'pemeriksa_barang', 'label' => 'Pemeriksa Barang', 'jenis' => 'pilihan', 'opsi' => $opsiPemeriksa, 'petunjuk' => 'Satu orang pemeriksa untuk BAP ini (dari Pengaturan).'],
       ],
       'catatan_html' => $tabelItem,
       'tombol' => ['simpan_teks' => 'Simpan BAP', 'hapus' => false],
