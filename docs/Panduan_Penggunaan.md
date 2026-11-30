@@ -301,7 +301,7 @@ Hal yang perlu diketahui:
 
 ## 8. Rencana Belanja & Membuat SPK
 
-Menu **Perencanaan → Rencana Belanja** menyusun paket belanja dari pekerjaan yang dipilih, dalam empat langkah pada satu halaman:
+Menu **Perencanaan → Rencana Belanja** menyusun paket belanja dari pekerjaan yang dipilih, dalam empat langkah pada satu halaman. Titik masuk pembuatannya dipusatkan di **Belanja → Register SPK**; dari sana pengguna memilih **Buat SPK manual**, **Dari Rencana Belanja**, **Dari Rencana Mingguan**, atau **Dari Biaya Non-Gedung**.
 
 1. **Langkah 1 — Pilih Pekerjaan:** centang pekerjaan (dari gedung mana pun), sesuaikan volume rencana per pekerjaan, dan isi **target hari kerja** (dipakai untuk hitungan jumlah pekerja di Langkah 4), lalu klik **Hitung Kebutuhan**.
 2. **Langkah 2 — Analisa yang Dipakai:** daftar analisa di balik pekerjaan terpilih beserta nilai pekerjaannya.

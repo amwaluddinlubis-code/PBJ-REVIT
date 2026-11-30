@@ -1,6 +1,20 @@
 <?php /* Register SPK: tabel helper tabel_bantu + modal form_modal
    (partial spk/_modal_form). */ ?>
-<div class="aksi md:col-span-2" style="margin:0 0 12px"><button type="button" class="tombol" onclick="bukaSpkBaru()">+ SPK Baru</button></div>
+<div class="panel" aria-label="Mulai pembuatan SPK" style="margin-bottom:12px">
+  <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div>
+      <span class="dashboard-kicker">Satu pintu pembuatan</span>
+      <h2 style="margin:0">Buat SPK</h2>
+      <p class="kecil-teks" style="margin:2px 0 0">Pilih sumbernya. Semua hasil tetap masuk ke Register SPK dan Detail SPK yang sama.</p>
+    </div>
+    <button type="button" class="tombol" onclick="bukaSpkBaru()">+ Buat SPK manual</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:12px">
+    <?php if (($aksesMenu['rencana-belanja'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('rencana-belanja') ?>"><strong>Dari Rencana Belanja</strong><span class="kecil-teks" style="display:block;margin-top:3px">Bahan dari kebutuhan terhitung.</span></a><?php endif; ?>
+    <?php if (($aksesMenu['rencana-mingguan'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('rencana-mingguan') ?>"><strong>Dari Rencana Mingguan</strong><span class="kecil-teks" style="display:block;margin-top:3px">Belanja dari target minggu.</span></a><?php endif; ?>
+    <?php if (($aksesMenu['biaya-non-gedung'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('biaya-non-gedung') ?>"><strong>Dari Biaya Non-Gedung</strong><span class="kecil-teks" style="display:block;margin-top:3px">Uraian biaya menjadi rincian SPK.</span></a><?php endif; ?>
+  </div>
+</div>
 <?php if (! empty($cadangan)): ?>
 <div class="kartu-kpi ringkas" style="margin:0 0 12px">
   <div class="kpi"><div class="label">Total Anggaran</div><div class="nilai"><?= rp($cadangan['anggaran']) ?></div></div>

@@ -22,10 +22,18 @@ class Invoice extends BaseController
         // Data untuk modal form invoice (baru & ubah) di halaman register —
         // daftar SPK/BAP/BAST + nomor urut berikutnya, sama seperti baru().
         $row = $this->db()->query('SELECT MAX(nomor_urut) m FROM invoice')->getRow();
+        $totalInvoice = array_sum(array_map(static fn ($i) => (float) $i['nilai'], $inv));
+        $totalTerbayar = array_sum(array_map(static fn ($i) => $i['status'] === 'Sudah Bayar' ? (float) $i['nilai'] : 0.0, $inv));
         return $this->tampil('invoice/index', [
             'inv'        => $inv,
             'spk'        => $this->daftarSpk(),
             'nomor_baru' => ((int) $row->m) + 1,
+            'ringkas_keuangan' => [
+                'jumlah_invoice' => count($inv),
+                'belum_bayar' => count(array_filter($inv, static fn ($i) => $i['status'] !== 'Sudah Bayar')),
+                'total' => $totalInvoice,
+                'sisa' => $totalInvoice - $totalTerbayar,
+            ],
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir(),
             'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),

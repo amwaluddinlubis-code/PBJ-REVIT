@@ -1,6 +1,26 @@
 <?php /* Register Invoice: tabel helper tabel_bantu + modal form_modal
    (partial invoice/_modal_form). Baris merah + ⚠ = nilai invoice tidak
    sama dengan total SPK terkait. */ ?>
+<?php $ringkas = $ringkas_keuangan ?? ['jumlah_invoice' => count($inv), 'belum_bayar' => 0, 'total' => 0, 'sisa' => 0]; ?>
+<div class="panel" aria-label="Workspace keuangan ringkas" style="margin-bottom:12px">
+  <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div>
+      <span class="dashboard-kicker">Workspace keuangan</span>
+      <h2 style="margin:0">Tagihan dan pembayaran</h2>
+      <p class="kecil-teks" style="margin:2px 0 0">Invoice dicatat di sini; arus kas keluar dicatat lewat Jurnal Pembayaran.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="tombol" href="<?= base_url('invoice/jurnal') ?>">Catat Pembayaran</a>
+      <a class="tombol abu" href="<?= base_url('buku-kas') ?>">Buka Buku Kas</a>
+    </div>
+  </div>
+  <div class="kartu-kpi ringkas" style="margin-top:10px">
+    <div class="kpi"><div class="label">Invoice terdaftar</div><div class="nilai"><?= (int) $ringkas['jumlah_invoice'] ?></div></div>
+    <div class="kpi"><div class="label">Belum dibayar</div><div class="nilai"><?= (int) $ringkas['belum_bayar'] ?></div></div>
+    <div class="kpi"><div class="label">Nilai invoice</div><div class="nilai"><?= rp($ringkas['total']) ?></div></div>
+    <div class="kpi"><div class="label">Sisa harus dibayar</div><div class="nilai"><?= rp($ringkas['sisa']) ?></div></div>
+  </div>
+</div>
 <div class="aksi md:col-span-2" style="margin:0 0 12px"><button type="button" class="tombol" onclick="bukaInvoiceBaru()">+ Invoice Baru</button>
 <a class="tombol abu" href="<?= base_url('invoice/jurnal') ?>">Jurnal Pembayaran</a>
 <a class="tombol abu" href="<?= base_url('dokumen') ?>">← Dokumen BAP & BAST</a></div>
