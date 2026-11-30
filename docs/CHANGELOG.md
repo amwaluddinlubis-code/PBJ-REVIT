@@ -2,6 +2,18 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Ringkasan total sisa upah di halaman Pembayaran Upah
+
+- Keputusan Wilda: halaman **Pembayaran Upah** menampilkan
+  **ringkasan sisa upah** tingkat sekolah di bagian atas —
+  **Total Kebutuhan Upah** (Σ orang-hari × tarif kebutuhan
+  upah seluruh gedung didanai dari analisa, sama dengan panel
+  "Upah: Kebutuhan vs Dibayar" di LPJ), **Sudah Dibayar**
+  (total pembayaran upah tercatat), dan **Sisa Upah**
+  (kebutuhan − sudah dibayar; negatif tampil apa adanya).
+  Murni tampilan: kontrol pagu tetap memakai pagu total
+  anggaran, perhitungan lain tidak berubah; tanpa migrasi.
+
 ## 1 Desember 2026 — Cetak buku kas: tanpa kop, landscape, rincian belanja pada uraian
 
 - Keputusan Wilda: cetakan keempat buku kas (BKU, Buku Bank,

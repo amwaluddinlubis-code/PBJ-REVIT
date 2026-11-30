@@ -20,6 +20,16 @@ class Upah extends BaseController
             [$this->sid()]
         )->getResultArray();
         $total = array_sum(array_map(static fn ($r) => (float) $r['jumlah'], $daftar));
+        // Ringkasan sisa upah tingkat sekolah (keputusan Wilda 1 Des
+        // 2026): total kebutuhan upah seluruh gedung didanai (OH ×
+        // tarif dari analisa, pola yang sama dengan panel "Upah:
+        // Kebutuhan vs Dibayar" di LPJ) dikurangi total pembayaran
+        // upah tercatat di atas. Murni tampilan — kontrol pagu tetap
+        // memakai pagu total anggaran.
+        $totalKebutuhanUpah = 0.0;
+        foreach ($this->kebutuhanUpahSekolah() as $u) {
+            $totalKebutuhanUpah += (float) $u['orang_hari'] * (float) $u['tarif'];
+        }
         // Satu transaksi pembayaran = satu baris tabel (keputusan Wilda
         // 30 Nov 2026): baris Pekerja + Tukang satu formulir digabung
         // menurut grup_id; baris lama tanpa grup tampil tunggal.
@@ -44,6 +54,8 @@ class Upah extends BaseController
         return $this->tampil('upah/index', [
             'transaksi' => $transaksi, 'total_baris' => count($daftar),
             'total' => $total, 'total_pph21' => $totalPph21,
+            'total_kebutuhan_upah' => $totalKebutuhanUpah,
+            'sisa_upah' => $totalKebutuhanUpah - $total,
             'master' => $db->table('upah_master')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('jenis')->get()->getResultArray(),
             'pekerjaan_per_gedung' => $this->pekerjaanPerGedung(),
             'penerima_saran' => array_column($db->query(
