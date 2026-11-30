@@ -8,12 +8,10 @@ $lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">D
 $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
 ?>
 <div class="panel">
-  <h2>Kurva S Pelaksanaan Pekerjaan</h2>
-  <?php if ($adaRencana): ?>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Garis rencana memakai <strong>bobot resmi Time Schedule perencana</strong> yang sudah diimpor (per minggu kalender proyek), dibandingkan realisasi kumulatif dari data realisasi BOQ. Kelompok Persiapan &amp; Biaya Manajemen hanya masuk kurva Total Sekolah. Realisasi diisi dari tab Realisasi pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a> dan diringkas di <a href="<?= base_url('laporan-kemajuan') ?>">Laporan Kemajuan</a>.</p>
-  <?php else: ?>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Jadwal pelaksanaan dalam bentuk kurva S (format dokumen Juknis): garis rencana kumulatif dibandingkan realisasi kumulatif mingguan dari data realisasi BOQ. Jendela waktu mengikuti tanggal mulai–selesai SPK yang tertaut ke gedung. Impor rencana resmi perencana (berkas JSON) agar garis rencana mengikuti Time Schedule dokumen. Realisasi diisi dari tab Realisasi pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a> dan diringkas di <a href="<?= base_url('laporan-kemajuan') ?>">Laporan Kemajuan</a>.</p>
-  <?php endif; ?>
+  <h2>Kurva S Pelaksanaan Pekerjaan<?= tombol_info('modal-info-kurva-s', 'Informasi Kurva S') ?></h2>
+  <?= modal_info('modal-info-kurva-s', 'Informasi Kurva S', '<p style="margin-top:0;text-align:left">' . ($adaRencana
+      ? 'Garis rencana memakai <strong>bobot resmi Time Schedule perencana</strong> yang sudah diimpor (per minggu kalender proyek), dibandingkan realisasi kumulatif dari data realisasi BOQ. Kelompok Persiapan &amp; Biaya Manajemen hanya masuk kurva Total Sekolah. Realisasi diisi dari tab Realisasi pada halaman <a href="' . base_url('gedung') . '">Gedung</a> dan diringkas di <a href="' . base_url('laporan-kemajuan') . '">Laporan Kemajuan</a>.'
+      : 'Jadwal pelaksanaan dalam bentuk kurva S (format dokumen Juknis): garis rencana kumulatif dibandingkan realisasi kumulatif mingguan dari data realisasi BOQ. Jendela waktu mengikuti tanggal mulai–selesai SPK yang tertaut ke gedung. Impor rencana resmi perencana (berkas JSON) agar garis rencana mengikuti Time Schedule dokumen. Realisasi diisi dari tab Realisasi pada halaman <a href="' . base_url('gedung') . '">Gedung</a> dan diringkas di <a href="' . base_url('laporan-kemajuan') . '">Laporan Kemajuan</a>.') . '</p>') ?>
   <form method="get" action="<?= base_url('kurva-s') ?>" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
     <label>Tampilan
       <select data-select-cari name="gedung">

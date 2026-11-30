@@ -22,9 +22,8 @@
 <?php endif; ?>
 
 <details class="panel panel-lipat" data-lipat-id="rencana-langkah-1-pilih-pekerjaan" open>
-  <summary>Langkah 1 — Pilih Pekerjaan</summary>
+  <summary>Langkah 1 — Pilih Pekerjaan<?= tombol_info('modal-info-rencana-langkah1', 'Informasi langkah 1 — pilih pekerjaan') ?></summary>
 
-  <p class="kecil-teks" style="margin-top:0">Centang pekerjaan yang mau direncanakan belanjanya — boleh dari satu gedung atau gabungan beberapa gedung. Volume Rencana bawaan = sisa volume (volume berjalan − realisasi tercatat); silakan diubah bila belanja direncanakan bertahap.</p>
   <form method="get" action="<?= base_url('rencana-belanja') ?>">
     <label style="display:inline-block;margin-bottom:10px">Tampilkan pekerjaan:
       <select data-select-cari name="gedung" onchange="this.form.submit()" style="width:auto;display:inline-block;margin-left:6px">
@@ -68,6 +67,7 @@
   });
   </script>
 </details>
+<?= modal_info('modal-info-rencana-langkah1', 'Informasi Langkah 1 — Pilih Pekerjaan', '<p style="margin-top:0;text-align:left">Centang pekerjaan yang mau direncanakan belanjanya — boleh dari satu gedung atau gabungan beberapa gedung. Volume Rencana bawaan = sisa volume (volume berjalan − realisasi tercatat); silakan diubah bila belanja direncanakan bertahap.</p>') ?>
 
 <?php if (empty($hasil)): ?>
 <div class="panel">
@@ -113,7 +113,7 @@
 </details>
 
 <details class="panel panel-lipat" data-lipat-id="rencana-langkah-3-kebutuhan-bahan-dari-pekerjaan-t">
-  <summary>Langkah 3 — Kebutuhan Bahan dari Pekerjaan Terpilih</summary>
+  <summary>Langkah 3 — Kebutuhan Bahan dari Pekerjaan Terpilih<?= tombol_info('modal-info-rencana-langkah3', 'Informasi langkah 3 — kebutuhan bahan') ?></summary>
 
   <form method="post" action="<?= base_url('rencana-belanja/buat-spk') ?>">
     <?= csrf_field() ?>
@@ -121,7 +121,6 @@
     <input type="hidden" name="kerja[<?= (int) $pidK ?>]" value="<?= esc($polos($vK)) ?>">
     <?php endforeach; ?>
     <input type="hidden" name="hari" value="<?= (int) ($hari_kerja ?? 6) ?>">
-    <p class="kecil-teks" style="margin-top:0">Satu SPK dibuat per penyedia (bahan sejenis tergabung satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan catatan tenaga Langkah 4 di SPK pertama. Pilih penyedia per baris bahan; &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
     <p style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
       <label>Penyedia untuk semua baris
         <select data-select-cari id="penyedia-semua-rb" style="margin:0">
@@ -190,6 +189,7 @@
   <p class="kecil-teks" style="margin-bottom:0">Komponen bahan yang belum tertaut ke master bahan (belum bisa direncanakan belanjanya): <?php $tt = []; foreach ($hasil['kebutuhan']['tak_tertaut'] as $nama => $q) { $tt[] = esc($nama) . ' (' . number_format((float) $q, 2, ',', '.') . ')'; } echo implode(', ', $tt); ?>. Tautkan dari tab Kebutuhan Bahan pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a> — panel Komponen Belum Tertaut ada di sana.</p>
   <?php endif; ?>
 </details>
+<?= modal_info('modal-info-rencana-langkah3', 'Informasi Langkah 3 — Kebutuhan Bahan', '<p style="margin-top:0;text-align:left">Satu SPK dibuat per penyedia (bahan sejenis tergabung satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan catatan tenaga Langkah 4 di SPK pertama. Pilih penyedia per baris bahan; &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>') ?>
 
 <details class="panel panel-lipat" data-lipat-id="rencana-langkah-4-kebutuhan-pekerja-dari-pekerjaan">
   <summary>Langkah 4 — Kebutuhan Pekerja dari Pekerjaan Terpilih</summary>

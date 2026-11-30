@@ -1,10 +1,10 @@
 <div class="panel">
-  <h2>Akses Menu per Tingkatan User</h2>
-  <p class="kecil-teks">Centang menu yang boleh dibuka tiap peran. Menu yang tidak dicentang hilang dari sidebar peran itu dan alamatnya ditolak server. Perubahan berlaku seketika, tanpa perlu pengguna masuk ulang.</p>
+  <h2>Akses Menu per Tingkatan User<?= tombol_info('modal-info-akses-menu', 'Informasi akses menu per tingkatan user') ?></h2>
+  <?= modal_info('modal-info-akses-menu', 'Informasi Akses Menu per Tingkatan User', '<p style="margin-top:0;text-align:left">Centang menu yang boleh dibuka tiap peran. Menu yang tidak dicentang hilang dari sidebar peran itu dan alamatnya ditolak server. Perubahan berlaku seketika, tanpa perlu pengguna masuk ulang.</p>') ?>
   <form method="post" action="<?= base_url('pengaturan/akses-menu') ?>">
     <?= csrf_field() ?>
     <div class="bungkus-tabel">
-      <table>
+      <table data-paginasi="25">
         <tr>
           <th>Menu</th>
           <th style="text-align:center">Admin</th>

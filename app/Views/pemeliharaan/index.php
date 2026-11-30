@@ -27,9 +27,8 @@
 </details>
 
 <details class="panel panel-lipat" data-lipat-id="pemeliharaan-backup-database">
-  <summary>Backup Database</summary>
+  <summary>Backup Database<?= tombol_info('modal-info-backup-db', 'Informasi backup database') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Backup berisi seluruh struktur dan data database; bila ada berkas Template Laporan, backup menjadi satu paket .zip (database + template). Simpan berkasnya di tempat aman di luar komputer ini.</p>
   <form method="post" action="<?= base_url('pemeliharaan-db/backup') ?>">
     <?= csrf_field() ?>
     <button type="submit">Buat Backup Sekarang</button>
@@ -67,6 +66,7 @@
   <p class="kecil-teks">Belum ada backup tersimpan.</p>
   <?php endif; ?>
 </details>
+<?= modal_info('modal-info-backup-db', 'Informasi Backup Database', '<p style="margin-top:0;text-align:left">Backup berisi seluruh struktur dan data database; bila ada berkas Template Laporan, backup menjadi satu paket .zip (database + template). Simpan berkasnya di tempat aman di luar komputer ini.</p>') ?>
 
 <details class="panel panel-lipat" data-lipat-id="pemeliharaan-pulihkan-database">
   <summary>Pulihkan Database</summary>
@@ -85,9 +85,8 @@
 </details>
 
 <details class="panel panel-lipat" data-lipat-id="pemeliharaan-sampah-baris-terhapus">
-  <summary>Sampah — Baris Terhapus</summary>
+  <summary>Sampah — Baris Terhapus<?= tombol_info('modal-info-sampah', 'Informasi sampah baris terhapus') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Penghapusan di aplikasi ini bersifat lunak: baris disembunyikan, bukan dimusnahkan. Di sini baris terhapus bisa <strong>dipulihkan</strong> (tampil lagi) atau <strong>dihapus permanen</strong> (tidak bisa dikembalikan).</p>
   <div class="bungkus-tabel">
   <?php
   $barisSampah = [];
@@ -124,13 +123,14 @@
   ?>
   </div>
 </details>
+<?= modal_info('modal-info-sampah', 'Informasi Sampah Baris Terhapus', '<p style="margin-top:0;text-align:left">Penghapusan di aplikasi ini bersifat lunak: baris disembunyikan, bukan dimusnahkan. Di sini baris terhapus bisa <strong>dipulihkan</strong> (tampil lagi) atau <strong>dihapus permanen</strong> (tidak bisa dikembalikan).</p>') ?>
 
 <details class="panel panel-lipat" data-lipat-id="pemeliharaan-optimasi-tabel">
-  <summary>Optimasi Tabel</summary>
+  <summary>Optimasi Tabel<?= tombol_info('modal-info-optimasi-tabel', 'Informasi optimasi tabel') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Optimasi menyusun ulang penyimpanan tabel dan mengembalikan ruang kosong sisa penghapusan. Aman dijalankan kapan saja dan tidak mengubah data.</p>
   <form method="post" action="<?= base_url('pemeliharaan-db/optimasi') ?>">
     <?= csrf_field() ?>
     <button type="submit">Optimasi Semua Tabel</button>
   </form>
 </details>
+<?= modal_info('modal-info-optimasi-tabel', 'Informasi Optimasi Tabel', '<p style="margin-top:0;text-align:left">Optimasi menyusun ulang penyimpanan tabel dan mengembalikan ruang kosong sisa penghapusan. Aman dijalankan kapan saja dan tidak mengubah data.</p>') ?>

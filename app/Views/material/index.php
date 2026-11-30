@@ -3,17 +3,16 @@
    material/simpan). Barang masuk tercatat otomatis dari BAST. */ ?>
 <?php $fmt = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
 <div class="panel">
-  <h2>Catat Barang Keluar</h2>
-  <p class="kecil-teks">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih gedung tujuan dan bahan; petunjuk di bawah form menunjukkan kebutuhan gedung itu dan stok tersedia bahan ini, agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>
+  <h2>Catat Barang Keluar<?= tombol_info('modal-info-catat-keluar', 'Informasi catat barang keluar') ?></h2>
+  <?= modal_info('modal-info-catat-keluar', 'Informasi Catat Barang Keluar', '<p style="margin-top:0;text-align:left">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih gedung tujuan dan bahan; petunjuk di bawah form menunjukkan kebutuhan gedung itu dan stok tersedia bahan ini, agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>') ?>
   <?php if (! empty($bahan_pilih)): ?>
   <button type="button" class="tombol" onclick="bukaCatatKeluar()">+ Catat Barang Keluar</button>
   <?php else: ?>
   <p class="kecil-teks" style="margin:0">Belum ada bahan yang berstok. Pilihan bahan tampil sesudah ada SPK yang di-BAST — periksa di <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
   <?php endif; ?>
 </div>
-<div class="panel">
-  <h2>Kebutuhan Bahan per Gedung</h2>
-  <p class="kecil-teks">Kebutuhan dihitung dari BOQ tiap gedung (volume × koefisien analisa). Bandingkan dengan yang sudah keluar ke gedung itu sebelum mencatat. Baris merah = keluar ke gedung itu sudah melebihi kebutuhannya (atau bahan itu bukan kebutuhan gedung tersebut). Gedung diurutkan dari persentase sisa kebutuhan terbesar — yang paling belum terpenuhi tampil lebih dulu.</p>
+<details class="panel panel-lipat" data-lipat-id="material-kebutuhan-bahan-per-gedung" open>
+  <summary>Kebutuhan Bahan per Gedung<?= tombol_info('modal-info-kebutuhan-per-gedung', 'Informasi kebutuhan bahan per gedung') ?></summary>
   <?php if (! empty($semua_kebutuhan_gedung)): ?>
   <form method="get" action="<?= base_url('material') ?>" style="margin:0 0 10px">
     <label>Saring gedung
@@ -59,7 +58,8 @@
   <?php else: ?>
   <p class="kecil-teks" style="margin:0">Belum ada kebutuhan bahan terhitung — kebutuhan berasal dari BOQ pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a>.</p>
   <?php endif; ?>
-</div>
+</details>
+<?= modal_info('modal-info-kebutuhan-per-gedung', 'Informasi Kebutuhan Bahan per Gedung', '<p style="margin-top:0;text-align:left">Kebutuhan dihitung dari BOQ tiap gedung (volume × koefisien analisa). Bandingkan dengan yang sudah keluar ke gedung itu sebelum mencatat. Baris merah = keluar ke gedung itu sudah melebihi kebutuhannya (atau bahan itu bukan kebutuhan gedung tersebut). Gedung diurutkan dari persentase sisa kebutuhan terbesar — yang paling belum terpenuhi tampil lebih dulu.</p>') ?>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-material','ids-material')">
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <form id="form-bulk-material" method="post" action="<?= base_url('material/hapus-massal') ?>" data-konfirmasi-judul="Hapus Baris Buku Material Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
@@ -117,8 +117,8 @@
 </div>
 <?php if (! empty($rekap_gedung)): ?>
 <div class="panel">
-  <h2>Rekap Keluar per Gedung</h2>
-  <p class="kecil-teks">Hanya dari catatan keluar yang gedung tujuannya diisi — menunjukkan pemakaian tiap gedung, mis. bahan dari satu SPK gabungan yang dipakai masing-masing gedung. Stok utama tetap gabungan se-sekolah (penerimaan BAST dikurangi total keluar).</p>
+  <h2>Rekap Keluar per Gedung<?= tombol_info('modal-info-rekap-keluar-gedung', 'Informasi rekap keluar per gedung') ?></h2>
+  <?= modal_info('modal-info-rekap-keluar-gedung', 'Informasi Rekap Keluar per Gedung', '<p style="margin-top:0;text-align:left">Hanya dari catatan keluar yang gedung tujuannya diisi — menunjukkan pemakaian tiap gedung, mis. bahan dari satu SPK gabungan yang dipakai masing-masing gedung. Stok utama tetap gabungan se-sekolah (penerimaan BAST dikurangi total keluar).</p>') ?>
   <?php
   $barisRekap = [];
   foreach ($rekap_gedung as $r) {
@@ -143,8 +143,8 @@
 
 <?php if (! empty($rekap_non_gedung)): ?>
 <div class="panel">
-  <h2>Rekap Pemakaian Non-Gedung</h2>
-  <p class="kecil-teks">Catatan keluar yang gedung tujuannya dikosongkan (gudang bersama / pemakaian umum, termasuk bahan dari SPK non-gedung). Pemakaian ini tidak punya acuan kebutuhan BOQ — dibatasi stok tersedia. Stok utama tetap gabungan se-sekolah (penerimaan BAST dikurangi total keluar).</p>
+  <h2>Rekap Pemakaian Non-Gedung<?= tombol_info('modal-info-rekap-non-gedung', 'Informasi rekap pemakaian non-gedung') ?></h2>
+  <?= modal_info('modal-info-rekap-non-gedung', 'Informasi Rekap Pemakaian Non-Gedung', '<p style="margin-top:0;text-align:left">Catatan keluar yang gedung tujuannya dikosongkan (gudang bersama / pemakaian umum, termasuk bahan dari SPK non-gedung). Pemakaian ini tidak punya acuan kebutuhan BOQ — dibatasi stok tersedia. Stok utama tetap gabungan se-sekolah (penerimaan BAST dikurangi total keluar).</p>') ?>
   <?php
   $barisNonGedung = [];
   foreach ($rekap_non_gedung as $r) {
