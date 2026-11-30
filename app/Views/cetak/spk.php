@@ -61,14 +61,20 @@
 <?php else: ?>
 <?php /* Cetak untuk Penyedia — struktur format resmi 2.5 Surat Perintah Kerja. Harga rincian sudah termasuk PPN (konvensi aplikasi, sama dengan invoice): baris PPN menampilkan PPN yang terkandung di harga baris bertanda pajak, Biaya Pengiriman/Asuransi Rp 0 (tidak ada datanya), Total Pembayaran = jumlah TOTAL HARGA = nilai SPK seperti sebelumnya. */ ?>
 <?php $tempat = trim((string) ($idn['kabupaten'] ?? '')) ?: trim((string) ($idn['kecamatan'] ?? '')); ?>
-<h1>Surat Perintah Kerja (SPK)</h1>
-<table>
-  <tr><td style="width:200px">Nama Satuan Pendidikan</td><td>: <?= esc($idn['nama_sekolah'] ?? '') ?></td></tr>
-  <tr><td>No SPK</td><td>: <?= esc($nomor) ?></td></tr>
-  <tr><td>Tanggal SPK</td><td>: <?= esc(tgl($s['tanggal'] ?? null)) ?></td></tr>
-  <tr><td>Paket Pekerjaan</td><td>: <?= esc($s['paket'] ?? '') ?></td></tr>
-  <tr><td>Tanggal Negosiasi</td><td>: <?= esc($tanggalNegosiasi ?? '—') ?></td></tr>
-</table>
+<div style="display:flex; justify-content:space-between; gap:30px; align-items:flex-start">
+  <div>
+    <h1 style="text-align:left; margin-bottom:10px">Surat Perintah Kerja (SPK)</h1>
+    <table class="identitas" style="margin:0">
+      <tr><td>Paket Pekerjaan</td><td>: <?= esc($s['paket'] ?? '') ?></td></tr>
+    </table>
+  </div>
+  <table class="identitas" style="margin:0">
+    <tr><td>Nama Satuan Pendidikan</td><td>: <?= esc($idn['nama_sekolah'] ?? '') ?></td></tr>
+    <tr><td>No SPK</td><td>: <?= esc($nomor) ?></td></tr>
+    <tr><td>Tanggal SPK</td><td>: <?= esc(tgl($s['tanggal'] ?? null)) ?></td></tr>
+    <tr><td>Tanggal Negosiasi</td><td>: <?= esc($tanggalNegosiasi ?? '—') ?></td></tr>
+  </table>
+</div>
 <p>SPK ini mulai berlaku efektif terhitung sejak tanggal ditetapkan dan penyelesaian keseluruhan pekerjaan sebagaimana dimaksud dalam SPK ini.</p>
 <table>
   <tr><td style="width:300px"><strong>WAKTU PELAKSANAAN PEKERJAAN</strong></td><td>: <?= esc(tgl($s['tgl_mulai'] ?? null)) ?></td></tr>
