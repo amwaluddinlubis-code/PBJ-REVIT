@@ -347,7 +347,7 @@ class Dokumen extends BaseController
             return redirect()->to('dokumen')->with('galat', 'SPK tidak ditemukan.');
         }
         $detail = $db->query(
-            'SELECT d.id AS detail_id, COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan, d.qty, d.harga, d.qty*d.harga AS total,
+            'SELECT d.id AS detail_id, COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan, d.qty, d.harga, d.pajak, d.qty*d.harga AS total,
                     gd.nama AS gedung_rincian
              FROM spk_detail d LEFT JOIN bahan b ON b.id = d.bahan_id
              LEFT JOIN gedung gd ON gd.id = COALESCE(d.gedung_id, (SELECT s2.gedung_id FROM spk s2 WHERE s2.id = d.spk_id))
@@ -355,6 +355,15 @@ class Dokumen extends BaseController
             [(int) $spkId]
         )->getResultArray();
         $total = array_sum(array_column($detail, 'total'));
+        // PPN terkandung di harga rincian (harga toko sudah termasuk PPN;
+        // rumus sama dengan ppnSpkMap) — untuk baris PPN pada Cetak Penyedia
+        // format resmi 2.5. Total Pembayaran tetap = $total (tidak berubah).
+        $ppnTotal = 0.0;
+        foreach ($detail as $d) {
+            if ((int) ($d['pajak'] ?? 0) === 1) {
+                $ppnTotal += round(0.11 * (float) $d['qty'] * (float) $d['harga'] / 1.11);
+            }
+        }
         $tenaga = [];
         try {
             $tenaga = $db->table('spk_tenaga')->where(['spk_id' => (int) $spkId, 'is_deleted' => 0])->orderBy('id')->get()->getResultArray();
@@ -385,6 +394,10 @@ class Dokumen extends BaseController
             'nomor' => $this->nomorSurat('SPK', (int) $s['nomor']),
             'hariTanggal' => $this->hariTanggal($s['tanggal']),
             'tenaga' => $tenaga,
+            // Format resmi 2.5 (Cetak Penyedia): PPN terkandung di harga
+            // rincian; Tanggal Negosiasi tidak punya sumber data (tabel
+            // negosiasi hanya menyimpan harga, tanpa kolom tanggal) → "—".
+            'ppnTotal' => $ppnTotal, 'tanggalNegosiasi' => null,
         ]);
     }
 

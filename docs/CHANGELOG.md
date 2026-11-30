@@ -2,6 +2,41 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Cetak SPK untuk Penyedia selaras format resmi 2.5
+
+- Keputusan Wilda: varian **Cetak untuk Penyedia** pada `cetak/spk`
+  diubah mengikuti struktur format resmi 2.5 Surat Perintah Kerja
+  (Program Revitalisasi SMP 2026); varian **Cetak Pengingat
+  (Internal)** tidak berubah. Cetak SPJ Lengkap memakai varian
+  Penyedia, jadi lembar SPK di dalamnya ikut berformat baru.
+- Struktur baru: kepala isian (Nama Satuan Pendidikan, No SPK,
+  Tanggal SPK, Paket Pekerjaan dari kolom `spk.paket`, Tanggal
+  Negosiasi), kalimat keberlakuan SPK, baris **WAKTU PELAKSANAAN
+  PEKERJAAN** dan **WAKTU PENYELESAIAN PEKERJAAN** (tgl mulai/selesai
+  SPK), tabel **RINCIAN PEKERJAAN** (NO | URAIAN BARANG/JASA |
+  JUMLAH (QTY) | SPESIFIKASI/SATUAN UKURAN | HARGA SATUAN | TOTAL
+  HARGA), baris **PPN**, **Biaya Pengiriman**, **Asuransi**, **Total
+  Pembayaran**, Terbilang, **INSTRUKSI KE PENYEDIA** (penagihan hanya
+  setelah pekerjaan selesai dan dibuktikan Surat Hasil Pemeriksaan
+  dan Berita Acara Serah Terima), tanda tangan **Penyedia** dan
+  **Pelaksana** (Kepala Pelaksana P2SP, dengan tempat/tanggal), dan
+  blok **Mengetahui, Kepala Sekolah** di bawahnya. Narasi PIHAK
+  KESATU/KEDUA pada varian ini dihilangkan mengikuti format resmi;
+  kop surat bersama tetap dipakai.
+- **Nilai tidak berubah**: harga rincian sudah termasuk PPN (konvensi
+  aplikasi, sama dengan invoice), jadi baris PPN menampilkan PPN yang
+  terkandung di harga baris bertanda `spk_detail.pajak = 1`
+  (rumus sama dengan `ppnSpkMap`: 11/111 dari harga baris) dan Total
+  Pembayaran = jumlah TOTAL HARGA = nilai SPK seperti "Nilai Kontrak"
+  sebelumnya. Biaya Pengiriman dan Asuransi tampil Rp 0 (tidak ada
+  datanya di aplikasi). Kolom SPESIFIKASI/SATUAN UKURAN berisi satuan
+  saja (master bahan tidak punya kolom spesifikasi). Tanggal
+  Negosiasi tampil "—" (tabel `negosiasi` hanya menyimpan harga,
+  tanpa kolom tanggal).
+- Tanpa migrasi; murni tampilan cetak + dua nilai turunan yang
+  disiapkan `Dokumen::renderCetakSpk` (`ppnTotal`,
+  `tanggalNegosiasi`).
+
 ## 1 Desember 2026 — Penyelarasan format resmi: cetak Buku Material, BAP "Surat Pemeriksaan", BAST (migrasi 000039)
 
 - Keputusan Wilda: tiga dokumen teratas dari laporan perbandingan
