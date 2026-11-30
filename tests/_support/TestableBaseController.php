@@ -111,6 +111,11 @@ class TestableBaseController extends BaseController
         return $this->tanggalDokumenDari($warisan, $bt, $hariIni);
     }
 
+    public function pubPemeriksaDari(?string $terpilih, array $daftar): string
+    {
+        return $this->pemeriksaDari($terpilih, $daftar);
+    }
+
     // --- Proxy mesin uang (butuh database tes grup 'tests') ---
 
     public function pubHargaBerjalan(array $p, ?int $sid = null): float
