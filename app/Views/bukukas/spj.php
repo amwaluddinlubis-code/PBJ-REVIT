@@ -1,8 +1,7 @@
 <?php $namaBulan = static fn ($ym) => bulanTahun($ym); ?>
 <details class="panel panel-lipat" data-lipat-id="spj-panel" open>
-  <summary>SPJ Bulanan — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></summary>
+  <summary>SPJ Bulanan — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-spj-bulanan', 'Informasi SPJ bulanan') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Surat Pertanggungjawaban (SPJ) per bulan tertutup: daftar bukti dari snapshot beku Buku Kas Umum beserta rujukan dokumen asalnya. Bulan yang ditutup sebelum snapshot diterapkan ditandai belum lengkap — buka kembali &amp; tutup ulang bulan itu (admin) agar snapshotnya terbentuk.</p>
   <form method="get" action="<?= base_url('spj-bulanan') ?>" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
     <select name="bulan" data-select-cari>
       <?php foreach ($daftar_tutup as $b => $t): $ym = sprintf('%04d-%02d', (int) $t['tahun'], (int) $b); ?>
@@ -14,6 +13,7 @@
     <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=bku&bulan=' . $bulan) ?>" target="_blank">Cetak BKU Bulan Ini</a>
   </form>
 </details>
+<?= modal_info('modal-info-spj-bulanan', 'Informasi SPJ Bulanan', '<p style="margin-top:0;text-align:left">Surat Pertanggungjawaban (SPJ) per bulan tertutup: daftar bukti dari snapshot beku Buku Kas Umum beserta rujukan dokumen asalnya. Bulan yang ditutup sebelum snapshot diterapkan ditandai belum lengkap — buka kembali &amp; tutup ulang bulan itu (admin) agar snapshotnya terbentuk.</p>') ?>
 
 <?php if ($tutup === null): ?>
 <div class="panel"><p style="margin:0">Bulan <?= esc($namaBulan($bulan)) ?> belum ditutup — SPJ tersedia sesudah buku bulan itu ditutup di menu <a href="<?= base_url('buku-kas') ?>">Buku Kas</a>.</p></div>

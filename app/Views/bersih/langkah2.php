@@ -1,6 +1,6 @@
 <div class="panel">
-  <h2>Pembersihan Hasil Impor — Langkah 2 dari 3: Analisa yang Menjadi Tak Terpakai</h2>
-  <p style="margin-top:0;color:var(--ta-teks-2)"><?= (int) $jumlahPekerjaan ?> pekerjaan ditandai tidak terpakai. Analisa di bawah ini hanya dirujuk oleh pekerjaan-pekerjaan itu — tidak ada pekerjaan aktif lain yang memakainya — sehingga analisanya ikut tidak terpakai. Centang analisa yang setuju dibuang; bahan yang hanya dipakai analisa terpilih akan ditawarkan untuk dihapus pada langkah berikutnya. Analisa yang tidak dicentang tetap tersimpan dan bahannya tetap terlindungi.</p>
+  <h2>Pembersihan Hasil Impor — Langkah 2 dari 3: Analisa yang Menjadi Tak Terpakai<?= tombol_info('modal-info-bersih-langkah2', 'Informasi langkah 2 pembersihan') ?></h2>
+  <?= modal_info('modal-info-bersih-langkah2', 'Informasi Langkah 2 — Analisa Tak Terpakai', '<p style="margin-top:0;text-align:left">' . (int) $jumlahPekerjaan . ' pekerjaan ditandai tidak terpakai. Analisa di bawah ini hanya dirujuk oleh pekerjaan-pekerjaan itu — tidak ada pekerjaan aktif lain yang memakainya — sehingga analisanya ikut tidak terpakai. Centang analisa yang setuju dibuang; bahan yang hanya dipakai analisa terpilih akan ditawarkan untuk dihapus pada langkah berikutnya. Analisa yang tidak dicentang tetap tersimpan dan bahannya tetap terlindungi.</p>') ?>
 </div>
 
 <form method="post" action="<?= base_url('bersih/langkah3') ?>">
@@ -9,7 +9,7 @@
     <?php if ($kandidat === []): ?>
     <p>Tidak ada analisa yang menjadi tak terpakai — pekerjaan terpilih tidak menaut analisa apa pun secara eksklusif. Lanjut saja ke langkah 3.</p>
     <?php else: ?>
-    <table data-cari="Cari analisa…">
+    <table data-paginasi="25" data-cari="Cari analisa…">
       <tr><th style="width:36px">Buang</th><th>Kode</th><th>Nama Analisa</th><th>Satuan</th><th class="angka">Harga Satuan</th><th class="angka">Komponen</th></tr>
       <?php foreach ($kandidat as $a): ?>
       <tr>

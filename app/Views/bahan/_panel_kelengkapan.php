@@ -2,9 +2,7 @@
    Kedua tabel dirender helper tabel_bantu() (data-cari tetap; sel isian harga/tarif via html).
    Variabel diwarisi via $this->include(). */ ?><?php if (! empty($bahanTanpaHarga) || ! empty($upahTanpaTarif)): ?>
 <details class="panel panel-lipat panel-waspada" data-lipat-id="kelengkapan-harga" <?= (count($bahanTanpaHarga) + count($upahTanpaTarif)) <= 15 ? 'open' : '' ?>>
-  <summary>Kelengkapan Harga &amp; Tarif <span class="kecil-teks">(<?= count($bahanTanpaHarga) + count($upahTanpaTarif) ?> isian masih kosong)</span></summary>
-  <p class="kecil-teks" style="margin:0 0 10px">Bahan tanpa harga acuan terhitung <strong>Rp 0</strong> di kebutuhan &amp; rencana belanja; jenis upah tanpa tarif terhitung Rp 0 di kebutuhan upah.
-  Isi yang kosong di bawah ini lalu klik <strong>Simpan Semua Isian</strong> — yang sudah terisi tidak muncul lagi di panel ini.</p>
+  <summary>Kelengkapan Harga &amp; Tarif <span class="kecil-teks">(<?= count($bahanTanpaHarga) + count($upahTanpaTarif) ?> isian masih kosong)</span><?= tombol_info('modal-info-kelengkapan-harga', 'Informasi kelengkapan harga & tarif') ?></summary>
   <form method="post" action="<?= base_url('bahan/kelengkapan') ?>">
     <?= csrf_field() ?>
     <?php if (! empty($bahanTanpaHarga)): ?>
@@ -56,4 +54,5 @@
     <p style="margin:12px 0 0"><button type="submit" class="tombol">Simpan Semua Isian</button></p>
   </form>
 </details>
+<?= modal_info('modal-info-kelengkapan-harga', 'Informasi Kelengkapan Harga & Tarif', '<p style="margin-top:0;text-align:left">Bahan tanpa harga acuan terhitung <strong>Rp 0</strong> di kebutuhan &amp; rencana belanja; jenis upah tanpa tarif terhitung Rp 0 di kebutuhan upah. Isi yang kosong di bawah ini lalu klik <strong>Simpan Semua Isian</strong> — yang sudah terisi tidak muncul lagi di panel ini.</p>') ?>
 <?php endif; ?>

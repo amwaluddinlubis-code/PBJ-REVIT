@@ -2,8 +2,7 @@
    Tabel anggota dirender helper tabel_bantu() (radio penentu baris utama + hidden anggota[]). */ ?>
 <?php if (! empty($duplikatBahan)): ?>
 <details class="panel panel-lipat" data-lipat-id="alert-duplikat" open style="border-left:4px solid var(--ta-kuning,#b58900)">
-  <summary>ALERT: Bahan Sama dengan Satuan / Harga Berbeda</summary>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Bahan berikut tercatat lebih dari satu kali dengan nama yang sama tetapi satuan atau harga yang berbeda. <strong>Perbaiki dulu</strong> — tentukan satuan &amp; harga final dan baris master utamanya — <strong>barulah gabungkan</strong> ke Master Bahan: semua referensi di SPK, analisa, survei harga, negosiasi, dan buku material dialihkan ke master itu, kuantitas RAB dijumlahkan, dan baris duplikat dihapus. Sesudah digabung, bahan ini hanya punya satu satuan dan satu harga acuan untuk semua modul.</p>
+  <summary>ALERT: Bahan Sama dengan Satuan / Harga Berbeda<?= tombol_info('modal-info-bahan-duplikat', 'Informasi bahan duplikat') ?></summary>
   <?php foreach ($duplikatBahan as $grup): ?>
   <form method="post" action="<?= base_url('bahan/gabung') ?>" data-konfirmasi="Gabungkan duplikat bahan ini? Referensi dari baris lain akan dialihkan ke baris utama yang dipilih.">
     <?= csrf_field() ?>
@@ -40,4 +39,5 @@
   </form>
   <?php endforeach; ?>
 </details>
+<?= modal_info('modal-info-bahan-duplikat', 'Informasi Bahan Duplikat', '<p style="margin-top:0;text-align:left">Bahan berikut tercatat lebih dari satu kali dengan nama yang sama tetapi satuan atau harga yang berbeda. <strong>Perbaiki dulu</strong> — tentukan satuan &amp; harga final dan baris master utamanya — <strong>barulah gabungkan</strong> ke Master Bahan: semua referensi di SPK, analisa, survei harga, negosiasi, dan buku material dialihkan ke master itu, kuantitas RAB dijumlahkan, dan baris duplikat dihapus. Sesudah digabung, bahan ini hanya punya satu satuan dan satu harga acuan untuk semua modul.</p>') ?>
 <?php endif; ?>

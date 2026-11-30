@@ -1,6 +1,5 @@
 <?php /* Partial bahan/_panel_upah: blok Gabungkan Jenis Upah (manual) + skrip penonaktif sumber yang sama dengan tujuan. */ ?>
-<h3 style="margin:14px 0 6px">Gabungkan Jenis Upah</h3>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Untuk jenis yang namanya berbeda tetapi pekerjaannya sama (mis. "Kepala Tukang batu" dan "Kepala Tukang cat" dilebur ke "Kepala Tukang"): pilih jenis tujuan, centang jenis yang dilebur, lalu gabungkan. Komponen analisa dan riwayat pembayaran berjenis sumber ikut berubah menjadi jenis tujuan, dan baris sumber dihapus dari master.</p>
+<h3 style="margin:14px 0 6px">Gabungkan Jenis Upah<?= tombol_info('modal-info-gabung-jenis-upah', 'Informasi gabung jenis upah') ?></h3>
   <form method="post" action="<?= base_url('bahan/upah-gabung-manual') ?>" data-konfirmasi="Gabungkan jenis tercentang ke jenis tujuan? Nama jenis pada komponen analisa dan riwayat pembayaran ikut diubah.">
     <?= csrf_field() ?>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0">

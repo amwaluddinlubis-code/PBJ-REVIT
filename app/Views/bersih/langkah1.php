@@ -1,7 +1,7 @@
 <?php $angka = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ','); ?>
 <div class="panel">
-  <h2>Pembersihan Hasil Impor — Langkah 1 dari 3: Pekerjaan Volume &lt; 1</h2>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Pekerjaan bervolume kurang dari 1 hampir selalu sisa baris template dari dokumen perencana — analisanya tidak akan terpakai. Tandai pekerjaan yang benar-benar tidak terpakai untuk dibuang. <strong>Volume 0 tercentang bawaan</strong>; volume pecahan (0 &lt; volume &lt; 1) tidak tercentang karena sebagian pekerjaan sah memang bervolume pecahan — periksa dulu sebelum mencentang. Pekerjaan yang sudah punya realisasi diberi tanda dan tidak tercentang.</p>
+  <h2>Pembersihan Hasil Impor — Langkah 1 dari 3: Pekerjaan Volume &lt; 1<?= tombol_info('modal-info-bersih-langkah1', 'Informasi langkah 1 pembersihan') ?></h2>
+  <?= modal_info('modal-info-bersih-langkah1', 'Informasi Langkah 1 — Pekerjaan Volume < 1', '<p style="margin-top:0;text-align:left">Pekerjaan bervolume kurang dari 1 hampir selalu sisa baris template dari dokumen perencana — analisanya tidak akan terpakai. Tandai pekerjaan yang benar-benar tidak terpakai untuk dibuang. <strong>Volume 0 tercentang bawaan</strong>; volume pecahan (0 &lt; volume &lt; 1) tidak tercentang karena sebagian pekerjaan sah memang bervolume pecahan — periksa dulu sebelum mencentang. Pekerjaan yang sudah punya realisasi diberi tanda dan tidak tercentang.</p>') ?>
   <p>Dari <strong><?= number_format($totalAktif) ?> pekerjaan aktif</strong>, ada <strong><?= number_format($totalKecil) ?> pekerjaan bervolume &lt; 1</strong>.</p>
   <?php if ($totalKecil > 0): ?>
   <h3>Pembersihan Massal (disarankan untuk hasil impor)</h3>

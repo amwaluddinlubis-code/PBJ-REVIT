@@ -1,7 +1,6 @@
 <?php /* Partial bahan/index: panel Gabungkan Bahan Manual (nama berbeda) + skrip penyalin pilihan combobox ke isian anggota. */ ?>
 <details class="panel panel-lipat" data-lipat-id="gabung-manual">
-  <summary>Gabungkan Bahan Manual (Nama Berbeda)</summary>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Untuk dua bahan yang sebenarnya sama tetapi <strong>namanya berbeda</strong> (mis. "Kayu Dolken" dan "Dolken") sehingga tidak tertangkap ALERT duplikat. Pilih bahan utama dan bahan yang digabungkan ke dalamnya: semua referensi (SPK, analisa, survei, negosiasi, buku material, konversi) dialihkan ke utama, kuantitas RAB dijumlahkan, dan bahan duplikat dihapus lunak.</p>
+  <summary>Gabungkan Bahan Manual (Nama Berbeda)<?= tombol_info('modal-info-gabung-bahan-manual', 'Informasi gabung bahan manual') ?></summary>
   <form method="post" action="<?= base_url('bahan/gabung') ?>" data-konfirmasi="Gabungkan bahan duplikat ke bahan utama yang dipilih? Referensi bahan duplikat akan dialihkan ke utama." id="form-gabung-manual">
     <?= csrf_field() ?>
     <input type="hidden" name="anggota[]" id="gabung-anggota-utama">
@@ -25,3 +24,4 @@
   });
   </script>
 </details>
+<?= modal_info('modal-info-gabung-bahan-manual', 'Informasi Gabung Bahan Manual', '<p style="margin-top:0;text-align:left">Untuk dua bahan yang sebenarnya sama tetapi <strong>namanya berbeda</strong> (mis. "Kayu Dolken" dan "Dolken") sehingga tidak tertangkap ALERT duplikat. Pilih bahan utama dan bahan yang digabungkan ke dalamnya: semua referensi (SPK, analisa, survei, negosiasi, buku material, konversi) dialihkan ke utama, kuantitas RAB dijumlahkan, dan bahan duplikat dihapus lunak.</p>') ?>

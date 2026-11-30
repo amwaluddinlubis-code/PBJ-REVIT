@@ -1,6 +1,6 @@
 <div class="panel">
-  <h2 style="margin-top:0">Analisa Pekerjaan (AHSP)</h2>
-  <p class="kecil-teks" style="margin-top:0">Analisa menentukan kebutuhan bahan &amp; upah dari volume BOQ. Klik <strong>Buka</strong> untuk mengubah koefisien atau tarif komponen tanpa impor ulang — harga satuan analisa dihitung ulang dari komponennya dan kebutuhan di semua gedung langsung mengikuti.</p>
+  <h2 style="margin-top:0">Analisa Pekerjaan (AHSP)<?= tombol_info('modal-info-analisa-ahsp', 'Informasi analisa pekerjaan (AHSP)') ?></h2>
+  <?= modal_info('modal-info-analisa-ahsp', 'Informasi Analisa Pekerjaan (AHSP)', '<p style="margin-top:0;text-align:left">Analisa menentukan kebutuhan bahan &amp; upah dari volume BOQ. Klik <strong>Buka</strong> untuk mengubah koefisien atau tarif komponen tanpa impor ulang — harga satuan analisa dihitung ulang dari komponennya dan kebutuhan di semua gedung langsung mengikuti.</p>') ?>
   <?php if (($belum ?? 0) > 0): ?>
   <p style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:8px 12px"><strong><?= (int) $belum ?> analisa</strong> harga satuannya <strong>belum terverifikasi</strong> — tidak terbaca dari sheet Harsat dokumen sumber (di dokumennya sendiri tertulis #REF!). Harga BOQ tetap yang dipakai untuk nilai pekerjaan; penanda ini hanya agar Bapak tahu analisa mana yang harga satuannya belum bisa dicek silang.</p>
   <?php endif; ?>

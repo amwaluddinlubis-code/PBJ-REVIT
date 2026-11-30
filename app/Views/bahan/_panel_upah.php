@@ -21,8 +21,7 @@
     form.requestSubmit();
   }
 }">
-  <summary>Master Upah — Referensi Tarif Tenaga Kerja <span class="kecil-teks">(<?= (int) $totalUpah ?> jenis)</span></summary>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Satu jenis tenaga = satu tarif acuan. Master ini dipakai modul Upah saat mencatat pembayaran dan menjadi acuan komponen upah pada analisa. Menambah jenis dengan nama yang sama akan ditolak.</p>
+  <summary>Master Upah — Referensi Tarif Tenaga Kerja <span class="kecil-teks">(<?= (int) $totalUpah ?> jenis)</span><?= tombol_info('modal-info-master-upah', 'Informasi master upah') ?></summary>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <input type="search" placeholder="Saring jenis tenaga…" x-model="kataUpah" style="flex:1;min-width:200px">
     <form id="form-bulk-upah" method="post" action="<?= base_url('bahan/upah-hapus-massal') ?>" data-konfirmasi-judul="Hapus Jenis Tenaga Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
@@ -82,3 +81,5 @@
 
 <?= $this->include('bahan/_upah_gabung') ?>
 </details>
+<?= modal_info('modal-info-master-upah', 'Informasi Master Upah', '<p style="margin-top:0;text-align:left">Satu jenis tenaga = satu tarif acuan. Master ini dipakai modul Upah saat mencatat pembayaran dan menjadi acuan komponen upah pada analisa. Menambah jenis dengan nama yang sama akan ditolak.</p>') ?>
+<?= modal_info('modal-info-gabung-jenis-upah', 'Informasi Gabung Jenis Upah', '<p style="margin-top:0;text-align:left">Untuk jenis yang namanya berbeda tetapi pekerjaannya sama (mis. "Kepala Tukang batu" dan "Kepala Tukang cat" dilebur ke "Kepala Tukang"): pilih jenis tujuan, centang jenis yang dilebur, lalu gabungkan. Komponen analisa dan riwayat pembayaran berjenis sumber ikut berubah menjadi jenis tujuan, dan baris sumber dihapus dari master.</p>') ?>

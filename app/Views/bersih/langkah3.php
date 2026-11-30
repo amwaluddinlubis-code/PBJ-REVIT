@@ -1,6 +1,6 @@
 <div class="panel">
-  <h2>Pembersihan Hasil Impor — Langkah 3 dari 3: Bahan Yatim &amp; Eksekusi</h2>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Sesudah <?= (int) $jumlahPekerjaan ?> pekerjaan dan <?= (int) $jumlahAnalisa ?> analisa dibuang, bahan berikut kehilangan seluruh rujukannya. <strong>Kelompok A</strong> (tercentang bawaan) hanya dipakai analisa yang akan dibuang. <strong>Kelompok B</strong> tidak dirujuk apa pun sama sekali — tidak tercentang bawaan karena bisa saja daftar harga cadangan; periksa dulu. Bahan lain sejumlah <strong><?= (int) $terlindungi ?> bahan terlindungi</strong> (masih dirujuk analisa aktif, SPK, survei, negosiasi, atau buku material) dan tidak ditawarkan untuk dihapus.</p>
+  <h2>Pembersihan Hasil Impor — Langkah 3 dari 3: Bahan Yatim &amp; Eksekusi<?= tombol_info('modal-info-bersih-langkah3', 'Informasi langkah 3 pembersihan') ?></h2>
+  <?= modal_info('modal-info-bersih-langkah3', 'Informasi Langkah 3 — Bahan Yatim & Eksekusi', '<p style="margin-top:0;text-align:left">Sesudah ' . (int) $jumlahPekerjaan . ' pekerjaan dan ' . (int) $jumlahAnalisa . ' analisa dibuang, bahan berikut kehilangan seluruh rujukannya. <strong>Kelompok A</strong> (tercentang bawaan) hanya dipakai analisa yang akan dibuang. <strong>Kelompok B</strong> tidak dirujuk apa pun sama sekali — tidak tercentang bawaan karena bisa saja daftar harga cadangan; periksa dulu. Bahan lain sejumlah <strong>' . (int) $terlindungi . ' bahan terlindungi</strong> (masih dirujuk analisa aktif, SPK, survei, negosiasi, atau buku material) dan tidak ditawarkan untuk dihapus.</p>') ?>
   <h3>Ringkasan dampak</h3>
   <table>
     <tr><th>Gedung</th><th class="angka">BOQ Sekarang</th><th class="angka">Pekerjaan Dibuang</th></tr>
@@ -16,7 +16,7 @@
   <?= csrf_field() ?>
   <div class="panel">
     <h2>Kelompok A — Hanya Dipakai Analisa yang Dibuang</h2>
-    <table data-cari="Cari bahan…">
+    <table data-paginasi="25" data-cari="Cari bahan…">
       <tr><th style="width:36px">Hapus</th><th>Kode</th><th>Nama Bahan</th><th>Satuan</th><th class="angka">Harga RAB</th></tr>
       <?php foreach ($grupA as $b): ?>
       <tr>
@@ -30,7 +30,7 @@
   </div>
   <div class="panel">
     <h2>Kelompok B — Tidak Dirujuk Apa Pun</h2>
-    <table data-cari="Cari bahan…">
+    <table data-paginasi="25" data-cari="Cari bahan…">
       <tr><th style="width:36px">Hapus</th><th>Kode</th><th>Nama Bahan</th><th>Satuan</th><th class="angka">Harga RAB</th></tr>
       <?php foreach ($grupB as $b): ?>
       <tr>

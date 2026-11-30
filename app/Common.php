@@ -186,7 +186,10 @@ if (! function_exists('tabel_bantu')) {
      *     ['total' => [sel, ...], 'class' => tambahan] -> baris-total
      *   Sel: lihat sel_tabel_html().
      * - 'cari': petunjuk pencarian (string) atau false (bawaan false)
-     * - 'paginasi': baris per halaman (int) atau false (bawaan false)
+     * - 'paginasi': baris per halaman (int) atau false untuk mematikan
+     *   (bawaan 25 — keputusan Wilda 30 Nov 2026: semua tabel layar
+     *   berpaginasi; paginasi.js hanya menampilkan pengalih halaman
+     *   bila baris data > 10, baris total selalu tampil)
      * - 'class': kelas tambahan tabel; 'id': id tabel
      */
     function tabel_bantu(array $konfig): string
@@ -199,8 +202,8 @@ if (! function_exists('tabel_bantu')) {
         if (isset($konfig['cari']) && $konfig['cari'] !== false) {
             $atribut .= ' data-cari="' . esc((string) $konfig['cari'], 'attr') . '"';
         }
-        if (isset($konfig['paginasi']) && $konfig['paginasi'] !== false) {
-            $atribut .= ' data-paginasi="' . (int) $konfig['paginasi'] . '"';
+        if (! isset($konfig['paginasi']) || $konfig['paginasi'] !== false) {
+            $atribut .= ' data-paginasi="' . (isset($konfig['paginasi']) ? (int) $konfig['paginasi'] : 25) . '"';
         }
         $atribut .= ' class="tf-tabel' . (! empty($konfig['class']) ? ' ' . esc((string) $konfig['class'], 'attr') : '') . '"';
         $h = '<table' . $atribut . '><thead><tr>';
@@ -382,5 +385,41 @@ if (! function_exists('form_modal')) {
                 . esc((string) ($tombol['simpan_teks'] ?? 'Simpan')) . '</button>';
         }
         return $h . '</div></form></div></div>';
+    }
+}
+
+if (! function_exists('tombol_info')) {
+    /**
+     * Tombol ikon "?" lingkaran emas (.tombol-info, token --ui-gold*)
+     * untuk judul panel: membuka modal informasi baca-saja modal_info()
+     * lewat jembatan bersama bukaInfoPanel() di form-modal.js (kliknya
+     * tidak melipat panel). Tempatkan tepat sesudah teks judul panel.
+     */
+    function tombol_info(string $idModal, string $label): string
+    {
+        return '<button type="button" class="tombol-info" aria-label="' . esc($label, 'attr') . '" title="' . esc($label, 'attr')
+            . '" onclick="bukaInfoPanel(event,\'' . esc($idModal, 'attr') . '\')">?</button>';
+    }
+}
+
+if (! function_exists('modal_info')) {
+    /**
+     * Modal INFORMASI baca-saja (pola Buku Kas, keputusan Wilda 30 Nov
+     * 2026): paragraf penjelasan panel tidak tampil di halaman, melainkan
+     * di modal ini, dibuka tombol_info() di judul panel. Ditutup lewat
+     * tombol Tutup, klik latar, atau Escape (perilaku bersama
+     * form-modal.js lewat data-form-modal). $isiHtml adalah HTML mentah
+     * isi modal (biasanya satu <p style="margin-top:0;text-align:left">).
+     * PENTING: untuk panel <details>, render modal ini DI LUAR panel
+     * (sesudah </details>) agar tetap tampil saat panel terlipat.
+     */
+    function modal_info(string $id, string $judul, string $isiHtml): string
+    {
+        return '<div id="' . esc($id, 'attr') . '" class="mk-lapik" hidden data-form-modal>'
+            . '<div class="mk-kartu fm-kartu" role="dialog" aria-modal="true" aria-labelledby="' . esc($id, 'attr') . '-judul" style="max-width:640px;width:94vw">'
+            . '<div class="fm-kepala"><h3 id="' . esc($id, 'attr') . '-judul">' . esc($judul) . '</h3></div>'
+            . '<div class="fm-isi">' . $isiHtml . '</div>'
+            . '<div class="fm-kaki"><button type="button" data-fm-tutup>Tutup</button></div>'
+            . '</div></div>';
     }
 }

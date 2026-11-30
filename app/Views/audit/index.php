@@ -1,6 +1,6 @@
 <?php /* Jejak Audit (baca-saja): tabel daftar memakai helper tabel_bantu(). */ ?>
-<h1>Jejak Audit</h1>
-<p class="kecil-teks">Catatan aksi penting yang menyentuh uang dan persetujuan: siapa melakukan apa dan kapan. 500 catatan terakhir untuk sekolah aktif (termasuk catatan masuk akun). Catatan tidak dapat diubah dari aplikasi.</p>
+<h1>Jejak Audit<?= tombol_info('modal-info-jejak-audit', 'Informasi jejak audit') ?></h1>
+<?= modal_info('modal-info-jejak-audit', 'Informasi Jejak Audit', '<p style="margin-top:0;text-align:left">Catatan aksi penting yang menyentuh uang dan persetujuan: siapa melakukan apa dan kapan. 500 catatan terakhir untuk sekolah aktif (termasuk catatan masuk akun). Catatan tidak dapat diubah dari aplikasi.</p>') ?>
 
 <div class="panel">
   <?php if ($daftar === []): ?>
