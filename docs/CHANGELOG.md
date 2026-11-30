@@ -2,6 +2,43 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Semua informasi bantuan panel memakai modal "?", semua tabel layar berpaginasi, panel Kebutuhan Bahan per Gedung menjadi panel lipat
+
+- Keputusan Wilda: **semua informasi bantuan setingkat panel**
+  diseragamkan ke pola Buku Kas — paragraf penjelasan tidak lagi
+  tampil di halaman, melainkan di **modal baca-saja** yang dibuka
+  tombol ikon **?** lingkaran emas (`.tombol-info`) tepat sesudah
+  judul panel/halaman. Helper bersama baru di `app/Common.php`:
+  `tombol_info()` + `modal_info()`, dengan jembatan generik
+  `bukaInfoPanel()` di `form-modal.js` (menggantikan jembatan khusus
+  Buku Kas; modal ditutup lewat Tutup/klik latar/Escape). 44 paragraf
+  dikonversi (teks persis sama), antara lain panel Master Upah,
+  Gabung Bahan/Upah, Kelengkapan Harga, SPJ Bulanan, Impor, Backup/
+  Sampah/Optimasi, Rencana Langkah 1 & 3, Buku Pembantu Pajak, Cara
+  Kerja Simulasi, panel-panel detail SPK, Jejak Audit, Analisa,
+  Acuan, Foto, Penerimaan, wizard Pembersihan, Kurva S, Material,
+  Akses Menu, Rencana Mingguan, Revisi, Survei, Upah, dan Validasi
+  Harga. Yang sengaja tidak diubah: petunjuk per-field formulir,
+  peringatan yang harus tetap terlihat, status dinamis, keadaan
+  kosong, catatan kaki tabel, panel tanpa judul, halaman login, dan
+  lembar cetak.
+- Keputusan Wilda: **semua tabel layar berpaginasi**. Helper
+  `tabel_bantu()` kini berpaginasi **25 baris per halaman secara
+  bawaan** (sebelumnya mati; nilai eksplisit per tabel dan opt-out
+  `'paginasi' => false` tetap dihormati) — pengalih halaman hanya
+  tampil bila baris data > 10, baris total selalu tampil dan tetap
+  menghitung semua baris, pencarian/sortir/centang tidak berubah
+  (perilaku `paginasi.js` yang sudah ada). Tabel manual yang belum
+  berpaginasi ditambahi `data-paginasi="25"` (wizard Pembersihan,
+  Petakan Impor, grid Rencana Mingguan & Pratinjau Gabungan, grid
+  Simulasi, formulir BAP, matriks Akses Menu). Pengecualian: lembar
+  cetak (`cetak/`), tabel di dalam modal, tabel mini bersarang di
+  baris rincian, dan tabel tetap sangat kecil (ringkasan 2 kolom).
+- Halaman Material: panel **Kebutuhan Bahan per Gedung** menjadi
+  **panel lipat** (`details.panel-lipat`, judul sama, terbuka
+  bawaan); tabelnya ikut berpaginasi lewat helper.
+- Tanpa migrasi.
+
 ## 30 November 2026 — Ikon bantuan "?" menjadi gold
 
 - Keputusan Wilda: tombol ikon **?** (`.tombol-info`, pemicu modal

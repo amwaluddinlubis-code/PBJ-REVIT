@@ -1,6 +1,6 @@
 <div class="panel">
-  <h2 style="margin-top:0">Validasi Harga Satuan</h2>
-  <p class="kecil-teks" style="margin-top:0">Dua pemeriksaan atas harga satuan di tabel pekerjaan untuk <strong>kode analisa yang sama</strong> (sekolah aktif): (1) antar pekerjaan — kode yang sama seharusnya memakai harga yang sama; (2) pekerjaan vs <strong>kalkulasi analisa_komponen</strong> (jumlah koefisien × tarif efektif, sama dengan harga AHSP yang dipakai aplikasi). Perbaikan menyamakan <em>harga_satuan</em> pekerjaan dalam satu kode; harga berjalan dari BA Revisi yang disahkan tidak disentuh.</p>
+  <h2 style="margin-top:0">Validasi Harga Satuan<?= tombol_info('modal-info-validasi-harga', 'Informasi validasi harga satuan') ?></h2>
+  <?= modal_info('modal-info-validasi-harga', 'Informasi Validasi Harga Satuan', '<p style="margin-top:0;text-align:left">Dua pemeriksaan atas harga satuan di tabel pekerjaan untuk <strong>kode analisa yang sama</strong> (sekolah aktif): (1) antar pekerjaan — kode yang sama seharusnya memakai harga yang sama; (2) pekerjaan vs <strong>kalkulasi analisa_komponen</strong> (jumlah koefisien × tarif efektif, sama dengan harga AHSP yang dipakai aplikasi). Perbaikan menyamakan <em>harga_satuan</em> pekerjaan dalam satu kode; harga berjalan dari BA Revisi yang disahkan tidak disentuh.</p>') ?>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <span class="lencana <?= $bedaAntar ? 'kuning' : 'hijau' ?>">Antar pekerjaan berbeda: <?= count($bedaAntar) ?> kode</span>
     <span class="lencana <?= $bedaKalkulasi ? 'kuning' : 'hijau' ?>">Berbeda dari kalkulasi: <?= count($bedaKalkulasi) ?> kode</span>

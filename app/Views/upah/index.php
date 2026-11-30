@@ -6,11 +6,11 @@
   <span class="kecil-teks">Format dokumen pembayaran upah Juknis — lengkap dengan kolom tanda tangan penerima.</span>
 </div>
 <details class="panel panel-lipat" data-lipat-id="upah-catat-pembayaran-upah" open>
-  <summary>Catat Pembayaran Upah</summary>
+  <summary>Catat Pembayaran Upah<?= tombol_info('modal-info-catat-upah', 'Informasi catat pembayaran upah') ?></summary>
 
   <button type="button" class="tombol" onclick="bukaUpahBaru()">+ Catat Pembayaran</button>
-  <p class="kecil-teks">Isi baris Pekerja dan/atau Tukang (orang-hari × tarif); total per baris dan total keseluruhan terhitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan Rp450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif Rp4.500.000 dalam 22 hari kerja per bulan perlu dicek manual).</p>
 </details>
+<?= modal_info('modal-info-catat-upah', 'Informasi Catat Pembayaran Upah', '<p style="margin-top:0;text-align:left">Isi baris Pekerja dan/atau Tukang (orang-hari × tarif); total per baris dan total keseluruhan terhitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan Rp450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif Rp4.500.000 dalam 22 hari kerja per bulan perlu dicek manual).</p>') ?>
 
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-upah','ids-upahbayar')">
   <h2>Riwayat Pembayaran Upah — Total <?= rp($total) ?> · PPh 21 <?= rp($total_pph21) ?> · Bersih <?= rp($total - $total_pph21) ?></h2>
