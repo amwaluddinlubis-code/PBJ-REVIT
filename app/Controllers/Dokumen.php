@@ -46,16 +46,18 @@ class Dokumen extends BaseController
             $bapById[(int) $r['id']] = $r;
         }
         $bapItems = [];
+        $kolSpek = $this->adaSpesifikasiBap() ? 'bd.spesifikasi' : "'Sesuai' AS spesifikasi";
         foreach ($db->query(
-            'SELECT bd.bap_id, bd.id AS bd_id, bd.kondisi, bd.keterangan, d.qty,
+            "SELECT bd.bap_id, bd.id AS bd_id, bd.kondisi, {$kolSpek}, bd.keterangan, d.qty,
                     COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
              FROM bap_detail bd JOIN spk_detail d ON d.id = bd.detail_id
-             LEFT JOIN bahan b ON b.id = d.bahan_id WHERE bd.is_deleted = 0 ORDER BY bd.id'
+             LEFT JOIN bahan b ON b.id = d.bahan_id WHERE bd.is_deleted = 0 ORDER BY bd.id"
         )->getResultArray() as $r) {
             $bapItems[$r['bap_id']][] = $r;
         }
         $bastPerBap = [];
         $bastUmum = [];
+        $bastItems = [];
         foreach ($db->table('bast')->where('is_deleted', 0)->get()->getResultArray() as $r) {
             $r['surat'] = $this->nomorSurat('BAST', (int) $r['nomor_urut']);
             // Tanggal BAP tertaut ditampilkan di form BAST (info baca-saja).
@@ -64,6 +66,8 @@ class Dokumen extends BaseController
             // Bawaan tanggal BAST bila belum diisi: tanggal BAP bila di
             // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
             $r['tanggal_bawaan'] = $this->tanggalDokumenBawaan($r['bap_tanggal'] ?: null);
+            // Item serah terima (Jumlah diterima + Kondisi) untuk modal Ubah.
+            $bastItems[(int) $r['id']] = $this->itemBast((int) $r['id'], (int) $r['spk_id'], ! empty($r['bap_id']) ? (int) $r['bap_id'] : null);
             if (! empty($r['bap_id'])) {
                 $bastPerBap[$r['bap_id']][] = $r;
             } else {
@@ -72,7 +76,7 @@ class Dokumen extends BaseController
         }
         return $this->tampil('dokumen/index', [
             'spk' => $spk, 'bap' => $bap, 'bap_items' => $bapItems,
-            'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum,
+            'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'bast_items' => $bastItems,
         ] + $this->batasBuku(), 'BAP & BAST — Aplikasi PBJ Sekolah');
     }
 
@@ -126,11 +130,12 @@ class Dokumen extends BaseController
         if (! $bap) {
             return redirect()->to('dokumen')->with('galat', 'BAP tidak ditemukan.');
         }
+        $kolSpek = $this->adaSpesifikasiBap() ? 'bd.spesifikasi' : "'Sesuai' AS spesifikasi";
         $items = $db->query(
-            'SELECT bd.id AS bd_id, bd.kondisi, bd.keterangan, d.qty,
+            "SELECT bd.id AS bd_id, bd.kondisi, {$kolSpek}, bd.keterangan, d.qty,
                     COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
              FROM bap_detail bd JOIN spk_detail d ON d.id = bd.detail_id
-             LEFT JOIN bahan b ON b.id = d.bahan_id WHERE bd.bap_id = ? AND bd.is_deleted = 0 ORDER BY bd.id',
+             LEFT JOIN bahan b ON b.id = d.bahan_id WHERE bd.bap_id = ? AND bd.is_deleted = 0 ORDER BY bd.id",
             [(int) $bapId]
         )->getResultArray();
         $spk = $db->query('SELECT nomor, tanggal, tgl_mulai, tgl_selesai FROM spk WHERE id = ?', [(int) $bap['spk_id']])->getRowArray();
@@ -187,10 +192,15 @@ class Dokumen extends BaseController
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
         foreach ($this->request->getPost('kondisi') ?? [] as $bdId => $kondisi) {
-            $db->table('bap_detail')->where('id', (int) $bdId)->update([
+            $ubah = [
                 'kondisi' => $kondisi,
                 'keterangan' => ($this->request->getPost('keterangan') ?? [])[$bdId] ?? null,
-            ]);
+            ];
+            if ($this->adaSpesifikasiBap()) {
+                $spek = (string) (($this->request->getPost('spesifikasi') ?? [])[$bdId] ?? 'Sesuai');
+                $ubah['spesifikasi'] = in_array($spek, ['Sesuai', 'Belum Sesuai'], true) ? $spek : 'Sesuai';
+            }
+            $db->table('bap_detail')->where('id', (int) $bdId)->update($ubah);
         }
         if ($this->request->isAJAX()) {
             return $this->response->setJSON(['ok' => true, 'pesan' => 'BAP disimpan.']);
@@ -236,6 +246,7 @@ class Dokumen extends BaseController
             : null;
         return $this->tampil('dokumen/bast_form', [
             'bast' => $bast, 'bap' => $bap,
+            'items' => $this->itemBast((int) $bastId, (int) $bast['spk_id'], ! empty($bast['bap_id']) ? (int) $bast['bap_id'] : null),
             'tgl_bawaan' => $this->tanggalDokumenBawaan($bap['tanggal'] ?? null),
         ] + $this->batasBuku(), 'BAST ' . $this->nomorSurat('BAST', (int) $bast['nomor_urut']));
     }
@@ -261,11 +272,51 @@ class Dokumen extends BaseController
                 return $this->galatDokumen('Tanggal serah terima BAST (' . tgl($tanggal) . ') tidak boleh sebelum tanggal pemeriksaan BAP (' . tgl($bap['tanggal']) . ') — serah terima mengikuti pemeriksaannya.');
             }
         }
+        // Item serah terima (Jumlah diterima + Kondisi, format 2.7):
+        // divalidasi dulu, lalu upsert per rincian SPK. Murni catatan
+        // serah terima — nilai BAST untuk invoice tetap dari bap_detail.
+        $itemBastBaru = [];
+        if ($this->adaBastDetail()) {
+            $kondisiPost = $this->request->getPost('kondisi_bast') ?? [];
+            foreach ($this->request->getPost('diterima') ?? [] as $detailId => $qtyDiterima) {
+                $detailId = (int) $detailId;
+                $milik = (int) $db->query(
+                    'SELECT COUNT(*) j FROM spk_detail WHERE id = ? AND spk_id = ? AND is_deleted = 0',
+                    [$detailId, (int) $bast['spk_id']]
+                )->getRow()->j;
+                if ($milik === 0) {
+                    continue;
+                }
+                $qty = (float) str_replace(',', '.', (string) $qtyDiterima);
+                if ($qty < 0) {
+                    return $this->galatDokumen('Jumlah diterima tidak boleh negatif.');
+                }
+                $kondisi = (string) ($kondisiPost[$detailId] ?? 'Baik');
+                $itemBastBaru[$detailId] = [
+                    'qty' => $qty,
+                    'kondisi' => in_array($kondisi, ['Baik', 'Rusak'], true) ? $kondisi : 'Baik',
+                ];
+            }
+        }
         $db->table('bast')->where('id', (int) $bastId)->update([
             'nomor_urut' => $nomor,
             'tanggal' => $tanggal ?: null,
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
+        foreach ($itemBastBaru as $detailId => $nilai) {
+            $ada = $db->table('bast_detail')->where(['bast_id' => (int) $bastId, 'detail_id' => $detailId, 'is_deleted' => 0])->get()->getRowArray();
+            if ($ada) {
+                $db->table('bast_detail')->where('id', (int) $ada['id'])->update([
+                    'qty_diterima' => $nilai['qty'], 'kondisi' => $nilai['kondisi'], 'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+            } else {
+                $db->table('bast_detail')->insert([
+                    'bast_id' => (int) $bastId, 'detail_id' => $detailId,
+                    'qty_diterima' => $nilai['qty'], 'kondisi' => $nilai['kondisi'],
+                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
+        }
         if ($this->request->isAJAX()) {
             return $this->response->setJSON(['ok' => true, 'pesan' => 'BAST disimpan.']);
         }
@@ -345,10 +396,11 @@ class Dokumen extends BaseController
             return redirect()->to('dokumen')->with('galat', 'BAP tidak ditemukan.');
         }
         $s = $db->query('SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COALESCE(NULLIF(TRIM(s.ttd_penyedia), ""), NULLIF(TRIM(s.penerima_manual), "")) AS ttd_penyedia FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.id = ? AND s.is_deleted = 0', [(int) $bap['spk_id']])->getRowArray();
+        $kolSpek = $this->adaSpesifikasiBap() ? 'bd.spesifikasi' : "'Sesuai' AS spesifikasi";
         $items = $db->query(
-            'SELECT bd.kondisi, bd.keterangan, d.qty, COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
+            "SELECT bd.kondisi, {$kolSpek}, bd.keterangan, d.qty, COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
              FROM bap_detail bd JOIN spk_detail d ON d.id = bd.detail_id
-             LEFT JOIN bahan b ON b.id = d.bahan_id WHERE bd.bap_id = ? AND bd.is_deleted = 0 ORDER BY bd.id',
+             LEFT JOIN bahan b ON b.id = d.bahan_id WHERE bd.bap_id = ? AND bd.is_deleted = 0 ORDER BY bd.id",
             [(int) $bapId]
         )->getResultArray();
         return view('cetak/bap', [
@@ -367,11 +419,7 @@ class Dokumen extends BaseController
             return redirect()->to('dokumen')->with('galat', 'BAST tidak ditemukan.');
         }
         $s = $db->query('SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COALESCE(NULLIF(TRIM(s.ttd_penyedia), ""), NULLIF(TRIM(s.penerima_manual), "")) AS ttd_penyedia FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.id = ? AND s.is_deleted = 0', [(int) $bast['spk_id']])->getRowArray();
-        $items = $db->query(
-            'SELECT COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan, d.qty
-             FROM spk_detail d LEFT JOIN bahan b ON b.id = d.bahan_id WHERE d.spk_id = ? AND d.is_deleted = 0 ORDER BY d.id',
-            [(int) $bast['spk_id']]
-        )->getResultArray();
+        $items = $this->itemBast((int) $bastId, (int) $bast['spk_id'], ! empty($bast['bap_id']) ? (int) $bast['bap_id'] : null);
         return view('cetak/bast', [
             'idn' => $this->identitas(), 'bast' => $bast, 's' => $s, 'items' => $items,
             'nomor' => $this->nomorSurat('BAST', (int) $bast['nomor_urut']),

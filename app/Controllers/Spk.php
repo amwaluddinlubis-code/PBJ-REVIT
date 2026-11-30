@@ -333,7 +333,7 @@ class Spk extends BaseController
             // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
             $b['tanggal_bawaan'] = $this->tanggalDokumenBawaan($s['tgl_selesai'] ?: null);
             $itemsPerBap[(int) $b['id']] = $db->query(
-                'SELECT bd.id AS bd_id, bd.kondisi, bd.keterangan, d.qty,
+                'SELECT bd.id AS bd_id, bd.kondisi, ' . ($this->adaSpesifikasiBap() ? 'bd.spesifikasi' : "'Sesuai' AS spesifikasi") . ', bd.keterangan, d.qty,
                         COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
                  FROM bap_detail bd JOIN spk_detail d ON d.id = bd.detail_id
                  LEFT JOIN bahan b ON b.id = d.bahan_id WHERE bd.bap_id = ? AND bd.is_deleted = 0 ORDER BY bd.id',
@@ -347,6 +347,7 @@ class Spk extends BaseController
         }
         $bastPerBap = [];
         $bastUmum = [];
+        $itemsPerBast = [];
         foreach ($db->table('bast')->where(['spk_id' => (int) $id, 'is_deleted' => 0])->orderBy('nomor_urut')->orderBy('id')->get()->getResultArray() as $bs) {
             $bs['surat'] = $this->nomorSurat('BAST', (int) $bs['nomor_urut']);
             // Tanggal BAP tertaut ditampilkan di form BAST (info baca-saja).
@@ -355,6 +356,8 @@ class Spk extends BaseController
             // Bawaan tanggal BAST bila belum diisi: tanggal BAP bila di
             // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
             $bs['tanggal_bawaan'] = $this->tanggalDokumenBawaan($bs['bap_tanggal'] ?: null);
+            // Item serah terima (Jumlah diterima + Kondisi) untuk modal Ubah BAST.
+            $itemsPerBast[(int) $bs['id']] = $this->itemBast((int) $bs['id'], (int) $id, ! empty($bs['bap_id']) ? (int) $bs['bap_id'] : null);
             if (! empty($bs['bap_id'])) {
                 $bastPerBap[(int) $bs['bap_id']][] = $bs;
             } else {
@@ -381,7 +384,7 @@ class Spk extends BaseController
             'tuntas' => $tuntas,
             'tenaga' => $tenaga,
             'daftar_bap' => $daftarBap, 'items_per_bap' => $itemsPerBap,
-            'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum,
+            'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'items_per_bast' => $itemsPerBast,
             'jml_terbap' => $jmlTerbap,
             'penyedia_list' => $penyediaList, 'gedung_list' => $gedungList,
             'gedung_spk' => $s['gedung_id'] ? (array_column($gedungList, 'nama', 'id')[(int) $s['gedung_id']] ?? null) : null,

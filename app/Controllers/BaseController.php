@@ -385,6 +385,77 @@ abstract class BaseController extends Controller
         return array_values($perDetail);
     }
 
+    /** Kolom bap_detail.spesifikasi (migrasi 000039) sudah ada? */
+    protected function adaSpesifikasiBap(): bool
+    {
+        static $ada = null;
+        if ($ada === null) {
+            try {
+                $ada = $this->db()->fieldExists('spesifikasi', 'bap_detail');
+            } catch (\Throwable $e) {
+                $ada = false;
+            }
+        }
+        return $ada;
+    }
+
+    /** Tabel bast_detail (migrasi 000039) sudah ada? */
+    protected function adaBastDetail(): bool
+    {
+        static $ada = null;
+        if ($ada === null) {
+            try {
+                $ada = $this->db()->tableExists('bast_detail');
+            } catch (\Throwable $e) {
+                $ada = false;
+            }
+        }
+        return $ada;
+    }
+
+    /**
+     * Item serah terima satu BAST untuk formulir & cetakan (format resmi
+     * 2.7): sumber item sama seperti cetakan BAST selama ini (rincian
+     * SPK), dilengkapi Jumlah diterima + Kondisi dari bast_detail bila
+     * tercatat. Bawaan bila belum tercatat: diterima = diserahkan
+     * (qty rincian SPK), kondisi mengikuti kondisi item BAP tertaut
+     * (Baik/Cukup -> Baik; Kurang/Tidak Sesuai -> Rusak) atau 'Baik'.
+     * Nilai BAST TIDAK dihitung dari sini — tetap dari bap_detail.
+     */
+    protected function itemBast(int $bastId, int $spkId, ?int $bapId): array
+    {
+        $db = $this->db();
+        $items = $db->query(
+            'SELECT d.id AS detail_id, COALESCE(b.nama, d.nama_manual) AS nama,
+                    COALESCE(b.satuan, d.satuan_manual) AS satuan, d.qty
+             FROM spk_detail d LEFT JOIN bahan b ON b.id = d.bahan_id
+             WHERE d.spk_id = ? AND d.is_deleted = 0 ORDER BY d.id',
+            [$spkId]
+        )->getResultArray();
+        $tercatat = [];
+        if ($this->adaBastDetail()) {
+            foreach ($db->table('bast_detail')->where(['bast_id' => $bastId, 'is_deleted' => 0])->get()->getResultArray() as $r) {
+                $tercatat[(int) $r['detail_id']] = $r;
+            }
+        }
+        $kondisiBap = [];
+        if ($bapId) {
+            foreach ($db->table('bap_detail')->where(['bap_id' => $bapId, 'is_deleted' => 0])->get()->getResultArray() as $r) {
+                $kondisiBap[(int) $r['detail_id']] = (string) $r['kondisi'];
+            }
+        }
+        foreach ($items as &$it) {
+            $did = (int) $it['detail_id'];
+            $it['diterima'] = isset($tercatat[$did]) && $tercatat[$did]['qty_diterima'] !== null
+                ? (float) $tercatat[$did]['qty_diterima']
+                : (float) $it['qty'];
+            $it['kondisi'] = $tercatat[$did]['kondisi']
+                ?? (in_array($kondisiBap[$did] ?? '', ['Kurang', 'Tidak Sesuai'], true) ? 'Rusak' : 'Baik');
+        }
+        unset($it);
+        return $items;
+    }
+
     protected function kebutuhanBahan(int $gedungId): array
     {
         $db = $this->db();

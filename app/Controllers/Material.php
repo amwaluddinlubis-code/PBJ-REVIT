@@ -4,13 +4,16 @@ namespace App\Controllers;
 
 class Material extends BaseController
 {
-    public function index()
+    /**
+     * Buku besar gabungan Buku Material: catatan KELUAR manual
+     * (buku_material dengan keluar > 0; kolom masuk manual lama
+     * diabaikan) + catatan MASUK otomatis dari BAST (barisMasukBast).
+     * Digabung kronologis, lalu saldo berjalan per bahan dihitung atas
+     * gabungan itu. Dipakai halaman Material dan cetak Buku Material.
+     */
+    private function bukuBesar(): array
     {
         $db = $this->db();
-        // Buku besar gabungan: catatan KELUAR manual (buku_material dengan
-        // keluar > 0; kolom masuk manual lama diabaikan) + catatan MASUK
-        // otomatis dari BAST (barisMasukBast). Digabung kronologis, lalu
-        // saldo berjalan per bahan dihitung atas gabungan itu.
         $baris = [];
         foreach ($db->query(
             'SELECT m.*, b.kode, b.nama, b.satuan, g.nama AS gedung_nama FROM buku_material m
@@ -44,6 +47,13 @@ class Material extends BaseController
             $r['sisa'] = $saldo[$r['bahan_id']];
         }
         unset($r);
+        return $baris;
+    }
+
+    public function index()
+    {
+        $db = $this->db();
+        $baris = $this->bukuBesar();
         // Rekap KELUAR per gedung (hanya catatan keluar yang gedungnya terisi)
         $rekapGedung = $db->query(
             'SELECT g.nama AS gedung_nama, b.kode, b.nama, b.satuan, SUM(m.keluar) AS keluar
@@ -270,6 +280,27 @@ class Material extends BaseController
         $this->hapusLunak('buku_material', fn ($b) => $b->whereIn('bahan_id',
             $this->db()->table('bahan')->select('id')->where('sekolah_id', $this->sid())));
         return redirect()->to('material')->with('sukses', 'Buku material dikosongkan: ' . $n . ' baris dihapus.');
+    }
+
+    /**
+     * Cetak Buku Material (format resmi 2.8): buku besar yang sama
+     * dengan halaman Material, dikelompokkan per bahan (format resmi
+     * tidak punya kolom nama material — satu buku per bahan — jadi
+     * nama bahan tampil sebagai judul kelompok) dengan kolom persis
+     * format resmi: NO | TANGGAL | NO URUT BPB *) | MATERIAL
+     * (MASUK | SAT | KELUAR | SAT | SISA | SAT) | KETERANGAN.
+     */
+    public function cetak()
+    {
+        $perBahan = [];
+        foreach ($this->bukuBesar() as $r) {
+            $perBahan[(int) $r['bahan_id']]['bahan'] = ['kode' => $r['kode'], 'nama' => $r['nama'], 'satuan' => $r['satuan']];
+            $perBahan[(int) $r['bahan_id']]['baris'][] = $r;
+        }
+        uasort($perBahan, static fn ($a, $b) => strcmp((string) $a['bahan']['kode'], (string) $b['bahan']['kode']));
+        return view('cetak/buku_material', [
+            'idn' => $this->sekolahAktif(), 'perBahan' => $perBahan,
+        ]);
     }
 
     public function sisa()
