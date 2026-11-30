@@ -891,6 +891,46 @@ class BukuKas extends BaseController
         return $peta;
     }
 
+    /**
+     * Rincian pembayaran upah untuk baris pembayaran upah pada
+     * cetakan buku kas (keputusan Wilda 1 Des 2026): baris upah_bayar
+     * anggota transaksi itu, dipetakan per kunci transaksi (grup_id
+     * ?? id — ref_id baris buku sumber 'upah', juga tersimpan di
+     * snapshot tutup_buku_baris, sehingga bulan tertutup ikut tampil
+     * selama baris upahnya masih ada). Murni keterangan pada uraian
+     * cetakan: jumlah terhitung tetap baris jurnal pembayaran
+     * (netto sesudah PPh 21); sub-jumlah adalah bruto OH × tarif.
+     */
+    private function rincianUpahBayar(array $baris): array
+    {
+        $kunci = [];
+        foreach ($baris as $e) {
+            if (($e['sumber'] ?? '') === 'upah' && (float) ($e['keluar'] ?? 0) > 0) {
+                $kunci[] = (int) $e['ref_id'];
+            }
+        }
+        $kunci = array_values(array_unique(array_filter($kunci, static fn ($u) => $u > 0)));
+        if ($kunci === []) {
+            return [];
+        }
+        $daftar = implode(',', $kunci);
+        $peta = [];
+        foreach ($this->db()->query(
+            'SELECT id, grup_id, jenis_tenaga, orang_hari, tarif, orang_hari * tarif AS total
+             FROM upah_bayar
+             WHERE sekolah_id = ? AND is_deleted = 0 AND (grup_id IN (' . $daftar . ') OR id IN (' . $daftar . '))
+             ORDER BY id',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $k = ! empty($r['grup_id']) ? (int) $r['grup_id'] : (int) $r['id'];
+            $peta[$k][] = [
+                'jenis' => (string) ($r['jenis_tenaga'] ?? ''),
+                'orang_hari' => (float) $r['orang_hari'], 'tarif' => (float) $r['tarif'], 'total' => (float) $r['total'],
+            ];
+        }
+        return $peta;
+    }
+
     public function cetak()
     {
         $buku = (string) ($this->request->getGet('buku') ?? 'bku');
@@ -919,6 +959,12 @@ class BukuKas extends BaseController
         $rincianBelanja = $this->rincianBelanjaInvoice($baris);
         if ($rincianBelanja !== []) {
             $baris = array_map(static fn ($e) => $e + ['rincian_belanja' => ($e['sumber'] ?? '') === 'invoice' ? ($rincianBelanja[(int) ($e['ref_id'] ?? 0)] ?? []) : []], $baris);
+        }
+        // Rincian pembayaran upah pada baris pembayaran upah
+        // (keterangan uraian cetakan; angka terhitung tidak berubah).
+        $rincianUpah = $this->rincianUpahBayar($baris);
+        if ($rincianUpah !== []) {
+            $baris = array_map(static fn ($e) => $e + ['rincian_upah' => ($e['sumber'] ?? '') === 'upah' ? ($rincianUpah[(int) ($e['ref_id'] ?? 0)] ?? []) : []], $baris);
         }
         $saldoBankAkhir = null;
         $saldoTunaiAkhir = null;

@@ -14,7 +14,10 @@
          isian identitas. Tanpa kop surat, orientasi landscape. Baris pembayaran invoice
          menampilkan rincian barang yang dibeli sebagai sub-baris keterangan pada uraian
          (jumlah sub-baris sejajar di kolom jumlah) — angka terhitung tetap baris jurnal
-         pembayaran. Angka, urutan baris, dan snapshot bulan tertutup tidak berubah. */ ?>
+         pembayaran. Baris pembayaran upah menampilkan rincian upah per jenis tenaga
+         dengan pola yang sama (sub-jumlah bruto OH × tarif; baris pungut PPh 21 di Buku
+         Pajak tidak diberi rincian). Angka, urutan baris, dan snapshot bulan tertutup
+         tidak berubah. */ ?>
 <?php
 // Format qty rincian belanja: desimal Indonesia tanpa nol ekor (1, 0,5, 1,25).
 $fmtQty = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
@@ -30,6 +33,22 @@ $subUraianBelanja = static function (array $e) use ($fmtQty): string {
 $subJumlahBelanja = static function (array $e): string {
     $html = '';
     foreach (($e['rincian_belanja'] ?? []) as $r) {
+        $html .= '<br><span class="rincian-buku">' . rp($r['total']) . '</span>';
+    }
+    return $html;
+};
+// Sub-baris keterangan rincian upah di sel Uraian ("Membayar Upah {Jenis} {OH} OH @Rp {tarif}").
+$subUraianUpah = static function (array $e) use ($fmtQty): string {
+    $html = '';
+    foreach (($e['rincian_upah'] ?? []) as $r) {
+        $html .= '<br><span class="rincian-buku">Membayar Upah ' . esc($r['jenis']) . ' ' . esc($fmtQty($r['orang_hari'])) . ' OH @' . rp($r['tarif']) . '</span>';
+    }
+    return $html;
+};
+// Sub-baris jumlah rincian upah (bruto OH × tarif) sejajar di kolom jumlah — keterangan saja.
+$subJumlahUpah = static function (array $e): string {
+    $html = '';
+    foreach (($e['rincian_upah'] ?? []) as $r) {
         $html .= '<br><span class="rincian-buku">' . rp($r['total']) . '</span>';
     }
     return $html;
@@ -65,11 +84,11 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
     <?php endif; ?>
     <?php if ($k !== null): ?>
     <td><?= esc(tgl($k['tanggal'] ?? null)) ?></td>
-    <td><?= esc($k['uraian']) ?><?= $subUraianBelanja($k) ?></td>
+    <td><?= esc($k['uraian']) ?><?= $subUraianBelanja($k) ?><?= $subUraianUpah($k) ?></td>
     <td class="angka"><?= rp($k['keluar']) ?></td>
     <td><?= esc((string) ($k['nomor'] ?? '')) ?></td>
     <td><?= esc($k['jenis_biaya'] ?? '—') ?></td>
-    <td class="angka"><?= rp($k['keluar']) ?><?= $subJumlahBelanja($k) ?></td>
+    <td class="angka"><?= rp($k['keluar']) ?><?= $subJumlahBelanja($k) ?><?= $subJumlahUpah($k) ?></td>
     <?php else: ?>
     <td></td><td></td><td></td><td></td><td></td><td></td>
     <?php endif; ?>
@@ -107,10 +126,10 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
   <tr>
     <td><?= $i + 1 ?></td>
     <td><?= esc(tgl($e['tanggal'] ?? null)) ?></td>
-    <td><?= esc($e['uraian']) ?><?= $subUraianBelanja($e) ?></td>
+    <td><?= esc($e['uraian']) ?><?= $subUraianBelanja($e) ?><?= $subUraianUpah($e) ?></td>
     <td><?= esc((string) ($e['nomor'] ?? '')) ?></td>
     <td class="angka"><?= $e['masuk'] > 0 ? rp($e['masuk']) : '—' ?></td>
-    <td class="angka"><?= $e['keluar'] > 0 ? rp($e['keluar']) . $subJumlahBelanja($e) : '—' ?></td>
+    <td class="angka"><?= $e['keluar'] > 0 ? rp($e['keluar']) . $subJumlahBelanja($e) . $subJumlahUpah($e) : '—' ?></td>
     <td class="angka"><?= rp($e['saldo']) ?></td>
   </tr>
   <?php endforeach; ?>

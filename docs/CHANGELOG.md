@@ -2,6 +2,28 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Cetak buku kas: rincian pembayaran upah pada uraian
+
+- Keputusan Wilda: baris **pembayaran upah** pada cetakan buku
+  kas kini menampilkan **rincian upah per jenis tenaga** sebagai
+  sub-baris keterangan pada uraian — "Membayar Upah {Jenis}
+  {OH} OH @Rp {tarif}" per baris `upah_bayar` anggota transaksi
+  (satu transaksi Pekerja+Tukang = dua sub-baris; baris lama
+  tanpa grup = satu sub-baris) — dengan jumlah sub-baris
+  (bruto {OH × tarif}) sejajar di kolom jumlah (BKU: kolom
+  Jumlah sisi pengeluaran; Buku Kas Tunai: kolom
+  Kredit/Pengeluaran), cermin pola rincian belanja pada baris
+  pembayaran invoice. **Rincian hanya keterangan**: yang
+  terhitung tetap baris jurnal pembayaran (netto sesudah PPh
+  21) — jumlah baris utama, saldo berjalan, total, dan
+  pernyataan penutupan tidak berubah. Baris pungut PPh 21 di
+  Buku Pajak tidak diberi rincian. Bulan tertutup ikut
+  menampilkan rincian karena snapshot `tutup_buku_baris`
+  menyimpan `sumber`/`ref_id` (kunci transaksi upah =
+  `grup_id` ?? id baris) — selama baris upahnya masih ada.
+  Tanpa migrasi; layar Buku Kas, halaman Pembayaran Upah, dan
+  semua perhitungan tidak berubah.
+
 ## 1 Desember 2026 — Ringkasan total sisa upah di halaman Pembayaran Upah
 
 - Keputusan Wilda: halaman **Pembayaran Upah** menampilkan
