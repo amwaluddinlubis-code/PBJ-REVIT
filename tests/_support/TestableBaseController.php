@@ -116,6 +116,11 @@ class TestableBaseController extends BaseController
         return $this->pemeriksaDari($terpilih, $daftar);
     }
 
+    public function pubGalatImpersonate(array $saya, ?array $target, bool $sedangImpersonate): ?string
+    {
+        return $this->galatImpersonate($saya, $target, $sedangImpersonate);
+    }
+
     // --- Proxy mesin uang (butuh database tes grup 'tests') ---
 
     public function pubHargaBerjalan(array $p, ?int $sid = null): float

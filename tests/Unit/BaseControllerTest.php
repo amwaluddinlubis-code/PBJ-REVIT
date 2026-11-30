@@ -347,4 +347,27 @@ class BaseControllerTest extends CIUnitTestCase
         $this->assertSame('', $this->ctrl->pubPemeriksaDari(null, []));
         $this->assertSame('Budi Pemeriksa', $this->ctrl->pubPemeriksaDari('Budi Pemeriksa', []));
     }
+
+    public function testGalatImpersonate(): void
+    {
+        $admin = ['id' => 1, 'peran' => 'admin'];
+        $target = ['id' => 2, 'peran' => 'bendahara', 'is_deleted' => 0, 'aktif' => 1];
+        // Jalur sah: admin ke pengguna aktif lain, sesi asli.
+        $this->assertNull($this->ctrl->pubGalatImpersonate($admin, $target, false));
+        // Target tanpa kolom aktif (instalasi sebelum migrasi 000015): boleh.
+        $this->assertNull($this->ctrl->pubGalatImpersonate($admin, ['id' => 2, 'peran' => 'operator', 'is_deleted' => 0], false));
+        // Bukan admin ditolak.
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate(['id' => 3, 'peran' => 'bendahara'], $target, false));
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate(['id' => 3, 'peran' => 'operator'], $target, false));
+        // Berantai (impersonate di dalam impersonate) ditolak, juga bila
+        // targetnya admin lain.
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate($admin, $target, true));
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate(['id' => 4, 'peran' => 'admin'], ['id' => 5, 'peran' => 'operator', 'is_deleted' => 0, 'aktif' => 1], true));
+        // Akun sendiri ditolak.
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate($admin, ['id' => 1, 'peran' => 'admin', 'is_deleted' => 0, 'aktif' => 1], false));
+        // Target tidak ada / terhapus lunak / nonaktif ditolak.
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate($admin, null, false));
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate($admin, ['id' => 2, 'peran' => 'bendahara', 'is_deleted' => 1, 'aktif' => 1], false));
+        $this->assertNotNull($this->ctrl->pubGalatImpersonate($admin, ['id' => 2, 'peran' => 'bendahara', 'is_deleted' => 0, 'aktif' => 0], false));
+    }
 }
