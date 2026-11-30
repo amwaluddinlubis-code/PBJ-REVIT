@@ -2,6 +2,32 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Penyederhanaan modul Buku Kas: satu fitur satu rumah per tab
+
+- Keputusan Wilda: menu/fungsi Buku Kas terlalu kompleks dan berulang
+  di semua tab. Sekarang **setiap tab hanya menampilkan bukunya**:
+  tab Buku Bank, Buku Kas Tunai, dan Buku Pajak berisi tabel buku itu
+  saja (saldo awal, mutasi, saldo akhir, Ubah per baris, cetak buku
+  tersebut). Panel **Catat Transaksi Kas Manual** (termasuk Tarik
+  Tunai dari Bank, hapus terpilih, kosongkan) dan panel **Tutup Buku
+  Bulanan** hanya tampil di tab **Buku Kas Umum**; modal catat manual
+  dan tarik tunai juga hanya dirender di tab itu. Tombol **Ubah per
+  baris** pada baris buku tetap ada di semua tab (aksi atas baris yang
+  dilihat, bukan pengulangan menu).
+- **Baris penerimaan dana keluar dari panel manual**: daftar panel
+  Catat Transaksi Kas Manual tidak lagi memuat baris berkategori
+  `penerimaan` (milik modul Penerimaan Dana). Penjaga server
+  diselaraskan: `BukuKas::hapus`, `hapusMassal`, dan `kosongkan`
+  melewati/menolak baris penerimaan (dihapus dari modul Penerimaan
+  Dana), dan `BukuKas::perbarui` mempertahankan kategori + arah baris
+  penerimaan saat diubah dari baris buku (sebelumnya formulir Ubah
+  tidak memuat opsi kategori itu sehingga baris penerimaan berisiko
+  berubah kategori menjadi "lainnya"). Baris penerimaan tetap tampil
+  sebagai baris buku dan dapat diubah dari tombol Ubah pada barisnya.
+- Tidak ada kemampuan yang hilang dan tidak ada endpoint/penjaga yang
+  diubah selain di atas; tanpa migrasi. Panduan Bab 3 & Bab Buku Kas
+  diperbarui.
+
 ## 30 November 2026 — Pembayaran Upah satu transaksi satu baris (migrasi 000037)
 
 - Keputusan Wilda: pembayaran upah Pekerja + Tukang tetap **satu

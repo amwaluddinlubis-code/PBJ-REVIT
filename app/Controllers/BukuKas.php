@@ -146,11 +146,20 @@ class BukuKas extends BaseController
         $manual = $this->db()->table('kas_transaksi')
             ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])
             ->orderBy('tanggal', 'DESC')->orderBy('id', 'DESC')->get()->getResultArray();
+        // Satu fitur satu rumah (keputusan Wilda 30 Nov 2026): panel
+        // pencatatan (transaksi manual + tarik tunai) dan panel Tutup
+        // Buku hanya tampil di tab Buku Kas Umum; tab Buku Bank, Buku
+        // Kas Tunai, dan Buku Pajak menampilkan buku itu saja. Baris
+        // penerimaan dana di kas_transaksi adalah milik modul
+        // Penerimaan Dana — tidak ditampilkan di panel manual (tetap
+        // tampil sebagai baris buku dan dapat diubah dari barisnya).
+        $diBku = $buku === 'bku';
+        $manualPanel = array_values(array_filter($manual, static fn ($m) => ($m['kategori'] ?? '') !== 'penerimaan'));
         // Data panel Tutup Buku: bulan terbuka, ringkasannya, dan daftar bulan tertutup.
         $bt = $this->bulanTerbuka();
         $ringkasTerbuka = null;
         $belumBayarBulan = 0;
-        if ($bt !== null) {
+        if ($bt !== null && $diBku) {
             [$sa, $br, $sk] = $this->susunBulan('bku', $bt['ym']);
             $ringkasTerbuka = [
                 'saldo_awal' => $sa, 'saldo_akhir' => $sk, 'jumlah_baris' => count($br),
@@ -248,11 +257,11 @@ class BukuKas extends BaseController
             'peta_bayar' => $petaBayar, 'peta_upah' => $petaUpah,
             'opsi_gedung_upah' => $opsiGedungUpah, 'opsi_pekerjaan_upah' => $opsiPekerjaanUpah,
             'saldo_awal' => $saldoAwal, 'baris' => $baris, 'saldo_akhir' => $saldoAkhir,
-            'manual' => $manual, 'pilihan_koreksi' => $pilihanKoreksi,
+            'manual' => $manual, 'manual_panel' => $manualPanel, 'pilihan_koreksi' => $pilihanKoreksi,
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'buku_terbuka' => $bt, 'ringkas_terbuka' => $ringkasTerbuka,
-            'daftar_tutup' => $this->petaTutupBuku(), 'belum_bayar_bulan' => $belumBayarBulan,
-            'spj_belum_lengkap' => $this->bulanTanpaSnapshot(),
+            'daftar_tutup' => $diBku ? $this->petaTutupBuku() : [], 'belum_bayar_bulan' => $belumBayarBulan,
+            'spj_belum_lengkap' => $diBku ? $this->bulanTanpaSnapshot() : [],
             'saya_admin' => ($this->pengguna['peran'] ?? '') === 'admin',
         ] + $this->batasBuku(), $this->namaBuku($buku) . ' — Aplikasi PBJ Sekolah');
     }
@@ -386,9 +395,10 @@ class BukuKas extends BaseController
         $kanal = (string) $r->getPost('kanal') === 'tunai' ? 'tunai' : 'bank';
         $kategori = (string) $r->getPost('kategori');
         // Baris otomatis daftar periksa tutup buku (bunga/biaya bank)
+        // dan baris penerimaan dana (milik modul Penerimaan Dana)
         // mempertahankan kategori dan arahnya; baris lain tidak bisa
         // diubah menjadi kategori itu (sama seperti pencatatan baru).
-        if (in_array((string) $lama['kategori'], ['bunga_bank', 'biaya_bank', 'pajak_bunga'], true)) {
+        if (in_array((string) $lama['kategori'], ['bunga_bank', 'biaya_bank', 'pajak_bunga', 'penerimaan'], true)) {
             $kategori = (string) $lama['kategori'];
             $jenis = (string) $lama['jenis'];
         } else {
@@ -519,6 +529,10 @@ class BukuKas extends BaseController
     public function hapus($id)
     {
         $row = $this->db()->table('kas_transaksi')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
+        // Baris penerimaan dana milik modul Penerimaan Dana — dihapus di sana.
+        if ($row && ($row['kategori'] ?? '') === 'penerimaan') {
+            return redirect()->to('/buku-kas')->with('galat', 'Penerimaan dana dikelola di modul Penerimaan Dana — hapus baris ini dari modul tersebut.');
+        }
         if ($row && ($g = $this->galatBulanTertutup($row['tanggal']))) {
             return redirect()->to('/buku-kas')->with('galat', $g);
         }
@@ -531,9 +545,15 @@ class BukuKas extends BaseController
     {
         $n = 0;
         $terkunci = 0;
+        $milikPenerimaan = 0;
         foreach ($this->idsTerpilih() as $id) {
             $row = $this->db()->table('kas_transaksi')->where(['id' => $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
             if ($row) {
+                // Baris penerimaan dana milik modul Penerimaan Dana.
+                if (($row['kategori'] ?? '') === 'penerimaan') {
+                    $milikPenerimaan++;
+                    continue;
+                }
                 if ($this->galatBulanTertutup($row['tanggal'])) {
                     $terkunci++;
                     continue;
@@ -546,6 +566,9 @@ class BukuKas extends BaseController
         if ($terkunci > 0) {
             $pesan .= ' ' . $terkunci . ' transaksi dilewati karena bukunya sudah ditutup.';
         }
+        if ($milikPenerimaan > 0) {
+            $pesan .= ' ' . $milikPenerimaan . ' baris penerimaan dana dilewati — dikelola di modul Penerimaan Dana.';
+        }
         return redirect()->to('/buku-kas')->with($n > 0 ? 'sukses' : 'galat', $pesan);
     }
 
@@ -555,8 +578,11 @@ class BukuKas extends BaseController
             return $d;
         }
         $this->catatAudit('kas', null, 'kosongkan', 'Modul dikosongkan oleh admin.');
+        // Baris penerimaan dana milik modul Penerimaan Dana (punya
+        // Kosongkan sendiri) — tidak ikut dikosongkan dari sini.
         $rows = $this->db()->table('kas_transaksi')->select('id, tanggal')
-            ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray();
+            ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])
+            ->where('kategori !=', 'penerimaan')->get()->getResultArray();
         $n = 0;
         $terkunci = 0;
         foreach ($rows as $row) {
@@ -567,7 +593,7 @@ class BukuKas extends BaseController
             $this->hapusLunak('kas_transaksi', ['id' => (int) $row['id'], 'sekolah_id' => $this->sid()]);
             $n++;
         }
-        $pesan = 'Transaksi kas manual dikosongkan: ' . $n . ' transaksi dihapus. Baris buku yang berasal dari jurnal pembayaran, upah, dan bukti setor tidak ikut terhapus karena sumbernya di modul masing-masing.';
+        $pesan = 'Transaksi kas manual dikosongkan: ' . $n . ' transaksi dihapus. Baris buku yang berasal dari jurnal pembayaran, upah, bukti setor, dan penerimaan dana tidak ikut terhapus karena sumbernya di modul masing-masing.';
         if ($terkunci > 0) {
             $pesan .= ' ' . $terkunci . ' transaksi bulan tertutup tidak ikut terhapus.';
         }

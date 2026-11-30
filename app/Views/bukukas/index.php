@@ -2,7 +2,7 @@
 <details class="panel panel-lipat" data-lipat-id="bukukas-panel" open>
   <summary><?= esc($nama_buku) ?> — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Pembukuan menurut Juknis Revitalisasi SMP 2026. Isi buku tergabung otomatis dari pembayaran invoice (sesuai kanal pembayarannya — tunai atau bank), pembayaran upah (tunai), bukti setor ke kas negara, dan transaksi manual di bawah. Baris pembayaran dan baris pungut/setor pajak dicatat terpisah — pungutan pajak tampil sebagai baris penerimaan tersendiri dan dirangkum di Buku Pajak (saldo = pajak belum disetor). Buku ditutup setiap akhir bulan. Baris pada bulan terbuka dapat diubah lewat tombol <strong>Ubah</strong> (transaksi manual, jurnal pembayaran, pembayaran upah); baris pungut pajak adalah turunan pembayaran dan mengikuti perubahan pembayarannya.</p>
+  <p style="margin-top:0;color:var(--ta-teks-2)">Pembukuan menurut Juknis Revitalisasi SMP 2026. Isi buku tergabung otomatis dari pembayaran invoice (sesuai kanal pembayarannya — tunai atau bank), pembayaran upah (tunai), bukti setor ke kas negara, dan transaksi manual (dicatat di tab Buku Kas Umum). Baris pembayaran dan baris pungut/setor pajak dicatat terpisah — pungutan pajak tampil sebagai baris penerimaan tersendiri dan dirangkum di Buku Pajak (saldo = pajak belum disetor). Buku ditutup setiap akhir bulan. Baris pada bulan terbuka dapat diubah lewat tombol <strong>Ubah</strong> (transaksi manual, jurnal pembayaran, pembayaran upah); baris pungut pajak adalah turunan pembayaran dan mengikuti perubahan pembayarannya.</p>
   <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">
     <div class="tab">
       <?php foreach (['bku' => 'Buku Kas Umum', 'bank' => 'Buku Bank', 'tunai' => 'Buku Kas Tunai', 'pajak' => 'Buku Pajak'] as $k => $label): ?>
@@ -98,19 +98,21 @@
   ?>
 </details>
 
+<?php if ($buku === 'bku'): ?>
+<?php // Panel pencatatan + Tutup Buku hanya di tab Buku Kas Umum (satu fitur satu rumah); tab lain menampilkan bukunya saja. ?>
 <details class="panel panel-lipat" data-lipat-id="bukukas-catat-transaksi-manual" data-bulk-akar x-data="komponenBulk('form-bulk-kas','ids-kas')">
   <summary>Catat Transaksi Kas Manual</summary>
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <button type="button" class="tombol" onclick="bukaKasBaru()">+ Catat Transaksi</button>
     <button type="button" class="tombol abu" onclick="bukaTarikTunai()">Tarik Tunai dari Bank</button>
-    <?php if ($manual !== []): ?>
+    <?php if ($manual_panel !== []): ?>
     <form id="form-bulk-kas" method="post" action="<?= base_url('buku-kas/hapus-massal') ?>" data-konfirmasi-judul="Hapus Transaksi Kas Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-kas"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi kas terpilih dari buku?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('buku-kas/kosongkan') ?>" data-konfirmasi="Kosongkan transaksi kas manual sekolah ini? Semua <?= count($manual) ?> transaksi kas yang dicatat manual (termasuk penerimaan dana) akan dihapus (hapus lunak). Baris buku dari jurnal pembayaran, upah, dan bukti setor tidak ikut terhapus." data-konfirmasi-judul="Kosongkan Transaksi Kas Manual" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+    <form method="post" action="<?= base_url('buku-kas/kosongkan') ?>" data-konfirmasi="Kosongkan transaksi kas manual sekolah ini? Semua <?= count($manual_panel) ?> transaksi kas yang dicatat manual akan dihapus (hapus lunak). Baris buku dari jurnal pembayaran, upah, bukti setor, dan penerimaan dana tidak ikut terhapus — dikelola di modul masing-masing." data-konfirmasi-judul="Kosongkan Transaksi Kas Manual" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="bahaya">Kosongkan Transaksi Manual</button>
     </form>
@@ -118,10 +120,10 @@
   </div>
   <p class="kecil-teks">Pembayaran invoice, pembayaran upah, penerimaan dana, dan penyetoran pajak/sisa dana tidak dicatat di sini — sudah masuk buku secara otomatis dari modulnya masing-masing: <a href="<?= base_url('penerimaan-dana') ?>">Penerimaan Dana</a> · <a href="<?= base_url('bukti-setor') ?>">Bukti Setor &amp; Pajak</a> · <a href="<?= base_url('invoice/jurnal') ?>">Jurnal Pembayaran</a> · <a href="<?= base_url('upah') ?>">Pembayaran Upah</a>. Panel ini hanya untuk transaksi kas lain-lain di luar modul tersebut.</p>
 
-  <?php if ($manual !== []): ?>
+  <?php if ($manual_panel !== []): ?>
   <?php
   $barisManual = [];
-  foreach ($manual as $m) {
+  foreach ($manual_panel as $m) {
       $barisManual[] = ['sel' => [
           ['html' => '<input type="checkbox" data-pilih value="' . (int) $m['id'] . '" x-model="terpilih">'],
           (string) tgl($m['tanggal']),
@@ -237,7 +239,11 @@
   ?>
   <?php endif; ?>
 </details>
+<?php else: ?>
+<p class="kecil-teks">Tab ini hanya menampilkan <?= esc($nama_buku) ?>. Pencatatan transaksi manual, Tarik Tunai dari Bank, dan Tutup Buku ada di tab <a href="<?= base_url('buku-kas?buku=bku&bulan=' . $bulan) ?>">Buku Kas Umum</a>.</p>
+<?php endif; ?>
 
+<?php if ($buku === 'bku'): ?>
 <?= form_modal([
     'id' => 'modal-kas',
     'judul' => 'Catat Transaksi Kas Manual',
@@ -271,7 +277,9 @@
     'catatan' => 'Satu kali simpan mencatat kedua sisi sekaligus: bank keluar dan tunai masuk sebesar jumlah yang sama pada tanggal yang sama — tidak perlu lagi mencatat dua transaksi manual.',
     'tombol' => ['hapus' => false, 'simpan_teks' => 'Tarik Tunai'],
 ]) ?>
+<?php endif; ?>
 <script>
+<?php if ($buku === 'bku'): ?>
 // Jembatan modal kas: tanggal bawaan mengikuti Bulan Terbuka, lalu
 // sinkronkan widget select-cari sesudah modal dibuka.
 function bukaKasBaru() {
@@ -286,6 +294,7 @@ function bukaKasBaru() {
 function bukaTarikTunai() {
   window.bukaFormModal('modal-tarik-tunai', { tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
 }
+<?php endif; ?>
 // Kategori Koreksi: tampilkan pemilih transaksi asal; memilih asal
 // mengisi jumlah & arah lawan (server tetap menentukan arah akhir).
 // Berlaku untuk modal Catat maupun modal Ubah transaksi kas.
@@ -328,7 +337,8 @@ document.addEventListener('change', function (ev) {
             'bunga_bank' => 'Bunga bank (otomatis tutup buku)',
             'pajak_bunga' => 'Pajak bunga bank (otomatis tutup buku)',
             'biaya_bank' => 'Biaya bank (otomatis tutup buku)',
-        ], 'petunjuk' => 'Bunga/pajak bunga/biaya bank hanya untuk baris otomatis daftar periksa tutup buku; penerimaan dana dicatat di modul Penerimaan Dana, pajak & sisa dana di Bukti Setor & Pajak.'],
+            'penerimaan' => 'Penerimaan dana (modul Penerimaan Dana)',
+        ], 'petunjuk' => 'Bunga/pajak bunga/biaya bank hanya untuk baris otomatis daftar periksa tutup buku; penerimaan dana dicatat di modul Penerimaan Dana, pajak & sisa dana di Bukti Setor & Pajak. Kategori baris otomatis dan baris penerimaan tidak berubah saat diubah.'],
         ['nama' => 'koreksi_ref', 'label' => 'Transaksi Asal (bulan tertutup)', 'jenis' => 'pilihan', 'opsi' => $pilihan_koreksi ?? [], 'penuh' => true, 'petunjuk' => 'Wajib untuk kategori Koreksi — jurnal balik tercatat sebagai lawan transaksi asal di bulan terbuka.'],
         ['nama' => 'jenis', 'label' => 'Jenis', 'jenis' => 'pilihan', 'opsi' => ['masuk' => 'Uang masuk', 'keluar' => 'Uang keluar']],
         ['nama' => 'kanal', 'label' => 'Kanal', 'jenis' => 'pilihan', 'opsi' => ['bank' => 'Bank', 'tunai' => 'Tunai']],
