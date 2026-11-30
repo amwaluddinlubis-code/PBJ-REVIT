@@ -6,7 +6,7 @@ $f = static function (string $k, string $label, string $petunjuk = '') use ($idn
 };
 $anggaran = (float) ($idn['total_anggaran'] ?? 0);
 ?>
-<form method="post" action="<?= base_url('pengaturan/simpan') ?>">
+<form method="post" action="<?= base_url('pengaturan/simpan') ?>" enctype="multipart/form-data">
   <?= csrf_field() ?>
 
   <details class="panel panel-lipat" data-lipat-id="pengaturan-identitas-sekolah" open>
@@ -53,6 +53,16 @@ $anggaran = (float) ($idn['total_anggaran'] ?? 0);
       <?= $f('kop_pemerintah', 'Kop Baris 1 (Pemerintah)', 'mis. PEMERINTAH KABUPATEN MANDAILING NATAL') ?>
       <?= $f('kop_dinas', 'Kop Baris 2 (Dinas)', 'mis. DINAS PENDIDIKAN') ?>
       <?= $f('alamat_kop', 'Alamat pada Kop', 'Kosongkan untuk memakai alamat sekolah di atas secara otomatis.') ?>
+      <label>Logo Pemda (Kop Surat)
+        <?php if (! empty($idn['logo_pemda'])): ?>
+        <img src="<?= base_url($idn['logo_pemda']) ?>" alt="Logo pemda terunggah" style="height:56px;width:auto;display:block;margin:4px 0">
+        <?php endif; ?>
+        <input type="file" name="logo_pemda" accept="image/png,image/jpeg,image/webp">
+        <span class="kecil-teks">Gambar JPG/PNG/WebP, maks 5 MB. Tampil di kiri kop semua lembar cetak; kosongkan untuk memakai logo yang sudah ada.</span>
+        <?php if (! empty($idn['logo_pemda'])): ?>
+        <span class="kecil-teks"><input type="checkbox" name="logo_pemda_hapus" value="1"> Hapus logo pemda saat menyimpan</span>
+        <?php endif; ?>
+      </label>
     </div>
   </details>
 
@@ -64,6 +74,7 @@ $anggaran = (float) ($idn['total_anggaran'] ?? 0);
       <?= $f('kepsek_nip', 'NIP Kepala Sekolah') ?>
       <?= $f('ketua_nama', 'Ketua Panitia P2SP') ?>
       <?= $f('sekretaris_nama', 'Sekretaris / Logistik') ?>
+      <?= $f('bendahara_nama', 'Bendahara') ?>
       <?= $f('pelaksana_nama', 'Kepala Pelaksana') ?>
     </div>
   </details>

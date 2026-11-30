@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <title>LPJ Revitalisasi — <?= esc($sekolah['nama_sekolah'] ?? '') ?></title>
 <style>
+@page { size: A4; margin: 12mm; }
 body { font-family: Calibri, Carlito, "Segoe UI", sans-serif; margin: 28px 34px; color: #111; font-size: 13px; }
 .kop { text-align: center; border-bottom: 3px double #111; padding-bottom: 8px; margin-bottom: 14px; }
-.kop .pem { font-size: 14px; } .kop .nama { font-size: 17px; font-weight: bold; }
+.kop .baris { display: flex; align-items: center; gap: 14px; }
+.kop .baris .teks { flex: 1; }
+.kop img.logo-pemda { width: 60px; height: auto; max-height: 72px; object-fit: contain; }
+.kop .pem { font-size: 14px; } .kop .nama { font-size: 17px; font-weight: bold; text-transform: uppercase; }
 .kop .alamat { font-size: 11.5px; }
 h1 { font-size: 15px; text-align: center; margin: 10px 0 2px; text-transform: uppercase; }
 .sub { text-align: center; margin-bottom: 14px; font-size: 12.5px; }
@@ -24,10 +28,19 @@ tr.total td { font-weight: bold; background: #f4f4f4; }
 <body>
 <?php $rp = static fn ($n) => number_format((float) $n, 0, ',', '.'); ?>
 <div class="kop">
+<?php if (! empty($sekolah['logo_pemda'])): ?>
+  <div class="baris">
+    <img class="logo-pemda" src="<?= base_url($sekolah['logo_pemda']) ?>" alt="">
+    <div class="teks">
+<?php endif; ?>
   <div class="pem"><?= esc($sekolah['kop_pemerintah'] ?? 'PEMERINTAH KABUPATEN MANDAILING NATAL') ?></div>
   <div class="pem"><?= esc($sekolah['kop_dinas'] ?? 'DINAS PENDIDIKAN') ?></div>
   <div class="nama"><?= esc($sekolah['nama_sekolah'] ?? '') ?></div>
   <div class="alamat"><?= esc($sekolah['alamat'] ?? '') ?>, Desa <?= esc($sekolah['desa'] ?? '') ?>, Kec. <?= esc($sekolah['kecamatan'] ?? '') ?>, Kab. <?= esc($sekolah['kabupaten'] ?? '') ?> · NPSN <?= esc($sekolah['npsn'] ?? '') ?></div>
+<?php if (! empty($sekolah['logo_pemda'])): ?>
+    </div>
+  </div>
+<?php endif; ?>
 </div>
 <h1>Laporan Pertanggungjawaban (LPJ) Revitalisasi Sekolah</h1>
 <p class="sub">Tahun Anggaran <?= esc($sekolah['tahun_anggaran'] ?? date('Y')) ?> · Total Anggaran (Bantuan) Rp <?= $rp($anggaran) ?> · Belanja Terbayar Rp <?= $rp($terbayar) ?> · Sisa Pagu Rp <?= $rp($anggaran - $terbayar) ?></p>

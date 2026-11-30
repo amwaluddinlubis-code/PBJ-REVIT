@@ -2,6 +2,34 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Logo pemda di kop, kertas A4, nama sekolah huruf besar, Bendahara panitia
+
+- Keputusan Wilda: **logo pemda untuk kop surat** — diunggah dari
+  Pengaturan (panel Kop Surat, mengikuti pola unggah Foto Progres:
+  JPG/PNG/WebP maks 5 MB, nama acak di `public/uploads/logo-pemda/`,
+  path di kolom baru `sekolah.logo_pemda`, migrasi 000038). Logo
+  tampil di kiri kop semua lembar cetak (kop bersama `cetak/_kop`
+  untuk 13 lembar + kop LPJ gedung/sekolah/RAB gabungan); teks kop
+  tetap di tengah dan tanpa logo kop tampil seperti sebelumnya.
+  Logo dapat diganti (unggah baru, berkas lama dihapus) atau dihapus
+  lewat centang di panel yang sama; berkas tidak valid tidak
+  menggagalkan simpan isian lain (peringatan pada pesan sukses).
+  Aplikasi aman sebelum migrasi: unggah ditolak dengan pesan
+  jalankan migrasi, kop tampil tanpa logo.
+- **Ukuran kertas standar A4**: gaya cetak bersama (`cetak/_gaya`)
+  sudah `@page A4` margin 18mm/16mm; tiga lembar LPJ yang bergaya
+  sendiri kini juga `@page { size: A4; margin: 12mm; }`. Papan nama
+  kegiatan dikecualikan (format papan besar, bukan A4).
+- **Nama sekolah pada kop tampil UPPERCASE** (huruf besar semua)
+  lewat `text-transform` — tampilan saja, data tersimpan tidak
+  berubah.
+- **Bendahara di Panitia & Penandatangan**: kolom baru
+  `sekolah.bendahara_nama` (migrasi 000038, pola ketua/sekretaris:
+  nama saja) dan isian **Bendahara** di Pengaturan. Blok tanda
+  tangan "Bendahara" yang sudah ada di cetakan Daftar Pembayaran
+  Upah dan Buku Kas kini membaca kolom ini dengan fallback ke
+  sekretaris (sebelumnya meminjam `sekretaris_nama`).
+
 ## 30 November 2026 — Checkbox bahan & tanpa penyedia di Pratinjau SPK Gabungan
 
 - Keputusan Wilda: halaman **Pratinjau SPK Gabungan**

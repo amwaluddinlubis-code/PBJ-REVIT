@@ -109,8 +109,8 @@ Menu **Pengaturan → Identitas & Pengaturan** berisi lima kelompok untuk sekola
 
 1. **Identitas Sekolah** — nama, NPSN, alamat, desa/kecamatan/kabupaten/provinsi, tahun anggaran, paket pekerjaan, dan **Buku Terbuka** (baca-saja; turunan Tutup Buku Bulanan, lihat di bawah).
 2. **Pagu Anggaran** — total anggaran (pagu) sekolah; ditampilkan juga belanja terbayar dan sisa pagu. Pagu ini yang menjadi kunci kontrol total belanja. Angka boleh diketik berformat ribuan (mis. `2.540.292.000`). Menurunkan pagu di bawah belanja yang sudah tercatat diberi **peringatan** saat disimpan.
-3. **Kop Surat** — baris kop pemerintah dan dinas untuk dokumen cetak.
-4. **Panitia & Penandatangan** — kepala sekolah, ketua, sekretaris, pelaksana, dan nama-nama yang menandatangani dokumen.
+3. **Kop Surat** — baris kop pemerintah dan dinas untuk dokumen cetak, alamat pada kop, dan **Logo Pemda**: unggah berkas gambar (JPG/PNG/WebP, maks 5 MB) lalu simpan — logo tampil di kiri kop semua lembar cetak (teks kop tetap di tengah, nama sekolah tampil huruf besar). Logo yang sudah terunggah terlihat pratinjaunya dan dapat diganti (unggah berkas baru) atau dihapus (centang **Hapus logo pemda saat menyimpan**). Semua lembar cetak berkop memakai kertas **A4** (papan nama kegiatan dikecualikan — formatnya memang besar).
+4. **Panitia & Penandatangan** — kepala sekolah (beserta NIP), ketua, sekretaris, bendahara, pelaksana, dan nama-nama yang menandatangani dokumen. Nama **Bendahara** mengisi blok tanda tangan Bendahara pada cetakan Daftar Pembayaran Upah dan Buku Kas (bila kosong, blok itu memakai nama sekretaris seperti sebelumnya).
 5. **Pengaturan Lanjutan** (terlipat) — pemeriksa, toko/penyedia bawaan, tanggal survei.
 
 ### Tutup Buku Bulanan & Bulan Terbuka (kunci pencatatan)

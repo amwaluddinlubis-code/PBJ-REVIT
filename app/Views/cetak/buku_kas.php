@@ -24,6 +24,6 @@
 <div class="ttd">
   <div class="kol">Mengetahui,<br>Kepala <?= esc($idn['nama_sekolah'] ?? '') ?><div class="ruang"></div><strong><?= esc($idn['kepsek_nama'] ?? '') ?></strong><?= ! empty($idn['kepsek_nip']) ? '<br>NIP ' . esc($idn['kepsek_nip']) : '' ?></div>
   <div class="kol">Ketua P2SP<div class="ruang"></div><strong><?= esc($idn['ketua_nama'] ?? '') ?></strong></div>
-  <div class="kol">Bendahara<div class="ruang"></div><strong><?= esc($idn['sekretaris_nama'] ?? '') ?></strong></div>
+  <div class="kol">Bendahara<div class="ruang"></div><strong><?= esc(($idn['bendahara_nama'] ?? '') !== '' ? $idn['bendahara_nama'] : ($idn['sekretaris_nama'] ?? '')) ?></strong></div>
 </div>
 </body></html>

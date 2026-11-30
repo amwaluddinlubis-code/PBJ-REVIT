@@ -105,7 +105,7 @@ class Pengaturan extends BaseController
     {
         $kolom = ['nama_sekolah', 'npsn', 'alamat', 'desa', 'kecamatan', 'kabupaten', 'provinsi', 'email', 'kode_pos',
             'kop_pemerintah', 'kop_dinas', 'alamat_kop', 'tahun_anggaran', 'paket_pekerjaan', 'tanggal_survei',
-            'kepsek_nama', 'kepsek_nip', 'ketua_nama', 'sekretaris_nama', 'pelaksana_nama',
+            'kepsek_nama', 'kepsek_nip', 'ketua_nama', 'sekretaris_nama', 'bendahara_nama', 'pelaksana_nama',
             'pemeriksa1', 'pemeriksa2', 'pemeriksa3', 'toko1', 'toko2', 'toko3', 'toko4',
             'penyedia_default_nama', 'penyedia_default_alamat'];
         $data = [];
@@ -119,15 +119,73 @@ class Pengaturan extends BaseController
         // Bulan pencatatan tidak lagi diatur manual: Bulan Terbuka adalah
         // turunan Tutup Buku bulanan (BukuKas::tutupBuku/bukaKembali yang
         // menyelaraskan kolom cache bulan_bekerja).
+        // Logo pemda untuk kop: berkas baru menang atas centang hapus;
+        // berkas tidak valid tidak menggagalkan simpan isian lain.
+        $logoPeringatan = '';
+        $logoBaru = $this->prosesLogoPemda($logoPeringatan);
+        if ($logoBaru !== null) {
+            $data['logo_pemda'] = $logoBaru === '' ? null : $logoBaru;
+        }
         $data['updated_at'] = date('Y-m-d H:i:s');
         $this->db()->table('sekolah')->where('id', $this->sid())->update($data);
-        $pesan = 'Identitas disimpan — kop surat dan dokumen mengikuti otomatis.';
+        $pesan = 'Identitas disimpan — kop surat dan dokumen mengikuti otomatis.' . $logoPeringatan;
         // Peringatan: pagu baru di bawah belanja yang sudah tercatat.
         $belanja = $this->totalBelanja();
         if ($data['total_anggaran'] > 0 && $data['total_anggaran'] < $belanja - 0.5) {
             $pesan .= ' Perhatian: pagu baru (' . rp($data['total_anggaran']) . ') lebih kecil dari belanja yang sudah tercatat (' . rp($belanja) . ') — pembayaran berikutnya akan tertahan kontrol pagu.';
         }
         return redirect()->to('pengaturan')->with('sukses', $pesan);
+    }
+
+    /**
+     * Proses unggah/hapus logo pemda dari panel Kop Surat (mengikuti
+     * pola unggah Foto Progres: MIME gambar, maks 5 MB, nama acak,
+     * berkas di public/uploads/logo-pemda).
+     *
+     * @return ?string null = logo tidak berubah; '' = logo dihapus;
+     *                 string = path relatif berkas logo baru.
+     */
+    private function prosesLogoPemda(string &$peringatan): ?string
+    {
+        $file = $this->request->getFile('logo_pemda');
+        $hapus = $this->request->getPost('logo_pemda_hapus') !== null;
+        $adaBerkas = $file !== null && $file->getError() !== UPLOAD_ERR_NO_FILE;
+        if (! $adaBerkas && ! $hapus) {
+            return null;
+        }
+        if (! in_array('logo_pemda', $this->db()->getFieldNames('sekolah'), true)) {
+            $peringatan = ' Logo pemda belum diproses: jalankan migrasi aplikasi terlebih dahulu (php spark migrate).';
+            return null;
+        }
+        $lama = (string) ($this->sekolahAktif()['logo_pemda'] ?? '');
+        if ($adaBerkas) {
+            if (! $file->isValid() || ! in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                $peringatan = ' Logo pemda tidak diganti: berkas harus berupa gambar JPG, PNG, atau WebP.';
+                return null;
+            }
+            if ($file->getSize() > 5 * 1024 * 1024) {
+                $peringatan = ' Logo pemda tidak diganti: ukuran berkas maksimal 5 MB.';
+                return null;
+            }
+            $dir = FCPATH . 'uploads/logo-pemda';
+            if (! is_dir($dir)) {
+                mkdir($dir, 0775, true);
+            }
+            $namaBaru = $file->getRandomName();
+            $file->move($dir, $namaBaru);
+            $this->hapusBerkasLogo($lama);
+            return 'uploads/logo-pemda/' . $namaBaru;
+        }
+        $this->hapusBerkasLogo($lama);
+        return '';
+    }
+
+    /** Hapus berkas logo lama dari folder unggahan (bila ada). */
+    private function hapusBerkasLogo(string $pathRelatif): void
+    {
+        if ($pathRelatif !== '' && is_file(FCPATH . $pathRelatif)) {
+            unlink(FCPATH . $pathRelatif);
+        }
     }
 
     /** Balasan form modal (pola balasForm): AJAX -> JSON {ok, pesan}. */

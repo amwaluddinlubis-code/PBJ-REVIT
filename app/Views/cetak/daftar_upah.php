@@ -26,7 +26,7 @@
 <p class="kecil">PPh 21 upah harian menurut Juknis: upah sampai dengan Rp450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari.</p>
 <div class="ttd">
   <div class="kol">Ketua P2SP<div class="ruang"></div><strong><?= esc($idn['ketua_nama'] ?? '') ?></strong></div>
-  <div class="kol">Bendahara<div class="ruang"></div><strong><?= esc($idn['sekretaris_nama'] ?? '') ?></strong></div>
+  <div class="kol">Bendahara<div class="ruang"></div><strong><?= esc(($idn['bendahara_nama'] ?? '') !== '' ? $idn['bendahara_nama'] : ($idn['sekretaris_nama'] ?? '')) ?></strong></div>
   <div class="kol">Mengetahui,<br>Kepala <?= esc($idn['nama_sekolah'] ?? '') ?><div class="ruang"></div><strong><?= esc($idn['kepsek_nama'] ?? '') ?></strong><?= ! empty($idn['kepsek_nip']) ? '<br>NIP ' . esc($idn['kepsek_nip']) : '' ?></div>
 </div>
 </body></html>
