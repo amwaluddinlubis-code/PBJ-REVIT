@@ -110,6 +110,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('material', 'Material::index');
     $routes->get('material/cetak', 'Material::cetak');
     $routes->post('material/simpan', 'Material::simpan');
+    $routes->post('material/perbarui', 'Material::perbarui');
     $routes->post('material/hapus/(:num)', 'Material::hapus/$1');
     $routes->post('material/hapus-massal', 'Material::hapusMassal');
     $routes->post('material/kosongkan', 'Material::kosongkan');
