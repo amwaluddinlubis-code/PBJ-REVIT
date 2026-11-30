@@ -2,6 +2,33 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Ubah catatan keluar Buku Material
+
+- Keputusan Wilda: baris **keluar manual** pada Buku Material kini
+  bisa **diubah** lewat tombol **Ubah** di buku besar (modal
+  `form_modal` ke endpoint baru `material/perbarui`, balasan
+  `balasForm` AJAX seperti form Catat) — field sama persis dengan
+  form Catat (tanggal, No. BPB, gedung tujuan, bahan, jumlah
+  keluar, keterangan) dan terisi nilai barisnya. Baris masuk
+  **Otomatis** dari BAST tidak punya tombol Ubah dan tidak bisa
+  dituju endpoint ini (tidak ada barisnya di `buku_material`);
+  catatan masuk manual lama (`keluar = 0`) juga ditolak.
+- Pilihan bahan pada form ubah memuat **semua bahan aktif**
+  (bahan baris yang diubah bisa saja sudah tidak berstok karena
+  baris itu sendiri), dengan petunjuk stok yang tersedia untuk
+  baris itu (sisa stok + jumlah keluar baris ini bila bahan tidak
+  diganti). Penjaga server mengikuti `Material::simpan()` (bahan
+  milik sekolah aktif, tanggal wajib, keluar > 0, gedung
+  divalidasi; tanpa penjaga peran tambahan dan tanpa aturan Bulan
+  Terbuka, sama seperti form Catat) ditambah **penjaga sisa
+  kronologis** `Material::sisaMinimumBahan()`: hasil ubahan tidak
+  boleh membuat sisa berjalan bahan tujuan negatif pada urutan
+  buku besar (atau lebih buruk dari keadaan sebelum diubah untuk
+  data lama yang sudah negatif). Perubahan tercatat di Jejak
+  Audit (`buku_material`, aksi `ubah`). Sisa stok tetap turunan
+  `bukuBesar()` — terhitung ulang otomatis, tanpa kolom sisa
+  tersimpan. Tanpa migrasi.
+
 ## 1 Desember 2026 — Impersonate user (khusus admin)
 
 - Keputusan Wilda: admin dapat **masuk/bertindak sebagai pengguna

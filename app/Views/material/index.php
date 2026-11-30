@@ -1,7 +1,10 @@
 <?php /* Buku Material: tabel daftar memakai helper tabel_bantu(); form
    Catat Barang Keluar memakai helper form_modal (simpan AJAX ke
-   material/simpan). Barang masuk tercatat otomatis dari BAST. */ ?>
+   material/simpan) dan baris keluar manual bisa diubah lewat modal
+   Ubah Catatan Keluar (AJAX ke material/perbarui). Barang masuk
+   tercatat otomatis dari BAST. */ ?>
 <?php $fmt = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
+<?php $angkaPolos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, '.', ''), '0'), '.'); ?>
 <div class="panel">
   <h2>Catat Barang Keluar<?= tombol_info('modal-info-catat-keluar', 'Informasi catat barang keluar') ?></h2>
   <?= modal_info('modal-info-catat-keluar', 'Informasi Catat Barang Keluar', '<p style="margin-top:0;text-align:left">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih gedung tujuan dan bahan; petunjuk di bawah form menunjukkan kebutuhan gedung itu dan stok tersedia bahan ini, agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>') ?>
@@ -90,7 +93,15 @@
           ['teks' => $fmt($r['sisa']), 'angka' => true],
           (string) ($r['keterangan'] ?? ''),
           ['html' => empty($r['otomatis'])
-              ? '<form class="inline" method="post" action="' . base_url('material/hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'
+              ? '<button type="button" class="kecil" onclick="bukaUbahMaterial(this)"'
+                . ' data-id="' . (int) $r['id'] . '"'
+                . ' data-tanggal="' . esc((string) ($r['tanggal'] ?? ''), 'attr') . '"'
+                . ' data-no_bpb="' . esc((string) ($r['no_bpb'] ?? ''), 'attr') . '"'
+                . ' data-gedung_id="' . esc((string) ($r['gedung_id'] ?? ''), 'attr') . '"'
+                . ' data-bahan_id="' . (int) $r['bahan_id'] . '"'
+                . ' data-keluar="' . esc($angkaPolos($r['keluar']), 'attr') . '"'
+                . ' data-keterangan="' . esc((string) ($r['keterangan'] ?? ''), 'attr') . '">Ubah</button> '
+                . '<form class="inline" method="post" action="' . base_url('material/hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'
               : ''],
       ]];
   }
@@ -199,6 +210,39 @@ foreach ($bahan_pilih as $b) {
 ]) ?>
 <?php endif; ?>
 
+<?php
+// Modal Ubah catatan keluar manual: field sama dengan form Catat,
+// tetapi pilihan bahan memuat SEMUA bahan aktif (bahan baris yang
+// diubah bisa saja sudah tidak berstok karena baris itu sendiri).
+$opsiGedungUbah = ['' => '— gudang bersama / belum ditentukan —'];
+foreach ($gedung ?? [] as $g) {
+    $opsiGedungUbah[(int) $g['id']] = (string) $g['nama'];
+}
+$opsiBahanUbah = ['' => '— pilih bahan —'];
+foreach ($bahan ?? [] as $b) {
+    $sisaBahan = (float) ($stok_bahan[(int) $b['id']] ?? 0);
+    $opsiBahanUbah[(int) $b['id']] = [
+        'label' => $b['kode'] . ' — ' . $b['nama'] . ' — sisa ' . number_format($sisaBahan, 2, ',', '.') . ' ' . ($b['satuan'] ?? ''),
+        'data' => ['stok' => $sisaBahan, 'satuan' => (string) ($b['satuan'] ?? '')],
+    ];
+}
+?>
+<?= form_modal([
+    'id' => 'modal-material-ubah',
+    'judul' => 'Ubah Catatan Keluar',
+    'aksi' => base_url('material/perbarui'),
+    'kolom' => [
+        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal'],
+        ['nama' => 'no_bpb', 'label' => 'No. BPB', 'jenis' => 'teks'],
+        ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedungUbah],
+        ['nama' => 'bahan_id', 'label' => 'Bahan', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiBahanUbah],
+        ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka'],
+        ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
+    ],
+    'catatan_html' => '<p class="kecil-teks" id="info-ubah" hidden style="margin:12px 0 0"></p>',
+    'tombol' => ['simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan', 'hapus' => false],
+]) ?>
+
 <script>
 // Jembatan modal Catat Barang Keluar: membuka form_modal dan mengisi
 // petunjuk stok/kebutuhan dari peta JSON halaman.
@@ -245,6 +289,51 @@ foreach ($bahan_pilih as $b) {
       modal.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
     info.hidden = true;
+  };
+})();
+
+// Jembatan modal Ubah Catatan Keluar: mengisi form_modal dari data
+// baris pada tombol Ubah dan menampilkan stok yang tersedia untuk
+// baris itu (sisa stok bahan + jumlah keluar baris ini saat ini bila
+// bahan tidak diganti).
+(function () {
+  var modal = document.getElementById('modal-material-ubah');
+  if (!modal) return;
+  var selB = modal.querySelector('select[name="bahan_id"]');
+  var info = document.getElementById('info-ubah');
+  if (!selB || !info) return;
+  var fmt = function (n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 }); };
+  var bahanLama = '';
+  var keluarLama = 0;
+  function segarkanUbah() {
+    if (!selB.value) { info.hidden = true; return; }
+    var op = selB.options[selB.selectedIndex];
+    var stok = parseFloat(op.dataset.stok || '0');
+    var satuan = op.dataset.satuan || '';
+    if (selB.value === bahanLama) {
+      info.textContent = 'Stok tersedia untuk baris ini: ' + fmt(stok + keluarLama) + ' ' + satuan
+        + ' (sisa stok sekarang ' + fmt(stok) + ' + jumlah keluar baris ini ' + fmt(keluarLama) + ').'
+        + ' Jumlah keluar baru tidak boleh membuat sisa stok negatif pada tanggalnya.';
+    } else {
+      info.textContent = 'Stok tersedia bahan ini: ' + fmt(stok) + ' ' + satuan
+        + ' (penerimaan BAST dikurangi yang sudah keluar).'
+        + ' Jumlah keluar baru tidak boleh membuat sisa stok negatif pada tanggalnya.';
+    }
+    info.hidden = false;
+  }
+  selB.addEventListener('change', segarkanUbah);
+  window.bukaUbahMaterial = function (btn) {
+    var d = btn.dataset;
+    bahanLama = d.bahan_id || '';
+    keluarLama = parseFloat(d.keluar || '0');
+    window.bukaFormModal('modal-material-ubah', {
+      id: d.id, tanggal: d.tanggal, no_bpb: d.no_bpb, gedung_id: d.gedung_id,
+      bahan_id: d.bahan_id, keluar: d.keluar, keterangan: d.keterangan
+    });
+    if (window.perbaruiSelectCari) {
+      modal.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
+    }
+    segarkanUbah();
   };
 })();
 </script>
