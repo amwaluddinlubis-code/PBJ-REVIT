@@ -12,46 +12,35 @@
          penutupan resmi); Buku Bank (4.3), Buku Pembantu Kas Tunai (4.2), dan Buku Pajak
          (tanpa format resmi — mengikuti pola 4.2/4.3) memakai tabel satu dengan kepala
          isian identitas. Tanpa kop surat, orientasi landscape. Baris pembayaran invoice
-         menampilkan rincian barang yang dibeli sebagai sub-baris keterangan pada uraian
-         (jumlah sub-baris sejajar di kolom jumlah) — angka terhitung tetap baris jurnal
-         pembayaran. Baris pembayaran upah menampilkan rincian upah per jenis tenaga
-         dengan pola yang sama (sub-jumlah bruto OH × tarif; baris pungut PPh 21 di Buku
-         Pajak tidak diberi rincian). Angka, urutan baris, dan snapshot bulan tertutup
-         tidak berubah. */ ?>
+         menampilkan rincian barang yang dibeli sebagai baris rincian keterangan tersendiri
+         di bawah baris utamanya (sub-jumlah sebaris persis dengan sub-uraiannya) — angka
+         terhitung tetap baris jurnal pembayaran. Baris pembayaran upah menampilkan
+         rincian upah per jenis tenaga dengan pola yang sama (sub-jumlah bruto OH × tarif;
+         baris pungut PPh 21 di Buku Pajak tidak diberi rincian). Angka, urutan baris, dan
+         snapshot bulan tertutup tidak berubah. */ ?>
 <?php
 // Format qty rincian belanja: desimal Indonesia tanpa nol ekor (1, 0,5, 1,25).
 $fmtQty = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
-// Sub-baris keterangan rincian belanja di sel Uraian ("Membeli {qty} {satuan} {nama} @Rp {harga}").
-$subUraianBelanja = static function (array $e) use ($fmtQty): string {
-    $html = '';
+// Daftar rincian keterangan satu baris buku (belanja + upah): pasangan
+// sub-uraian & sub-jumlah yang dirender sebagai baris tabel tersendiri
+// di bawah baris utamanya, agar sub-jumlah selalu sebaris persis dengan
+// sub-uraiannya (keputusan Wilda 1 Des 2026) — kesejajaran dijamin
+// struktur tabel, bukan perkiraan tinggi baris di dalam sel.
+$daftarRincian = static function (array $e) use ($fmtQty): array {
+    $daftar = [];
     foreach (($e['rincian_belanja'] ?? []) as $r) {
-        $html .= '<br><span class="rincian-buku">Membeli ' . esc($fmtQty($r['qty'])) . ' ' . esc($r['satuan']) . ' ' . esc($r['nama']) . ' @' . rp($r['harga']) . '</span>';
+        $daftar[] = [
+            'uraian' => '<span class="rincian-buku">Membeli ' . esc($fmtQty($r['qty'])) . ' ' . esc($r['satuan']) . ' ' . esc($r['nama']) . ' @' . rp($r['harga']) . '</span>',
+            'jumlah' => '<span class="rincian-buku">' . rp($r['total']) . '</span>',
+        ];
     }
-    return $html;
-};
-// Sub-baris jumlah rincian (qty × harga satuan) sejajar di kolom jumlah — keterangan saja.
-$subJumlahBelanja = static function (array $e): string {
-    $html = '';
-    foreach (($e['rincian_belanja'] ?? []) as $r) {
-        $html .= '<br><span class="rincian-buku">' . rp($r['total']) . '</span>';
-    }
-    return $html;
-};
-// Sub-baris keterangan rincian upah di sel Uraian ("Membayar Upah {Jenis} {OH} OH @Rp {tarif}").
-$subUraianUpah = static function (array $e) use ($fmtQty): string {
-    $html = '';
     foreach (($e['rincian_upah'] ?? []) as $r) {
-        $html .= '<br><span class="rincian-buku">Membayar Upah ' . esc($r['jenis']) . ' ' . esc($fmtQty($r['orang_hari'])) . ' OH @' . rp($r['tarif']) . '</span>';
+        $daftar[] = [
+            'uraian' => '<span class="rincian-buku">Membayar Upah ' . esc($r['jenis']) . ' ' . esc($fmtQty($r['orang_hari'])) . ' OH @' . rp($r['tarif']) . '</span>',
+            'jumlah' => '<span class="rincian-buku">' . rp($r['total']) . '</span>',
+        ];
     }
-    return $html;
-};
-// Sub-baris jumlah rincian upah (bruto OH × tarif) sejajar di kolom jumlah — keterangan saja.
-$subJumlahUpah = static function (array $e): string {
-    $html = '';
-    foreach (($e['rincian_upah'] ?? []) as $r) {
-        $html .= '<br><span class="rincian-buku">' . rp($r['total']) . '</span>';
-    }
-    return $html;
+    return $daftar;
 };
 ?>
 <?php if (($buku ?? 'bku') === 'bku'): ?>
@@ -84,15 +73,24 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
     <?php endif; ?>
     <?php if ($k !== null): ?>
     <td><?= esc(tgl($k['tanggal'] ?? null)) ?></td>
-    <td><?= esc($k['uraian']) ?><?= $subUraianBelanja($k) ?><?= $subUraianUpah($k) ?></td>
+    <td><?= esc($k['uraian']) ?></td>
     <td class="angka"><?= rp($k['keluar']) ?></td>
     <td><?= esc((string) ($k['nomor'] ?? '')) ?></td>
     <td><?= esc($k['jenis_biaya'] ?? '—') ?></td>
-    <td class="angka"><?= rp($k['keluar']) ?><?= $subJumlahBelanja($k) ?><?= $subJumlahUpah($k) ?></td>
+    <td class="angka"><?= rp($k['keluar']) ?></td>
     <?php else: ?>
     <td></td><td></td><td></td><td></td><td></td><td></td>
     <?php endif; ?>
   </tr>
+  <?php /* Baris rincian sisi pengeluaran: satu baris tabel per item agar
+           sub-jumlah sebaris persis dengan sub-uraiannya; sisi penerimaan
+           kosong dan pemasangan baris dua sisi tidak berubah. */ ?>
+  <?php if ($k !== null): foreach ($daftarRincian($k) as $r): ?>
+  <tr>
+    <td></td><td></td><td></td><td></td>
+    <td></td><td><?= $r['uraian'] ?></td><td></td><td></td><td></td><td class="angka"><?= $r['jumlah'] ?></td>
+  </tr>
+  <?php endforeach; endif; ?>
   <?php endfor; ?>
   <tr><th colspan="4"></th><th colspan="5" style="text-align:left">Total Pengeluaran</th><th class="angka"><?= rp($total_keluar ?? 0) ?></th></tr>
   <tr><th colspan="4"></th><th colspan="5" style="text-align:left">Saldo Kas Umum</th><th class="angka"><?= rp($saldo_akhir) ?></th></tr>
@@ -126,12 +124,17 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
   <tr>
     <td><?= $i + 1 ?></td>
     <td><?= esc(tgl($e['tanggal'] ?? null)) ?></td>
-    <td><?= esc($e['uraian']) ?><?= $subUraianBelanja($e) ?><?= $subUraianUpah($e) ?></td>
+    <td><?= esc($e['uraian']) ?></td>
     <td><?= esc((string) ($e['nomor'] ?? '')) ?></td>
     <td class="angka"><?= $e['masuk'] > 0 ? rp($e['masuk']) : '—' ?></td>
-    <td class="angka"><?= $e['keluar'] > 0 ? rp($e['keluar']) . $subJumlahBelanja($e) . $subJumlahUpah($e) : '—' ?></td>
+    <td class="angka"><?= $e['keluar'] > 0 ? rp($e['keluar']) : '—' ?></td>
     <td class="angka"><?= rp($e['saldo']) ?></td>
   </tr>
+  <?php /* Baris rincian: satu baris tabel per item agar sub-jumlah
+           sebaris persis dengan sub-uraiannya; sel lain kosong. */ ?>
+  <?php foreach ($daftarRincian($e) as $r): ?>
+  <tr><td></td><td></td><td><?= $r['uraian'] ?></td><td></td><td></td><td class="angka"><?= $r['jumlah'] ?></td><td></td></tr>
+  <?php endforeach; ?>
   <?php endforeach; ?>
   <tr><th colspan="4" style="text-align:left">Jumlah</th><th class="angka"><?= rp($total_masuk ?? 0) ?></th><th class="angka"><?= rp($total_keluar ?? 0) ?></th><th></th></tr>
   <tr><th colspan="6" style="text-align:left">Saldo akhir bulan (penutupan buku)</th><th class="angka"><?= rp($saldo_akhir) ?></th></tr>

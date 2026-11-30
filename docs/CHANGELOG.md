@@ -2,6 +2,21 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Cetak buku kas: jumlah rincian sebaris dengan uraian
+
+- Keputusan Wilda: pada cetakan buku kas, setiap item rincian
+  belanja maupun rincian upah kini dirender sebagai **baris
+  tabel tersendiri** di bawah baris utamanya (uraian di kolom
+  Uraian, sub-jumlah di kolom jumlah yang sama seperti
+  sebelumnya, sel lain kosong) — sehingga nilai jumlah rincian
+  **selalu sebaris persis** dengan uraian pasangannya, termasuk
+  bila uraian membungkus dua baris. Pada BKU dua sisi, baris
+  rincian sisi pengeluaran membiarkan sisi penerimaan kosong
+  dan tidak mengubah pemasangan baris penerimaan/pengeluaran.
+  Murni penyajian: redaksi rincian, jumlah terhitung, saldo
+  berjalan, total, dan pernyataan penutupan tidak berubah;
+  tanpa migrasi.
+
 ## 1 Desember 2026 — Cetak buku kas: rincian pembayaran upah pada uraian
 
 - Keputusan Wilda: baris **pembayaran upah** pada cetakan buku
