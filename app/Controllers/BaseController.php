@@ -58,6 +58,14 @@ abstract class BaseController extends Controller
             if (! $db->tableExists('audit_events')) {
                 return;
             }
+            // Selama impersonate, tindakan tercatat atas nama pengguna
+            // target seperti biasa; penanda ini membedakan tindakan yang
+            // dilakukan admin atas nama target dari tindakan target sendiri.
+            $imp = $this->infoImpersonate();
+            if ($imp !== null) {
+                $penanda = '[impersonate oleh ' . ($imp['admin_username'] ?: '-') . ']';
+                $keterangan = $keterangan === null || $keterangan === '' ? $penanda : $keterangan . ' ' . $penanda;
+            }
             $db->table('audit_events')->insert([
                 'sekolah_id' => $this->pengguna ? $this->sid() : null,
                 'user_id'    => $this->pengguna['id'] ?? null,
@@ -89,6 +97,53 @@ abstract class BaseController extends Controller
         return redirect()->back()->with('galat', 'Peran Anda (' . ($saya ?: '-') . ') tidak berwenang melakukan tindakan ini.');
     }
 
+    /**
+     * Info sesi impersonate aktif (admin yang sedang bertindak sebagai
+     * pengguna lain), atau null bila sesi biasa. Identitas admin asli
+     * disimpan di kunci sesi impersonate_admin_* oleh
+     * Pengguna::impersonate(); selama aktif, pengguna_* berisi identitas
+     * target sehingga semua penjaga peran bekerja sebagai target.
+     */
+    protected function infoImpersonate(): ?array
+    {
+        $adminId = session()->get('impersonate_admin_id');
+        if (! $adminId) {
+            return null;
+        }
+        return [
+            'admin_id'       => (int) $adminId,
+            'admin_nama'     => (string) (session()->get('impersonate_admin_nama') ?? ''),
+            'admin_username' => (string) (session()->get('impersonate_admin_username') ?? ''),
+            'admin_peran'    => (string) (session()->get('impersonate_admin_peran') ?? ''),
+        ];
+    }
+
+    /**
+     * Penjaga mulai impersonate (logika murni, tanpa DB/sesi): kembalikan
+     * pesan galat bila impersonate tidak boleh dimulai, null bila boleh.
+     * Impersonate hanya untuk admin dari sesi aslinya (tidak berantai),
+     * tidak ke akun sendiri, dan target harus pengguna aktif.
+     */
+    protected function galatImpersonate(array $saya, ?array $target, bool $sedangImpersonate): ?string
+    {
+        if ((string) ($saya['peran'] ?? '') !== 'admin') {
+            return 'Impersonate hanya untuk administrator.';
+        }
+        if ($sedangImpersonate) {
+            return 'Anda sedang impersonate. Pilih "Kembali ke akun saya" terlebih dahulu sebelum impersonate pengguna lain.';
+        }
+        if ($target === null || ! empty($target['is_deleted'])) {
+            return 'Pengguna tidak ditemukan.';
+        }
+        if ((int) ($target['id'] ?? 0) === (int) ($saya['id'] ?? 0)) {
+            return 'Anda tidak dapat impersonate akun Anda sendiri.';
+        }
+        if (isset($target['aktif']) && (int) $target['aktif'] === 0) {
+            return 'Akun pengguna ini nonaktif dan tidak dapat di-impersonate.';
+        }
+        return null;
+    }
+
     protected function idsTerpilih(): array
     {
         return array_values(array_unique(array_map('intval', (array) $this->request->getPost('ids'))));
@@ -109,6 +164,7 @@ abstract class BaseController extends Controller
         $data['q']            = $data['q'] ?? (string) ($this->request->getGet('q') ?? '');
         $data['judul']        = $judul;
         $data['pengguna']     = $this->pengguna;
+        $data['impersonate']  = $this->infoImpersonate();
         $data['aksesMenu']    = $this->pengguna ? \App\Libraries\AksesMenu::petaUntukPeran($this->db(), (string) ($this->pengguna['peran'] ?? '')) : [];
         $data['sekolahAktif'] = $this->sekolahAktif();
         $data['semuaSekolah'] = $this->semuaSekolah();
