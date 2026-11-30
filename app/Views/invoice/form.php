@@ -20,7 +20,7 @@
       <?php endforeach; ?>
     </select>
   </label>
-  <label id="bungkus-tanggal-bayar">Tanggal Pembayaran <input type="date" name="tanggal_bayar" value="<?= esc(old('tanggal_bayar', '')) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>"><span class="kecil-teks" style="display:block">Hanya untuk status Sudah Bayar — pembayaran tercatat otomatis di Jurnal Pembayaran. Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
+  <label id="bungkus-tanggal-bayar">Tanggal Pembayaran <input type="date" name="tanggal_bayar" value="<?= esc(old('tanggal_bayar', '')) ?>" min="<?= esc($tgl_lantai_bayar ?? ($buku_min ?? '')) ?>" max="<?= esc($buku_max ?? '') ?>"><span class="kecil-teks" style="display:block">Hanya untuk status Sudah Bayar — pembayaran tercatat otomatis di Jurnal Pembayaran. Mulai pencatatan terakhir <?= esc(tgl($tgl_lantai_bayar ?? null)) ?> · Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
   <div class="aksi md:col-span-2"><button type="submit">Simpan</button><a class="tombol abu" href="<?= base_url('invoice') ?>">Batal</a></div>
 </form>
 <?php if (! empty($i['id'])): ?>
@@ -83,8 +83,8 @@
   var tglInv = document.querySelector('input[name="tanggal"]');
   if (tglInv) tglInv.addEventListener('change', saring);
   // Tanggal Pembayaran hanya untuk status Sudah Bayar; bawaannya
-  // merekomendasikan tanggal jurnal terakhir (dijepit Bulan Terbuka).
-  var tglJurnalTerakhir = <?= json_encode($tgl_jurnal_terakhir ?? null) ?>;
+  // mengikuti lantai pencatatan terakhir (dijepit Bulan Terbuka).
+  var tglLantaiBayar = <?= json_encode($tgl_lantai_bayar ?? ($tgl_jurnal_terakhir ?? null)) ?>;
   var bukuMin = <?= json_encode($buku_min ?? '') ?>;
   var bukuMax = <?= json_encode($buku_max ?? '') ?>;
   function segarkanTanggalBayar() {
@@ -96,7 +96,7 @@
     bungkus.style.display = sudah ? '' : 'none';
     inpBayar.disabled = !sudah;
     if (sudah && !inpBayar.value) {
-      var calon = tglJurnalTerakhir || '';
+      var calon = tglLantaiBayar || '';
       var tglInvVal = tglInv ? tglInv.value : '';
       if (tglInvVal && tglInvVal > calon) calon = tglInvVal;
       if (!calon) calon = <?= json_encode($i['tanggal'] ?? date('Y-m-d')) ?>;

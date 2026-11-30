@@ -303,8 +303,10 @@ class Spk extends BaseController
             'invoice' => $invTuntas,
             'pajak' => $pajakTuntas,
             'tgl_terima' => $s['tgl_selesai'] ?: date('Y-m-d'),
-            // Rekomendasi tanggal bayar: jurnal terakhir / tanggal invoice, dijepit Bulan Terbuka.
+            // Rekomendasi tanggal bayar: pencatatan terakhir / tanggal invoice, dijepit Bulan Terbuka.
             'tgl_bayar' => $this->tanggalBayarRekomendasi($invTuntas['tanggal'] ?? null),
+            // Lantai tanggal bayar: pencatatan terakhir di pembukuan (min pemilih tanggal).
+            'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
             // Saldo tunai per tanggal untuk pemberitahuan kekurangan &
             // opsi tarik otomatis pada formulir Catat Bayar (server
             // menghitung ulang saat simpan).
@@ -536,6 +538,11 @@ class Spk extends BaseController
         if (! empty($inv['tanggal']) && $tgl < (string) $inv['tanggal']) {
             return redirect()->to('spk/detail/' . (int) $id)->with('galat', 'Tanggal bayar (' . tgl($tgl) . ') tidak boleh sebelum tanggal invoice (' . tgl($inv['tanggal']) . ') — pembayaran dicatat sesudah tagihan diterbitkan.');
         }
+        // Lantai tanggal (keputusan Wilda 30 Nov 2026): pembayaran
+        // tidak boleh sebelum pencatatan terakhir di pembukuan.
+        if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tgl)) {
+            return redirect()->to('spk/detail/' . (int) $id)->with('galat', $g);
+        }
         // Kanal pembayaran: bawaan tunai; hanya non-tunai yang masuk Buku Bank.
         $kanal = (string) $this->request->getPost('kanal') === 'bank' ? 'bank' : 'tunai';
         $pjk = $this->pajakPembelian((float) $inv['nilai'], $this->ppnInvoice($this->ppnSpkMap(), (int) $inv['spk_id'], (float) $inv['nilai']));
@@ -656,6 +663,7 @@ class Spk extends BaseController
             'nomor_baru' => ((int) $row->m) + 1,
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir(),
+            'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
         ];
     }
 

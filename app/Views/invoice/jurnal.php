@@ -9,7 +9,7 @@
 <div class="panel">
   <h2>Catat Pembayaran</h2>
   <button type="button" class="tombol" onclick="bukaJurnalBaru()">+ Catat Pembayaran</button>
-  <span class="kecil-teks">Tanggal bayar bawaan merekomendasikan tanggal jurnal terakhir yang tercatat (dijepit ke Bulan Terbuka); hanya bendahara yang dapat mencatat pembayaran.</span>
+  <span class="kecil-teks">Tanggal bayar bawaan mengikuti pencatatan terakhir di pembukuan (dijepit ke Bulan Terbuka) dan tidak boleh dipilih sebelum tanggal itu; hanya bendahara yang dapat mencatat pembayaran.</span>
 </div>
 <?php
 $opsiBelum = ['' => '— pilih invoice —'];
@@ -26,7 +26,7 @@ foreach ($belum as $b) {
     'aksi' => base_url('invoice/jurnal-tambah'),
     'kolom' => [
         ['nama' => 'invoice_id', 'label' => 'Invoice Belum Bayar', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiBelum],
-        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'min' => $tgl_lantai_bayar ?? ($buku_min ?? ''), 'max' => $buku_max ?? '', 'petunjuk' => 'Mulai pencatatan terakhir ' . tgl($tgl_lantai_bayar ?? null) . ' · Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'kanal', 'label' => 'Kanal Pembayaran', 'jenis' => 'pilihan', 'opsi' => ['tunai' => 'Tunai (Buku Kas Tunai)', 'bank' => 'Bank / Non-Tunai (Buku Bank)'], 'petunjuk' => 'Bawaan tunai — hanya pembayaran non-tunai yang masuk Buku Bank'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
@@ -37,17 +37,18 @@ foreach ($belum as $b) {
     'tombol' => ['simpan_teks' => 'Catat Bayar', 'hapus' => false],
 ]) ?>
 <script>
-// Jembatan modal Jurnal: tanggal bayar direkomendasikan dari jurnal
-// terakhir tercatat — MAX(tanggal pembayaran terakhir, tanggal invoice
-// terpilih), dijepit ke Bulan Terbuka; tanpa pembayaran sama sekali
-// memakai bawaan Bulan Terbuka. Server tetap menegakkan penjaganya.
+// Jembatan modal Jurnal: tanggal bayar direkomendasikan dari lantai
+// pencatatan terakhir — MAX(pencatatan terakhir di pembukuan, tanggal
+// invoice terpilih), dijepit ke Bulan Terbuka; tanpa pencatatan sama
+// sekali memakai bawaan Bulan Terbuka. Server tetap menegakkan
+// penjaganya (lantai tanggal + saldo).
 (function () {
-  var tglTerakhir = '<?= esc($tgl_jurnal_terakhir ?? '', 'js') ?>';
+  var tglLantai = '<?= esc($tgl_lantai_bayar ?? '', 'js') ?>';
   var tglBawaan = '<?= esc($tgl_bayar_default ?? date('Y-m-d'), 'js') ?>';
   var bukuMin = '<?= esc($buku_min ?? '', 'js') ?>';
   var bukuMax = '<?= esc($buku_max ?? '', 'js') ?>';
   function rekomendasi(tglInvoice) {
-    var calon = tglTerakhir || '';
+    var calon = tglLantai || '';
     if (tglInvoice && tglInvoice > calon) calon = tglInvoice;
     if (!calon) return tglBawaan;
     if (bukuMin && calon < bukuMin) return bukuMin;
@@ -198,7 +199,7 @@ foreach ($belum as $b) {
     'aksi' => base_url('invoice/jurnal-ubah'),
     'info_html' => '<div id="info-bayar-ubah" class="kecil-teks" style="margin-bottom:10px"></div>',
     'kolom' => [
-        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '') . ' · tanggal yang diubah tidak boleh sebelum pencatatan terakhir'],
         ['nama' => 'kanal', 'label' => 'Kanal Pembayaran', 'jenis' => 'pilihan', 'opsi' => ['tunai' => 'Tunai (Buku Kas Tunai)', 'bank' => 'Bank / Non-Tunai (Buku Bank)'], 'petunjuk' => 'Baris pungut pajak mengikuti kanal yang sama'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
@@ -213,6 +214,7 @@ foreach ($baris as $r) {
     $dataUbahJurnal[(int) $r['id']] = [
         'id' => (int) $r['id'], 'tanggal' => (string) ($r['tanggal'] ?? ''),
         'kanal' => (string) ($r['kanal'] ?? 'tunai'), 'keterangan' => (string) ($r['keterangan'] ?? ''),
+        'lantai' => (string) ($r['lantai'] ?? ''),
         'info' => 'Invoice ' . (int) $r['nomor_urut'] . ' (SPK ' . (int) $r['spk_nomor'] . ') — ' . rp($r['nilai']),
     ];
 }
@@ -230,6 +232,17 @@ function bukaUbahJurnal(id) {
   if (info) info.textContent = d.info || '';
   window.bukaFormModal('modal-bayar-ubah', d);
   var m = document.getElementById('modal-bayar-ubah');
+  // Lantai tanggal per baris: pemilih tanggal tidak menawarkan
+  // tanggal sebelum pencatatan terakhir selain baris ini sendiri
+  // (server tetap menegakkan penjaganya saat simpan).
+  if (m && d.lantai) {
+    var inpTgl = m.querySelector('input[name="tanggal"]');
+    if (inpTgl) {
+      inpTgl.min = d.lantai;
+      var pik = inpTgl.parentNode ? inpTgl.parentNode.querySelector('.tanggal-pilih') : null;
+      if (pik) pik.min = d.lantai;
+    }
+  }
   if (m && window.perbaruiSelectCari) {
     m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
   }

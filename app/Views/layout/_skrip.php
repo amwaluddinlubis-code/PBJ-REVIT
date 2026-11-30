@@ -158,6 +158,11 @@
     pik.className = 'tanggal-pilih';
     pik.tabIndex = -1;
     pik.setAttribute('aria-hidden', 'true');
+    // Batas min/max isian asal diteruskan ke pemilih kalender agar
+    // tanggal di luar batas (mis. sebelum pencatatan terakhir atau di
+    // luar Bulan Terbuka) nonaktif di kalender peramban.
+    if (inp.min) pik.min = inp.min;
+    if (inp.max) pik.max = inp.max;
     bungkus.appendChild(pik);
     const tmbl = document.createElement('button');
     tmbl.type = 'button';

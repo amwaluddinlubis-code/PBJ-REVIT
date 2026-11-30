@@ -1101,13 +1101,13 @@ abstract class BaseController extends Controller
     }
 
     /**
-     * Rekomendasi tanggal bayar jurnal berikutnya: MAX(tanggal pembayaran
-     * terakhir tercatat, tanggal invoice yang dibayar), dijepit ke Bulan
-     * Terbuka. Tanpa pembayaran sama sekali -> tanggalBulanBekerja().
+     * Rekomendasi tanggal bayar jurnal berikutnya: MAX(tanggal pencatatan
+     * terakhir di pembukuan, tanggal invoice yang dibayar), dijepit ke
+     * Bulan Terbuka. Tanpa pencatatan sama sekali -> tanggalBulanBekerja().
      */
     protected function tanggalBayarRekomendasi(?string $tglInvoice = null): string
     {
-        $terakhir = $this->tanggalPembayaranTerakhir();
+        $terakhir = $this->tanggalPencatatanTerakhir();
         $calon = max((string) ($terakhir ?? ''), (string) ($tglInvoice ?? ''));
         if ($calon === '') {
             return $this->tanggalBulanBekerja();
@@ -1122,6 +1122,118 @@ abstract class BaseController extends Controller
             }
         }
         return $calon;
+    }
+
+    /**
+     * Daftar (tabel, id, tanggal) seluruh transaksi uang sekolah aktif
+     * yang masuk pembukuan — sumber yang sama dengan gabungBukuKas():
+     * pembayaran invoice (tanggal bayar, atau tanggal invoice bila
+     * kosong), pembayaran upah, transaksi kas manual (termasuk
+     * penerimaan dana), dan bukti setor. Dipakai lantai tanggal
+     * pembayaran (keputusan Wilda 30 Nov 2026).
+     */
+    protected function daftarTanggalPencatatan(): array
+    {
+        $db = $this->db();
+        $sid = $this->sid();
+        $daftar = [];
+        foreach ($db->query(
+            'SELECT p.id, COALESCE(p.tanggal, i.tanggal) AS tanggal FROM pembayaran p
+             JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
+             JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
+             WHERE s.sekolah_id = ? AND p.is_deleted = 0',
+            [$sid]
+        )->getResultArray() as $r) {
+            $daftar[] = ['tabel' => 'pembayaran', 'id' => (int) $r['id'], 'tanggal' => (string) ($r['tanggal'] ?? '')];
+        }
+        foreach ($db->table('upah_bayar')->select('id, tanggal')->where(['sekolah_id' => $sid, 'is_deleted' => 0])->get()->getResultArray() as $r) {
+            $daftar[] = ['tabel' => 'upah_bayar', 'id' => (int) $r['id'], 'tanggal' => (string) ($r['tanggal'] ?? '')];
+        }
+        foreach ($db->table('kas_transaksi')->select('id, tanggal')->where(['sekolah_id' => $sid, 'is_deleted' => 0])->get()->getResultArray() as $r) {
+            $daftar[] = ['tabel' => 'kas_transaksi', 'id' => (int) $r['id'], 'tanggal' => (string) ($r['tanggal'] ?? '')];
+        }
+        foreach ($db->table('bukti_setor')->select('id, tanggal_setor')->where(['sekolah_id' => $sid, 'is_deleted' => 0])->get()->getResultArray() as $r) {
+            $daftar[] = ['tabel' => 'bukti_setor', 'id' => (int) $r['id'], 'tanggal' => (string) ($r['tanggal_setor'] ?? '')];
+        }
+        return $daftar;
+    }
+
+    /**
+     * Lantai tanggal dari daftar pencatatan: tanggal transaksi uang
+     * terakhir (semua kanal digabung — kronologi BKU bersifat gabungan,
+     * bukan per kanal), dijepit dari bawah oleh awal Bulan Terbuka.
+     * Satu baris dapat dikecualikan (baris yang sedang diubah) agar
+     * lantai edit dihitung terhadap pencatatan lain. Fungsi murni agar
+     * dapat diuji tanpa database; '' bila tidak ada dasar sama sekali.
+     */
+    protected function lantaiDariDaftarTanggal(array $daftar, ?string $awalBulanTerbuka, ?string $kecualiTabel = null, ?int $kecualiId = null): string
+    {
+        $lantai = (string) ($awalBulanTerbuka ?? '');
+        foreach ($daftar as $d) {
+            if ($kecualiTabel !== null && $kecualiId !== null
+                && (string) ($d['tabel'] ?? '') === $kecualiTabel && (int) ($d['id'] ?? 0) === $kecualiId) {
+                continue;
+            }
+            $tgl = (string) ($d['tanggal'] ?? '');
+            if ($tgl !== '' && $tgl > $lantai) {
+                $lantai = $tgl;
+            }
+        }
+        return $lantai;
+    }
+
+    /** Tanggal transaksi uang terakhir yang tercatat di pembukuan sekolah aktif (semua kanal). */
+    protected function tanggalPencatatanTerakhir(?string $kecualiTabel = null, ?int $kecualiId = null): ?string
+    {
+        $terakhir = $this->lantaiDariDaftarTanggal($this->daftarTanggalPencatatan(), null, $kecualiTabel, $kecualiId);
+        return $terakhir !== '' ? $terakhir : null;
+    }
+
+    /**
+     * Lantai tanggal pembayaran yang berlaku: MAX(pencatatan terakhir,
+     * awal Bulan Terbuka). Bila pencatatan terakhir berada di bulan
+     * yang sudah ditutup, lantainya awal Bulan Terbuka. Satu baris
+     * dapat dikecualikan untuk form edit baris itu sendiri.
+     */
+    protected function lantaiTanggalBayar(?string $kecualiTabel = null, ?int $kecualiId = null): string
+    {
+        $bt = $this->bulanTerbuka();
+        return $this->lantaiDariDaftarTanggal($this->daftarTanggalPencatatan(), $bt['awal'] ?? null, $kecualiTabel, $kecualiId);
+    }
+
+    /**
+     * Penjaga lantai tanggal pembayaran (keputusan Wilda 30 Nov 2026):
+     * tanggal pembayaran tidak boleh sebelum pencatatan terakhir agar
+     * pembukuan tetap kronologis. Untuk form edit, tanggal yang tidak
+     * diubah ($tglLama) selalu lolos — koreksi kanal/keterangan pada
+     * baris lama tidak boleh terhalang lantai; tanggal yang DIUBAH
+     * harus >= lantai terhadap pencatatan lain. Fungsi murni atas
+     * lantai yang sudah dihitung; null = lolos.
+     */
+    protected function galatLantaiTanggal(string $tanggal, string $lantai, ?string $tglLama = null): ?string
+    {
+        if ($lantai === '' || $tanggal === '') {
+            return null;
+        }
+        if ($tglLama !== null && $tglLama !== '' && $tanggal === $tglLama) {
+            return null;
+        }
+        if ($tanggal < $lantai) {
+            return 'Tanggal pembayaran (' . tgl($tanggal) . ') tidak boleh sebelum pencatatan terakhir (' . tgl($lantai) . ')'
+                . ' — pencatatan uang harus kronologis; tanggal yang boleh dipilih mulai ' . tgl($lantai) . '.';
+        }
+        return null;
+    }
+
+    /**
+     * Penjaga lantai tanggal pembayaran dari data hidup: hitung lantai
+     * (dengan pengecualian baris yang sedang diubah bila ada) lalu
+     * nilai dengan galatLantaiTanggal(). Dipanggil sesudah
+     * galatBulanTertutup() pada semua pintu pencatatan pembayaran.
+     */
+    protected function galatTanggalSebelumPencatatanTerakhir(string $tanggal, ?string $kecualiTabel = null, ?int $kecualiId = null, ?string $tglLama = null): ?string
+    {
+        return $this->galatLantaiTanggal($tanggal, $this->lantaiTanggalBayar($kecualiTabel, $kecualiId), $tglLama);
     }
 
     /** Batas pemilih tanggal + label Bulan Terbuka untuk formulir pencatatan uang. */

@@ -262,4 +262,51 @@ class BaseControllerTest extends CIUnitTestCase
         ], $urut);
         $this->assertSame([], $this->ctrl->pubUrutkanEntriDibuat([]));
     }
+
+    public function testLantaiDariDaftarTanggal(): void
+    {
+        $d = static fn (string $tabel, int $id, string $tgl) => ['tabel' => $tabel, 'id' => $id, 'tanggal' => $tgl];
+        $daftar = [
+            $d('kas_transaksi', 1, '2026-05-13'),  // penerimaan tahap 1
+            $d('pembayaran', 1, '2026-05-18'),     // pembayaran invoice SPK 1
+            $d('upah_bayar', 1, '2026-05-20'),
+            $d('bukti_setor', 1, '2026-05-19'),
+        ];
+        // Lantai = pencatatan terakhir di seluruh pembukuan (semua kanal).
+        $this->assertSame('2026-05-20', $this->ctrl->pubLantaiDariDaftarTanggal($daftar, '2026-05-01'));
+        // Pencatatan terakhir di bulan tertutup: lantai = awal Bulan Terbuka.
+        $this->assertSame('2026-06-01', $this->ctrl->pubLantaiDariDaftarTanggal($daftar, '2026-06-01'));
+        // Baris yang sedang diubah dikecualikan: lantai mundur ke
+        // pencatatan terakhir berikutnya.
+        $this->assertSame('2026-05-19', $this->ctrl->pubLantaiDariDaftarTanggal($daftar, '2026-05-01', 'upah_bayar', 1));
+        // Pengecualian baris bukan yang terakhir tidak mengubah lantai.
+        $this->assertSame('2026-05-20', $this->ctrl->pubLantaiDariDaftarTanggal($daftar, '2026-05-01', 'pembayaran', 1));
+        // Tanpa pencatatan sama sekali: lantai = awal Bulan Terbuka.
+        $this->assertSame('2026-05-01', $this->ctrl->pubLantaiDariDaftarTanggal([], '2026-05-01'));
+        $this->assertSame('', $this->ctrl->pubLantaiDariDaftarTanggal([], null));
+        // Tanggal kosong pada daftar diabaikan.
+        $this->assertSame('2026-05-01', $this->ctrl->pubLantaiDariDaftarTanggal([$d('pembayaran', 2, '')], '2026-05-01'));
+    }
+
+    public function testGalatLantaiTanggal(): void
+    {
+        // Tanggal sebelum pencatatan terakhir: ditolak, pesan menyebut
+        // tanggal lantai yang berlaku.
+        $g = $this->ctrl->pubGalatLantaiTanggal('2026-05-17', '2026-05-18');
+        $this->assertNotNull($g);
+        $this->assertStringContainsString('pencatatan terakhir', (string) $g);
+        $this->assertStringContainsString('18/05/2026', (string) $g);
+        // Sama dengan lantai dan sesudahnya: lolos.
+        $this->assertNull($this->ctrl->pubGalatLantaiTanggal('2026-05-18', '2026-05-18'));
+        $this->assertNull($this->ctrl->pubGalatLantaiTanggal('2026-05-25', '2026-05-18'));
+        // Edit yang tidak mengubah tanggal: tetap lolos walau tanggal
+        // baris itu sebelum lantai (koreksi kanal/keterangan).
+        $this->assertNull($this->ctrl->pubGalatLantaiTanggal('2026-05-10', '2026-05-18', '2026-05-10'));
+        // Edit yang MENGUBAH tanggal ke sebelum lantai: ditolak.
+        $this->assertNotNull($this->ctrl->pubGalatLantaiTanggal('2026-05-12', '2026-05-18', '2026-05-10'));
+        // Edit yang mengubah tanggal ke lantai/sesudahnya: lolos.
+        $this->assertNull($this->ctrl->pubGalatLantaiTanggal('2026-05-18', '2026-05-18', '2026-05-10'));
+        // Tanpa lantai (belum ada pencatatan & bulan terbuka): lolos.
+        $this->assertNull($this->ctrl->pubGalatLantaiTanggal('2026-05-01', ''));
+    }
 }

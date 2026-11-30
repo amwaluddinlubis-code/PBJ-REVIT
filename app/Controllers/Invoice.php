@@ -28,6 +28,7 @@ class Invoice extends BaseController
             'nomor_baru' => ((int) $row->m) + 1,
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir(),
+            'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
         ] + $this->batasBuku(), 'Register Invoice — Aplikasi PBJ Sekolah');
     }
 
@@ -40,6 +41,7 @@ class Invoice extends BaseController
         return $this->tampil('invoice/form', [
             'i' => ['nomor_urut' => ((int) $row->m) + 1, 'status' => 'Belum Bayar', 'spk_id' => $spkPilih, 'tanggal' => $this->tanggalBulanBekerja()],
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir(),
+            'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
             'spk' => $this->daftarSpk(),
             'aksi' => 'invoice/simpan',
         ] + $this->batasBuku(), 'Invoice Baru');
@@ -139,6 +141,11 @@ class Invoice extends BaseController
             if (! empty($data['tanggal']) && $tglBayar < (string) $data['tanggal']) {
                 return $this->balasForm(false, 'Tanggal pembayaran (' . tgl($tglBayar) . ') tidak boleh sebelum tanggal invoice (' . tgl($data['tanggal']) . ') — pembayaran dicatat sesudah tagihan diterbitkan.');
             }
+            // Lantai tanggal (keputusan Wilda 30 Nov 2026): pembayaran
+            // tidak boleh sebelum pencatatan terakhir di pembukuan.
+            if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tglBayar)) {
+                return $this->balasForm(false, $g);
+            }
             [$boleh, $sisaPagu, $anggaran] = $this->cekPagu((float) $data['nilai']);
             if (! $boleh) {
                 return $this->balasForm(false, sprintf(
@@ -159,26 +166,34 @@ class Invoice extends BaseController
             }
             $catatBayar = true;
         }
-        $this->db()->transStart();
+        $db = $this->db();
+        $db->transBegin();
         if ($id > 0) {
             $data['updated_at'] = date('Y-m-d H:i:s');
-            $this->db()->table('invoice')->where('id', $id)->update($data);
+            $db->table('invoice')->where('id', $id)->update($data);
             $invoiceId = $id;
         } else {
             $data['created_at'] = $data['updated_at'] = date('Y-m-d H:i:s');
-            $this->db()->table('invoice')->insert($data);
-            $invoiceId = (int) $this->db()->insertID();
+            $db->table('invoice')->insert($data);
+            $invoiceId = (int) $db->insertID();
         }
         if ($catatBayar) {
-            $this->db()->table('pembayaran')->insert([
+            $db->table('pembayaran')->insert([
                 'invoice_id' => $invoiceId,
                 'tanggal' => $tglBayar,
                 'kanal' => $kanalBayar ?? 'tunai',
                 'keterangan' => null,
                 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
             ]);
+            // Verifikasi akhir di dalam transaksi (selaras Jurnal
+            // Pembayaran): saldo akhir hari kanal pembayaran tidak
+            // minus sesudah pembayaran ini tercatat.
+            if ($g = $this->galatSaldoKanalSesudahUbah($kanalBayar ?? 'tunai', $tglBayar)) {
+                $db->transRollback();
+                return $this->balasForm(false, $g);
+            }
         }
-        $this->db()->transComplete();
+        $db->transCommit();
         if ($catatBayar) {
             $this->catatAudit('pembayaran', $invoiceId, 'buat', 'Pembayaran invoice sebesar ' . $this->rp($data['nilai']) . ' dicatat otomatis dari formulir invoice (status Sudah Bayar).');
             return $this->balasForm(true, ($id > 0 ? 'Invoice diperbarui' : 'Invoice dicatat') . ' dan pembayaran tercatat di Jurnal Pembayaran.');
@@ -206,6 +221,7 @@ class Invoice extends BaseController
         return $this->tampil('invoice/form', [
             'i' => $i, 'spk' => $this->daftarSpk(), 'aksi' => 'invoice/perbarui/' . $id,
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir(),
+            'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
         ] + $this->batasBuku(), 'Ubah Invoice ' . $i['nomor_urut']);
     }
 
@@ -485,11 +501,27 @@ class Invoice extends BaseController
             $b['dibayar'] = $this->pajakPembelian((float) $b['nilai'], $this->ppnInvoice($peta, (int) $b['spk_id'], (float) $b['nilai']))['dibayar'];
         }
         unset($b);
+        // Lantai tanggal per baris untuk form Ubah: tanggal hasil edit
+        // tidak boleh mendahului pencatatan terakhir selain baris itu
+        // sendiri (tanggal yang tidak diubah tetap boleh). Hanya baris
+        // Bulan Terbuka yang punya tombol Ubah.
+        $daftarTgl = $this->daftarTanggalPencatatan();
+        $awalBulan = $this->bulanTerbuka()['awal'] ?? null;
+        $bukuYm = $this->bulanTerbuka()['ym'] ?? '';
+        foreach ($baris as &$r) {
+            $r['lantai'] = '';
+            if (substr((string) ($r['tanggal'] ?? ''), 0, 7) === $bukuYm) {
+                $lantaiBaris = $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan, 'pembayaran', (int) $r['id']);
+                $r['lantai'] = min((string) ($r['tanggal'] ?? ''), $lantaiBaris !== '' ? $lantaiBaris : (string) ($r['tanggal'] ?? ''));
+            }
+        }
+        unset($r);
         return $this->tampil('invoice/jurnal', [
             'baris' => $baris, 'belum' => $belum,
             'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir() ?? '',
+            'tgl_lantai_bayar' => $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan),
         ] + $this->batasBuku(), 'Jurnal Pembayaran — Aplikasi PBJ Sekolah');
     }
 
@@ -544,6 +576,11 @@ class Invoice extends BaseController
         $kanal = (string) $this->request->getPost('kanal') === 'bank' ? 'bank' : 'tunai';
         $pjk = $this->pajakPembelian((float) $inv['nilai'], $this->ppnInvoice($this->ppnSpkMap(), (int) $inv['spk_id'], (float) $inv['nilai']));
         $tglEfektif = (string) ($this->request->getPost('tanggal') ?: $inv['tanggal']);
+        // Lantai tanggal (keputusan Wilda 30 Nov 2026): pembayaran
+        // tidak boleh sebelum pencatatan terakhir di pembukuan.
+        if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tglEfektif)) {
+            return $this->balasJurnal(false, $g);
+        }
         // Opsi tarik tunai otomatis (hanya kanal tunai): bila saldo tunai
         // pada tanggal bayar kurang dari nilai bersih pembayaran dan
         // opsi dicentang, pasangan tarik tunai sebesar kekurangan
@@ -601,7 +638,9 @@ class Invoice extends BaseController
      * ulang otomatis dari nilai invoice dan mengikuti tanggal/kanal
      * baru. Penjaga sama seperti pencatatan: bendahara, tanggal lama
      * dan baru di Bulan Terbuka, tanggal bayar tidak sebelum tanggal
-     * invoice, rekening penyedia untuk kanal bank, dan saldo kanal
+     * invoice, tanggal yang diubah tidak sebelum pencatatan terakhir
+     * selain baris ini sendiri (tanggal tidak diubah tetap lolos),
+     * rekening penyedia untuk kanal bank, dan saldo kanal
      * terdampak tidak minus sesudah perubahan (dalam transaksi).
      */
     public function jurnalUbah()
@@ -637,6 +676,12 @@ class Invoice extends BaseController
             return $this->balasJurnal(false, $g);
         }
         $tglBaru = $tglBaruPost !== '' ? $tglBaruPost : (string) $p['tgl_inv'];
+        // Lantai tanggal edit (keputusan Wilda 30 Nov 2026): tanggal
+        // yang diubah tidak boleh mendahului pencatatan terakhir selain
+        // baris ini sendiri; tanggal yang tidak diubah tetap lolos.
+        if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tglBaru, 'pembayaran', $id, $tglLama)) {
+            return $this->balasJurnal(false, $g);
+        }
         $db = $this->db();
         $db->transBegin();
         $db->table('pembayaran')->where('id', $id)->update([

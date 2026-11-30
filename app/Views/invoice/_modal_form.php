@@ -34,8 +34,8 @@ foreach ($spk['list'] ?? [] as $s) {
         ['nama' => 'spk_id', 'label' => 'SPK', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiSpk, 'petunjuk' => 'Tanggal SPK, BAP & BAST diwarisi otomatis dari SPK'],
         ['nama' => 'nilai', 'label' => 'Nilai Invoice', 'jenis' => 'uang', 'petunjuk' => 'Otomatis = sisa nilai BAST, boleh diubah'],
         ['nama' => 'status', 'label' => 'Status', 'jenis' => 'pilihan', 'opsi' => ['Belum Bayar' => 'Belum Bayar', 'Sudah Bayar' => 'Sudah Bayar']],
-        ['nama' => 'tanggal_bayar', 'label' => 'Tanggal Pembayaran', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '',
-            'petunjuk' => 'Hanya untuk status Sudah Bayar — pembayaran tercatat otomatis di Jurnal Pembayaran. Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'tanggal_bayar', 'label' => 'Tanggal Pembayaran', 'jenis' => 'tanggal', 'min' => $tgl_lantai_bayar ?? ($buku_min ?? ''), 'max' => $buku_max ?? '',
+            'petunjuk' => 'Hanya untuk status Sudah Bayar — pembayaran tercatat otomatis di Jurnal Pembayaran. Mulai pencatatan terakhir ' . tgl($tgl_lantai_bayar ?? null) . ' · Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'kanal_bayar', 'label' => 'Kanal Pembayaran', 'jenis' => 'pilihan', 'opsi' => ['tunai' => 'Tunai (Buku Kas Tunai)', 'bank' => 'Bank / Non-Tunai (Buku Bank)'], 'petunjuk' => 'Bawaan tunai — hanya pembayaran non-tunai yang masuk Buku Bank'],
     ],
     'catatan_html' => '<div id="info-warisan-invoice" class="kecil-teks" style="margin-top:10px">Pilih SPK untuk melihat tanggal SPK, BAP, dan BAST yang diwarisi.</div>',
@@ -104,9 +104,9 @@ foreach ($spk['list'] ?? [] as $s) {
     }
   }
   // Tanggal Pembayaran: hanya tampil untuk status Sudah Bayar; nilai
-  // bawaannya merekomendasikan tanggal jurnal terakhir (dijepit Bulan
+  // bawaannya mengikuti lantai pencatatan terakhir (dijepit Bulan
   // Terbuka) — pembayaran tercatat otomatis saat disimpan.
-  var tglJurnalTerakhir = <?= json_encode($tgl_jurnal_terakhir ?? null) ?>;
+  var tglLantaiBayar = <?= json_encode($tgl_lantai_bayar ?? ($tgl_jurnal_terakhir ?? null)) ?>;
   var bukuMin = <?= json_encode($buku_min ?? '') ?>;
   var bukuMax = <?= json_encode($buku_max ?? '') ?>;
   function isiTanggal(inp, iso) {
@@ -121,7 +121,7 @@ foreach ($spk['list'] ?? [] as $s) {
     inp.dispatchEvent(new Event('change', { bubbles: true }));
   }
   function rekomendasiBayar(tglInvoice) {
-    var calon = tglJurnalTerakhir || '';
+    var calon = tglLantaiBayar || '';
     if (tglInvoice && tglInvoice > calon) calon = tglInvoice;
     if (!calon) calon = <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?>;
     if (bukuMin && calon < bukuMin) calon = bukuMin;

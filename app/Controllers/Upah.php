@@ -35,7 +35,8 @@ class Upah extends BaseController
                 "SELECT DISTINCT penerima FROM upah_bayar WHERE sekolah_id = ? AND is_deleted = 0 AND penerima IS NOT NULL AND TRIM(penerima) <> '' ORDER BY penerima",
                 [$this->sid()]
             )->getResultArray(), 'penerima'),
-            'tgl_bayar_default' => $this->tanggalBulanBekerja(),
+            'tgl_bayar_default' => $this->tanggalBayarRekomendasi(),
+            'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
         ] + $this->batasBuku(), 'Pembayaran Upah');
     }
 
@@ -60,90 +61,137 @@ class Upah extends BaseController
         return redirect()->to('/upah')->with($ok ? 'sukses' : 'galat', $pesan);
     }
 
+    /**
+     * Baris upah dari isian formulir sederhana (keputusan Wilda
+     * 30 Nov 2026): satu baris per jenis tenaga (Pekerja, Tukang)
+     * yang orang-harinya terisi — Total per baris = OH x Tarif,
+     * tarif kosong memakai tarif master jenis itu. Baris dengan OH
+     * nol/kosong dilewati. Murni atas isian + peta tarif master agar
+     * dapat diuji tanpa database.
+     */
+    protected function barisUpahDariPost(array $post, array $tarifMaster): array
+    {
+        $baris = [];
+        foreach (['Pekerja' => 'pekerja', 'Tukang' => 'tukang'] as $jenis => $kunci) {
+            $oh = (float) str_replace(',', '.', (string) ($post['oh_' . $kunci] ?? ''));
+            if ($oh <= 0) {
+                continue;
+            }
+            $tarif = (float) str_replace(['.', ','], ['', '.'], (string) ($post['tarif_' . $kunci] ?? ''));
+            if ($tarif <= 0) {
+                $tarif = (float) ($tarifMaster[$jenis] ?? 0);
+            }
+            $jumlah = $oh * $tarif;
+            if ($jumlah <= 0) {
+                continue;
+            }
+            $baris[] = ['jenis' => $jenis, 'oh' => $oh, 'tarif' => $tarif, 'jumlah' => $jumlah];
+        }
+        return $baris;
+    }
+
+    /** Peta tarif master upah sekolah aktif per jenis kanonik. */
+    private function tarifMasterUpah(): array
+    {
+        $peta = [];
+        foreach ($this->db()->table('upah_master')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $m) {
+            $peta[(string) $m['jenis']] = (float) $m['tarif'];
+        }
+        return $peta;
+    }
+
+    /**
+     * Catat pembayaran upah dari formulir sederhana (keputusan Wilda
+     * 30 Nov 2026): isian hanya tanggal bayar, keterangan, dan dua
+     * baris jenis tenaga (Pekerja & Tukang: OH, Tarif, Total) dengan
+     * total keseluruhan terhitung otomatis. Tersimpan sebagai baris
+     * upah_bayar per jenis yang terisi (tanggal + keterangan sama;
+     * gedung/pekerjaan/penerima dikosongkan) dalam satu transaksi.
+     * Penjaga sama seperti sebelumnya: bendahara, Bulan Terbuka,
+     * lantai tanggal pencatatan terakhir, kontrol pagu atas total,
+     * dan saldo kas tunai tidak minus (sebelum + verifikasi akhir
+     * di dalam transaksi).
+     */
     public function simpan()
     {
         if ($d = $this->penjagaPeran(['bendahara'])) {
             return $d;
         }
         $r = $this->request;
-        $gedungId = (int) $r->getPost('gedung_id') ?: null;
-        if ($gedungId !== null && $this->ambilGedung($gedungId) === null) {
-            $gedungId = null;
+        $baris = $this->barisUpahDariPost($r->getPost() ?? [], $this->tarifMasterUpah());
+        if ($baris === []) {
+            return $this->balasForm(false, 'Isi orang-hari Pekerja dan/atau Tukang (dengan tarifnya) terlebih dahulu.');
         }
-        // Pekerjaan wajib milik gedung terpilih (atau gedung diwarisi dari
-        // pekerjaan bila gedung kosong) — mencegah upah tercatat silang gedung.
-        $pekerjaanId = (int) $r->getPost('pekerjaan_id') ?: null;
-        if ($pekerjaanId !== null) {
-            $pek = $this->db()->query(
-                'SELECT p.gedung_id FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id AND g.is_deleted = 0 WHERE p.id = ? AND g.sekolah_id = ? AND p.is_deleted = 0',
-                [$pekerjaanId, $this->sid()]
-            )->getRowArray();
-            if ($pek === null) {
-                return $this->balasForm(false, 'Pekerjaan yang dipilih tidak ditemukan. Pilih pekerjaan dari daftar gedung terpilih.');
-            }
-            if ($gedungId !== null && (int) $pek['gedung_id'] !== $gedungId) {
-                return $this->balasForm(false, 'Pekerjaan itu bukan milik gedung yang dipilih. Samakan gedung dengan pekerjaan, atau kosongkan pekerjaannya.');
-            }
-            $gedungId = (int) $pek['gedung_id'];
-        }
-        // Jenis tenaga dikanonkan ke 2 jenis master (Pekerja/Tukang);
-        // Mandor/Kepala Tukang ditolak (dihilangkan sejak 22 Nov 2026).
-        $jenisMentah = trim((string) $r->getPost('jenis_tenaga'));
-        $jenis = $this->upahKanon($jenisMentah);
-        if ($jenis === null && $jenisMentah !== '') {
-            return $this->balasForm(false, 'Jenis tenaga hanya "Pekerja" atau "Tukang" (Mandor & Kepala Tukang sudah dihilangkan). Pilih dari daftar jenis tenaga.');
-        }
-        $jenis = $jenis ?? '';
-        $oh = (float) str_replace(',', '.', (string) $r->getPost('orang_hari'));
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $r->getPost('tarif'));
-        if ($tarif <= 0) {
-            $m = $this->db()->table('upah_master')->where(['sekolah_id' => $this->sid(), 'jenis' => $jenis, 'is_deleted' => 0])->get()->getRowArray();
-            $tarif = (float) ($m['tarif'] ?? 0);
-        }
-        $jumlah = $oh * $tarif;
-        if ($jenis === '' || $oh <= 0 || $jumlah <= 0) {
-            return $this->balasForm(false, 'Jenis tenaga, orang-hari, dan tarif wajib terisi benar.');
-        }
+        $jumlahTotal = array_sum(array_column($baris, 'jumlah'));
         $tanggalUpah = (string) ($r->getPost('tanggal') ?: date('Y-m-d'));
         if ($g = $this->galatBulanTertutup($tanggalUpah)) {
             return $this->balasForm(false, $g);
         }
-        [$boleh, $sisaPagu, $anggaran] = $this->cekPagu($jumlah);
+        // Lantai tanggal (keputusan Wilda 30 Nov 2026): pembayaran
+        // tidak boleh sebelum pencatatan terakhir di pembukuan.
+        if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tanggalUpah)) {
+            return $this->balasForm(false, $g);
+        }
+        [$boleh, $sisaPagu, $anggaran] = $this->cekPagu($jumlahTotal);
         if (! $boleh) {
             return $this->balasForm(false, sprintf(
                 'Pembayaran upah ditahan: jumlah %s melewati sisa pagu anggaran %s dari total anggaran %s.',
-                $this->rp($jumlah),
+                $this->rp($jumlahTotal),
                 $this->rp(max(0, $sisaPagu)),
                 $this->rp($anggaran)
             ));
         }
-        // Saldo kas tunai tidak boleh minus (upah dibayar tunai, bersih PPh 21).
-        $bersih = $jumlah - $this->pph21UpahHarian($tarif, $oh);
-        if ($g = $this->galatSaldoMinus('tunai', $tanggalUpah, $bersih)) {
+        // Saldo kas tunai tidak boleh minus (upah dibayar tunai,
+        // bersih PPh 21 per baris jenis).
+        $bersihTotal = 0.0;
+        foreach ($baris as $b) {
+            $bersihTotal += $b['jumlah'] - $this->pph21UpahHarian($b['tarif'], $b['oh']);
+        }
+        if ($g = $this->galatSaldoMinus('tunai', $tanggalUpah, $bersihTotal)) {
             return $this->balasForm(false, $g);
         }
-        $this->db()->table('upah_bayar')->insert([
-            'sekolah_id' => $this->sid(), 'gedung_id' => $gedungId,
-            'pekerjaan_id' => $pekerjaanId,
-            'tanggal' => $tanggalUpah,
-            'jenis_tenaga' => $jenis,
-            'penerima' => trim((string) $r->getPost('penerima')) ?: null,
-            'orang_hari' => $oh, 'tarif' => $tarif, 'jumlah' => $jumlah,
-            'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-        $this->catatAudit('upah_bayar', (int) $this->db()->insertID(), 'buat', 'Pembayaran upah ' . $jenis . ' sebesar ' . $this->rp($jumlah));
-        return $this->balasForm(true, 'Pembayaran upah ' . $jenis . ' sebesar ' . $this->rp($jumlah) . ' dicatat.');
+        $keterangan = trim((string) $r->getPost('keterangan')) ?: null;
+        $db = $this->db();
+        $db->transBegin();
+        $rincian = [];
+        foreach ($baris as $b) {
+            $db->table('upah_bayar')->insert([
+                'sekolah_id' => $this->sid(), 'gedung_id' => null,
+                'pekerjaan_id' => null,
+                'tanggal' => $tanggalUpah,
+                'jenis_tenaga' => $b['jenis'],
+                'penerima' => null,
+                'orang_hari' => $b['oh'], 'tarif' => $b['tarif'], 'jumlah' => $b['jumlah'],
+                'keterangan' => $keterangan,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+            $this->catatAudit('upah_bayar', (int) $db->insertID(), 'buat', 'Pembayaran upah ' . $b['jenis'] . ' sebesar ' . $this->rp($b['jumlah']));
+            $rincian[] = $b['jenis'] . ' ' . $this->rp($b['jumlah']);
+        }
+        // Verifikasi akhir di dalam transaksi (selaras Jurnal
+        // Pembayaran): saldo akhir hari kas tunai tidak minus sesudah
+        // pembayaran ini tercatat (pungut PPh 21 hari yang sama ikut).
+        if ($g = $this->galatSaldoKanalSesudahUbah('tunai', $tanggalUpah)) {
+            $db->transRollback();
+            return $this->balasForm(false, $g);
+        }
+        $db->transCommit();
+        return $this->balasForm(true, 'Pembayaran upah dicatat: ' . implode(', ', $rincian) . ' — total ' . $this->rp($jumlahTotal) . '.');
     }
 
     /**
-     * Ubah pembayaran upah (form Ubah per baris di Buku Kas): validasi
-     * sama seperti pencatatan (gedung/pekerjaan seinduk, jenis kanonik
-     * Pekerja/Tukang, jumlah = OH x tarif), kontrol pagu atas selisih
-     * kenaikan jumlah, tanggal lama dan baru wajib di Bulan Terbuka,
-     * dan saldo kas tunai tidak minus sesudah perubahan (dalam
-     * transaksi). Baris pungut PPh 21 adalah turunan hitungan, jadi
-     * mengikuti nilai baru secara otomatis.
+     * Ubah pembayaran upah (form Ubah per baris di Buku Kas, tampilan
+     * sama dengan formulir pencatatan sederhana): jenis tenaga tetap
+     * jenis baris ini (baris jenis lain pada formulir nonaktif dan
+     * diabaikan), yang diubah hanya tanggal, keterangan, OH, dan
+     * tarif baris ini (jumlah = OH x tarif). Gedung/pekerjaan/
+     * penerima lama TIDAK disentuh — formulir baru tidak lagi
+     * mengisinya, tetapi data lama tidak dihapus. Kontrol pagu atas
+     * selisih kenaikan jumlah, tanggal lama dan baru wajib di Bulan
+     * Terbuka, lantai tanggal edit berlaku, dan saldo kas tunai
+     * tidak minus sesudah perubahan (dalam transaksi). Baris pungut
+     * PPh 21 adalah turunan hitungan, jadi mengikuti nilai baru
+     * secara otomatis.
      */
     public function perbarui()
     {
@@ -161,46 +209,31 @@ class Upah extends BaseController
         if ($g = $this->galatBulanTertutup((string) $lama['tanggal'])) {
             return $this->balasForm(false, $g);
         }
-        $gedungId = (int) $r->getPost('gedung_id') ?: null;
-        if ($gedungId !== null && $this->ambilGedung($gedungId) === null) {
-            $gedungId = null;
-        }
-        // Pekerjaan wajib milik gedung terpilih (atau gedung diwarisi dari
-        // pekerjaan bila gedung kosong) — mencegah upah tercatat silang gedung.
-        $pekerjaanId = (int) $r->getPost('pekerjaan_id') ?: null;
-        if ($pekerjaanId !== null) {
-            $pek = $this->db()->query(
-                'SELECT p.gedung_id FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id AND g.is_deleted = 0 WHERE p.id = ? AND g.sekolah_id = ? AND p.is_deleted = 0',
-                [$pekerjaanId, $this->sid()]
-            )->getRowArray();
-            if ($pek === null) {
-                return $this->balasForm(false, 'Pekerjaan yang dipilih tidak ditemukan. Pilih pekerjaan dari daftar gedung terpilih.');
-            }
-            if ($gedungId !== null && (int) $pek['gedung_id'] !== $gedungId) {
-                return $this->balasForm(false, 'Pekerjaan itu bukan milik gedung yang dipilih. Samakan gedung dengan pekerjaan, atau kosongkan pekerjaannya.');
-            }
-            $gedungId = (int) $pek['gedung_id'];
-        }
-        // Jenis tenaga dikanonkan ke 2 jenis master (Pekerja/Tukang);
-        // Mandor/Kepala Tukang ditolak (dihilangkan sejak 22 Nov 2026).
-        $jenisMentah = trim((string) $r->getPost('jenis_tenaga'));
-        $jenis = $this->upahKanon($jenisMentah);
-        if ($jenis === null && $jenisMentah !== '') {
-            return $this->balasForm(false, 'Jenis tenaga hanya "Pekerja" atau "Tukang" (Mandor & Kepala Tukang sudah dihilangkan). Pilih dari daftar jenis tenaga.');
-        }
-        $jenis = $jenis ?? '';
-        $oh = (float) str_replace(',', '.', (string) $r->getPost('orang_hari'));
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $r->getPost('tarif'));
+        // Jenis tenaga tetap jenis baris ini (formulir sederhana tidak
+        // mengganti jenis; baris jenis lain nonaktif). OH/tarif dibaca
+        // dari baris jenis itu (nama field lama diterima sebagai
+        // cadangan); tarif kosong memakai tarif master.
+        $jenis = $this->upahKanon((string) $lama['jenis_tenaga']) ?? (string) $lama['jenis_tenaga'];
+        $kunci = $jenis === 'Tukang' ? 'tukang' : 'pekerja';
+        $ohMentah = $r->getPost('oh_' . $kunci);
+        $oh = (float) str_replace(',', '.', (string) ($ohMentah ?? $r->getPost('orang_hari') ?? ''));
+        $tarifMentah = $r->getPost('tarif_' . $kunci);
+        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) ($tarifMentah ?? $r->getPost('tarif') ?? ''));
         if ($tarif <= 0) {
-            $m = $this->db()->table('upah_master')->where(['sekolah_id' => $this->sid(), 'jenis' => $jenis, 'is_deleted' => 0])->get()->getRowArray();
-            $tarif = (float) ($m['tarif'] ?? 0);
+            $tarif = $this->tarifMasterUpah()[$jenis] ?? 0.0;
         }
         $jumlah = $oh * $tarif;
-        if ($jenis === '' || $oh <= 0 || $jumlah <= 0) {
-            return $this->balasForm(false, 'Jenis tenaga, orang-hari, dan tarif wajib terisi benar.');
+        if ($oh <= 0 || $jumlah <= 0) {
+            return $this->balasForm(false, 'Orang-hari dan tarif ' . $jenis . ' wajib terisi benar (baris tidak bisa dikosongkan lewat Ubah — gunakan Hapus).');
         }
         $tanggalUpah = (string) ($r->getPost('tanggal') ?: date('Y-m-d'));
         if ($g = $this->galatBulanTertutup($tanggalUpah)) {
+            return $this->balasForm(false, $g);
+        }
+        // Lantai tanggal edit (keputusan Wilda 30 Nov 2026): tanggal
+        // yang diubah tidak boleh mendahului pencatatan terakhir selain
+        // baris ini sendiri; tanggal yang tidak diubah tetap lolos.
+        if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tanggalUpah, 'upah_bayar', $id, (string) $lama['tanggal'])) {
             return $this->balasForm(false, $g);
         }
         // Kontrol pagu atas kenaikan jumlah saja (jumlah lama sudah
@@ -219,12 +252,11 @@ class Upah extends BaseController
         }
         $db = $this->db();
         $db->transBegin();
+        // Gedung/pekerjaan/penerima lama dipertahankan (tidak disentuh):
+        // formulir sederhana tidak lagi mengisinya.
         $db->table('upah_bayar')->where(['id' => $id, 'sekolah_id' => $this->sid()])->update([
-            'gedung_id' => $gedungId,
-            'pekerjaan_id' => $pekerjaanId,
             'tanggal' => $tanggalUpah,
             'jenis_tenaga' => $jenis,
-            'penerima' => trim((string) $r->getPost('penerima')) ?: null,
             'orang_hari' => $oh, 'tarif' => $tarif, 'jumlah' => $jumlah,
             'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
         ]);

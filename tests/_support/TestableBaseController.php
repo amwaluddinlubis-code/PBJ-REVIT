@@ -86,6 +86,16 @@ class TestableBaseController extends BaseController
         return $this->urutkanEntriDibuat($entri);
     }
 
+    public function pubLantaiDariDaftarTanggal(array $daftar, ?string $awalBulanTerbuka, ?string $kecualiTabel = null, ?int $kecualiId = null): string
+    {
+        return $this->lantaiDariDaftarTanggal($daftar, $awalBulanTerbuka, $kecualiTabel, $kecualiId);
+    }
+
+    public function pubGalatLantaiTanggal(string $tanggal, string $lantai, ?string $tglLama = null): ?string
+    {
+        return $this->galatLantaiTanggal($tanggal, $lantai, $tglLama);
+    }
+
     // --- Proxy mesin uang (butuh database tes grup 'tests') ---
 
     public function pubHargaBerjalan(array $p, ?int $sid = null): float

@@ -2,6 +2,76 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Formulir Pembayaran Upah disederhanakan (tanpa migrasi)
+
+- Keputusan Wilda: formulir pencatatan pembayaran upah disederhanakan
+  — isinya hanya **Tanggal Bayar**, **Keterangan**, dua baris jenis
+  tenaga (**Pekerja** | Orang-Hari | Tarif | Total dan **Tukang** |
+  Orang-Hari | Tarif | Total), serta **Total Keseluruhan** terhitung
+  otomatis. Diterapkan juga pada form Ubah upah agar konsisten.
+- **Pemetaan ke tabel yang ada** (tanpa migrasi, tabel `upah_bayar`
+  tidak berubah): satu kali simpan menulis **satu baris per jenis
+  yang orang-harinya terisi** (baris OH nol/kosong dilewati) dengan
+  tanggal + keterangan yang sama; `jenis_tenaga` = Pekerja/Tukang,
+  `orang_hari`/`tarif` dari isian (tarif kosong = tarif master),
+  `jumlah` = OH × Tarif. Kolom `gedung_id`, `pekerjaan_id`, dan
+  `penerima` **dikosongkan (NULL)** pada baris baru — formulir tidak
+  lagi mengisinya. Riwayat dan cetakan lama tetap tampil benar:
+  baris lama yang memuat gedung/pekerjaan/penerima tidak berubah,
+  baris baru menampilkannya kosong.
+- **Form Ubah upah** (Buku Kas) memakai tampilan yang sama: hanya
+  baris jenis milik catatan itu yang aktif (baris jenis lain
+  nonaktif dan diabaikan server); yang diubah hanya tanggal,
+  keterangan, OH, dan tarif baris itu — jenis tenaga tetap, dan
+  gedung/pekerjaan/penerima lama **dipertahankan** (tidak dihapus).
+- Penjaga tidak berubah: peran bendahara/admin, Bulan Terbuka,
+  lantai tanggal pencatatan terakhir, kontrol pagu atas total
+  keseluruhan, dan validasi saldo kas tunai (sebelum simpan +
+  verifikasi akhir di dalam transaksi, rollback bila minus).
+- Panduan Bab 9 dan Buku Kas diperbarui; tes unit baru
+  `UpahFormSederhanaTest` untuk pembentukan baris dari isian.
+
+## 30 November 2026 — Validasi saldo semua pembayaran + lantai tanggal pencatatan terakhir (tanpa migrasi)
+
+- Keputusan Wilda: (1) semua jenis pembayaran harus memvalidasi
+  jumlah saldo; (2) tanggal yang boleh dipilih pada setiap form
+  pembayaran hanya >= pencatatan terakhir, input tanggal mengarah
+  ke tanggal pencatatan terakhir itu, tanggal sebelumnya nonaktif.
+- **Audit validasi saldo**: keempat pintu pembayaran (Catat Bayar
+  rincian SPK `Spk::bayarCepat`, Jurnal Pembayaran
+  `Invoice::jurnalTambah`, formulir invoice Sudah Bayar
+  `Invoice::prosesSimpan`, Pembayaran Upah `Upah::simpan`) serta
+  transaksi manual uang keluar, bukti setor, dan tarik tunai
+  ternyata **sudah** melewati penjaga `galatSaldoMinus` — tidak ada
+  pintu yang bolong. Dua pintu yang sebelumnya hanya memeriksa
+  sebelum simpan (formulir invoice Sudah Bayar dan Pembayaran Upah)
+  kini juga memverifikasi saldo akhir hari kanal di dalam transaksi
+  (`galatSaldoKanalSesudahUbah`, rollback bila minus) selaras dua
+  pintu lainnya.
+- **Lantai tanggal pembayaran**: "pencatatan terakhir" = tanggal
+  transaksi uang terakhir di seluruh pembukuan sekolah aktif (semua
+  kanal digabung: pembayaran invoice, pembayaran upah, transaksi
+  kas manual termasuk penerimaan, bukti setor — sumber yang sama
+  dengan `gabungBukuKas()`). Lantai efektif =
+  MAX(pencatatan terakhir, awal Bulan Terbuka); penjaga baru
+  `galatTanggalSebelumPencatatanTerakhir` di BaseController menolak
+  tanggal pembayaran yang lebih awal pada keempat pintu pencatatan.
+  `tanggalBayarRekomendasi()` kini berdasar pencatatan terakhir ini,
+  sehingga nilai bawaan semua form pembayaran mengarah ke tanggal
+  pencatatan terakhir (dijepit Bulan Terbuka), dan `min` pemilih
+  tanggal memakai lantai yang sama (batas min/max kini juga
+  diteruskan ke pemilih kalender tersembunyi di layout).
+- **Form edit** (`invoice/jurnal-ubah`, `upah/perbarui`): tanggal
+  yang diubah tidak boleh mendahului pencatatan terakhir selain
+  baris itu sendiri; tanggal yang tidak diubah tetap lolos agar
+  koreksi kanal/keterangan pada baris lama tidak terhalang. Lantai
+  per baris diteruskan ke modal Ubah di Jurnal Pembayaran dan Buku
+  Kas sebagai `min` pemilih tanggal.
+- Transaksi manual & Penerimaan tidak diubah (aturan lantai hanya
+  untuk form pembayaran sesuai keputusan).
+- Panduan Bab 3, 9, 14, dan Buku Kas diperbarui; tes unit baru
+  `testLantaiDariDaftarTanggal` + `testGalatLantaiTanggal`.
+
 ## 30 November 2026 — Tombol Ubah pada halaman Jurnal Pembayaran (tanpa migrasi)
 
 - Permintaan Wilda: tambahkan edit pada halaman Jurnal Pembayaran.

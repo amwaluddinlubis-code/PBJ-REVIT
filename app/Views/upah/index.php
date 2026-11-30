@@ -9,7 +9,7 @@
   <summary>Catat Pembayaran Upah</summary>
 
   <button type="button" class="tombol" onclick="bukaUpahBaru()">+ Catat Pembayaran</button>
-  <p class="kecil-teks">Jumlah bayar = orang-hari × tarif, dihitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan Rp450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif Rp4.500.000 dalam 22 hari kerja per bulan untuk penerima yang sama perlu dicek manual).</p>
+  <p class="kecil-teks">Isi baris Pekerja dan/atau Tukang (orang-hari × tarif); total per baris dan total keseluruhan terhitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan Rp450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif Rp4.500.000 dalam 22 hari kerja per bulan perlu dicek manual).</p>
 </details>
 
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-upah','ids-upahbayar')">
@@ -108,17 +108,28 @@
 </details>
 
 <?php
-$opsiGedung = ['' => '— umum —'];
-foreach ($semuaGedung ?? [] as $gd) {
-    $opsiGedung[(int) $gd['id']] = (string) $gd['nama'];
-}
-$opsiJenis = ['' => '— pilih jenis —'];
+// Formulir pencatatan sederhana (keputusan Wilda 30 Nov 2026): hanya
+// tanggal bayar, keterangan, dan dua baris jenis tenaga (Pekerja &
+// Tukang: OH, Tarif, Total) + total keseluruhan terhitung otomatis.
+// Tarif terisi tarif master (tetap bisa diubah; kosong = tarif master).
+$tarifMaster = [];
 foreach ($master as $m) {
-    $opsiJenis[(string) $m['jenis']] = [
-        'label' => (string) $m['jenis'] . ' (tarif master Rp ' . number_format((float) $m['tarif'], 0, ',', '.') . ')',
-        'data' => ['tarif' => (string) (int) round((float) $m['tarif'])],
-    ];
+    $tarifMaster[(string) $m['jenis']] = (int) round((float) $m['tarif']);
 }
+$barisJenisUpah = '';
+foreach (['Pekerja' => 'pekerja', 'Tukang' => 'tukang'] as $jenisUpah => $kunciUpah) {
+    $barisJenisUpah .= '<tr><td style="padding:4px 8px 4px 0;white-space:nowrap"><strong>' . $jenisUpah . '</strong></td>'
+        . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="decimal" name="oh_' . $kunciUpah . '" placeholder="mis. 12,5" style="width:110px" aria-label="Orang-hari ' . $jenisUpah . '"></td>'
+        . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="numeric" data-uang name="tarif_' . $kunciUpah . '" value="' . ($tarifMaster[$jenisUpah] ?? 0) . '" style="width:150px" aria-label="Tarif ' . $jenisUpah . '"></td>'
+        . '<td style="padding:4px 0;text-align:right;white-space:nowrap"><span id="total-upah-' . $kunciUpah . '">Rp0</span></td></tr>';
+}
+$gridUpah = '<div style="margin-top:4px"><table style="border-collapse:collapse;width:100%"><thead><tr>'
+    . '<th style="text-align:left;padding:0 8px 4px 0">Jenis Tenaga</th><th style="text-align:left;padding:0 8px 4px 0">Orang-Hari (OH)</th>'
+    . '<th style="text-align:left;padding:0 8px 4px 0">Tarif</th><th style="text-align:right;padding:0 0 4px">Total</th></tr></thead><tbody>'
+    . $barisJenisUpah
+    . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
+    . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="total-upah-semua">Rp0</strong></td></tr>'
+    . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">Baris dengan orang-hari kosong dilewati; total per baris = OH × Tarif.</p></div>';
 ?>
 <?= form_modal([
     'id' => 'modal-upah',
@@ -126,16 +137,10 @@ foreach ($master as $m) {
     'aksi' => base_url('upah/simpan'),
     'lebar' => 720,
     'kolom' => [
-        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
-        ['nama' => 'gedung_id', 'label' => 'Gedung', 'jenis' => 'pilihan', 'opsi' => $opsiGedung],
-        ['nama' => 'pekerjaan_id', 'label' => 'Pekerjaan (opsional)', 'jenis' => 'pilihan', 'opsi' => ['' => '— tidak tertaut pekerjaan —']],
-        ['nama' => 'jenis_tenaga', 'label' => 'Jenis tenaga', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiJenis,
-            'petunjuk' => 'Memilih jenis mengisi tarif master (tetap bisa diubah)'],
-        ['nama' => 'penerima', 'label' => 'Nama penerima', 'jenis' => 'teks', 'placeholder' => 'mis. Sarmin', 'saran' => ($penerima_saran ?? [])],
-        ['nama' => 'orang_hari', 'label' => 'Orang-hari (OH)', 'jenis' => 'angka', 'wajib' => true, 'placeholder' => 'mis. 12,5'],
-        ['nama' => 'tarif', 'label' => 'Tarif per OH (Rp)', 'jenis' => 'uang', 'placeholder' => 'mis. 93578', 'petunjuk' => 'Kosongkan untuk tarif master'],
+        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $tgl_lantai_bayar ?? ($buku_min ?? ''), 'max' => $buku_max ?? '', 'petunjuk' => 'Mulai pencatatan terakhir ' . tgl($tgl_lantai_bayar ?? null) . ' · Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'placeholder' => 'mis. Upah pasang pondasi minggu ke-3'],
     ],
+    'catatan_html' => $gridUpah,
     'tombol' => ['hapus' => false, 'simpan_teks' => 'Catat Pembayaran'],
 ]) ?>
 <?php if ($kanonKurang !== []): ?>
@@ -151,18 +156,27 @@ foreach ($master as $m) {
 ]) ?>
 <?php endif; ?>
 <script>
-// Jembatan modal upah: pilihan pekerjaan mengikuti gedung terpilih
-// (peta pekerjaanPerGedung dari server), tanggal bawaan mengikuti
-// Bulan Terbuka, dan widget select-cari disinkronkan sesudah buka.
-const pekerjaanPerGedung = <?= json_encode($pekerjaan_per_gedung) ?>;
-function segarkanPekerjaan() {
-  var selGedung = document.getElementById('modal-upah-gedung_id');
-  var selPekerjaan = document.getElementById('modal-upah-pekerjaan_id');
-  if (!selGedung || !selPekerjaan) return;
-  const daftar = pekerjaanPerGedung[selGedung.value] || [];
-  selPekerjaan.innerHTML = '<option value="">— tidak tertaut pekerjaan —</option>' +
-    daftar.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
-  if (window.perbaruiSelectCari) { window.perbaruiSelectCari(selPekerjaan); }
+// Jembatan modal upah sederhana: total per baris (OH x Tarif) dan
+// total keseluruhan terhitung otomatis saat mengetik; tanggal bawaan
+// mengikuti pencatatan terakhir (dijepit Bulan Terbuka). Server
+// menghitung ulang saat simpan — tampilan ini hanya pemberitahuan.
+function rpUpah(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+function angkaOh(v) { return parseFloat(String(v || '').replace(',', '.')) || 0; }
+function angkaTarif(v) { return parseFloat(String(v || '').replace(/[^\d]/g, '')) || 0; }
+function hitungTotalUpah() {
+  var m = document.getElementById('modal-upah');
+  if (!m) return;
+  var semua = 0;
+  ['pekerja', 'tukang'].forEach(function (k) {
+    var oh = m.querySelector('input[name="oh_' + k + '"]');
+    var tf = m.querySelector('input[name="tarif_' + k + '"]');
+    var tot = angkaOh(oh ? oh.value : '') * angkaTarif(tf ? tf.value : '');
+    semua += tot;
+    var sel = document.getElementById('total-upah-' + k);
+    if (sel) sel.textContent = rpUpah(tot);
+  });
+  var selSemua = document.getElementById('total-upah-semua');
+  if (selSemua) selSemua.textContent = rpUpah(semua);
 }
 function sinkronSelectUpah(idModal) {
   var m = document.getElementById(idModal);
@@ -172,22 +186,15 @@ function sinkronSelectUpah(idModal) {
 }
 function bukaUpahBaru() {
   window.bukaFormModal('modal-upah', { tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
-  segarkanPekerjaan();
   sinkronSelectUpah('modal-upah');
+  hitungTotalUpah();
 }
 function bukaMasterBaru() {
   window.bukaFormModal('modal-upah-master');
   sinkronSelectUpah('modal-upah-master');
 }
-document.getElementById('modal-upah-gedung_id').addEventListener('change', segarkanPekerjaan);
-// Memilih jenis tenaga mewariskan tarif master ke isian tarif.
-document.getElementById('modal-upah-jenis_tenaga').addEventListener('change', function () {
-  var opt = this.options[this.selectedIndex];
-  var tarif = opt ? opt.getAttribute('data-tarif') : '';
-  var inp = document.getElementById('modal-upah-tarif');
-  if (inp && tarif) {
-    inp.value = tarif;
-    inp.dispatchEvent(new Event('input', { bubbles: true }));
-  }
+document.addEventListener('input', function (e) {
+  if (!e.target || !e.target.closest || !e.target.closest('#modal-upah')) return;
+  if (/^(oh_|tarif_)/.test(e.target.name || '')) hitungTotalUpah();
 });
 </script>

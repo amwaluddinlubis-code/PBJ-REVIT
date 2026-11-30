@@ -195,6 +195,11 @@ class BukuKas extends BaseController
                 $idUpah[] = (int) $e['ref_id'];
             }
         }
+        // Lantai tanggal per baris untuk form Ubah pembayaran: tanggal
+        // hasil edit tidak boleh mendahului pencatatan terakhir selain
+        // baris itu sendiri (tanggal yang tidak diubah tetap boleh).
+        $daftarTgl = $this->daftarTanggalPencatatan();
+        $awalBulan = $bt['awal'] ?? null;
         if ($urutBayar !== []) {
             foreach ($this->db()->query(
                 'SELECT p.id, p.tanggal, p.kanal, p.keterangan, i.nomor_urut, i.nilai, i.tanggal AS tgl_inv, s.nomor AS spk_nomor
@@ -203,6 +208,9 @@ class BukuKas extends BaseController
                  WHERE s.sekolah_id = ? AND p.is_deleted = 0 AND i.nomor_urut IN (' . implode(',', array_map('intval', $urutBayar)) . ')',
                 [$this->sid()]
             )->getResultArray() as $p) {
+                $tglBaris = (string) ($p['tanggal'] ?: $p['tgl_inv']);
+                $lantaiBaris = $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan, 'pembayaran', (int) $p['id']);
+                $p['lantai'] = min($tglBaris, $lantaiBaris !== '' ? $lantaiBaris : $tglBaris);
                 $petaBayar[(int) $p['nomor_urut']] = $p;
             }
         }
@@ -210,6 +218,8 @@ class BukuKas extends BaseController
         if ($idUpah !== []) {
             foreach ($this->db()->table('upah_bayar')->whereIn('id', $idUpah)
                 ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $u) {
+                $lantaiBaris = $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan, 'upah_bayar', (int) $u['id']);
+                $u['lantai'] = min((string) $u['tanggal'], $lantaiBaris !== '' ? $lantaiBaris : (string) $u['tanggal']);
                 $petaUpah[(int) $u['id']] = $u;
             }
         }
