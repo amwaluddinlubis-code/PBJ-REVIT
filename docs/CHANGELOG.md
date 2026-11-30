@@ -2,6 +2,22 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Checkbox bahan & tanpa penyedia di Pratinjau SPK Gabungan
+
+- Keputusan Wilda: halaman **Pratinjau SPK Gabungan**
+  (`rencana-mingguan/gabung-pratinjau`) kini punya **checkbox per bahan**
+  (satu centang berlaku untuk semua gedung bahan itu; bawaan tercentang)
+  — hanya bahan tercentang yang dibuatkan SPK, dan total nilai SPK
+  gabungan yang tampil mengikuti bahan tercentang (dihitung ulang saat
+  centang/jumlah beli berubah). Tanpa bahan tercentang, tombol Buat SPK
+  nonaktif dan server menolak dengan pesan jelas.
+- Kolom **Penyedia** dan pemilih "Penyedia untuk semua bahan" di halaman
+  ini **dihapus** karena penyedia bisa berbeda-beda. SPK hasil gabungan
+  kini **satu SPK tanpa penyedia** (penyedia dilengkapi belakangan di
+  rincian SPK); peruntukan per pekerjaan dan kebutuhan tenaga gabungan
+  tetap tercatat otomatis di SPK itu. Jalur Rencana Belanja → SPK dan
+  Rencana Mingguan per rencana tidak berubah (tetap per penyedia).
+
 ## 30 November 2026 — Tanggal SPK/BAP/BAST memakai Bulan Terbuka
 
 - Keputusan Wilda: pemilih tanggal pada formulir **SPK, BAP, dan BAST**
