@@ -331,4 +331,20 @@ class BaseControllerTest extends CIUnitTestCase
         $this->assertSame('2026-11-30', $this->ctrl->pubTanggalDokumenDari(null, null, '2026-11-30'));
         $this->assertSame('2026-11-30', $this->ctrl->pubTanggalDokumenDari('2026-05-20', null, '2026-11-30'));
     }
+
+    public function testPemeriksaDari(): void
+    {
+        $daftar = ['Andi Pemeriksa', 'Budi Pemeriksa', 'Citra Pemeriksa'];
+        // Pilihan tersimpan pada BAP dipakai apa adanya (dirapikan).
+        $this->assertSame('Budi Pemeriksa', $this->ctrl->pubPemeriksaDari('Budi Pemeriksa', $daftar));
+        $this->assertSame('Citra Pemeriksa', $this->ctrl->pubPemeriksaDari('  Citra Pemeriksa  ', $daftar));
+        // Belum dipilih (null/kosong/spasi): pemeriksa pertama.
+        $this->assertSame('Andi Pemeriksa', $this->ctrl->pubPemeriksaDari(null, $daftar));
+        $this->assertSame('Andi Pemeriksa', $this->ctrl->pubPemeriksaDari('', $daftar));
+        $this->assertSame('Andi Pemeriksa', $this->ctrl->pubPemeriksaDari('   ', $daftar));
+        // Daftar kosong (Pengaturan belum diisi): kosong, kecuali
+        // pilihan tersimpan tetap ditampilkan.
+        $this->assertSame('', $this->ctrl->pubPemeriksaDari(null, []));
+        $this->assertSame('Budi Pemeriksa', $this->ctrl->pubPemeriksaDari('Budi Pemeriksa', []));
+    }
 }

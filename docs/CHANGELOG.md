@@ -2,6 +2,31 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Pemeriksa Barang satu orang per BAP + Mengetahui Kepala Sekolah pada BAP/BAST (migrasi 000040)
+
+- Keputusan Wilda: **Pemeriksa Barang cukup satu orang dan bisa
+  dipilih per BAP**. Formulir BAP (modal Ubah BAP di panel Detail
+  SPK dan halaman Dokumen, serta form mandiri) kini punya select
+  **Pemeriksa Barang** berisi nama pemeriksa panitia yang terisi
+  di Pengaturan (Anggota Pemeriksa 1–3); pilihan tersimpan di
+  kolom baru `bap.pemeriksa_barang` (migrasi 000040) dan divalidasi
+  server terhadap daftar itu. Kosong = belum dipilih: cetakan
+  memakai **pemeriksa pertama** dari Pengaturan seperti
+  sebelumnya.
+- Cetakan BAP (identitas pemeriksa + tanda tangan PEMERIKSA
+  BARANG) dan cetakan BAST (tanda tangan PEMERIKSA BARANG,
+  mengikuti pilihan pada BAP tertautnya) kini menampilkan **satu
+  orang terpilih itu saja** — daftar tim sampai tiga orang tidak
+  lagi dicetak. Blok **Mengetahui, Kepala Sekolah** (nama + NIP
+  dari Pengaturan, pola yang sama seperti cetakan SPK) ditambahkan
+  pada cetakan BAP dan BAST.
+- Aplikasi aman sebelum migrasi 000040 dijalankan: kolom dibaca/
+  ditulis dengan penjaga `adaPemeriksaBap()` — pilihan di
+  formulir tidak tersimpan sampai kolom ada, cetakan memakai
+  pemeriksa pertama. Nilai BAP/BAST/invoice dan rantai
+  SPK ≤ BAP ≤ BAST tidak berubah. Sesudah `git pull`, jalankan
+  `php spark migrate`.
+
 ## 1 Desember 2026 — Cetak buku kas: jumlah rincian sebaris dengan uraian
 
 - Keputusan Wilda: pada cetakan buku kas, setiap item rincian
