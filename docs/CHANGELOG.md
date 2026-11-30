@@ -2,6 +2,82 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Cetak buku kas: tanpa kop, landscape, rincian belanja pada uraian
+
+- Keputusan Wilda: cetakan keempat buku kas (BKU, Buku Bank,
+  Buku Kas Tunai, Buku Pajak) **tidak lagi memakai kop surat**
+  (lembar cetak lain tidak berubah) dan memakai orientasi
+  **A4 landscape**; kepala (judul + isian identitas resmi) dan
+  footer (blok tanda tangan resmi) tetap seperti format resmi
+  4.1/4.2/4.3.
+- Baris **pembayaran invoice** pada cetakan menampilkan
+  **rincian barang yang dibeli** sebagai sub-baris keterangan
+  pada uraian — "Membeli {qty} {satuan} {nama bahan} @Rp
+  {harga satuan}" per baris `spk_detail` SPK terkait — dengan
+  jumlah sub-baris ({qty × harga satuan}) sejajar di kolom
+  jumlah (BKU: kolom Jumlah sisi pengeluaran; Buku Bank/Kas
+  Tunai: kolom Kredit/Pengeluaran). **Rincian hanya
+  keterangan**: yang terhitung tetap baris jurnal pembayaran —
+  jumlah baris utama, saldo berjalan, total, dan pernyataan
+  penutupan tidak berubah. Pembayaran sebagian tetap
+  menampilkan rincian SPK apa adanya. Baris non-invoice
+  (upah, setor, manual, tarik tunai, penerimaan) dan baris
+  pungut di Buku Pajak tidak diberi rincian. Bulan tertutup
+  ikut menampilkan rincian karena snapshot `tutup_buku_baris`
+  menyimpan `sumber`/`ref_id` (nomor urut invoice) — selama
+  invoice/SPK/rinciannya masih ada. Tanpa migrasi; layar
+  Buku Kas dan semua perhitungan tidak berubah.
+
+## 1 Desember 2026 — Cetak SPK/BAP/BAST persis format resmi 2.5/2.6/2.7
+
+- Keputusan Wilda: cetakan **SPK (varian Penyedia)**, **BAP**, dan
+  **BAST** dibuat **persis** mengikuti format resmi 2.5/2.6/2.7
+  (struktur, label, urutan, identitas, blok tanda tangan), dengan
+  kop surat seperti sekarang dan blok **Mengetahui Kepala Sekolah**
+  pada SPK Penyedia tetap dipertahankan. Data tetap terisi dari
+  aplikasi. Varian Pengingat SPK tidak berubah; model data
+  (migrasi 000039) dan semua perhitungan nilai tidak berubah;
+  tanpa migrasi baru.
+- **SPK Penyedia (2.5)**: kepala isian kini dua kolom seperti
+  berkas resmi — judul **SURAT PERINTAH KERJA (SPK)** dan
+  **Paket Pekerjaan** di kiri; **Nama Satuan Pendidikan / No SPK /
+  Tanggal SPK / Tanggal Negosiasi** di kanan — diikuti kalimat
+  keberlakuan, baris WAKTU PELAKSANAAN/PENYELESAIAN, tabel
+  RINCIAN PEKERJAAN, baris PPN (terkandung)/Biaya Pengiriman/
+  Asuransi/Total Pembayaran, Terbilang, INSTRUKSI KE PENYEDIA,
+  tanda tangan Penyedia + Pelaksana + Mengetahui Kepala Sekolah.
+- **BAP (2.6)**: judul **Surat Pemeriksaan** + "No. …", pembuka
+  "Pada hari ini …, sesuai dengan:", rujukan **No Surat
+  Pemesanan** (= nomor SPK) / Tanggal / Nama Pekerjaan / Tahun,
+  identitas pemeriksa (Nama, Jabatan, Nama Satuan Pendidikan,
+  Alamat Satuan Pendidikan, No. Telepon — memakai pemeriksa
+  pertama), tabel **No | Nama Barang/Jasa | Jumlah | Spesifikasi |
+  Kondisi** (kolom Satuan & Keterangan dihilangkan), penutup
+  resmi, tanda tangan **PIHAK KEDUA** (Kepala Pelaksana) +
+  **PIHAK PERTAMA** (Penyedia) + **PEMERIKSA BARANG** (seluruh
+  anggota tim pemeriksa tercantum). Jabatan dan No. Telepon
+  pemeriksa tampil "—" (tidak ada datanya di aplikasi).
+- **BAST (2.7)**: judul **Berita Acara Serah Terima** + "No. …",
+  pembuka dan rujukan yang sama, identitas **PIHAK PERTAMA**
+  (Nama, Jabatan, Nama Penyedia, Alamat Penyedia, No. Telepon —
+  pihak yang menyerahkan) dan **PIHAK KEDUA** (Nama, Jabatan
+  Kepala Pelaksana, Nama Satuan Pendidikan, Alamat Satuan
+  Pendidikan, No. Telepon — pihak yang menerima), kalimat
+  penyerahan resmi, tabel **No | Nama Barang/Jasa | Jumlah
+  diserahkan | Jumlah diterima | Kondisi** (kolom Satuan
+  dihilangkan), kalimat pencatatan buku penerimaan, penutup
+  resmi, tanda tangan PIHAK KEDUA + PIHAK PERTAMA + PEMERIKSA
+  BARANG. Blok "Mengetahui, Ketua Panitia P2SP" dihilangkan.
+  Jabatan dan No. Telepon penyedia serta No. Telepon satuan
+  pendidikan tampil "—" (tidak ada datanya); alamat penyedia
+  diambil dari master penyedia. NIP pada blok tanda tangan
+  PIHAK/PEMERIKSA tidak dicetak karena aplikasi tidak menyimpan
+  NIP pelaksana/pemeriksa/penyedia.
+- Pembuka tanggal resmi ("Senin, Tanggal Sebelas Bulan Mei Tahun
+  Dua Ribu Dua Puluh Enam") disiapkan `Dokumen::hariTanggalResmi()`
+  untuk BAP/BAST; query cetak BAST kini ikut mengambil
+  `penyedia.alamat`.
+
 ## 1 Desember 2026 — Cetak buku kas selaras format resmi 4.1/4.2/4.3
 
 - Keputusan Wilda: lembar cetak keempat buku kas diselaraskan ke
