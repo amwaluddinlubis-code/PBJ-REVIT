@@ -505,6 +505,20 @@ class Spk extends BaseController
     /** Catat pembayaran invoice SPK ini langsung dari panel Tuntaskan. */
     public function bayarCepat($id)
     {
+        // Kompatibilitas tautan lama: pembayaran invoice hanya dicatat lewat
+        // Jurnal Pembayaran agar pemeriksaan kas tidak mempunyai dua pintu.
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
+        $inv = $this->db()->query("SELECT i.id FROM invoice i JOIN spk s ON s.id = i.spk_id AND s.sekolah_id = ? WHERE i.spk_id = ? AND i.is_deleted = 0 AND i.status = 'Belum Bayar' ORDER BY i.nomor_urut LIMIT 1", [$this->sid(), (int) $id])->getRowArray();
+        if (! $inv) {
+            return redirect()->to('spk/detail/' . (int) $id)->with('galat', 'Tidak ada invoice yang menunggu pembayaran untuk SPK ini.');
+        }
+        return redirect()->to('invoice/jurnal?invoice=' . (int) $inv['id'])
+            ->with('sukses', 'Silakan catat pembayaran di Jurnal Pembayaran.');
+
+        /* Jalur lama dipertahankan di bawah hanya untuk menjaga riwayat kode;
+         * seluruh permintaan kini berhenti pada redirect canonical di atas.
         if ($d = $this->penjagaPeran(['bendahara'])) {
             return $d;
         }
@@ -582,7 +596,7 @@ class Spk extends BaseController
         $this->catatAudit('pembayaran', (int) $inv['id'], 'buat', 'Pembayaran invoice sebesar ' . $this->rp($inv['nilai']) . ' dicatat dari panel Tuntaskan SPK.');
         return redirect()->to('spk/detail/' . (int) $id)->with('sukses', 'Pembayaran dicatat; PPh 22 dan nilai bersih terhitung otomatis.'
             . ($kurang > 0 && $tarikOtomatis ? ' Tarik tunai otomatis ' . $this->rp($kurang) . ' dari bank ikut tercatat.' : '')
-            . ' Rantai SPK ini selesai — tinggal cetak SPJ lengkapnya.');
+            . ' Rantai SPK ini selesai — tinggal cetak SPJ lengkapnya.'); */
     }
 
     /**

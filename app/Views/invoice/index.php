@@ -33,7 +33,7 @@ foreach ($inv as $i) {
             ['teks' => rp($i['nilai']), 'angka' => true],
             ['teks' => rp($i['total_spk']) . ($beda ? ' ⚠' : ''), 'angka' => true],
             ['html' => '<span class="lencana ' . ($i['status'] === 'Sudah Bayar' ? 'hijau' : 'kuning') . '">' . esc($i['status']) . '</span>'],
-            ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaInvoiceUbah(' . (int) $i['id'] . ')">' . $ikonPensil . ' Ubah</button> <a class="tombol kecil abu" href="' . base_url('invoice/cetak/' . $i['id']) . '" target="_blank">Cetak</a>'],
+            ['html' => ($i['status'] !== 'Sudah Bayar' ? '<a class="tombol kecil" href="' . base_url('invoice/jurnal?invoice=' . (int) $i['id']) . '">Bayar</a> ' : '') . '<button type="button" class="tombol kecil abu" onclick="bukaInvoiceUbah(' . (int) $i['id'] . ')">' . $ikonPensil . ' Ubah</button> <a class="tombol kecil abu" href="' . base_url('invoice/cetak/' . $i['id']) . '" target="_blank">Cetak</a>'],
         ],
     ];
 }

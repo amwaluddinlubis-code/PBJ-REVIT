@@ -108,7 +108,7 @@ Antarmuka memakai **INA Digital Design System (IDDS)** dikombinasikan dengan **T
   BAP/BAST per SPK + cetak dokumen SPK/BAP/BAST (kop dari Identitas, nomor 422/... otomatis,
   terbilang otomatis), Invoice (BAP/BAST diwarisi dari SPK; nilai otomatis =
   sisa nilai BAST; SPK hanya layak bila ber-BAST, tanggal BAST ≤ tanggal
-  invoice, dan sisa > 0; status Sudah Bayar mencatat jurnal otomatis) &
+  invoice, dan sisa > 0; pembayaran dicatat dari satu gerbang Jurnal Pembayaran) &
   Jurnal Pembayaran (PPh 22 1,5% otomatis; tanggal bayar bawaan
   merekomendasikan tanggal jurnal terakhir), Buku Material (saldo berjalan) & Sisa Bahan,
   Identitas & Pengaturan + master Penyedia.

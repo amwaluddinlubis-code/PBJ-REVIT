@@ -9,7 +9,7 @@
 <div class="panel">
   <h2>Catat Pembayaran</h2>
   <button type="button" class="tombol" onclick="bukaJurnalBaru()">+ Catat Pembayaran</button>
-  <span class="kecil-teks">Tanggal bayar bawaan mengikuti pencatatan terakhir di pembukuan (dijepit ke Bulan Terbuka) dan tidak boleh dipilih sebelum tanggal itu; hanya bendahara yang dapat mencatat pembayaran.</span>
+  <span class="kecil-teks">Ini satu-satunya tempat mencatat pembayaran invoice. Tanggal, kanal, saldo, pajak, pagu, dan tarik tunai otomatis diperiksa di sini.</span>
 </div>
 <?php
 $opsiBelum = ['' => '— pilih invoice —'];
@@ -43,6 +43,7 @@ foreach ($belum as $b) {
 // sekali memakai bawaan Bulan Terbuka. Server tetap menegakkan
 // penjaganya (lantai tanggal + saldo).
 (function () {
+  var invoicePilih = <?= (int) ($invoice_pilih ?? 0) ?>;
   var tglLantai = '<?= esc($tgl_lantai_bayar ?? '', 'js') ?>';
   var tglBawaan = '<?= esc($tgl_bayar_default ?? date('Y-m-d'), 'js') ?>';
   var bukuMin = '<?= esc($buku_min ?? '', 'js') ?>';
@@ -72,6 +73,14 @@ foreach ($belum as $b) {
   window.bukaJurnalBaru = function () {
     window.bukaFormModal('modal-jurnal', { tanggal: rekomendasi('') });
     var m = document.getElementById('modal-jurnal');
+    if (invoicePilih && m) {
+      var selInvoice = m.querySelector('select[name="invoice_id"]');
+      if (selInvoice) {
+        selInvoice.value = String(invoicePilih);
+        selInvoice.dispatchEvent(new Event('change', { bubbles: true }));
+        if (window.perbaruiSelectCari) window.perbaruiSelectCari(selInvoice);
+      }
+    }
     if (m && window.perbaruiSelectCari) {
       m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }

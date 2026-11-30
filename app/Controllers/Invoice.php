@@ -74,7 +74,14 @@ class Invoice extends BaseController
         if ($id > 0 && $this->sudahTerbayar($id)) {
             return $this->balasForm(false, 'Invoice ini sudah dibayar dan terkunci. Koreksi dilakukan dengan menghapus jurnal pembayaran terlebih dahulu.');
         }
+        $statusDiminta = (string) $this->request->getPost('status');
         $data = $this->ambilForm();
+        if ($statusDiminta === 'Sudah Bayar') {
+            return $this->balasForm(false, 'Invoice disimpan sebagai Belum Bayar. Catat pembayarannya melalui Jurnal Pembayaran agar hanya ada satu pintu pencatatan kas.');
+        }
+        // Status invoice diturunkan dari ada/tidaknya jurnal pembayaran.
+        // Form invoice hanya mencatat tagihan, bukan arus kas keluar.
+        $data['status'] = 'Belum Bayar';
         // Invoice adalah entitas uang: tanggalnya mengikuti Bulan Terbuka
         // yang sama dengan pencatatan arus kas (instruksi Wilda 26 Nov 2026).
         if (! empty($data['tanggal']) && ($g = $this->galatBulanTertutup((string) $data['tanggal']))) {
@@ -119,53 +126,6 @@ class Invoice extends BaseController
         if ($this->nomorDipakai((int) $data['nomor_urut'], $id)) {
             return $this->balasForm(false, 'Nomor urut invoice ' . $data['nomor_urut'] . ' sudah dipakai di sekolah ini.');
         }
-        // Pembayaran otomatis: status "Sudah Bayar" pada formulir mencatat
-        // jurnal pembayaran dalam transaksi yang sama, dengan penjaga yang
-        // sama seperti Jurnal Pembayaran (bendahara, Bulan Terbuka, tanggal
-        // bayar >= tanggal invoice, kontrol pagu). Invoice yang sudah punya
-        // pembayaran aktif terkunci (diperiksa di atas), jadi di sini selalu
-        // belum terbayar.
-        $tglBayar = trim((string) $this->request->getPost('tanggal_bayar'));
-        $catatBayar = false;
-        if (($data['status'] ?? '') === 'Sudah Bayar') {
-            if ($tglBayar === '') {
-                return $this->balasForm(false, 'Tanggal Pembayaran wajib diisi bila status Sudah Bayar — pembayaran akan tercatat otomatis sebagai jurnal pembayaran.');
-            }
-            $peran = (string) ($this->pengguna['peran'] ?? '');
-            if ($peran !== 'admin' && $peran !== 'bendahara') {
-                return $this->balasForm(false, 'Mencatat pembayaran hanya boleh dilakukan bendahara/admin. Simpan sebagai Belum Bayar, lalu bendahara mencatatnya di Jurnal Pembayaran.');
-            }
-            if ($g = $this->galatBulanTertutup($tglBayar)) {
-                return $this->balasForm(false, $g);
-            }
-            if (! empty($data['tanggal']) && $tglBayar < (string) $data['tanggal']) {
-                return $this->balasForm(false, 'Tanggal pembayaran (' . tgl($tglBayar) . ') tidak boleh sebelum tanggal invoice (' . tgl($data['tanggal']) . ') — pembayaran dicatat sesudah tagihan diterbitkan.');
-            }
-            // Lantai tanggal (keputusan Wilda 30 Nov 2026): pembayaran
-            // tidak boleh sebelum pencatatan terakhir di pembukuan.
-            if ($g = $this->galatTanggalSebelumPencatatanTerakhir($tglBayar)) {
-                return $this->balasForm(false, $g);
-            }
-            [$boleh, $sisaPagu, $anggaran] = $this->cekPagu((float) $data['nilai']);
-            if (! $boleh) {
-                return $this->balasForm(false, sprintf(
-                    'Pembayaran ditahan: nilai invoice %s melewati sisa pagu anggaran %s dari total anggaran %s.',
-                    $this->rp($data['nilai']),
-                    $this->rp(max(0, $sisaPagu)),
-                    $this->rp($anggaran)
-                ));
-            }
-            $pjk = $this->pajakPembelian((float) $data['nilai'], $this->ppnInvoice($this->ppnSpkMap(), (int) $data['spk_id'], (float) $data['nilai']));
-            // Kanal pembayaran: bawaan tunai; hanya non-tunai yang masuk Buku Bank.
-            $kanalBayar = (string) $this->request->getPost('kanal_bayar') === 'bank' ? 'bank' : 'tunai';
-            if ($g = $this->galatSaldoMinus($kanalBayar, $tglBayar, (float) $pjk['dibayar'])) {
-                return $this->balasForm(false, $g);
-            }
-            if ($kanalBayar === 'bank' && ($g = $this->galatRekeningPenyedia((int) $data['spk_id']))) {
-                return $this->balasForm(false, $g);
-            }
-            $catatBayar = true;
-        }
         $db = $this->db();
         $db->transBegin();
         if ($id > 0) {
@@ -177,27 +137,7 @@ class Invoice extends BaseController
             $db->table('invoice')->insert($data);
             $invoiceId = (int) $db->insertID();
         }
-        if ($catatBayar) {
-            $db->table('pembayaran')->insert([
-                'invoice_id' => $invoiceId,
-                'tanggal' => $tglBayar,
-                'kanal' => $kanalBayar ?? 'tunai',
-                'keterangan' => null,
-                'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-            // Verifikasi akhir di dalam transaksi (selaras Jurnal
-            // Pembayaran): saldo akhir hari kanal pembayaran tidak
-            // minus sesudah pembayaran ini tercatat.
-            if ($g = $this->galatSaldoKanalSesudahUbah($kanalBayar ?? 'tunai', $tglBayar)) {
-                $db->transRollback();
-                return $this->balasForm(false, $g);
-            }
-        }
         $db->transCommit();
-        if ($catatBayar) {
-            $this->catatAudit('pembayaran', $invoiceId, 'buat', 'Pembayaran invoice sebesar ' . $this->rp($data['nilai']) . ' dicatat otomatis dari formulir invoice (status Sudah Bayar).');
-            return $this->balasForm(true, ($id > 0 ? 'Invoice diperbarui' : 'Invoice dicatat') . ' dan pembayaran tercatat di Jurnal Pembayaran.');
-        }
         return $this->balasForm(true, $id > 0 ? 'Invoice diperbarui.' : 'Invoice dicatat.');
     }
 
@@ -516,8 +456,13 @@ class Invoice extends BaseController
             }
         }
         unset($r);
+        $invoicePilih = (int) $this->request->getGet('invoice');
+        if (! in_array($invoicePilih, array_map(static fn ($b) => (int) $b['id'], $belum), true)) {
+            $invoicePilih = 0;
+        }
         return $this->tampil('invoice/jurnal', [
             'baris' => $baris, 'belum' => $belum,
+            'invoice_pilih' => $invoicePilih,
             'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir() ?? '',

@@ -2,6 +2,17 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Satu gerbang pembayaran invoice
+
+- Formulir Invoice sekarang hanya mencatat tagihan dan selalu berstatus
+  **Belum Bayar**. Pembayaran tidak lagi dicatat dari status invoice.
+- **Jurnal Pembayaran** menjadi satu-satunya gerbang pembayaran invoice.
+  Tombol **Bayar** di Register Invoice dan **Catat Pembayaran di Jurnal**
+  pada Detail SPK membuka jurnal dengan invoice sudah terpilih.
+- Jalur lama `spk/bayar-cepat` tetap tersedia sebagai redirect kompatibilitas;
+  tidak lagi membuat transaksi pembayaran sendiri. Semua validasi kanal, pajak,
+  saldo, pagu, dan tarik tunai otomatis tetap terpusat di Jurnal Pembayaran.
+
 ## 30 November 2026 — Penyederhanaan modul Buku Kas: satu fitur satu rumah per tab
 
 - Keputusan Wilda: menu/fungsi Buku Kas terlalu kompleks dan berulang

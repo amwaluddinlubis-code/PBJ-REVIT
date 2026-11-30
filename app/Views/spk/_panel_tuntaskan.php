@@ -16,14 +16,8 @@
   <?php elseif ($tuntas['invoice']): ?>
     <p style="margin-top:0">Invoice urut <?= (int) $tuntas['invoice']['nomor_urut'] ?> sebesar <strong><?= rp($tuntas['invoice']['nilai']) ?></strong> menunggu pembayaran.
     <?php if ($tuntas['pajak']): ?>DPP <?= rp($tuntas['pajak']['dpp']) ?> · PPN <?= rp($tuntas['pajak']['ppn']) ?> · PPh 22 <?= rp($tuntas['pajak']['pph22']) ?> · bersih diterima penyedia <strong><?= rp($tuntas['pajak']['dibayar']) ?></strong>.<?php endif; ?></p>
-    <form method="post" action="<?= base_url('spk/bayar-cepat/' . $s['id']) ?>">
-      <?= csrf_field() ?>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-        <label>Tanggal bayar<br><input type="date" name="tanggal_bayar" value="<?= esc($tuntas['tgl_bayar'] ?? date('Y-m-d')) ?>" min="<?= esc($tuntas['buku_min'] ?? '') ?>" max="<?= esc($tuntas['buku_max'] ?? '') ?>" required><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($tuntas['buku_label'] ?? '') ?></span></label>
-        <button class="tombol" type="submit">Catat Bayar</button>
-      </div>
-      <p class="kecil-teks">Pembayaran tercatat di Jurnal Pembayaran dan status invoice menjadi Sudah Bayar; kontrol pagu anggaran tetap berlaku.</p>
-    </form>
+    <p><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>">Catat Pembayaran di Jurnal</a></p>
+    <p class="kecil-teks">Pembayaran invoice dicatat di Jurnal Pembayaran agar pemeriksaan saldo, pajak, pagu, dan kanal memakai satu alur.</p>
   <?php else: ?>
     <p class="kecil-teks" style="margin-top:0">SPK ini sudah mempunyai BAP/BAST tetapi belum ada invoice — <a href="<?= base_url('invoice/baru?spk=' . $s['id']) ?>">buat invoice-nya sekarang</a> (formulir Register Invoice langsung memilih SPK ini); BAP/BAST dikelola dari halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
   <?php endif; ?>

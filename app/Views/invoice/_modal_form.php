@@ -33,10 +33,7 @@ foreach ($spk['list'] ?? [] as $s) {
         ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'spk_id', 'label' => 'SPK', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiSpk, 'petunjuk' => 'Tanggal SPK, BAP & BAST diwarisi otomatis dari SPK'],
         ['nama' => 'nilai', 'label' => 'Nilai Invoice', 'jenis' => 'uang', 'petunjuk' => 'Otomatis = sisa nilai BAST, boleh diubah'],
-        ['nama' => 'status', 'label' => 'Status', 'jenis' => 'pilihan', 'opsi' => ['Belum Bayar' => 'Belum Bayar', 'Sudah Bayar' => 'Sudah Bayar']],
-        ['nama' => 'tanggal_bayar', 'label' => 'Tanggal Pembayaran', 'jenis' => 'tanggal', 'min' => $tgl_lantai_bayar ?? ($buku_min ?? ''), 'max' => $buku_max ?? '',
-            'petunjuk' => 'Hanya untuk status Sudah Bayar — pembayaran tercatat otomatis di Jurnal Pembayaran. Mulai pencatatan terakhir ' . tgl($tgl_lantai_bayar ?? null) . ' · Buku terbuka: ' . ($buku_label ?? '')],
-        ['nama' => 'kanal_bayar', 'label' => 'Kanal Pembayaran', 'jenis' => 'pilihan', 'opsi' => ['tunai' => 'Tunai (Buku Kas Tunai)', 'bank' => 'Bank / Non-Tunai (Buku Bank)'], 'petunjuk' => 'Bawaan tunai — hanya pembayaran non-tunai yang masuk Buku Bank'],
+        ['nama' => 'status', 'label' => 'Status', 'jenis' => 'pilihan', 'opsi' => ['Belum Bayar' => 'Belum Bayar'], 'petunjuk' => 'Berubah otomatis setelah pembayaran dicatat di Jurnal Pembayaran'],
     ],
     'catatan_html' => '<div id="info-warisan-invoice" class="kecil-teks" style="margin-top:10px">Pilih SPK untuk melihat tanggal SPK, BAP, dan BAST yang diwarisi.</div>',
     'tombol' => ['simpan_teks' => 'Simpan', 'hapus_teks' => 'Hapus Invoice'],
@@ -103,61 +100,6 @@ foreach ($spk['list'] ?? [] as $s) {
       }
     }
   }
-  // Tanggal Pembayaran: hanya tampil untuk status Sudah Bayar; nilai
-  // bawaannya mengikuti lantai pencatatan terakhir (dijepit Bulan
-  // Terbuka) — pembayaran tercatat otomatis saat disimpan.
-  var tglLantaiBayar = <?= json_encode($tgl_lantai_bayar ?? ($tgl_jurnal_terakhir ?? null)) ?>;
-  var bukuMin = <?= json_encode($buku_min ?? '') ?>;
-  var bukuMax = <?= json_encode($buku_max ?? '') ?>;
-  function isiTanggal(inp, iso) {
-    if (!inp || !iso) return;
-    if (inp.classList.contains('isian-tanggal')) {
-      var p = iso.split('-');
-      inp.value = p[2] + '-' + p[1] + '-' + p[0];
-    } else {
-      inp.value = iso;
-    }
-    inp.dispatchEvent(new Event('input', { bubbles: true }));
-    inp.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-  function rekomendasiBayar(tglInvoice) {
-    var calon = tglLantaiBayar || '';
-    if (tglInvoice && tglInvoice > calon) calon = tglInvoice;
-    if (!calon) calon = <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?>;
-    if (bukuMin && calon < bukuMin) calon = bukuMin;
-    if (bukuMax && calon > bukuMax) calon = bukuMax;
-    return calon;
-  }
-  function segarkanTanggalBayar() {
-    var m = document.getElementById('modal-invoice');
-    if (!m) return;
-    var selStatus = m.querySelector('select[name="status"]');
-    var inpBayar = m.querySelector('input[name="tanggal_bayar"]');
-    if (!selStatus || !inpBayar) return;
-    var bungkus = inpBayar.closest('.fm-field');
-    var sudah = selStatus.value === 'Sudah Bayar';
-    if (bungkus) bungkus.style.display = sudah ? '' : 'none';
-    inpBayar.disabled = !sudah;
-    var selKanal = m.querySelector('select[name="kanal_bayar"]');
-    if (selKanal) {
-      var bungkusKanal = selKanal.closest('.fm-field');
-      if (bungkusKanal) bungkusKanal.style.display = sudah ? '' : 'none';
-      selKanal.disabled = !sudah;
-    }
-    if (sudah && !inpBayar.value) {
-      var inpTgl = m.querySelector('input[name="tanggal"]');
-      var tglInv = '';
-      if (inpTgl) {
-        if (inpTgl.classList.contains('isian-tanggal')) {
-          var p = inpTgl.value.split('-');
-          tglInv = p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '';
-        } else {
-          tglInv = inpTgl.value;
-        }
-      }
-      isiTanggal(inpBayar, rekomendasiBayar(tglInv));
-    }
-  }
   function sinkronSelect() {
     var m = document.getElementById('modal-invoice');
     if (m && window.perbaruiSelectCari) {
@@ -165,13 +107,11 @@ foreach ($spk['list'] ?? [] as $s) {
     }
     saringSpk();
     tampilWarisan(false);
-    segarkanTanggalBayar();
   }
   document.addEventListener('change', function (e) {
     if (!e.target || !e.target.closest || !e.target.closest('#modal-invoice')) return;
     if (e.target.name === 'spk_id') tampilWarisan(true);
     if (e.target.name === 'tanggal') saringSpk();
-    if (e.target.name === 'status') segarkanTanggalBayar();
   });
   window.bukaInvoiceBaru = function () {
     sedangUbah = null;

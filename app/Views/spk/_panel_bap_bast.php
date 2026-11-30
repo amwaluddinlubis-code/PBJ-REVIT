@@ -90,34 +90,8 @@
       <p class="kecil-teks" style="margin:10px 0 0">Rantai SPK ini <strong>sudah selesai</strong>: BAP, BAST, Invoice, dan pembayaran tercatat. Tinggal cetak berkasnya.</p>
     <?php elseif (! empty($tuntas['invoice'])): ?>
       <p style="margin:10px 0 0">Invoice menunggu pembayaran.<?php if (! empty($tuntas['pajak'])): ?> DPP <?= rp($tuntas['pajak']['dpp']) ?> · PPN <?= rp($tuntas['pajak']['ppn']) ?> · PPh 22 <?= rp($tuntas['pajak']['pph22']) ?> · bersih diterima penyedia <strong><?= rp($tuntas['pajak']['dibayar']) ?></strong>.<?php endif; ?></p>
-      <?php
-      // Keadaan awal pemberitahuan kekurangan tunai pada tanggal bayar
-      // bawaan (dihitung dari peta saldo server; jembatan JS di bawah
-      // memperbaruinya saat tanggal/kanal diubah, server menghitung
-      // ulang saat simpan).
-      $saldoTunaiAwal = 0.0;
-      foreach ($tuntas['saldo_tunai_per_tanggal'] ?? [] as $st) {
-          if ($st['tanggal'] <= ($tuntas['tgl_bayar'] ?? '')) {
-              $saldoTunaiAwal = (float) $st['saldo'];
-          } else {
-              break;
-          }
-      }
-      $kurangTunaiAwal = max(0.0, (float) ($tuntas['pajak']['dibayar'] ?? 0) - $saldoTunaiAwal);
-      ?>
-      <form method="post" action="<?= base_url('spk/bayar-cepat/' . $s['id']) ?>" style="margin-top:8px" id="form-bayar-spk">
-        <?= csrf_field() ?>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-          <label>Tanggal bayar<br><input type="date" name="tanggal_bayar" value="<?= esc($tuntas['tgl_bayar'] ?? date('Y-m-d')) ?>" min="<?= esc($tuntas['tgl_lantai_bayar'] ?? ($tuntas['buku_min'] ?? '')) ?>" max="<?= esc($tuntas['buku_max'] ?? '') ?>" required><span class="kecil-teks" style="display:block">Mulai pencatatan terakhir <?= esc(tgl($tuntas['tgl_lantai_bayar'] ?? null)) ?> · Buku terbuka: <?= esc($tuntas['buku_label'] ?? '') ?></span></label>
-          <label>Kanal<br><select name="kanal"><option value="tunai">Tunai</option><option value="bank">Bank / Non-Tunai</option></select><span class="kecil-teks" style="display:block">Bawaan tunai</span></label>
-          <button class="tombol" type="submit">Catat Bayar</button>
-        </div>
-        <div id="info-kurang-spk" <?= $kurangTunaiAwal > 0 ? '' : 'hidden' ?> style="margin-top:8px">
-          <p class="kecil-teks" style="margin:0 0 6px" data-teks-kurang>Saldo kas tunai pada tanggal bayar <?= rp($saldoTunaiAwal) ?> — kurang <?= rp($kurangTunaiAwal) ?> dari nilai bersih pembayaran <?= rp($tuntas['pajak']['dibayar'] ?? 0) ?>.</p>
-          <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="tarik_otomatis" value="1" style="margin-top:2px"><span>Tarik tunai dari bank otomatis sebesar kekurangan<span class="kecil-teks" style="display:block">Pasangan bank keluar + tunai masuk tercatat pada tanggal bayar yang sama; tanpa centang ini pembayaran tunai yang kurang saldo ditolak seperti semula.</span></span></label>
-        </div>
-        <p class="kecil-teks">Pembayaran tercatat di Jurnal Pembayaran dan status invoice menjadi Sudah Bayar; kontrol pagu anggaran tetap berlaku.</p>
-      </form>
+      <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>">Catat Pembayaran di Jurnal</a></p>
+      <p class="kecil-teks">Semua pembayaran invoice dicatat di satu tempat: Jurnal Pembayaran. Di sana tersedia pilihan kanal, pemeriksaan saldo, pajak, pagu, dan tarik tunai otomatis.</p>
     <?php elseif (($tuntas['jml_bap'] ?? 0) === 0 && $detail !== []): ?>
       <form method="post" action="<?= base_url('spk/tuntaskan/' . $s['id']) ?>" style="margin-top:10px">
         <?= csrf_field() ?>
@@ -203,54 +177,6 @@ function bukaModalBap(id, data) {
     m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
   }
 }
-// Kekurangan tunai & opsi tarik otomatis pada formulir Catat Bayar:
-// saldo akhir hari tunai per tanggal dari server; kekurangan = nilai
-// bersih invoice dikurangi saldo pada tanggal bayar terpilih. Server
-// menghitung ulang saat simpan — tampilan ini hanya pemberitahuan.
-(function () {
-  var form = document.getElementById('form-bayar-spk');
-  var blok = document.getElementById('info-kurang-spk');
-  if (!form || !blok) return;
-  var saldoTunai = <?= json_encode($tuntas['saldo_tunai_per_tanggal'] ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
-  var dibayar = <?= json_encode((float) ($tuntas['pajak']['dibayar'] ?? 0)) ?>;
-  function saldoPada(iso) {
-    var s = 0;
-    for (var i = 0; i < saldoTunai.length; i++) {
-      if (saldoTunai[i].tanggal <= iso) s = saldoTunai[i].saldo; else break;
-    }
-    return s;
-  }
-  function isoDariInput(inp) {
-    if (!inp || !inp.value) return '';
-    if (inp.classList.contains('isian-tanggal')) {
-      var p = inp.value.split('-');
-      return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '';
-    }
-    return inp.value;
-  }
-  function rpJs(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
-  function segarkanKurangSpk() {
-    var selKanal = form.querySelector('select[name="kanal"]');
-    var inpTgl = form.querySelector('input[name="tanggal_bayar"]');
-    var centang = blok.querySelector('input[name="tarik_otomatis"]');
-    var iso = isoDariInput(inpTgl);
-    var kurang = 0;
-    if (selKanal && selKanal.value === 'tunai' && dibayar > 0 && iso) {
-      kurang = dibayar - saldoPada(iso);
-    }
-    if (kurang > 0) {
-      blok.hidden = false;
-      var teks = blok.querySelector('[data-teks-kurang]');
-      if (teks) teks.textContent = 'Saldo kas tunai pada tanggal bayar ' + rpJs(saldoPada(iso)) + ' — kurang ' + rpJs(kurang) + ' dari nilai bersih pembayaran ' + rpJs(dibayar) + '.';
-    } else {
-      blok.hidden = true;
-      if (centang) centang.checked = false;
-    }
-  }
-  form.addEventListener('change', segarkanKurangSpk);
-  form.addEventListener('input', segarkanKurangSpk);
-  segarkanKurangSpk();
-})();
 // Tombol + Buat Invoice: membuka modal form Invoice yang sama seperti
 // di Register Invoice (invoice/_modal_form), dengan SPK ini langsung
 // terpilih — warisan BAP/BAST dan nilai sisa terisi otomatis.
