@@ -2,6 +2,22 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Perbaikan regresi SPK gabungan (gabungBuat)
+
+- Ujicoba read-only menemukan regresi pada jalur **Gabungan Rencana
+  Mingguan → SPK** (`RencanaMingguan::gabungBuat`) sesudah pemusatan
+  pengelompokan per penyedia: hasil kelompok dikunci ulang dengan
+  `$pb['id']`, padahal entri bahan tidak punya kunci `id` (punya
+  `bahan`). Akibatnya bahan dalam satu penyedia runtuh ke kunci 0 —
+  bahan bisa hilang, SPK tertulis dengan `bahan_id` 0, dan peruntukan
+  kosong.
+- Perbaikan: penguncian memakai `$pb['bahan']['id']`, sama seperti jalur
+  Rencana Belanja dan Rencana Mingguan per rencana. Rancangan
+  pengelompokan bersama tidak berubah.
+- Terverifikasi lewat harness logika (metode asli): semua bahan utuh
+  dengan `bahan_id` benar, penggabungan lintas gedung benar, total
+  peruntukan = qty baris, dan tenaga gabungan hanya ke SPK pertama.
+
 ## 30 November 2026 — Penyederhanaan UX tahap pertama
 
 - Register SPK menjadi satu pintu mulai pembuatan: manual, dari Rencana Belanja,

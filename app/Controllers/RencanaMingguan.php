@@ -709,7 +709,7 @@ class RencanaMingguan extends BaseController
         $perPenyedia = [];
         foreach ($this->kelompokSpkPerPenyedia(array_values($perBahan)) as $penyediaId => $grup) {
             foreach ($grup as $pb) {
-                $perPenyedia[$penyediaId][(int) $pb['id']] = $pb;
+                $perPenyedia[$penyediaId][(int) $pb['bahan']['id']] = $pb;
             }
         }
         $pertama = true;
