@@ -212,4 +212,54 @@ class BaseControllerTest extends CIUnitTestCase
         // Tanpa entri: aman.
         $this->assertNull($this->ctrl->pubGalatSaldoDariEntri([], 'tunai', '2026-05-18'));
     }
+
+    public function testSaldoDanKekuranganDariEntri(): void
+    {
+        $e = static fn (string $tgl, float $masuk, float $keluar) => ['tanggal' => $tgl, 'masuk' => $masuk, 'keluar' => $keluar];
+        $entri = [
+            $e('2026-05-13', 100000000, 0),   // tarik tunai masuk
+            $e('2026-05-18', 0, 5600000),     // pembayaran bruto
+            $e('2026-05-18', 84000, 0),       // pungut PPh 22 hari yang sama
+            $e('2026-05-20', 0, 1000000),
+        ];
+        // Saldo akhir hari: entri pada tanggal itu ikut (nilai bersih
+        // per hari termasuk pungut), entri sesudahnya tidak.
+        $this->assertSame(0.0, $this->ctrl->pubSaldoDariEntri($entri, '2026-05-12'));
+        $this->assertSame(100000000.0, $this->ctrl->pubSaldoDariEntri($entri, '2026-05-13'));
+        $this->assertSame(94484000.0, $this->ctrl->pubSaldoDariEntri($entri, '2026-05-18'));
+        $this->assertSame(93484000.0, $this->ctrl->pubSaldoDariEntri($entri, '2026-05-31'));
+        // Kekurangan = nilai bersih dibayar − saldo pada tanggal bayar.
+        $this->assertSame(5516000.0, $this->ctrl->pubKekuranganDariEntri([], '2026-05-18', 5516000.0));
+        $this->assertSame(0.0, $this->ctrl->pubKekuranganDariEntri($entri, '2026-05-18', 5516000.0));
+        $this->assertSame(516000.0, $this->ctrl->pubKekuranganDariEntri([$e('2026-05-13', 5000000, 0)], '2026-05-18', 5516000.0));
+        // Saldo tepat sebesar nilai bersih: tidak kurang.
+        $this->assertSame(0.0, $this->ctrl->pubKekuranganDariEntri([$e('2026-05-13', 5516000, 0)], '2026-05-18', 5516000.0));
+        // Entri sesudah tanggal bayar tidak menambal kekurangan hari itu.
+        $this->assertSame(5516000.0, $this->ctrl->pubKekuranganDariEntri([$e('2026-05-20', 100000000, 0)], '2026-05-18', 5516000.0));
+    }
+
+    public function testUrutkanEntriDibuat(): void
+    {
+        $e = static fn (string $nama, ?string $dibuat, int $id, int $sub = 0, string $tgl = '2026-05-18') => [
+            'uraian' => $nama, 'tanggal' => $tgl, 'dibuat' => $dibuat, 'urut_id' => $id, 'urut_sub' => $sub,
+        ];
+        $entri = [
+            $e('dicatat ketiga', '2026-05-20 09:00:00', 3),
+            $e('dicatat pertama', '2026-05-18 08:00:00', 1),
+            $e('pungut pembayaran', '2026-05-18 08:00:00', 1, 1),
+            $e('dicatat kedua', '2026-05-19 10:00:00', 2),
+            $e('tanpa dibuat', null, 9, 0, '2026-05-17'),
+        ];
+        $urut = array_column($this->ctrl->pubUrutkanEntriDibuat($entri), 'uraian');
+        // Urutan menurut created_at; seri diputus id lalu sub (pungut
+        // sesudah baris pembayarannya); tanpa dibuat memakai tanggalnya.
+        $this->assertSame([
+            'tanpa dibuat',
+            'dicatat pertama',
+            'pungut pembayaran',
+            'dicatat kedua',
+            'dicatat ketiga',
+        ], $urut);
+        $this->assertSame([], $this->ctrl->pubUrutkanEntriDibuat([]));
+    }
 }

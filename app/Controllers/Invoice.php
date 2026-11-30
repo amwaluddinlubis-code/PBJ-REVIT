@@ -473,12 +473,21 @@ class Invoice extends BaseController
         }
         unset($r);
         $belum = $this->db()->query(
-            "SELECT i.id, i.nomor_urut, i.nilai, i.tanggal, s.nomor AS spk_nomor FROM invoice i
+            "SELECT i.id, i.nomor_urut, i.nilai, i.tanggal, i.spk_id, s.nomor AS spk_nomor FROM invoice i
              JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0 WHERE i.status = 'Belum Bayar' AND s.sekolah_id = ? AND i.is_deleted = 0 ORDER BY i.nomor_urut",
             [$this->sid()]
         )->getResultArray();
+        // Nilai bersih per invoice belum bayar + saldo tunai per tanggal:
+        // dialog Catat Pembayaran memakai keduanya untuk menampilkan
+        // kekurangan tunai & opsi tarik otomatis (server menghitung
+        // ulang saat simpan).
+        foreach ($belum as &$b) {
+            $b['dibayar'] = $this->pajakPembelian((float) $b['nilai'], $this->ppnInvoice($peta, (int) $b['spk_id'], (float) $b['nilai']))['dibayar'];
+        }
+        unset($b);
         return $this->tampil('invoice/jurnal', [
             'baris' => $baris, 'belum' => $belum,
+            'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir() ?? '',
         ] + $this->batasBuku(), 'Jurnal Pembayaran — Aplikasi PBJ Sekolah');
@@ -533,27 +542,54 @@ class Invoice extends BaseController
         }
         // Kanal pembayaran: bawaan tunai; hanya non-tunai yang masuk Buku Bank.
         $kanal = (string) $this->request->getPost('kanal') === 'bank' ? 'bank' : 'tunai';
-        // Saldo kanal tidak boleh minus pada tanggal bayar maupun sesudahnya.
         $pjk = $this->pajakPembelian((float) $inv['nilai'], $this->ppnInvoice($this->ppnSpkMap(), (int) $inv['spk_id'], (float) $inv['nilai']));
-        if ($g = $this->galatSaldoMinus($kanal, (string) ($this->request->getPost('tanggal') ?: $inv['tanggal']), (float) $pjk['dibayar'])) {
+        $tglEfektif = (string) ($this->request->getPost('tanggal') ?: $inv['tanggal']);
+        // Opsi tarik tunai otomatis (hanya kanal tunai): bila saldo tunai
+        // pada tanggal bayar kurang dari nilai bersih pembayaran dan
+        // opsi dicentang, pasangan tarik tunai sebesar kekurangan
+        // dicatat dalam transaksi yang sama; tanpa centang, perilaku
+        // lama (ditolak penjaga saldo minus).
+        $tarikOtomatis = (string) $this->request->getPost('tarik_otomatis') === '1';
+        $kurang = $kanal === 'tunai' ? $this->kekuranganKanal('tunai', $tglEfektif, (float) $pjk['dibayar']) : 0.0;
+        if ($kurang > 0 && $tarikOtomatis) {
+            // Penjaga saldo bank tetap berlaku untuk sisi penarikannya.
+            if ($g = $this->galatSaldoMinus('bank', $tglEfektif, $kurang)) {
+                return $this->balasJurnal(false, 'Tarik tunai otomatis sebesar ' . $this->rp($kurang) . ' tidak bisa dilakukan — ' . $g);
+            }
+        } elseif ($g = $this->galatSaldoMinus($kanal, $tglEfektif, (float) $pjk['dibayar'])) {
+            // Saldo kanal tidak boleh minus pada tanggal bayar maupun sesudahnya.
             return $this->balasJurnal(false, $g);
         }
         // Pembayaran bank butuh nomor rekening penyedia.
         if ($kanal === 'bank' && ($g = $this->galatRekeningPenyedia((int) $inv['spk_id']))) {
             return $this->balasJurnal(false, $g);
         }
-        $this->db()->transStart();
-        $this->db()->table('pembayaran')->insert([
+        $db = $this->db();
+        $db->transBegin();
+        if ($kurang > 0 && $tarikOtomatis) {
+            $this->tulisTarikTunai($tglEfektif, $kurang, 'Otomatis untuk pembayaran Invoice ' . (int) $inv['nomor_urut']);
+        }
+        $db->table('pembayaran')->insert([
             'invoice_id' => $invoiceId,
             'tanggal' => $this->request->getPost('tanggal') ?: null,
             'kanal' => $kanal,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
             'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
         ]);
-        $this->db()->table('invoice')->where('id', $invoiceId)->update(['status' => 'Sudah Bayar', 'updated_at' => date('Y-m-d H:i:s')]);
-        $this->db()->transComplete();
+        $db->table('invoice')->where('id', $invoiceId)->update(['status' => 'Sudah Bayar', 'updated_at' => date('Y-m-d H:i:s')]);
+        // Verifikasi akhir di dalam transaksi: saldo akhir hari kanal
+        // terdampak tidak minus (nilai bersih per hari, pungut pajak
+        // pada hari yang sama ikut dihitung).
+        foreach (array_unique($kurang > 0 && $tarikOtomatis ? ['tunai', 'bank'] : [$kanal]) as $k) {
+            if ($g = $this->galatSaldoKanalSesudahUbah($k, $tglEfektif)) {
+                $db->transRollback();
+                return $this->balasJurnal(false, $g);
+            }
+        }
+        $db->transCommit();
         $this->catatAudit('pembayaran', $invoiceId, 'buat', 'Pembayaran invoice sebesar ' . $this->rp($inv['nilai']) . ' dicatat.');
-        return $this->balasJurnal(true, 'Pembayaran dicatat; PPh 22 dan nilai bersih terhitung otomatis.');
+        return $this->balasJurnal(true, 'Pembayaran dicatat; PPh 22 dan nilai bersih terhitung otomatis.'
+            . ($kurang > 0 && $tarikOtomatis ? ' Tarik tunai otomatis ' . $this->rp($kurang) . ' dari bank ikut tercatat.' : ''));
     }
 
     /**

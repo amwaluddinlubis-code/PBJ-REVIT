@@ -2,6 +2,76 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 30 November 2026 — Tarik Tunai dari Bank + tarik otomatis saat bayar tunai + saldo awal & urutan Buku Kas + pajak bunga otomatis (tanpa migrasi)
+
+- Permintaan Wilda: sederhanakan proses tarik tunai + pembayaran
+  tunai. Sebelumnya pengguna harus mencatat dua transaksi manual
+  (bank keluar + tunai masuk) sebelum bisa membayar tunai — dan rawan
+  salah arah (kejadian nyata: "Tarik Tunai Dari Bank" tercatat
+  bank·masuk sehingga pembayaran ditolak saldo minus).
+- **Formulir khusus Tarik Tunai dari Bank** di panel Catat Transaksi
+  Kas Manual halaman Buku Kas (tombol sendiri, modal standar; isian
+  hanya tanggal, jumlah, keterangan): satu kali simpan menulis kedua
+  sisi pindah dana secara atomik (`BukuKas::tarikTunai` +
+  `tulisTarikTunai()` di BaseController). Uraian kedua baris
+  **otomatis** (ketetapan Wilda): sisi bank keluar
+  **"Pengeluaran - Tarik Tunai"**, sisi tunai masuk
+  **"Penerimaan - Pergeseran Uang di Bank"**; keterangan tambahan
+  masuk kolom keterangan. Penjaga sama seperti transaksi manual:
+  bendahara/admin, Bulan Terbuka, saldo bank tidak minus sesudah
+  penarikan (diperiksa di dalam transaksi), audit kedua baris. Baris
+  hasilnya tetap transaksi manual biasa (bisa diubah/dihapus).
+- **Opsi tarik otomatis saat Catat Bayar tunai** (dialog Jurnal
+  Pembayaran + formulir Catat Bayar di rincian SPK): bila kanal Tunai
+  dan saldo tunai pada tanggal bayar kurang dari nilai bersih
+  pembayaran, formulir menampilkan pemberitahuan kekurangan dan
+  pilihan **"Tarik tunai dari bank otomatis sebesar kekurangan"**
+  (bawaan tidak tercentang). Dicentang: pasangan tarik tunai sebesar
+  kekurangan persis (nilai bersih dibayar − saldo tunai akhir hari
+  pada tanggal bayar, logika yang sama dengan penjaga pencatatan)
+  tercatat dalam transaksi yang sama dengan pembayaran, dengan
+  uraian otomatis yang sama; penjaga saldo bank tetap berlaku.
+  Tidak dicentang: perilaku lama (ditolak penjaga saldo minus).
+  Verifikasi akhir di dalam transaksi memakai saldo akhir hari
+  (`galatSaldoKanalSesudahUbah`) untuk kanal terdampak.
+- Helper baru di BaseController: `saldoDariEntri()` /
+  `kekuranganDariEntri()` (murni, teruji unit), `saldoKanalPadaTanggal()`
+  / `kekuranganKanal()` / `saldoPerTanggal()` (peta saldo untuk
+  pemberitahuan di formulir), dan `tulisTarikTunai()`. Pesan penolakan
+  saldo minus untuk kanal tunai kini menyebut formulir Tarik Tunai
+  dari Bank / opsi tarik otomatis sebagai jalan keluar.
+- **Baris saldo awal bertanggal 1** (permintaan Wilda): baris saldo
+  awal pada tabel keempat buku (layar + cetak) kini bertanggal 1
+  bulan itu dengan label mengikuti buku — "Saldo Bank Bulan Mei
+  2026", "Saldo Kas Tunai Bulan Mei 2026", BKU "Saldo Kas Bulan …",
+  Buku Pajak "Saldo Pajak Bulan …" (`BukuKas::labelSaldoAwal()`).
+  Tetap baris tampilan dari akumulasi bulan sebelumnya, bukan
+  transaksi; sebelumnya baris ini tampil tanpa tanggal berlabel
+  "Saldo awal bulan".
+- **Urutan baris menurut waktu pencatatan** (permintaan Wilda):
+  baris mutasi Buku Kas (keempat tab, layar + cetak) diurutkan
+  berdasarkan `created_at` baris sumber (seri: id menaik, baris
+  pungut sesudah baris pembayarannya) dan saldo berjalan mengikuti
+  urutan tampilan itu. `gabungBukuKas()` kini membawa
+  `dibuat`/`urut_id`/`urut_sub` per entri dan helper murni
+  `urutkanEntriDibuat()` (teruji unit) dipakai `susunBulan()` jalur
+  data hidup; penjaga saldo tetap memakai urutan tanggal. Bulan
+  tertutup tetap urutan snapshot beku (nomor bukti); penutupan
+  berikutnya membekukan baris dalam urutan pencatatan ini.
+- **Pajak bunga bank otomatis saat Tutup Buku** (permintaan Wilda):
+  panel Tutup Buku mendapat isian **Pajak bunga bank bulan ini**
+  (opsional, 0/kosong dilewati). Saat buku ditutup, pajak bunga
+  yang dinyatakan dicatat otomatis sebagai **Penerimaan kanal
+  bank** bertanggal akhir bulan yang ditutup (kategori
+  `pajak_bunga`, uraian "Pajak bunga bank <bulan>") — tampil di
+  Buku Bank + BKU dan di Buku Pajak sebagai pajak terpungut —
+  mengikuti pola baris otomatis bunga/biaya bank yang sudah ada
+  (anti-dobel per kategori per bulan; jumlah dari isian panel
+  sesuai rekening koran, tidak dihitung aplikasi). Bunga Bank
+  otomatis sebagai Penerimaan bank bertanggal akhir bulan sudah
+  ada sebelumnya dan tidak berubah. Baris pajak bunga dapat diubah
+  lewat form Ubah (kategori dipertahankan seperti bunga/biaya).
+
 ## 30 November 2026 — Form Ubah per baris Buku Kas (tanpa migrasi)
 
 - Permintaan Wilda: setiap transaksi kas tunai dapat diubah dari

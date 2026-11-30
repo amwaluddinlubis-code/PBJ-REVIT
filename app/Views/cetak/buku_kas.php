@@ -5,7 +5,7 @@
 <div class="nomor">Bulan <?= esc(bulanTahun($bulan)) ?> · <?= esc($idn['nama_sekolah'] ?? '') ?></div>
 <table class="baris">
   <tr><th style="width:60px">No. Bukti</th><th style="width:110px">Tanggal</th><th>Uraian</th><th class="angka">Penerimaan</th><th class="angka">Pengeluaran</th><th class="angka">Saldo</th></tr>
-  <tr><td></td><td></td><td><strong>Saldo awal bulan</strong></td><td></td><td></td><td class="angka"><strong><?= rp($saldo_awal) ?></strong></td></tr>
+  <tr><td></td><td><strong><?= esc(tgl($tgl_saldo_awal ?? null)) ?></strong></td><td><strong><?= esc($label_saldo_awal ?? 'Saldo awal bulan') ?></strong></td><td></td><td></td><td class="angka"><strong><?= rp($saldo_awal) ?></strong></td></tr>
   <?php foreach ($baris as $e): ?>
   <tr>
     <td><?= esc((string) ($e['nomor'] ?? '')) ?></td>

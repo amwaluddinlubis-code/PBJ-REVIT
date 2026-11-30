@@ -305,6 +305,10 @@ class Spk extends BaseController
             'tgl_terima' => $s['tgl_selesai'] ?: date('Y-m-d'),
             // Rekomendasi tanggal bayar: jurnal terakhir / tanggal invoice, dijepit Bulan Terbuka.
             'tgl_bayar' => $this->tanggalBayarRekomendasi($invTuntas['tanggal'] ?? null),
+            // Saldo tunai per tanggal untuk pemberitahuan kekurangan &
+            // opsi tarik otomatis pada formulir Catat Bayar (server
+            // menghitung ulang saat simpan).
+            'saldo_tunai_per_tanggal' => $invTuntas ? $this->saldoPerTanggal('tunai') : [],
         ] + $this->batasBuku();
         // Catatan kebutuhan tenaga kerja SPK (panel + cetak).
         $tenaga = [];
@@ -534,21 +538,44 @@ class Spk extends BaseController
         }
         // Kanal pembayaran: bawaan tunai; hanya non-tunai yang masuk Buku Bank.
         $kanal = (string) $this->request->getPost('kanal') === 'bank' ? 'bank' : 'tunai';
-        // Saldo kanal tidak boleh minus pada tanggal bayar maupun sesudahnya.
         $pjk = $this->pajakPembelian((float) $inv['nilai'], $this->ppnInvoice($this->ppnSpkMap(), (int) $inv['spk_id'], (float) $inv['nilai']));
-        if ($g = $this->galatSaldoMinus($kanal, $tgl, (float) $pjk['dibayar'])) {
+        // Opsi tarik tunai otomatis (hanya kanal tunai): kekurangan
+        // saldo tunai pada tanggal bayar ditarik dari bank sebesar
+        // kekurangan persis dalam transaksi yang sama; tanpa centang,
+        // perilaku lama (ditolak penjaga saldo minus).
+        $tarikOtomatis = (string) $this->request->getPost('tarik_otomatis') === '1';
+        $kurang = $kanal === 'tunai' ? $this->kekuranganKanal('tunai', $tgl, (float) $pjk['dibayar']) : 0.0;
+        if ($kurang > 0 && $tarikOtomatis) {
+            if ($g = $this->galatSaldoMinus('bank', $tgl, $kurang)) {
+                return redirect()->to('spk/detail/' . (int) $id)->with('galat', 'Tarik tunai otomatis sebesar ' . $this->rp($kurang) . ' tidak bisa dilakukan — ' . $g);
+            }
+        } elseif ($g = $this->galatSaldoMinus($kanal, $tgl, (float) $pjk['dibayar'])) {
+            // Saldo kanal tidak boleh minus pada tanggal bayar maupun sesudahnya.
             return redirect()->to('spk/detail/' . (int) $id)->with('galat', $g);
         }
         if ($kanal === 'bank' && ($g = $this->galatRekeningPenyedia((int) $inv['spk_id']))) {
             return redirect()->to('spk/detail/' . (int) $id)->with('galat', $g);
         }
         $now = date('Y-m-d H:i:s');
-        $db->transStart();
+        $db->transBegin();
+        if ($kurang > 0 && $tarikOtomatis) {
+            $this->tulisTarikTunai($tgl, $kurang, 'Otomatis untuk pembayaran Invoice ' . (int) $inv['nomor_urut']);
+        }
         $db->table('pembayaran')->insert(['invoice_id' => (int) $inv['id'], 'tanggal' => $tgl, 'kanal' => $kanal, 'keterangan' => null, 'created_at' => $now, 'updated_at' => $now]);
         $db->table('invoice')->where('id', (int) $inv['id'])->update(['status' => 'Sudah Bayar', 'updated_at' => $now]);
-        $db->transComplete();
+        // Verifikasi akhir di dalam transaksi: saldo akhir hari kanal
+        // terdampak tidak minus (nilai bersih per hari).
+        foreach (array_unique($kurang > 0 && $tarikOtomatis ? ['tunai', 'bank'] : [$kanal]) as $k) {
+            if ($g = $this->galatSaldoKanalSesudahUbah($k, $tgl)) {
+                $db->transRollback();
+                return redirect()->to('spk/detail/' . (int) $id)->with('galat', $g);
+            }
+        }
+        $db->transCommit();
         $this->catatAudit('pembayaran', (int) $inv['id'], 'buat', 'Pembayaran invoice sebesar ' . $this->rp($inv['nilai']) . ' dicatat dari panel Tuntaskan SPK.');
-        return redirect()->to('spk/detail/' . (int) $id)->with('sukses', 'Pembayaran dicatat; PPh 22 dan nilai bersih terhitung otomatis. Rantai SPK ini selesai — tinggal cetak SPJ lengkapnya.');
+        return redirect()->to('spk/detail/' . (int) $id)->with('sukses', 'Pembayaran dicatat; PPh 22 dan nilai bersih terhitung otomatis.'
+            . ($kurang > 0 && $tarikOtomatis ? ' Tarik tunai otomatis ' . $this->rp($kurang) . ' dari bank ikut tercatat.' : '')
+            . ' Rantai SPK ini selesai — tinggal cetak SPJ lengkapnya.');
     }
 
     /**

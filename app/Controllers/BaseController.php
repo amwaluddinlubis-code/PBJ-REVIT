@@ -1304,6 +1304,10 @@ abstract class BaseController extends Controller
      * upah (keluar tunai, sebesar nilai bersih diterima pekerja) +
      * penyetoran ke kas negara (bukti_setor). Diurutkan tanggal menaik.
      * $kanal: null = semua (BKU), 'bank' = Buku Bank, 'tunai' = BPKT.
+     * Setiap entri membawa 'dibuat' (created_at baris sumber) +
+     * 'urut_id'/'urut_sub' agar tampilan Buku Kas dapat mengurutkan
+     * baris menurut waktu pencatatan (keputusan Wilda 30 Nov 2026)
+     * tanpa mengubah urutan tanggal yang dipakai penjaga saldo.
      */
     protected function gabungBukuKas(?string $kanal = null): array
     {
@@ -1318,12 +1322,13 @@ abstract class BaseController extends Controller
                 'keluar' => $k['jenis'] === 'keluar' ? (float) $k['jumlah'] : 0.0,
                 'kanal' => $k['kanal'], 'sumber' => 'manual', 'ref_id' => (int) $k['id'],
                 'kategori' => $k['kategori'],
+                'dibuat' => $k['created_at'] ?? null, 'urut_id' => (int) $k['id'], 'urut_sub' => 0,
             ];
         }
 
         $peta = $this->ppnSpkMap();
         foreach ($db->query(
-            'SELECT p.tanggal AS tgl_bayar, p.kanal AS kanal_bayar, i.tanggal AS tgl_inv, i.nomor_urut, i.nilai, i.spk_id,
+            'SELECT p.id AS bayar_id, p.created_at AS bayar_dibuat, p.tanggal AS tgl_bayar, p.kanal AS kanal_bayar, i.tanggal AS tgl_inv, i.nomor_urut, i.nilai, i.spk_id,
                     s.nomor AS spk_nomor, py.nama AS penyedia
              FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
              JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
@@ -1348,9 +1353,12 @@ abstract class BaseController extends Controller
                 'masuk' => 0.0, 'keluar' => (float) $r['nilai'],
                 'kanal' => $kanalBayar, 'sumber' => 'invoice', 'ref_id' => (int) $r['nomor_urut'],
                 'kategori' => 'belanja',
+                'dibuat' => $r['bayar_dibuat'] ?? null, 'urut_id' => (int) ($r['bayar_id'] ?? 0), 'urut_sub' => 0,
             ];
+            $subPjk = 0;
             foreach (['ppn' => 'PPN', 'pph22' => 'PPh 22'] as $kunciPjk => $labelPjk) {
                 if ($pjk[$kunciPjk] > 0) {
+                    $subPjk++;
                     $entri[] = [
                         'tanggal' => $tglBayar,
                         'uraian' => 'Pungut ' . $labelPjk . ' atas Invoice ' . (int) $r['nomor_urut'] . ' (SPK ' . (int) $r['spk_nomor'] . ')'
@@ -1358,6 +1366,7 @@ abstract class BaseController extends Controller
                         'masuk' => (float) $pjk[$kunciPjk], 'keluar' => 0.0,
                         'kanal' => $kanalBayar, 'sumber' => 'pungut', 'ref_id' => (int) $r['nomor_urut'],
                         'kategori' => 'pajak',
+                        'dibuat' => $r['bayar_dibuat'] ?? null, 'urut_id' => (int) ($r['bayar_id'] ?? 0), 'urut_sub' => $subPjk,
                     ];
                 }
             }
@@ -1372,6 +1381,7 @@ abstract class BaseController extends Controller
                 'masuk' => 0.0, 'keluar' => (float) $u['jumlah'],
                 'kanal' => 'tunai', 'sumber' => 'upah', 'ref_id' => (int) $u['id'],
                 'kategori' => 'belanja',
+                'dibuat' => $u['created_at'] ?? null, 'urut_id' => (int) $u['id'], 'urut_sub' => 0,
             ];
             if ($pph21 > 0) {
                 $entri[] = [
@@ -1380,6 +1390,7 @@ abstract class BaseController extends Controller
                     'masuk' => $pph21, 'keluar' => 0.0,
                     'kanal' => 'tunai', 'sumber' => 'pungut', 'ref_id' => (int) $u['id'],
                     'kategori' => 'pajak',
+                    'dibuat' => $u['created_at'] ?? null, 'urut_id' => (int) $u['id'], 'urut_sub' => 1,
                 ];
             }
         }
@@ -1392,6 +1403,7 @@ abstract class BaseController extends Controller
                 'masuk' => 0.0, 'keluar' => (float) $b['jumlah'],
                 'kanal' => 'bank', 'sumber' => 'setor', 'ref_id' => (int) $b['id'],
                 'kategori' => $b['jenis'] === 'sisa_dana' ? 'sisa_dana' : 'pajak',
+                'dibuat' => $b['created_at'] ?? null, 'urut_id' => (int) $b['id'], 'urut_sub' => 0,
             ];
         }
 
@@ -1399,6 +1411,28 @@ abstract class BaseController extends Controller
             $entri = array_values(array_filter($entri, static fn ($e) => $e['kanal'] === $kanal));
         }
         usort($entri, static fn ($a, $b) => [$a['tanggal'] ?? '9999', $a['sumber'], $a['ref_id']] <=> [$b['tanggal'] ?? '9999', $b['sumber'], $b['ref_id']]);
+        return $entri;
+    }
+
+    /**
+     * Urutkan entri buku menurut waktu pencatatan (created_at baris
+     * sumber, kunci 'dibuat'; seri diputus id sumber menaik lalu
+     * 'urut_sub' agar baris pungut mengikuti baris pembayarannya).
+     * Dipakai tampilan & cetakan Buku Kas (keputusan Wilda 30 Nov
+     * 2026); penjaga saldo tetap memakai urutan tanggal gabungBukuKas.
+     * Entri tanpa 'dibuat' (data lama) memakai tanggal transaksinya
+     * pukul 00:00:00. Fungsi murni agar dapat diuji tanpa database.
+     */
+    protected function urutkanEntriDibuat(array $entri): array
+    {
+        $kunci = static function ($e): array {
+            $dibuat = (string) ($e['dibuat'] ?? '');
+            if ($dibuat === '') {
+                $dibuat = ((string) ($e['tanggal'] ?? '9999-12-31')) . ' 00:00:00';
+            }
+            return [$dibuat, (int) ($e['urut_id'] ?? 0), (int) ($e['urut_sub'] ?? 0)];
+        };
+        usort($entri, static fn ($a, $b) => $kunci($a) <=> $kunci($b));
         return $entri;
     }
 
@@ -1414,6 +1448,12 @@ abstract class BaseController extends Controller
         if ($keluarBaru <= 0) {
             return null;
         }
+        // Petunjuk jalan keluar untuk kanal tunai: dana yang masih di
+        // bank ditarik lebih dulu lewat formulir khusus (atau opsi
+        // tarik otomatis pada formulir pembayaran).
+        $petunjuk = $kanal === 'tunai'
+            ? ' Bila dana masih di bank, tarik tunai terlebih dahulu lewat formulir Tarik Tunai dari Bank di Buku Kas (atau centang tarik otomatis pada formulir pembayaran).'
+            : '';
         $saldo = 0.0;
         $sudahDiterapkan = false;
         foreach ($this->gabungBukuKas($kanal) as $e) {
@@ -1423,7 +1463,7 @@ abstract class BaseController extends Controller
                 $sudahDiterapkan = true;
                 if ($saldo < -0.005) {
                     return 'Pengeluaran ini membuat saldo ' . ($kanal === 'tunai' ? 'kas tunai' : 'bank') . ' minus pada ' . tgl($tanggal)
-                        . ' (saldo menjadi ' . $this->rp($saldo) . '). Saldo buku tidak boleh minus pada tanggal mana pun — periksa tanggalnya terhadap penerimaan yang mendanai, atau catat penerimaannya terlebih dahulu.';
+                        . ' (saldo menjadi ' . $this->rp($saldo) . '). Saldo buku tidak boleh minus pada tanggal mana pun — periksa tanggalnya terhadap penerimaan yang mendanai, atau catat penerimaannya terlebih dahulu.' . $petunjuk;
                 }
             }
             $saldo += (float) $e['masuk'] - (float) $e['keluar'];
@@ -1436,7 +1476,7 @@ abstract class BaseController extends Controller
             $saldo -= $keluarBaru;
             if ($saldo < -0.005) {
                 return 'Pengeluaran ini membuat saldo ' . ($kanal === 'tunai' ? 'kas tunai' : 'bank') . ' minus pada ' . tgl($tanggal)
-                    . ' (saldo menjadi ' . $this->rp($saldo) . '). Saldo buku tidak boleh minus pada tanggal mana pun — periksa tanggalnya terhadap penerimaan yang mendanai, atau catat penerimaannya terlebih dahulu.';
+                    . ' (saldo menjadi ' . $this->rp($saldo) . '). Saldo buku tidak boleh minus pada tanggal mana pun — periksa tanggalnya terhadap penerimaan yang mendanai, atau catat penerimaannya terlebih dahulu.' . $petunjuk;
             }
         }
         return null;
@@ -1484,6 +1524,110 @@ abstract class BaseController extends Controller
     protected function galatSaldoKanalSesudahUbah(string $kanal, string $dariTanggal): ?string
     {
         return $this->galatSaldoDariEntri($this->gabungBukuKas($kanal), $kanal, $dariTanggal);
+    }
+
+    /**
+     * Saldo akhir hari satu kanal pada tanggal tertentu (entri sesudah
+     * tanggal itu tidak dihitung; entri pada tanggal itu sendiri ikut,
+     * nilai bersih per hari — selaras galatSaldoDariEntri). Fungsi murni
+     * atas daftar entri gabungBukuKas() agar dapat diuji tanpa database.
+     */
+    protected function saldoDariEntri(array $entri, string $tanggal): float
+    {
+        $saldo = 0.0;
+        foreach ($entri as $e) {
+            if ((string) ($e['tanggal'] ?? '9999-12-31') <= $tanggal) {
+                $saldo += (float) ($e['masuk'] ?? 0) - (float) ($e['keluar'] ?? 0);
+            }
+        }
+        return $saldo;
+    }
+
+    /**
+     * Kekurangan dana kanal untuk satu pengeluaran bersih pada tanggal
+     * tertentu: nilai bersih yang harus dibayar dikurangi saldo akhir
+     * hari kanal itu pada tanggal tersebut (tidak pernah negatif).
+     * Dipakai opsi tarik tunai otomatis saat pembayaran tunai: jumlah
+     * tarikan adalah kekurangan persis ini. Fungsi murni atas entri.
+     */
+    protected function kekuranganDariEntri(array $entri, string $tanggal, float $dibayar): float
+    {
+        return max(0.0, $dibayar - $this->saldoDariEntri($entri, $tanggal));
+    }
+
+    /** Saldo akhir hari kanal sekolah aktif pada tanggal tertentu (dari gabungan buku). */
+    protected function saldoKanalPadaTanggal(string $kanal, string $tanggal): float
+    {
+        return $this->saldoDariEntri($this->gabungBukuKas($kanal), $tanggal);
+    }
+
+    /** Kekurangan dana kanal untuk pengeluaran bersih pada tanggal tertentu (dari gabungan buku). */
+    protected function kekuranganKanal(string $kanal, string $tanggal, float $dibayar): float
+    {
+        return $this->kekuranganDariEntri($this->gabungBukuKas($kanal), $tanggal, $dibayar);
+    }
+
+    /**
+     * Saldo akhir hari kanal per tanggal bertransaksi (kumulatif, urut
+     * tanggal) untuk dioper ke view: formulir pembayaran memakai peta
+     * ini untuk menampilkan kekurangan tunai pada tanggal bayar yang
+     * dipilih tanpa bolak-balik ke server. Server tetap menghitung
+     * ulang saat simpan.
+     */
+    protected function saldoPerTanggal(string $kanal): array
+    {
+        $perHari = [];
+        foreach ($this->gabungBukuKas($kanal) as $e) {
+            $tgl = (string) ($e['tanggal'] ?? '');
+            if ($tgl === '') {
+                continue;
+            }
+            $perHari[$tgl] = ($perHari[$tgl] ?? 0.0) + (float) $e['masuk'] - (float) $e['keluar'];
+        }
+        ksort($perHari);
+        $saldo = 0.0;
+        $hasil = [];
+        foreach ($perHari as $tgl => $neto) {
+            $saldo += $neto;
+            $hasil[] = ['tanggal' => $tgl, 'saldo' => $saldo];
+        }
+        return $hasil;
+    }
+
+    /**
+     * Tulis pasangan baris tarik tunai dari bank (bank keluar + tunai
+     * masuk, jumlah & tanggal sama) sebagai transaksi kas manual
+     * kategori lainnya — satu peristiwa pindah dana antar kanal yang
+     * sebelumnya harus dicatat dua kali manual dan rawan salah arah.
+     * Uraian kedua baris OTOMATIS (ketetapan Wilda 30 Nov 2026):
+     * sisi bank keluar "Pengeluaran - Tarik Tunai", sisi tunai masuk
+     * "Penerimaan - Pergeseran Uang di Bank"; keterangan tambahan
+     * pemanggil masuk kolom keterangan. Pemanggil wajib membungkusnya
+     * dalam transaksi database bersama penjaga saldo bank; audit kedua
+     * baris dicatat di sini (ikut batal bila transaksi pemanggil
+     * di-rollback). Mengembalikan [id baris bank keluar, id baris
+     * tunai masuk].
+     */
+    protected function tulisTarikTunai(string $tanggal, float $jumlah, ?string $keterangan = null): array
+    {
+        $now = date('Y-m-d H:i:s');
+        $dasar = [
+            'sekolah_id' => $this->sid(),
+            'tanggal' => $tanggal,
+            'kategori' => 'lainnya',
+            'tahap' => null,
+            'jumlah' => $jumlah,
+            'koreksi_ref' => null,
+            'keterangan' => $keterangan,
+            'created_at' => $now, 'updated_at' => $now,
+        ];
+        $this->db()->table('kas_transaksi')->insert($dasar + ['uraian' => 'Pengeluaran - Tarik Tunai', 'kanal' => 'bank', 'jenis' => 'keluar']);
+        $idBank = (int) $this->db()->insertID();
+        $this->db()->table('kas_transaksi')->insert($dasar + ['uraian' => 'Penerimaan - Pergeseran Uang di Bank', 'kanal' => 'tunai', 'jenis' => 'masuk']);
+        $idTunai = (int) $this->db()->insertID();
+        $this->catatAudit('kas', $idBank, 'buat', 'Pengeluaran - Tarik Tunai (bank keluar): ' . $this->rp($jumlah));
+        $this->catatAudit('kas', $idTunai, 'buat', 'Penerimaan - Pergeseran Uang di Bank (tunai masuk): ' . $this->rp($jumlah));
+        return [$idBank, $idTunai];
     }
 
     /**

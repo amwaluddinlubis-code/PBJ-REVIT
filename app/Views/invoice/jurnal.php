@@ -12,7 +12,7 @@ $opsiBelum = ['' => '— pilih invoice —'];
 foreach ($belum as $b) {
     $opsiBelum[(int) $b['id']] = [
         'label' => 'Invoice ' . (int) $b['nomor_urut'] . ' (SPK ' . (int) $b['spk_nomor'] . ') — ' . rp($b['nilai']),
-        'data' => ['tanggal' => (string) ($b['tanggal'] ?? '')],
+        'data' => ['tanggal' => (string) ($b['tanggal'] ?? ''), 'dibayar' => (string) (int) ($b['dibayar'] ?? 0)],
     ];
 }
 ?>
@@ -26,6 +26,10 @@ foreach ($belum as $b) {
         ['nama' => 'kanal', 'label' => 'Kanal Pembayaran', 'jenis' => 'pilihan', 'opsi' => ['tunai' => 'Tunai (Buku Kas Tunai)', 'bank' => 'Bank / Non-Tunai (Buku Bank)'], 'petunjuk' => 'Bawaan tunai — hanya pembayaran non-tunai yang masuk Buku Bank'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
+    'catatan_html' => '<div id="info-kurang-jurnal" hidden style="margin-top:12px">'
+        . '<p class="kecil-teks" style="margin:0 0 6px" data-teks-kurang></p>'
+        . '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="tarik_otomatis" value="1" style="margin-top:2px">'
+        . '<span>Tarik tunai dari bank otomatis sebesar kekurangan<span class="kecil-teks" style="display:block">Pasangan bank keluar + tunai masuk tercatat pada tanggal bayar yang sama; tanpa centang ini pembayaran tunai yang kurang saldo ditolak seperti semula.</span></span></label></div>',
     'tombol' => ['simpan_teks' => 'Catat Bayar', 'hapus' => false],
 ]) ?>
 <script>
@@ -66,11 +70,66 @@ foreach ($belum as $b) {
     if (m && window.perbaruiSelectCari) {
       m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
+    segarkanKurang();
   };
   document.addEventListener('change', function (e) {
     if (!e.target || e.target.name !== 'invoice_id' || !e.target.closest || !e.target.closest('#modal-jurnal')) return;
     var opt = e.target.options[e.target.selectedIndex];
     isiTanggal(rekomendasi(opt ? (opt.getAttribute('data-tanggal') || '') : ''));
+    segarkanKurang();
+  });
+  // Kekurangan tunai & opsi tarik otomatis: saldo akhir hari tunai per
+  // tanggal dari server; kekurangan = nilai bersih invoice terpilih
+  // dikurangi saldo pada tanggal bayar. Server menghitung ulang saat
+  // simpan — tampilan ini hanya pemberitahuan.
+  var saldoTunai = <?= json_encode($saldo_tunai_per_tanggal ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  function saldoPada(iso) {
+    var s = 0;
+    for (var i = 0; i < saldoTunai.length; i++) {
+      if (saldoTunai[i].tanggal <= iso) s = saldoTunai[i].saldo; else break;
+    }
+    return s;
+  }
+  function isoDariInput(inp) {
+    if (!inp || !inp.value) return '';
+    if (inp.classList.contains('isian-tanggal')) {
+      var p = inp.value.split('-');
+      return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '';
+    }
+    return inp.value;
+  }
+  function rpJs(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+  function segarkanKurang() {
+    var m = document.getElementById('modal-jurnal');
+    var blok = document.getElementById('info-kurang-jurnal');
+    if (!m || !blok) return;
+    var selInv = m.querySelector('select[name="invoice_id"]');
+    var selKanal = m.querySelector('select[name="kanal"]');
+    var inpTgl = m.querySelector('input[name="tanggal"]');
+    var centang = blok.querySelector('input[name="tarik_otomatis"]');
+    var opt = selInv ? selInv.options[selInv.selectedIndex] : null;
+    var dibayar = opt ? parseFloat(opt.getAttribute('data-dibayar') || '0') : 0;
+    var iso = isoDariInput(inpTgl);
+    var kurang = 0;
+    if (selKanal && selKanal.value === 'tunai' && dibayar > 0 && iso) {
+      kurang = dibayar - saldoPada(iso);
+    }
+    if (kurang > 0) {
+      blok.hidden = false;
+      var teks = blok.querySelector('[data-teks-kurang]');
+      if (teks) teks.textContent = 'Saldo kas tunai pada tanggal bayar ' + rpJs(saldoPada(iso)) + ' — kurang ' + rpJs(kurang) + ' dari nilai bersih pembayaran ' + rpJs(dibayar) + '.';
+    } else {
+      blok.hidden = true;
+      if (centang) centang.checked = false;
+    }
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('#modal-jurnal')) return;
+    if (e.target.name === 'kanal' || e.target.name === 'tanggal') segarkanKurang();
+  });
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.name !== 'tanggal' || !e.target.closest || !e.target.closest('#modal-jurnal')) return;
+    segarkanKurang();
   });
 })();
 </script>

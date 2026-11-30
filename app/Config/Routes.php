@@ -213,6 +213,7 @@ $routes->get('penerimaan-dana/kuitansi/(:num)', 'Penerimaan::cetakKuitansi/$1', 
 $routes->get('buku-kas', 'BukuKas::index', ['filter' => 'auth']);
 $routes->post('buku-kas/simpan', 'BukuKas::simpan', ['filter' => 'auth']);
 $routes->post('buku-kas/perbarui', 'BukuKas::perbarui', ['filter' => 'auth']);
+$routes->post('buku-kas/tarik-tunai', 'BukuKas::tarikTunai', ['filter' => 'auth']);
 $routes->post('buku-kas/hapus/(:num)', 'BukuKas::hapus/$1', ['filter' => 'auth']);
 $routes->post('buku-kas/hapus-massal', 'BukuKas::hapusMassal', ['filter' => 'auth']);
 $routes->post('buku-kas/kosongkan', 'BukuKas::kosongkan', ['filter' => 'auth']);

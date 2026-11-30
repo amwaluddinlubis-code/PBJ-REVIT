@@ -35,9 +35,15 @@
   foreach ($manual as $m) {
       $manualById[(int) $m['id']] = $m;
   }
+  // Baris saldo awal: baris tampilan bertanggal 1 bulan ini dengan
+  // label mengikuti buku (mis. "Saldo Bank Bulan Mei 2026") — bukan
+  // transaksi yang dicatat. Baris mutasi di bawahnya sudah diurutkan
+  // server menurut waktu pencatatan (created_at).
   $barisBuku = [
       ['sel' => [
-          ['html' => '<b>Saldo awal bulan</b>', 'colspan' => 3],
+          '',
+          ['html' => '<b>' . tgl($tgl_saldo_awal ?? null) . '</b>'],
+          ['html' => '<b>' . esc($label_saldo_awal ?? 'Saldo awal bulan') . '</b>'],
           '',
           '',
           ['html' => '<b>' . rp($saldo_awal) . '</b>', 'angka' => true],
@@ -97,6 +103,7 @@
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <button type="button" class="tombol" onclick="bukaKasBaru()">+ Catat Transaksi</button>
+    <button type="button" class="tombol abu" onclick="bukaTarikTunai()">Tarik Tunai dari Bank</button>
     <?php if ($manual !== []): ?>
     <form id="form-bulk-kas" method="post" action="<?= base_url('buku-kas/hapus-massal') ?>" data-konfirmasi-judul="Hapus Transaksi Kas Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
@@ -166,11 +173,12 @@
   <?php endif; ?>
   <form method="post" action="<?= base_url('buku-kas/tutup') ?>" data-konfirmasi="Tutup buku <?= esc($buku_terbuka['label']) ?> dengan saldo akhir <?= rp($ringkas_terbuka['saldo_akhir']) ?>? Sesudah ditutup, transaksi bulan ini tidak bisa dicatat/diubah/dihapus lagi dan pencatatan berikutnya masuk bulan berikutnya." data-konfirmasi-judul="Tutup Buku <?= esc($buku_terbuka['label']) ?>" data-konfirmasi-tombol="Ya, Tutup Buku">
     <?= csrf_field() ?>
-    <p class="kecil-teks" style="margin:8px 0 6px"><strong>Daftar periksa rekonsiliasi (wajib diisi, 0 bila tidak ada):</strong> bunga &amp; biaya bank yang dinyatakan dicatat otomatis sebagai transaksi kas bila belum tercatat.</p>
+    <p class="kecil-teks" style="margin:8px 0 6px"><strong>Daftar periksa rekonsiliasi (wajib diisi, 0 bila tidak ada):</strong> bunga, pajak bunga &amp; biaya bank yang dinyatakan dicatat otomatis sebagai transaksi kas bertanggal akhir bulan ini bila belum tercatat (bunga &amp; pajak bunga sebagai Penerimaan kanal bank).</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
       <label class="kecil-teks">Saldo rekening koran bank (Rp)<br><input type="text" name="saldo_koran" inputmode="numeric" required placeholder="0" style="max-width:190px"></label>
       <label class="kecil-teks">Kas fisik hasil opname (Rp)<br><input type="text" name="kas_fisik" inputmode="numeric" required placeholder="0" style="max-width:190px"></label>
       <label class="kecil-teks">Bunga bank bulan ini (Rp)<br><input type="text" name="bunga_bank" inputmode="numeric" required placeholder="0" style="max-width:170px"></label>
+      <label class="kecil-teks">Pajak bunga bank bulan ini (Rp)<br><input type="text" name="pajak_bunga" inputmode="numeric" placeholder="0" style="max-width:190px"></label>
       <label class="kecil-teks">Biaya bank bulan ini (Rp)<br><input type="text" name="biaya_bank" inputmode="numeric" required placeholder="0" style="max-width:170px"></label>
       <label class="kecil-teks">Penjelasan selisih (bila ada)<br><input type="text" name="penjelasan_rekon" placeholder="opsional" style="max-width:240px"></label>
       <button type="submit">Tutup Buku <?= esc($buku_terbuka['label']) ?></button>
@@ -250,6 +258,19 @@
     ],
     'tombol' => ['hapus' => false, 'simpan_teks' => 'Catat Transaksi'],
 ]) ?>
+
+<?= form_modal([
+    'id' => 'modal-tarik-tunai',
+    'judul' => 'Tarik Tunai dari Bank',
+    'aksi' => base_url('buku-kas/tarik-tunai'),
+    'kolom' => [
+        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'jumlah', 'label' => 'Jumlah (Rp)', 'jenis' => 'uang', 'wajib' => true, 'placeholder' => '100000000'],
+        ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'penuh' => true, 'placeholder' => 'opsional'],
+    ],
+    'catatan' => 'Satu kali simpan mencatat kedua sisi sekaligus: bank keluar dan tunai masuk sebesar jumlah yang sama pada tanggal yang sama — tidak perlu lagi mencatat dua transaksi manual.',
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Tarik Tunai'],
+]) ?>
 <script>
 // Jembatan modal kas: tanggal bawaan mengikuti Bulan Terbuka, lalu
 // sinkronkan widget select-cari sesudah modal dibuka.
@@ -260,6 +281,10 @@ function bukaKasBaru() {
     m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
   }
   segarkanKoreksiKas();
+}
+// Jembatan modal Tarik Tunai dari Bank: tanggal bawaan Bulan Terbuka.
+function bukaTarikTunai() {
+  window.bukaFormModal('modal-tarik-tunai', { tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
 }
 // Kategori Koreksi: tampilkan pemilih transaksi asal; memilih asal
 // mengisi jumlah & arah lawan (server tetap menentukan arah akhir).
@@ -301,8 +326,9 @@ document.addEventListener('change', function (ev) {
             'lainnya' => 'Lainnya',
             'koreksi' => 'Koreksi bulan tertutup (jurnal balik)',
             'bunga_bank' => 'Bunga bank (otomatis tutup buku)',
+            'pajak_bunga' => 'Pajak bunga bank (otomatis tutup buku)',
             'biaya_bank' => 'Biaya bank (otomatis tutup buku)',
-        ], 'petunjuk' => 'Bunga/biaya bank hanya untuk baris otomatis daftar periksa tutup buku; penerimaan dana dicatat di modul Penerimaan Dana, pajak & sisa dana di Bukti Setor & Pajak.'],
+        ], 'petunjuk' => 'Bunga/pajak bunga/biaya bank hanya untuk baris otomatis daftar periksa tutup buku; penerimaan dana dicatat di modul Penerimaan Dana, pajak & sisa dana di Bukti Setor & Pajak.'],
         ['nama' => 'koreksi_ref', 'label' => 'Transaksi Asal (bulan tertutup)', 'jenis' => 'pilihan', 'opsi' => $pilihan_koreksi ?? [], 'penuh' => true, 'petunjuk' => 'Wajib untuk kategori Koreksi — jurnal balik tercatat sebagai lawan transaksi asal di bulan terbuka.'],
         ['nama' => 'jenis', 'label' => 'Jenis', 'jenis' => 'pilihan', 'opsi' => ['masuk' => 'Uang masuk', 'keluar' => 'Uang keluar']],
         ['nama' => 'kanal', 'label' => 'Kanal', 'jenis' => 'pilihan', 'opsi' => ['bank' => 'Bank', 'tunai' => 'Tunai']],

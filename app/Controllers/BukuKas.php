@@ -17,11 +17,23 @@ class BukuKas extends BaseController
         return ['bku' => 'Buku Kas Umum', 'bank' => 'Buku Bank', 'tunai' => 'Buku Pembantu Kas Tunai', 'pajak' => 'Buku Pajak'][$buku] ?? 'Buku Kas Umum';
     }
 
-    /** Baris milik Buku Pajak: pungutan (masuk) + setoran pajak (keluar). */
+    /**
+     * Label baris saldo awal bulan (baris tampilan bertanggal 1,
+     * bukan transaksi — keputusan Wilda 30 Nov 2026): mengikuti buku
+     * masing-masing, mis. "Saldo Bank Bulan Mei 2026".
+     */
+    private function labelSaldoAwal(string $buku, string $bulan): string
+    {
+        $nama = ['bku' => 'Saldo Kas', 'bank' => 'Saldo Bank', 'tunai' => 'Saldo Kas Tunai', 'pajak' => 'Saldo Pajak'][$buku] ?? 'Saldo Kas';
+        return $nama . ' Bulan ' . bulanTahun($bulan);
+    }
+
+    /** Baris milik Buku Pajak: pungutan (masuk) + setoran pajak (keluar) + pajak bunga bank otomatis tutup buku (masuk). */
     private function barisPajak(array $e): bool
     {
         return ($e['sumber'] ?? '') === 'pungut'
-            || (($e['sumber'] ?? '') === 'setor' && ($e['kategori'] ?? '') === 'pajak');
+            || (($e['sumber'] ?? '') === 'setor' && ($e['kategori'] ?? '') === 'pajak')
+            || (($e['sumber'] ?? '') === 'manual' && ($e['kategori'] ?? '') === 'pajak_bunga');
     }
 
     private function kanalBuku(string $buku): ?string
@@ -95,18 +107,27 @@ class BukuKas extends BaseController
         }
         $awalBulan = $bulan . '-01';
         $akhirBulan = date('Y-m-t', strtotime($awalBulan));
+        // Saldo awal = akumulasi seluruh entri sebelum bulan ini
+        // (jumlah, tidak bergantung urutan). Baris bulan ini diurutkan
+        // menurut waktu pencatatan (created_at) dan saldo berjalan
+        // mengikuti urutan tampilan itu (keputusan Wilda 30 Nov 2026);
+        // bulan tertutup di atas tetap memakai urutan snapshot beku.
         $saldo = 0.0;
-        $baris = [];
+        $bulanIni = [];
         foreach ($semua as $e) {
             $tgl = $e['tanggal'] ?? $awalBulan;
             if ($tgl < $awalBulan) {
                 $saldo += $e['masuk'] - $e['keluar'];
             } elseif ($tgl <= $akhirBulan) {
-                $saldo += $e['masuk'] - $e['keluar'];
-                $baris[] = $e + ['saldo' => $saldo, 'nomor' => count($baris) + 1];
+                $bulanIni[] = $e;
             }
         }
-        $saldoAwal = $baris ? $baris[0]['saldo'] - ($baris[0]['masuk'] - $baris[0]['keluar']) : $saldo;
+        $saldoAwal = $saldo;
+        $baris = [];
+        foreach ($this->urutkanEntriDibuat($bulanIni) as $e) {
+            $saldo += $e['masuk'] - $e['keluar'];
+            $baris[] = $e + ['saldo' => $saldo, 'nomor' => count($baris) + 1];
+        }
         return [$saldoAwal, $baris, $saldo];
     }
 
@@ -206,6 +227,7 @@ class BukuKas extends BaseController
         }
         return $this->tampil('bukukas/index', [
             'buku' => $buku, 'nama_buku' => $this->namaBuku($buku), 'bulan' => $bulan,
+            'label_saldo_awal' => $this->labelSaldoAwal($buku, $bulan), 'tgl_saldo_awal' => $bulan . '-01',
             'boleh_ubah' => $bt !== null && $bulan === $bt['ym'],
             'peta_bayar' => $petaBayar, 'peta_upah' => $petaUpah,
             'opsi_gedung_upah' => $opsiGedungUpah, 'opsi_pekerjaan_upah' => $opsiPekerjaanUpah,
@@ -350,7 +372,7 @@ class BukuKas extends BaseController
         // Baris otomatis daftar periksa tutup buku (bunga/biaya bank)
         // mempertahankan kategori dan arahnya; baris lain tidak bisa
         // diubah menjadi kategori itu (sama seperti pencatatan baru).
-        if (in_array((string) $lama['kategori'], ['bunga_bank', 'biaya_bank'], true)) {
+        if (in_array((string) $lama['kategori'], ['bunga_bank', 'biaya_bank', 'pajak_bunga'], true)) {
             $kategori = (string) $lama['kategori'];
             $jenis = (string) $lama['jenis'];
         } else {
@@ -439,6 +461,45 @@ class BukuKas extends BaseController
         return $this->balasForm(true, 'Transaksi kas diubah.' . $peringatan);
     }
 
+    /**
+     * Tarik Tunai dari Bank (formulir khusus di Buku Kas): satu kali
+     * simpan menulis kedua sisi pindah dana antar kanal secara atomik
+     * (bank keluar + tunai masuk, jumlah & tanggal sama) — menggantikan
+     * pencatatan dua transaksi manual yang rawan salah arah. Penjaga
+     * sama seperti transaksi manual: bendahara, Bulan Terbuka, dan
+     * saldo bank tidak minus sesudah penarikan (diperiksa ulang di
+     * dalam transaksi; gagal = dibatalkan). Kedua baris hasilnya tetap
+     * transaksi manual biasa (bisa diubah/dihapus lewat mekanisme ada).
+     */
+    public function tarikTunai()
+    {
+        if ($d = $this->penjagaPeran(['bendahara'])) {
+            return $d;
+        }
+        $r = $this->request;
+        $tanggal = (string) $r->getPost('tanggal');
+        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $r->getPost('jumlah'));
+        if ($tanggal === '' || $jumlah <= 0) {
+            return $this->balasForm(false, 'Tanggal dan jumlah tarik tunai wajib diisi.');
+        }
+        if ($g = $this->galatBulanTertutup($tanggal)) {
+            return $this->balasForm(false, $g);
+        }
+        // Saldo bank tidak boleh minus pada tanggal penarikan maupun sesudahnya.
+        if ($g = $this->galatSaldoMinus('bank', $tanggal, $jumlah)) {
+            return $this->balasForm(false, $g);
+        }
+        $db = $this->db();
+        $db->transBegin();
+        $this->tulisTarikTunai($tanggal, $jumlah, trim((string) $r->getPost('keterangan')) ?: null);
+        if ($g = $this->galatSaldoKanalSesudahUbah('bank', $tanggal)) {
+            $db->transRollback();
+            return $this->balasForm(false, $g);
+        }
+        $db->transCommit();
+        return $this->balasForm(true, 'Tarik tunai ' . $this->rp($jumlah) . ' dicatat: bank keluar dan tunai masuk pada ' . tgl($tanggal) . '.');
+    }
+
     public function hapus($id)
     {
         $row = $this->db()->table('kas_transaksi')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
@@ -524,6 +585,9 @@ class BukuKas extends BaseController
         $kasFisik = $angka($r->getPost('kas_fisik'));
         $bunga = $angka($r->getPost('bunga_bank'));
         $biaya = $angka($r->getPost('biaya_bank'));
+        // Pajak bunga bank (dipungut bank atas bunga): opsional — tidak
+        // diisi/nol berarti dilewati dan tutup buku tetap berjalan.
+        $pajakBunga = $angka($r->getPost('pajak_bunga'));
         $penjelasan = trim((string) $r->getPost('penjelasan_rekon')) ?: null;
         $now0 = date('Y-m-d H:i:s');
         $tglAkhirBulan = date('Y-m-t', strtotime($bt['ym'] . '-01'));
@@ -547,6 +611,20 @@ class BukuKas extends BaseController
                 'sekolah_id' => $this->sid(), 'tanggal' => $tglAkhirBulan,
                 'uraian' => 'Biaya bank ' . $bt['label'], 'kategori' => 'biaya_bank', 'tahap' => null,
                 'kanal' => 'bank', 'jenis' => 'keluar', 'jumlah' => $biaya,
+                'keterangan' => 'Dicatat otomatis dari daftar periksa tutup buku.',
+                'created_at' => $now0, 'updated_at' => $now0,
+            ]);
+        }
+        // Pajak bunga bank dicatat otomatis sebagai Penerimaan kanal
+        // bank (tampil di Buku Bank + BKU, dan di Buku Pajak sebagai
+        // pajak terpungut) bertanggal akhir bulan yang ditutup —
+        // keputusan Wilda 30 Nov 2026. Jumlahnya dari isian panel
+        // Tutup Buku (sesuai rekening koran), tidak dihitung aplikasi.
+        if ($pajakBunga > 0 && ! $sudahAda('pajak_bunga')) {
+            $this->db()->table('kas_transaksi')->insert([
+                'sekolah_id' => $this->sid(), 'tanggal' => $tglAkhirBulan,
+                'uraian' => 'Pajak bunga bank ' . $bt['label'], 'kategori' => 'pajak_bunga', 'tahap' => null,
+                'kanal' => 'bank', 'jenis' => 'masuk', 'jumlah' => $pajakBunga,
                 'keterangan' => 'Dicatat otomatis dari daftar periksa tutup buku.',
                 'created_at' => $now0, 'updated_at' => $now0,
             ]);
@@ -699,6 +777,7 @@ class BukuKas extends BaseController
         return view('cetak/buku_kas', [
             'idn' => $this->sekolahAktif(),
             'nama_buku' => $this->namaBuku($buku), 'bulan' => $bulan,
+            'label_saldo_awal' => $this->labelSaldoAwal($buku, $bulan), 'tgl_saldo_awal' => $bulan . '-01',
             'saldo_awal' => $saldoAwal, 'baris' => $baris, 'saldo_akhir' => $saldoAkhir,
             'tutup' => $tutup,
         ]);
