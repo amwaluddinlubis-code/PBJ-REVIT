@@ -12,7 +12,7 @@
       <span id="ids-pengguna"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} pengguna terpilih? Akun Anda sendiri dan admin terakhir tidak dapat dihapus dan akan dilewati.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <span class="kecil-teks">Tidak ada tombol Kosongkan di modul ini — daftar pengguna tidak boleh dikosongkan.</span>
+    <span class="kecil-teks">Tidak ada tombol Kosongkan di modul ini — daftar pengguna tidak boleh dikosongkan. Tombol <b>Impersonate</b> membuat Anda masuk sebagai pengguna itu untuk bantuan/pengujian (tercatat di Jejak Audit).</span>
   </div>
 <?php
 $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span>';
@@ -20,6 +20,9 @@ $barisPengguna = [];
 foreach ($daftar as $u) {
     $aksi = '<button type="button" class="tombol kecil abu" onclick="bukaPenggunaUbah(' . (int) $u['id'] . ')">' . $ikonPensil . ' Ubah</button>';
     if ((int) $u['id'] !== $saya) {
+        if (empty($sedangImpersonate) && (! isset($u['aktif']) || (int) $u['aktif'] === 1)) {
+            $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/impersonate') . '" data-konfirmasi="Masuk sebagai pengguna ' . esc($u['username'], 'attr') . '? Anda akan bertindak dengan peran ' . esc($u['peran'], 'attr') . ' sampai memilih Kembali ke akun saya.">' . csrf_field() . '<button class="kecil abu" type="submit">Impersonate</button></form>';
+        }
         $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/hapus') . '" data-konfirmasi="Hapus pengguna ' . esc($u['username'], 'attr') . '?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
     }
     $barisPengguna[] = [

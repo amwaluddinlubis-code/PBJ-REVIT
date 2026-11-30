@@ -24,6 +24,7 @@ class Pengguna extends BaseController
             'daftar' => $this->db()->table('users')->where('is_deleted', 0)->orderBy('id')->get()->getResultArray(),
             'pilihan_peran' => self::PERAN,
             'saya' => (int) ($this->pengguna['id'] ?? 0),
+            'sedangImpersonate' => $this->infoImpersonate() !== null,
         ], 'Manajemen User');
     }
 
@@ -160,6 +161,87 @@ class Pengguna extends BaseController
     private function jumlahAdminSelain(int $id): int
     {
         return $this->db()->table('users')->where(['peran' => 'admin', 'is_deleted' => 0])->where('id !=', $id)->countAllResults();
+    }
+
+    // ---------- Impersonate (khusus admin) ----------
+
+    /**
+     * Mulai impersonate: sesi beralih menjadi pengguna target untuk
+     * keperluan bantuan/pengujian. Identitas admin asli disimpan di
+     * kunci sesi impersonate_admin_* agar dapat dipulihkan lewat
+     * kembaliImpersonate() tanpa login ulang. Selama aktif, seluruh
+     * penjaga peran bekerja sebagai target (tidak menaikkan hak), dan
+     * catatAudit() menandai keterangan dengan [impersonate oleh ...].
+     */
+    public function impersonate($id)
+    {
+        $target = $this->db()->table('users')->where(['id' => (int) $id, 'is_deleted' => 0])->get()->getRowArray();
+        $galat = $this->galatImpersonate($this->pengguna ?? [], $target, $this->infoImpersonate() !== null);
+        if ($galat !== null) {
+            return redirect()->to('/pengguna')->with('galat', $galat);
+        }
+        // Audit dicatat SEBELUM sesi beralih agar tercatat atas nama admin.
+        $this->catatAudit('akun', (int) $target['id'], 'impersonate-mulai',
+            'Admin ' . ($this->pengguna['username'] ?? '-') . ' mulai impersonate sebagai '
+            . $target['username'] . ' (' . $target['peran'] . ')');
+        session()->set([
+            'impersonate_admin_id'          => (int) ($this->pengguna['id'] ?? 0),
+            'impersonate_admin_nama'        => (string) ($this->pengguna['nama'] ?? ''),
+            'impersonate_admin_username'    => (string) ($this->pengguna['username'] ?? ''),
+            'impersonate_admin_peran'       => (string) ($this->pengguna['peran'] ?? ''),
+            'impersonate_admin_harus_ganti' => (bool) session()->get('harus_ganti_sandi'),
+            'pengguna_id'       => (int) $target['id'],
+            'pengguna_nama'     => $target['nama'],
+            'pengguna_username' => $target['username'],
+            'pengguna_peran'    => $target['peran'],
+            // Bendera sesi saja (kolom DB target tidak diubah): admin tidak
+            // boleh terjebak kewajiban ganti sandi milik target.
+            'harus_ganti_sandi' => false,
+        ]);
+        session()->regenerate(true);
+        return redirect()->to('/')->with('sukses',
+            'Anda sekarang masuk sebagai ' . $target['nama'] . ' (@' . $target['username'] . ') — impersonate. '
+            . 'Gunakan tombol "Kembali ke akun saya" untuk kembali.');
+    }
+
+    /**
+     * Akhiri impersonate: pulihkan identitas admin asli dari kunci sesi
+     * impersonate_admin_* tanpa login ulang. Tidak digerbang admin()
+     * karena identitas sesi saat ini adalah target; penjaganya adalah
+     * keberadaan kunci impersonate itu sendiri.
+     */
+    public function kembaliImpersonate()
+    {
+        $imp = $this->infoImpersonate();
+        if ($imp === null) {
+            return redirect()->to('/')->with('galat', 'Tidak ada sesi impersonate yang aktif.');
+        }
+        $targetId = (int) ($this->pengguna['id'] ?? 0);
+        $targetUsername = (string) ($this->pengguna['username'] ?? '-');
+        $asli = [
+            'id'       => $imp['admin_id'],
+            'nama'     => $imp['admin_nama'],
+            'username' => $imp['admin_username'],
+            'peran'    => $imp['admin_peran'],
+        ];
+        session()->set([
+            'pengguna_id'       => $asli['id'],
+            'pengguna_nama'     => $asli['nama'],
+            'pengguna_username' => $asli['username'],
+            'pengguna_peran'    => $asli['peran'],
+            'harus_ganti_sandi' => (bool) session()->get('impersonate_admin_harus_ganti'),
+        ]);
+        session()->remove([
+            'impersonate_admin_id', 'impersonate_admin_nama', 'impersonate_admin_username',
+            'impersonate_admin_peran', 'impersonate_admin_harus_ganti',
+        ]);
+        // Samakan identitas request ini dengan sesi yang sudah dipulihkan
+        // agar audit tercatat atas nama admin.
+        $this->pengguna = $asli;
+        $this->catatAudit('akun', $targetId, 'impersonate-selesai',
+            'Admin ' . $asli['username'] . ' mengakhiri impersonate sebagai ' . $targetUsername);
+        session()->regenerate(true);
+        return redirect()->to('/pengguna')->with('sukses', 'Anda sudah kembali ke akun Anda sendiri (' . $asli['nama'] . ').');
     }
 
     // ---------- Profil saya ----------
