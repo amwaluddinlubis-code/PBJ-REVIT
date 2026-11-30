@@ -18,10 +18,9 @@ $pct = static function ($n) {
 </details>
 <?php else: ?>
 <details class="panel panel-lipat" data-lipat-id="simulasi-simulasi-mingguan-cara-kerja">
-  <summary>Simulasi Mingguan — Cara Kerja</summary>
-
-  <p class="kecil-teks" style="margin:0">Isi <strong>bobot realisasi tiap minggu per gedung</strong> (persen terhadap total proyek <?= rp($total_proyek) ?>, satuan yang sama dengan Kurva S), simpan, dan simulasi di bawah terhitung ulang: realisasi disebar ke bab mengikuti pola Kurva S minggu itu, sisa volume tiap bab dijadwalkan ulang ke minggu berikutnya mengikuti pola babnya, lalu kebutuhan bahan &amp; pekerja dihitung dengan mesin <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a>. Minggu terakhir yang terisi dianggap minggu berjalan (sekarang minggu ke-<strong><?= (int) $berjalan ?></strong>). Kosongkan sel untuk menganggap minggu itu belum ada realisasi.</p>
+  <summary>Simulasi Mingguan — Cara Kerja<?= tombol_info('modal-info-simulasi-cara-kerja', 'Cara kerja simulasi mingguan') ?></summary>
 </details>
+<?= modal_info('modal-info-simulasi-cara-kerja', 'Cara Kerja Simulasi Mingguan', '<p style="margin-top:0;text-align:left">Isi <strong>bobot realisasi tiap minggu per gedung</strong> (persen terhadap total proyek ' . rp($total_proyek) . ', satuan yang sama dengan Kurva S), simpan, dan simulasi di bawah terhitung ulang: realisasi disebar ke bab mengikuti pola Kurva S minggu itu, sisa volume tiap bab dijadwalkan ulang ke minggu berikutnya mengikuti pola babnya, lalu kebutuhan bahan &amp; pekerja dihitung dengan mesin <a href="' . base_url('rencana-belanja') . '">Rencana Belanja</a>. Minggu terakhir yang terisi dianggap minggu berjalan (sekarang minggu ke-<strong>' . (int) $berjalan . '</strong>). Kosongkan sel untuk menganggap minggu itu belum ada realisasi.</p>') ?>
 
 <details class="panel panel-lipat" data-lipat-id="simulasi-1-realisasi-mingguan-masukan">
   <summary>1. Realisasi Mingguan (Masukan)</summary>
@@ -29,7 +28,7 @@ $pct = static function ($n) {
   <form method="post" action="<?= base_url('simulasi/simpan') ?>">
     <?= csrf_field() ?>
     <?php /* Grid realisasi dipertahankan manual: matriks isian minggu x gedung adalah inti simpan simulasi. */ ?>
-    <div class="bungkus-tabel"><table>
+    <div class="bungkus-tabel"><table data-paginasi="25">
       <tr><th>Minggu</th><th>Tanggal</th>
       <?php foreach ($gedung as $g): ?><th class="angka"><?= esc($g['nama']) ?> (%)</th><?php endforeach; ?>
       </tr>

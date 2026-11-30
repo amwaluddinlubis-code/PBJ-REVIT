@@ -1,8 +1,7 @@
 <?php $label = ['pph22' => 'PPh Pasal 22', 'ppn' => 'PPN dipungut', 'pph21' => 'PPh Pasal 21', 'pph23' => 'PPh Pasal 23', 'pph42' => 'PPh Pasal 4 ayat 2', 'sisa_dana' => 'Pengembalian sisa dana (SIMPONI)']; ?>
 <details class="panel panel-lipat" data-lipat-id="setor-kewajiban-pajak-per-masa" open>
-  <summary>Buku Pembantu Pajak — Kewajiban vs Setoran per Masa — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></summary>
+  <summary>Buku Pembantu Pajak — Kewajiban vs Setoran per Masa — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-buku-pembantu-pajak', 'Informasi buku pembantu pajak') ?></summary>
 
-  <p style="margin-top:0;color:var(--ta-teks-2)">Pajak yang dipungut/dipotong dari pembayaran invoice (PPh 22 &amp; PPN), pembayaran upah (PPh 21), dan biaya non-gedung (PPh 23 / PPh 4 ayat 2 / PPh 21 honor) wajib disetor ke kas negara dengan kode e-billing; bukti sahnya adalah NTPN. Buku pembantu ini membandingkan kewajiban dengan bukti setor yang sudah dicatat; saldo <strong>Belum Disetor</strong> adalah kewajiban yang masih harus disetor.</p>
   <?php
   $barisWajib = [];
   $totWajib = $totDisetor = $totKurang = 0.0;
@@ -44,6 +43,7 @@
   ]);
   ?>
 </details>
+<?= modal_info('modal-info-buku-pembantu-pajak', 'Informasi Buku Pembantu Pajak', '<p style="margin-top:0;text-align:left">Pajak yang dipungut/dipotong dari pembayaran invoice (PPh 22 &amp; PPN), pembayaran upah (PPh 21), dan biaya non-gedung (PPh 23 / PPh 4 ayat 2 / PPh 21 honor) wajib disetor ke kas negara dengan kode e-billing; bukti sahnya adalah NTPN. Buku pembantu ini membandingkan kewajiban dengan bukti setor yang sudah dicatat; saldo <strong>Belum Disetor</strong> adalah kewajiban yang masih harus disetor.</p>') ?>
 
 <details class="panel panel-lipat" data-lipat-id="setor-sisa-dana-bantuan">
   <summary>Sisa Dana Bantuan</summary>

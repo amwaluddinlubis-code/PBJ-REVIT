@@ -1,6 +1,6 @@
 <div class="panel">
-  <h2>Berita Acara Revisi Pekerjaan — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></h2>
-  <p style="margin-top:0;color:var(--ta-teks-2)">Menurut Juknis, setiap perubahan pekerjaan — penambahan maupun pengurangan volume atau biaya — dibuatkan Berita Acara Revisi Pekerjaan yang ditandatangani Kepala Sekolah, Ketua P2SP, dan Tim Teknis, dan dikonsultasikan kepada PPK melalui fasilitator. Catat revisinya di sini, lalu cetak berita acaranya.</p>
+  <h2>Berita Acara Revisi Pekerjaan — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-ba-revisi', 'Informasi berita acara revisi pekerjaan') ?></h2>
+  <?= modal_info('modal-info-ba-revisi', 'Informasi Berita Acara Revisi Pekerjaan', '<p style="margin-top:0;text-align:left">Menurut Juknis, setiap perubahan pekerjaan — penambahan maupun pengurangan volume atau biaya — dibuatkan Berita Acara Revisi Pekerjaan yang ditandatangani Kepala Sekolah, Ketua P2SP, dan Tim Teknis, dan dikonsultasikan kepada PPK melalui fasilitator. Catat revisinya di sini, lalu cetak berita acaranya.</p>') ?>
   <form method="post" action="<?= base_url('revisi-pekerjaan/simpan') ?>">
     <?= csrf_field() ?>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
