@@ -2,8 +2,8 @@
    tabel_bantu(); form simpan tetap satu form halaman (bukan modal —
    seluruh tabel adalah permukaan isian). */ ?>
 <div class="panel">
-  <h2>Jumlah Calon Penyedia Menurut Juknis Revitalisasi</h2>
-  <p style="margin-bottom:0">Perbandingan harga wajib memenuhi jumlah minimum calon penyedia menurut nilai paket pengadaan: sampai dengan <strong>Rp50 juta</strong> boleh pemilihan langsung atau negosiasi harga (1 penyedia); <strong>Rp50–200 juta</strong> perbandingan dengan paling sedikit <strong>2 calon penyedia</strong>; di atas <strong>Rp200 juta</strong> paling sedikit <strong>3 calon penyedia</strong>. Isi harga dari toko-toko pembanding di bawah ini sebagai bukti perbandingan — panel pada halaman detail SPK akan memperingatkan bila jumlah toko pembanding untuk bahan paket itu masih kurang dari minimum.</p>
+  <h2>Jumlah Calon Penyedia Menurut Juknis Revitalisasi<?= tombol_info('modal-info-jumlah-calon-penyedia', 'Informasi jumlah calon penyedia') ?></h2>
+  <?= modal_info('modal-info-jumlah-calon-penyedia', 'Informasi Jumlah Calon Penyedia', '<p style="margin-top:0;text-align:left">Perbandingan harga wajib memenuhi jumlah minimum calon penyedia menurut nilai paket pengadaan: sampai dengan <strong>Rp50 juta</strong> boleh pemilihan langsung atau negosiasi harga (1 penyedia); <strong>Rp50–200 juta</strong> perbandingan dengan paling sedikit <strong>2 calon penyedia</strong>; di atas <strong>Rp200 juta</strong> paling sedikit <strong>3 calon penyedia</strong>. Isi harga dari toko-toko pembanding di bawah ini sebagai bukti perbandingan — panel pada halaman detail SPK akan memperingatkan bila jumlah toko pembanding untuk bahan paket itu masih kurang dari minimum.</p>') ?>
 </div>
 <div data-bulk-akar x-data="komponenBulk('form-bulk-survei','ids-survei')">
 <div class="panel">

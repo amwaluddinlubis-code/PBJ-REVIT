@@ -1,7 +1,6 @@
 <?php /* Partial spk/detail: panel Kebutuhan Tenaga Kerja dari baris upah SPK. */ ?><details class="panel panel-lipat" data-lipat-id="spk-detail-kebutuhan-tenaga-kerja">
-  <summary>Kebutuhan Tenaga Kerja</summary>
+  <summary>Kebutuhan Tenaga Kerja<?= tombol_info('modal-info-kebutuhan-tenaga', 'Informasi kebutuhan tenaga kerja') ?></summary>
 
-  <p class="kecil-teks" style="margin-top:0">Catatan perkiraan tenaga kerja untuk paket ini — jenis tenaga, keahliannya, kebutuhan OH (orang-hari), dan perkiraan jumlah orang yang harus disediakan panitia. Terisi otomatis pada SPK pertama bila dibuat dari Rencana Belanja/Rencana Mingguan; dapat ditambah atau diubah manual di sini, dan ikut tercetak pada Cetak Pengingat (Internal).</p>
   <?php if ($tenaga): ?>
 <?php
 $barisTenaga = [];
@@ -54,3 +53,4 @@ echo tabel_bantu([
     </div>
   </form>
 </details>
+<?= modal_info('modal-info-kebutuhan-tenaga', 'Informasi Kebutuhan Tenaga Kerja', '<p style="margin-top:0;text-align:left">Catatan perkiraan tenaga kerja untuk paket ini — jenis tenaga, keahliannya, kebutuhan OH (orang-hari), dan perkiraan jumlah orang yang harus disediakan panitia. Terisi otomatis pada SPK pertama bila dibuat dari Rencana Belanja/Rencana Mingguan; dapat ditambah atau diubah manual di sini, dan ikut tercetak pada Cetak Pengingat (Internal).</p>') ?>

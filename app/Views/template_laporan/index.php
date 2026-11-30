@@ -1,7 +1,6 @@
 <details class="panel panel-lipat" data-lipat-id="template-laporan-mesin-laporan-dari-template-excel" open>
-  <summary>Mesin Laporan dari Template Excel</summary>
+  <summary>Mesin Laporan dari Template Excel<?= tombol_info('modal-info-template-laporan', 'Informasi mesin laporan template Excel') ?></summary>
 
-  <p style="margin-top:0">Mengikuti mesin template SPJ BOSP: buat dokumen/laporan dalam format bebas di Excel dengan menaruh <strong>penanda <code>{{NAMA_PLACEHOLDER}}</code></strong> pada sel, unggah berkasnya di sini, lalu render dari data nyata aplikasi (satu SPK, satu gedung, atau rekap sekolah). Baris contoh yang penandanya berawalan <code>RINCIAN_</code>, <code>TENAGA_</code>, <code>KERJA_</code>, atau <code>REKAP_</code> digandakan otomatis mengikuti jumlah baris data. Render <strong>dibatalkan</strong> bila masih ada penanda yang tidak terisi — dokumen setengah jadi tidak akan terunduh.</p>
   <p style="margin-bottom:0">
     Unduh template contoh:
     <?php foreach ($jenis as $kode => $j): ?>
@@ -10,6 +9,7 @@
     <span class="kecil-teks">— berisi semua penanda katalog, tinggal ditata ulang di Excel.</span>
   </p>
 </details>
+<?= modal_info('modal-info-template-laporan', 'Informasi Mesin Laporan Template Excel', '<p style="margin-top:0;text-align:left">Mengikuti mesin template SPJ BOSP: buat dokumen/laporan dalam format bebas di Excel dengan menaruh <strong>penanda <code>{{NAMA_PLACEHOLDER}}</code></strong> pada sel, unggah berkasnya di sini, lalu render dari data nyata aplikasi (satu SPK, satu gedung, atau rekap sekolah). Baris contoh yang penandanya berawalan <code>RINCIAN_</code>, <code>TENAGA_</code>, <code>KERJA_</code>, atau <code>REKAP_</code> digandakan otomatis mengikuti jumlah baris data. Render <strong>dibatalkan</strong> bila masih ada penanda yang tidak terisi — dokumen setengah jadi tidak akan terunduh.</p>') ?>
 
 <details class="panel panel-lipat" data-lipat-id="template-laporan-unggah-template">
   <summary>Unggah Template</summary>
