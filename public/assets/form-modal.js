@@ -33,6 +33,20 @@
     if (el) el.hidden = true;
   };
 
+  // Jembatan modal INFORMASI baca-saja (helper modal_info di Common.php):
+  // tombol "?" (tombol_info) di judul panel membuka modalnya; kliknya
+  // tidak boleh melipat/membuka panel (summary), jadi cegah aksi bawaan
+  // + hentikan rambatan. Tutup lewat perilaku bersama di bawah
+  // (data-form-modal: klik latar / [data-fm-tutup] / Escape).
+  window.bukaInfoPanel = function (ev, id) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = false;
+    var tutup = el.querySelector('[data-fm-tutup]');
+    if (tutup) tutup.focus();
+  };
+
   window.bukaFormModal = function (id, data) {
     var el = document.getElementById(id);
     if (!el) return;
