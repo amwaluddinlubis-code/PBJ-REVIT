@@ -1717,6 +1717,74 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Rincian barang per invoice: baris spk_detail dari SPK milik
+     * invoice, dipetakan per nomor urut invoice. Satu sumber hitungan
+     * untuk cetakan buku kas (BukuKas::rincianBelanjaInvoice), tooltip
+     * isi invoice pada Jurnal Pembayaran, dan ringkasan keterangan
+     * bawaan saat Catat Bayar (keputusan Wilda 1 Des 2026) — jangan
+     * duplikasi query ini di tempat lain. Sekolah diisolasi lewat
+     * spk.sekolah_id. Kunci hasil: nomor_urut => daftar
+     * ['nama', 'satuan', 'qty', 'harga', 'total'].
+     */
+    protected function rincianBelanjaPerInvoice(array $nomorUrut): array
+    {
+        $urut = array_values(array_unique(array_filter(
+            array_map('intval', $nomorUrut),
+            static fn ($u) => $u > 0
+        )));
+        if ($urut === []) {
+            return [];
+        }
+        $peta = [];
+        foreach ($this->db()->query(
+            'SELECT i.nomor_urut, d.qty, d.harga, d.qty * d.harga AS total,
+                    COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
+             FROM invoice i JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
+             JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
+             LEFT JOIN bahan b ON b.id = d.bahan_id
+             WHERE s.sekolah_id = ? AND i.is_deleted = 0 AND i.nomor_urut IN (' . implode(',', $urut) . ')
+             ORDER BY i.nomor_urut, d.id',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $peta[(int) $r['nomor_urut']][] = [
+                'nama' => (string) ($r['nama'] ?? ''), 'satuan' => (string) ($r['satuan'] ?? ''),
+                'qty' => (float) $r['qty'], 'harga' => (float) $r['harga'], 'total' => (float) $r['total'],
+            ];
+        }
+        return $peta;
+    }
+
+    /**
+     * Baris teks isi invoice dari rincianBelanjaPerInvoice():
+     * "Membeli {qty} {satuan} {nama} @{harga} = {total}" per rincian
+     * (frasa yang sama dengan sub-baris rincian pada cetakan buku
+     * kas, ditambah jumlahnya). Fungsi murni agar dapat diuji tanpa
+     * database. Qty memakai desimal Indonesia tanpa nol ekor.
+     */
+    protected function barisIsiInvoice(array $rincian): array
+    {
+        $fmtQty = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
+        $baris = [];
+        foreach ($rincian as $r) {
+            $baris[] = 'Membeli ' . $fmtQty($r['qty'] ?? 0) . ' ' . trim((string) ($r['satuan'] ?? ''))
+                . ' ' . trim((string) ($r['nama'] ?? '')) . ' @' . $this->rp($r['harga'] ?? 0)
+                . ' = ' . $this->rp($r['total'] ?? 0);
+        }
+        return $baris;
+    }
+
+    /**
+     * Ringkasan isi invoice satu baris (barisIsiInvoice digabung
+     * "; ") — keterangan bawaan pembayaran saat Catat Bayar bila
+     * isian keterangan dikosongkan (keputusan Wilda 1 Des 2026).
+     * Kosong bila invoice tidak punya rincian.
+     */
+    protected function ringkasanIsiInvoice(array $rincian): string
+    {
+        return implode('; ', $this->barisIsiInvoice($rincian));
+    }
+
+    /**
      * Gabungan seluruh transaksi kas sekolah aktif untuk pembukuan
      * (BKU / Buku Bank / Buku Pembantu Kas Tunai menurut Juknis):
      * transaksi manual (kas_transaksi) + pembayaran invoice (keluar via
@@ -1748,7 +1816,7 @@ abstract class BaseController extends Controller
 
         $peta = $this->ppnSpkMap();
         foreach ($db->query(
-            'SELECT p.id AS bayar_id, p.created_at AS bayar_dibuat, p.tanggal AS tgl_bayar, p.kanal AS kanal_bayar, i.tanggal AS tgl_inv, i.nomor_urut, i.nilai, i.spk_id,
+            'SELECT p.id AS bayar_id, p.created_at AS bayar_dibuat, p.tanggal AS tgl_bayar, p.kanal AS kanal_bayar, p.keterangan AS ket_bayar, i.tanggal AS tgl_inv, i.nomor_urut, i.nilai, i.spk_id,
                     s.nomor AS spk_nomor, py.nama AS penyedia
              FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
              JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
@@ -1766,10 +1834,18 @@ abstract class BaseController extends Controller
             // Kanal pembayaran: bawaan tunai; hanya pembayaran non-tunai
             // (bank) yang masuk Buku Bank (instruksi Wilda 26 Nov 2026).
             $kanalBayar = ($r['kanal_bayar'] ?? 'tunai') === 'bank' ? 'bank' : 'tunai';
+            // Uraian pembayaran memuat keterangan pembayaran bila ada
+            // (keputusan Wilda 1 Des 2026): keterangan bawaan saat Catat
+            // Bayar adalah ringkasan isi invoice, sehingga isi invoice
+            // ikut tercatat pada uraian Buku Kas. Hanya teks uraian —
+            // jumlah terhitung/saldo tidak berubah, dan uraian snapshot
+            // bulan tertutup yang sudah tersimpan tidak ditulis ulang.
+            $ketBayar = trim((string) ($r['ket_bayar'] ?? ''));
             $entri[] = [
                 'tanggal' => $tglBayar,
                 'uraian' => 'Pembayaran Invoice ' . fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null) . ' (SPK ' . fmtSpk($r['spk_nomor']) . ')'
-                    . ($r['penyedia'] ? ' — ' . $r['penyedia'] : ''),
+                    . ($r['penyedia'] ? ' — ' . $r['penyedia'] : '')
+                    . ($ketBayar !== '' ? ' · ' . $ketBayar : ''),
                 'masuk' => 0.0, 'keluar' => (float) $r['nilai'],
                 'kanal' => $kanalBayar, 'sumber' => 'invoice', 'ref_id' => (int) $r['nomor_urut'],
                 'kategori' => 'belanja',

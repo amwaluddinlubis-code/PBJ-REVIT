@@ -16,7 +16,7 @@ $opsiBelum = ['' => '— pilih invoice —'];
 foreach ($belum as $b) {
     $opsiBelum[(int) $b['id']] = [
         'label' => 'Invoice ' . fmtInvoice($b['nomor_urut'], $b['tanggal'] ?? null) . ' (SPK ' . fmtSpk($b['spk_nomor']) . ') — ' . rp($b['nilai']),
-        'data' => ['tanggal' => (string) ($b['tanggal'] ?? ''), 'dibayar' => (string) (int) ($b['dibayar'] ?? 0)],
+        'data' => ['tanggal' => (string) ($b['tanggal'] ?? ''), 'dibayar' => (string) (int) ($b['dibayar'] ?? 0), 'isi' => (string) ($b['isi'] ?? '')],
     ];
 }
 ?>
@@ -86,10 +86,29 @@ foreach ($belum as $b) {
     }
     segarkanKurang();
   };
+  // Keterangan terisi otomatis ringkasan isi invoice terpilih
+  // (keputusan Wilda 1 Des 2026) selama isian masih kosong atau
+  // masih berisi ringkasan otomatis sebelumnya — ketikan pengguna
+  // tidak ditimpa. Server mengisi bawaan yang sama bila keterangan
+  // dikosongkan saat simpan.
+  var isiOtomatisTerakhir = '';
+  function isiKeteranganDariInvoice(opt) {
+    var m = document.getElementById('modal-jurnal');
+    if (!m) return;
+    var inp = m.querySelector('input[name="keterangan"]');
+    if (!inp) return;
+    var isi = opt ? (opt.getAttribute('data-isi') || '') : '';
+    if (inp.value === '' || inp.value === isiOtomatisTerakhir) {
+      inp.value = isi;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    isiOtomatisTerakhir = isi;
+  }
   document.addEventListener('change', function (e) {
     if (!e.target || e.target.name !== 'invoice_id' || !e.target.closest || !e.target.closest('#modal-jurnal')) return;
     var opt = e.target.options[e.target.selectedIndex];
     isiTanggal(rekomendasi(opt ? (opt.getAttribute('data-tanggal') || '') : ''));
+    isiKeteranganDariInvoice(opt);
     segarkanKurang();
   });
   // Kekurangan tunai & opsi tarik otomatis: saldo akhir hari tunai per
@@ -163,7 +182,10 @@ foreach ($belum as $b) {
           . '<form class="inline" method="post" action="' . base_url('invoice/jurnal-hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris jurnal ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
       $barisJurnal[] = ['sel' => [
           (string) tgl($r['tanggal'] ?? null, '— (belum diisi)'),
-          fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null),
+          // Tooltip isi invoice (keputusan Wilda 1 Des 2026): rincian
+          // barang SPK invoice itu, disiapkan server dari helper
+          // bersama rincianBelanjaPerInvoice().
+          ['teks' => fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null), 'title' => (string) ($r['isi_invoice'] ?? '')],
           fmtSpk($r['spk_nomor']),
           ['html' => $selNilai, 'angka' => true],
           ['teks' => rp($r['ppn']), 'angka' => true],

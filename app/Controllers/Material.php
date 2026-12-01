@@ -29,7 +29,10 @@ class Material extends BaseController
             $baris[] = ['id' => null, 'tanggal' => $r['tanggal'], 'no_bpb' => 'BAST ' . $r['bast_urut'],
                 'bahan_id' => (int) $r['bahan_id'], 'kode' => $r['kode'], 'nama' => $r['nama'], 'satuan' => $r['satuan'],
                 'gedung_id' => null, 'gedung_nama' => null, 'masuk' => (float) $r['masuk'], 'keluar' => 0.0,
-                'keterangan' => 'Otomatis dari BAST ' . $r['bast_urut'] . ' — SPK No. ' . fmtSpk($r['spk_nomor']), 'otomatis' => true];
+                'keterangan' => 'Otomatis dari BAST ' . $r['bast_urut'] . ' — SPK No. ' . fmtSpk($r['spk_nomor']), 'otomatis' => true,
+                // Kunci sumber BAST untuk rincian per bahan di halaman
+                // Material (cetakan mengabaikan kunci tambahan ini).
+                'bast_urut' => $r['bast_urut'] ?? null, 'spk_nomor' => $r['spk_nomor'] ?? null];
         }
         usort($baris, static function ($a, $b) {
             $ta = $a['tanggal'] ?? '9999-12-31';
@@ -54,6 +57,34 @@ class Material extends BaseController
     {
         $db = $this->db();
         $baris = $this->bukuBesar();
+        // Tabel utama gabungan per bahan (keputusan Wilda 1 Des 2026):
+        // satu baris per bahan — total masuk (penerimaan BAST), total
+        // keluar (catatan manual), sisa stok — dihitung dari buku
+        // besar yang sama (hitungan stok tidak berubah), lengkap
+        // dengan rincian sumber masuk per BAST dan daftar keluarnya
+        // untuk baris rincian di halaman.
+        $gabungan = [];
+        foreach ($baris as $r) {
+            $bid = (int) $r['bahan_id'];
+            if (! isset($gabungan[$bid])) {
+                $gabungan[$bid] = ['bahan_id' => $bid, 'kode' => $r['kode'], 'nama' => $r['nama'], 'satuan' => $r['satuan'],
+                    'masuk' => 0.0, 'keluar' => 0.0, 'sisa' => 0.0, 'rincian_masuk' => [], 'rincian_keluar' => []];
+            }
+            $gabungan[$bid]['masuk'] += (float) $r['masuk'];
+            $gabungan[$bid]['keluar'] += (float) $r['keluar'];
+            if (! empty($r['otomatis'])) {
+                $gabungan[$bid]['rincian_masuk'][] = ['bast_urut' => $r['bast_urut'] ?? null, 'tanggal' => $r['tanggal'] ?? null,
+                    'spk_nomor' => $r['spk_nomor'] ?? null, 'qty' => (float) $r['masuk']];
+            } else {
+                $gabungan[$bid]['rincian_keluar'][] = $r;
+            }
+        }
+        foreach ($gabungan as &$g) {
+            $g['sisa'] = $g['masuk'] - $g['keluar'];
+        }
+        unset($g);
+        $gabungan = array_values($gabungan);
+        usort($gabungan, static fn ($a, $b) => strcmp((string) $a['kode'], (string) $b['kode']));
         // Rekap KELUAR per gedung (hanya catatan keluar yang gedungnya terisi)
         $rekapGedung = $db->query(
             'SELECT g.nama AS gedung_nama, b.kode, b.nama, b.satuan, SUM(m.keluar) AS keluar
@@ -162,7 +193,7 @@ class Material extends BaseController
             $r['stok'] = $stok[(int) $r['bahan_id']] ?? 0.0;
             $rekapNonGedung[] = $r;
         }
-        return $this->tampil('material/index', ['baris' => $baris, 'bahan' => $bahan, 'gedung' => $gedung, 'rekap_gedung' => $rekapGedung,
+        return $this->tampil('material/index', ['gabungan' => $gabungan, 'bahan' => $bahan, 'gedung' => $gedung, 'rekap_gedung' => $rekapGedung,
             'rekap_non_gedung' => $rekapNonGedung, 'stok_bahan' => $stok,
             'bahan_pilih' => $bahanPilih, 'kebutuhan_gedung' => $kebutuhanTampil, 'semua_kebutuhan_gedung' => $kebutuhanGedung,
             'f_gedung' => $fGedung, 'peta_info' => $petaInfo, 'no_bpb_baru' => (string) ($maxBpb + 1)], 'Buku Material — Aplikasi PBJ Sekolah');

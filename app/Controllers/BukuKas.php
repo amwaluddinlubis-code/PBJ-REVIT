@@ -868,27 +868,11 @@ class BukuKas extends BaseController
                 $urut[] = (int) $e['ref_id'];
             }
         }
-        $urut = array_values(array_unique(array_filter($urut, static fn ($u) => $u > 0)));
-        if ($urut === []) {
-            return [];
-        }
-        $peta = [];
-        foreach ($this->db()->query(
-            'SELECT i.nomor_urut, d.qty, d.harga, d.qty * d.harga AS total,
-                    COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
-             FROM invoice i JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
-             JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
-             LEFT JOIN bahan b ON b.id = d.bahan_id
-             WHERE s.sekolah_id = ? AND i.is_deleted = 0 AND i.nomor_urut IN (' . implode(',', $urut) . ')
-             ORDER BY i.nomor_urut, d.id',
-            [$this->sid()]
-        )->getResultArray() as $r) {
-            $peta[(int) $r['nomor_urut']][] = [
-                'nama' => (string) ($r['nama'] ?? ''), 'satuan' => (string) ($r['satuan'] ?? ''),
-                'qty' => (float) $r['qty'], 'harga' => (float) $r['harga'], 'total' => (float) $r['total'],
-            ];
-        }
-        return $peta;
+        // Query rincian per invoice adalah helper bersama
+        // BaseController::rincianBelanjaPerInvoice() (satu sumber untuk
+        // cetakan ini, tooltip Jurnal Pembayaran, dan keterangan
+        // bawaan Catat Bayar).
+        return $this->rincianBelanjaPerInvoice($urut);
     }
 
     /**

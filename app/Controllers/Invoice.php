@@ -436,6 +436,20 @@ class Invoice extends BaseController
             $r += $this->pajakPembelian((float) $r['nilai'], $this->ppnInvoice($peta, (int) $r['spk_id'], (float) $r['nilai']));
         }
         unset($r);
+        // Isi invoice untuk tooltip kolom Invoice (keputusan Wilda
+        // 1 Des 2026): rincian barang SPK invoice itu dari helper
+        // bersama rincianBelanjaPerInvoice() (sumber yang sama dengan
+        // rincian cetakan buku kas); invoice tanpa rincian memakai
+        // keterangan invoice/SPK yang tersedia.
+        $rincianInv = $this->rincianBelanjaPerInvoice(array_column($baris, 'nomor_urut'));
+        foreach ($baris as &$r) {
+            $isi = $this->barisIsiInvoice($rincianInv[(int) $r['nomor_urut']] ?? []);
+            $r['isi_invoice'] = $isi !== []
+                ? implode("\n", $isi)
+                : 'SPK ' . fmtSpk($r['spk_nomor']) . ' · nilai tagihan ' . $this->rp($r['nilai'])
+                    . (! empty($r['no_toko']) ? ' · No. Invoice Toko ' . $r['no_toko'] : '');
+        }
+        unset($r);
         $belum = $this->db()->query(
             "SELECT i.id, i.nomor_urut, i.nilai, i.tanggal, i.spk_id, s.nomor AS spk_nomor FROM invoice i
              JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0 WHERE i.status = 'Belum Bayar' AND s.sekolah_id = ? AND i.is_deleted = 0 ORDER BY i.nomor_urut",
@@ -445,8 +459,14 @@ class Invoice extends BaseController
         // dialog Catat Pembayaran memakai keduanya untuk menampilkan
         // kekurangan tunai & opsi tarik otomatis (server menghitung
         // ulang saat simpan).
+        // Ringkasan isi invoice per invoice belum bayar: isian
+        // keterangan pada modal Catat Pembayaran terisi otomatis
+        // ringkasan ini saat invoice dipilih (server tetap mengisi
+        // bawaan yang sama bila keterangan dikosongkan).
+        $rincianBelum = $this->rincianBelanjaPerInvoice(array_column($belum, 'nomor_urut'));
         foreach ($belum as &$b) {
             $b['dibayar'] = $this->pajakPembelian((float) $b['nilai'], $this->ppnInvoice($peta, (int) $b['spk_id'], (float) $b['nilai']))['dibayar'];
+            $b['isi'] = $this->ringkasanIsiInvoice($rincianBelum[(int) $b['nomor_urut']] ?? []);
         }
         unset($b);
         // Lantai tanggal per baris untuk form Ubah: tanggal hasil edit
@@ -559,11 +579,24 @@ class Invoice extends BaseController
         if ($kurang > 0 && $tarikOtomatis) {
             $this->tulisTarikTunai($tglEfektif, $kurang, 'Otomatis untuk pembayaran Invoice ' . (int) $inv['nomor_urut']);
         }
+        // Keterangan bawaan = ringkasan isi invoice (keputusan Wilda
+        // 1 Des 2026): bila isian keterangan dikosongkan, keterangan
+        // yang tercatat memuat isi invoice (rincian barang SPK-nya
+        // dari helper bersama rincianBelanjaPerInvoice) sehingga
+        // uraian Buku Kas ikut memuatnya. Invoice tanpa rincian
+        // tetap kosong. Hanya teks keterangan — jumlah terhitung,
+        // saldo, dan snapshot bulan tertutup tidak berubah.
+        $keteranganBayar = trim((string) $this->request->getPost('keterangan'));
+        if ($keteranganBayar === '') {
+            $keteranganBayar = $this->ringkasanIsiInvoice(
+                $this->rincianBelanjaPerInvoice([(int) $inv['nomor_urut']])[(int) $inv['nomor_urut']] ?? []
+            );
+        }
         $db->table('pembayaran')->insert([
             'invoice_id' => $invoiceId,
             'tanggal' => $this->request->getPost('tanggal') ?: null,
             'kanal' => $kanal,
-            'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
+            'keterangan' => $keteranganBayar !== '' ? $keteranganBayar : null,
             'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
         ]);
         $db->table('invoice')->where('id', $invoiceId)->update(['status' => 'Sudah Bayar', 'updated_at' => date('Y-m-d H:i:s')]);
