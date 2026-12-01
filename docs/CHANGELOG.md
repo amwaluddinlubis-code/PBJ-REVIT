@@ -2,6 +2,33 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Koreksi uraian belanja manual + sub-jumlah rincian BKU ke kolom Jml
+
+- **Koreksi atas entri di bawah ini** (Wilda mengoreksi maksudnya
+  hari yang sama): rincian barang yang dibeli pada cetakan buku kas
+  **tidak boleh dihilangkan** — sub-baris "Membeli …" kembali selalu
+  tampil seperti sebelum batch sebelumnya. Yang berubah adalah
+  **uraiannya**: bila pengguna menginputkan keterangan/uraian
+  manual, uraian baris pembayaran di Buku Kas (layar + cetakan)
+  menampilkan **teks manual itu saja** — "Pembayaran Invoice 0001
+  (08-05-2026) (SPK 010) · Dibayar pembelian kayu untuk bowplank"
+  cukup menjadi "Dibayar pembelian kayu untuk bowplank"
+  (`BaseController::uraianBayarInvoice()`, dipakai
+  `gabungBukuKas()`; deteksi manual tetap
+  `keteranganBayarManual()`). Keterangan kosong/persis isian
+  otomatis memakai uraian berawalan seperti sebelumnya. Uraian
+  snapshot bulan tertutup yang sudah tersimpan tidak ditulis ulang.
+  Hanya teks uraian — jumlah terhitung, saldo, dan total tidak
+  berubah. Tes unit `testUraianBayarInvoice` ditambahkan.
+- **Sub-jumlah rincian cetakan BKU pindah ke kolom Jml**: pada
+  cetakan Buku Kas Umum dua sisi, sub-jumlah baris rincian belanja
+  ("Membeli …") dan rincian upah kini diletakkan di kolom **Jml**
+  sisi Pengeluaran; kolom **Jumlah** baris rincian dikosongkan.
+  Baris utama tidak berubah. Buku Bank/Kas Tunai/Pajak tidak punya
+  kolom Jml terpisah sehingga tidak berubah. (Perubahan ini sempat
+  dibuat pada struktur berkas lama, lalu diterapkan ulang pada
+  partial baru `_buku_kas_bku.php` sesudah restrukturisasi rekan.)
+
 ## 1 Desember 2026 — Uraian belanja manual menyembunyikan rincian otomatis buku kas
 
 - Keputusan Wilda: bila pengguna menginputkan **uraian belanja

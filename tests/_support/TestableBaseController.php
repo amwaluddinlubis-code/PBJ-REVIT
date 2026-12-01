@@ -36,6 +36,11 @@ class TestableBaseController extends BaseController
         return $this->keteranganBayarManual($keterangan, $rincian);
     }
 
+    public function pubUraianBayarInvoice(string $keterangan, array $rincian, int $nomorUrut, ?string $tglInv, int $spkNomor, ?string $penyedia): string
+    {
+        return $this->uraianBayarInvoice($keterangan, $rincian, $nomorUrut, $tglInv, $spkNomor, $penyedia);
+    }
+
     public function pubKetentuanPbj(float $nilai): array
     {
         return $this->ketentuanPbj($nilai);

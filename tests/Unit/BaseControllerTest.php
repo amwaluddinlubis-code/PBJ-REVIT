@@ -60,10 +60,12 @@ class BaseControllerTest extends CIUnitTestCase
 
     public function testKeteranganBayarManual(): void
     {
-        // Uraian belanja manual menyembunyikan rincian otomatis
-        // "Membeli …" pada cetakan buku kas (keputusan Wilda
-        // 1 Des 2026): manual = keterangan tidak kosong dan berbeda
-        // dari ringkasan isi invoice (isian otomatis Catat Bayar).
+        // Deteksi uraian belanja manual (keputusan Wilda 1 Des 2026,
+        // dikoreksi hari yang sama): manual = keterangan tidak kosong
+        // dan berbeda dari ringkasan isi invoice (isian otomatis
+        // Catat Bayar). Keterangan manual menjadi uraian baris
+        // pembayaran apa adanya (lihat testUraianBayarInvoice);
+        // rincian barang pada cetakan tidak lagi disembunyikan.
         $rincian = [
             ['nama' => 'Semen', 'satuan' => 'zak', 'qty' => 10.0, 'harga' => 65000.0, 'total' => 650000.0],
         ];
@@ -77,6 +79,42 @@ class BaseControllerTest extends CIUnitTestCase
         // Invoice tanpa rincian: keterangan apa pun yang terisi adalah manual.
         $this->assertTrue($this->ctrl->pubKeteranganBayarManual('Pembayaran jasa perencanaan', []));
         $this->assertFalse($this->ctrl->pubKeteranganBayarManual('', []));
+    }
+
+    public function testUraianBayarInvoice(): void
+    {
+        // Koreksi Wilda 1 Des 2026: keterangan manual menjadi uraian
+        // baris pembayaran apa adanya — "Pembayaran Invoice 0001
+        // (08-05-2026) (SPK 010) · Dibayar pembelian kayu untuk
+        // bowplank" cukup menjadi "Dibayar pembelian kayu untuk
+        // bowplank". Keterangan kosong/persis isian otomatis memakai
+        // uraian berawalan seperti sebelumnya.
+        $rincian = [
+            ['nama' => 'Kayu Kelas III Balok', 'satuan' => 'm³', 'qty' => 2.0, 'harga' => 3500000.0, 'total' => 7000000.0],
+        ];
+        $otomatis = $this->ctrl->pubRingkasanIsiInvoice($rincian);
+        $this->assertSame(
+            'Dibayar pembelian kayu untuk bowplank',
+            $this->ctrl->pubUraianBayarInvoice('Dibayar pembelian kayu untuk bowplank', $rincian, 1, '2026-05-08', 10, 'UD. Yogi. S')
+        );
+        $this->assertSame(
+            'Pembayaran Invoice 0001 (08-05-2026) (SPK 010) — UD. Yogi. S',
+            $this->ctrl->pubUraianBayarInvoice('', $rincian, 1, '2026-05-08', 10, 'UD. Yogi. S')
+        );
+        $this->assertSame(
+            'Pembayaran Invoice 0001 (08-05-2026) (SPK 010) — UD. Yogi. S · ' . $otomatis,
+            $this->ctrl->pubUraianBayarInvoice($otomatis, $rincian, 1, '2026-05-08', 10, 'UD. Yogi. S')
+        );
+        // Tanpa penyedia dan tanpa tanggal invoice: awalan tetap utuh.
+        $this->assertSame(
+            'Pembayaran Invoice 0002 (SPK 003)',
+            $this->ctrl->pubUraianBayarInvoice('', [], 2, null, 3, null)
+        );
+        // Invoice tanpa rincian berketerangan terisi = manual.
+        $this->assertSame(
+            'Pembayaran jasa perencanaan',
+            $this->ctrl->pubUraianBayarInvoice('Pembayaran jasa perencanaan', [], 2, null, 3, null)
+        );
     }
 
     public function testKetentuanPbj(): void
