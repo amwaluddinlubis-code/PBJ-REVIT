@@ -21,7 +21,7 @@ foreach ($bahan ?? [] as $b) {
         ['nama' => 'satuan', 'label' => 'Satuan', 'placeholder' => 'm3 / OH / zak'],
         ['nama' => 'tarif', 'label' => 'Tarif (Rp)', 'jenis' => 'uang', 'placeholder' => 'otomatis bila dari master'],
     ],
-    'catatan_html' => '<p class="kecil-teks" style="margin:12px 0 0">Nilai per satuan dari isian ini: <strong id="nilai-tambah">Rp 0</strong>. Untuk jenis Upah, isi Nama persis seperti jenis di Master Upah agar tarif master berlaku. Memilih Bahan dari master mengisi otomatis nama, satuan, dan tarif (harga acuan bahan) — ketiganya tetap bisa diubah sebelum disimpan.</p>',
+    'catatan_html' => '<p class="kecil-teks" style="margin:12px 0 0">Nilai per satuan dari isian ini: <strong id="nilai-tambah">0</strong>. Untuk jenis Upah, isi Nama persis seperti jenis di Master Upah agar tarif master berlaku. Memilih Bahan dari master mengisi otomatis nama, satuan, dan tarif (harga acuan bahan) — ketiganya tetap bisa diubah sebelum disimpan.</p>',
     'segarkan' => ['#wadah-komponen', '#ringkas-analisa'],
     'tombol' => ['simpan_teks' => '+ Tambah Komponen', 'hapus' => false],
 ]) ?>

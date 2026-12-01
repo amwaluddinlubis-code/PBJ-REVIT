@@ -1,5 +1,5 @@
 <h1>Acuan AHSP — <?= esc($sekolah['nama_sekolah'] ?? 'Sekolah Aktif') ?><?= tombol_info('modal-info-acuan-ahsp', 'Informasi acuan AHSP') ?></h1>
-<?= modal_info('modal-info-acuan-ahsp', 'Informasi Acuan AHSP', '<p style="margin-top:0;text-align:left">Set acuan koefisien <strong>milik sekolah aktif ini</strong>, disalin dari acuan nasional SE Dirjen Bina Konstruksi No. 68/SE/Dk/2024, Lampiran VI — AHSP Bidang Cipta Karya dan Perumahan (dasar Permen PUPR No. 8 Tahun 2023). Setiap sekolah punya salinannya sendiri, jadi set ini tidak mengubah acuan sekolah lain. Yang dibandingkan adalah <strong>koefisien</strong> analisa sekolah ini terhadap item acuannya (pemetaan lewat kode analisa); harga acuan dihitung ulang memakai tarif komponen sekolah sendiri, dengan Kepala Tukang &amp; Mandor bertarif Rp 0 karena sudah dihilangkan dari aplikasi. Koefisien acuan bukan angka wajib — penyimpangan besar layak ditanyakan ke perencana.</p>') ?>
+<?= modal_info('modal-info-acuan-ahsp', 'Informasi Acuan AHSP', '<p style="margin-top:0;text-align:left">Set acuan koefisien <strong>milik sekolah aktif ini</strong>, disalin dari acuan nasional SE Dirjen Bina Konstruksi No. 68/SE/Dk/2024, Lampiran VI — AHSP Bidang Cipta Karya dan Perumahan (dasar Permen PUPR No. 8 Tahun 2023). Setiap sekolah punya salinannya sendiri, jadi set ini tidak mengubah acuan sekolah lain. Yang dibandingkan adalah <strong>koefisien</strong> analisa sekolah ini terhadap item acuannya (pemetaan lewat kode analisa); harga acuan dihitung ulang memakai tarif komponen sekolah sendiri, dengan Kepala Tukang &amp; Mandor bertarif 0 karena sudah dihilangkan dari aplikasi. Koefisien acuan bukan angka wajib — penyimpangan besar layak ditanyakan ke perencana.</p>') ?>
 
 <?php if (! $ada): ?>
 <div class="panel">
@@ -43,8 +43,8 @@ foreach ($daftar as $d) { if ($d['acuan']['tanpa_padanan']) { $tanpa++; } elseif
             $ac['tanpa_padanan']
                 ? ['html' => '<span class="kecil-teks">tidak ada padanan</span>']
                 : $ac['kode_nasional'] . ' — ' . $ac['nama'],
-            ['teks' => $rg ? 'Rp ' . number_format($rg['harga_kita'], 0, ',', '.') : '—', 'angka' => true],
-            ['teks' => $rg ? 'Rp ' . number_format($rg['harga_acuan'], 0, ',', '.') : '—', 'angka' => true],
+            ['teks' => $rg ? number_format($rg['harga_kita'], 0, ',', '.') : '—', 'angka' => true],
+            ['teks' => $rg ? number_format($rg['harga_acuan'], 0, ',', '.') : '—', 'angka' => true],
             ['html' => $selisih, 'angka' => true],
             ['teks' => $rg ? (int) $rg['menyimpang'] . ' komponen' : '—', 'angka' => true],
             ['html' => '<a class="tombol kecil" href="' . base_url('acuan/' . $ac['id']) . '">Banding</a>'],

@@ -140,7 +140,7 @@ class PenulisTemplate
             'Berkas ini adalah EKSPOR dari data aplikasi. Periksa dan koreksi seperlunya, lalu impor kembali lewat menu Impor.',
             'Aturan: jangan mengubah nama sheet dan baris judul (baris 4); data dibaca mulai baris 5.',
             'Kode analisa di BOQ harus sama dengan di Analisa. Nama bahan/upah di Analisa harus sama dengan di Harga.',
-            'Harga Komponen di Analisa adalah harga per SATUAN KOMPONEN dari dokumen analisa (mis. Semen Rp 1.860 per kg) — acuan harga yang sebenarnya.',
+            'Harga Komponen di Analisa adalah harga per SATUAN KOMPONEN dari dokumen analisa (mis. Semen 1.860 per kg) — acuan harga yang sebenarnya.',
             'Sheet Harsat memuat harga satuan pekerjaan resmi per kode analisa: dipakai bila kolom Harga Satuan di BOQ kosong, sebelum dihitung dari komponen Analisa.',
             'Sheet BiayaLain memuat biaya non-gedung tingkat sekolah (perencanaan, pengawasan, pengelolaan): jumlah = volume x periode (bila ada) x harga satuan. Baris manual di aplikasi tidak tertimpa impor template.',
             'Baris yang kolom pertamanya diawali CONTOH dilewati saat impor.',

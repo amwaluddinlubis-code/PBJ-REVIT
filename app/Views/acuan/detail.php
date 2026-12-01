@@ -13,7 +13,7 @@
       <?php endif; ?>
       <?php if ($banding): ?>
       <tr><td><strong>Harga Satuan</strong></td>
-          <td>Kita Rp <?= number_format($banding['harga_kita'], 0, ',', '.') ?> · Dengan koefisien acuan Rp <?= number_format($banding['harga_acuan'], 0, ',', '.') ?><?php if ($banding['selisih_harga'] !== null): ?> (<?= ($banding['selisih_harga'] > 0 ? '+' : '−') . number_format(abs($banding['selisih_harga']), 1, ',', '.') ?>%)<?php endif; ?></td></tr>
+          <td>Kita <?= number_format($banding['harga_kita'], 0, ',', '.') ?> · Dengan koefisien acuan <?= number_format($banding['harga_acuan'], 0, ',', '.') ?><?php if ($banding['selisih_harga'] !== null): ?> (<?= ($banding['selisih_harga'] > 0 ? '+' : '−') . number_format(abs($banding['selisih_harga']), 1, ',', '.') ?>%)<?php endif; ?></td></tr>
       <?php endif; ?>
       <?php if ($analisa): ?>
       <tr><td><strong>Perbaiki Analisa</strong></td>
