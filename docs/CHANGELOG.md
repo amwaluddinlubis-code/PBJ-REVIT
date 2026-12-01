@@ -2,6 +2,28 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Uraian belanja manual menyembunyikan rincian otomatis buku kas
+
+- Keputusan Wilda: bila pengguna menginputkan **uraian belanja
+  manual** (keterangan pembayaran yang ditulis/diubah sendiri, bukan
+  isian otomatis ringkasan isi invoice), **uraian belanja otomatis
+  disembunyikan** — pada **cetakan buku kas** sub-baris rincian
+  "Membeli …" tidak lagi ditampilkan untuk baris pembayaran itu;
+  barisnya hanya menampilkan uraian manual pada uraiannya. Di layar
+  Buku Kas uraian memang hanya memuat keterangan tersimpan, sehingga
+  uraian manual tampil apa adanya seperti sebelumnya.
+- Pembeda manual vs otomatis: `pembayaran.keterangan` tersimpan
+  dibandingkan dengan ringkasan isi invoice dari helper yang sama
+  dengan isian otomatis Catat Bayar
+  (`BaseController::keteranganBayarManual()`); keterangan kosong
+  atau persis ringkasan otomatis berperilaku seperti semula
+  (rincian tampil). Baris pembayaran tetap terbaca sesudah bulan
+  ditutup, sehingga aturan yang sama berlaku pada cetakan bulan
+  tertutup; uraian snapshot yang sudah tersimpan tidak ditulis
+  ulang. Hanya tampilan uraian — jumlah terhitung, saldo, total,
+  dan pernyataan penutupan tidak berubah. Tes unit
+  `testKeteranganBayarManual` ditambahkan.
+
 ## 1 Desember 2026 — Buku Material gabungan per bahan + isi invoice di Jurnal/Buku Kas
 
 - Keputusan Wilda: tabel utama **Buku Material** kini **gabungan per

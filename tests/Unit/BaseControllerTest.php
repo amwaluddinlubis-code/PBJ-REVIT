@@ -58,6 +58,27 @@ class BaseControllerTest extends CIUnitTestCase
         $this->assertSame('', $this->ctrl->pubRingkasanIsiInvoice([]));
     }
 
+    public function testKeteranganBayarManual(): void
+    {
+        // Uraian belanja manual menyembunyikan rincian otomatis
+        // "Membeli …" pada cetakan buku kas (keputusan Wilda
+        // 1 Des 2026): manual = keterangan tidak kosong dan berbeda
+        // dari ringkasan isi invoice (isian otomatis Catat Bayar).
+        $rincian = [
+            ['nama' => 'Semen', 'satuan' => 'zak', 'qty' => 10.0, 'harga' => 65000.0, 'total' => 650000.0],
+        ];
+        $otomatis = $this->ctrl->pubRingkasanIsiInvoice($rincian);
+        $this->assertFalse($this->ctrl->pubKeteranganBayarManual('', $rincian));
+        $this->assertFalse($this->ctrl->pubKeteranganBayarManual('   ', $rincian));
+        $this->assertFalse($this->ctrl->pubKeteranganBayarManual($otomatis, $rincian));
+        $this->assertFalse($this->ctrl->pubKeteranganBayarManual('  ' . $otomatis . ' ', $rincian));
+        $this->assertTrue($this->ctrl->pubKeteranganBayarManual('Beli semen untuk pondasi RKB', $rincian));
+        $this->assertTrue($this->ctrl->pubKeteranganBayarManual($otomatis . ' (tahap 1)', $rincian));
+        // Invoice tanpa rincian: keterangan apa pun yang terisi adalah manual.
+        $this->assertTrue($this->ctrl->pubKeteranganBayarManual('Pembayaran jasa perencanaan', []));
+        $this->assertFalse($this->ctrl->pubKeteranganBayarManual('', []));
+    }
+
     public function testKetentuanPbj(): void
     {
         // Nota ≤ Rp10 juta; Kuitansi ≤ Rp50 juta; SPK > Rp50 juta (Juknis 18/2022).
