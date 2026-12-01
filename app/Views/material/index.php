@@ -1,8 +1,10 @@
-<?php /* Buku Material: tabel daftar memakai helper tabel_bantu(); form
-   Catat Barang Keluar memakai helper form_modal (simpan AJAX ke
-   material/simpan) dan baris keluar manual bisa diubah lewat modal
-   Ubah Catatan Keluar (AJAX ke material/perbarui). Barang masuk
-   tercatat otomatis dari BAST. */ ?>
+<?php /* Buku Material: tabel utama gabungan per bahan (Masuk/Keluar/
+   Sisa Stok) memakai helper tabel_bantu() dengan baris rincian per
+   bahan (sumber masuk per BAST + daftar keluar); form Catat Barang
+   Keluar memakai helper form_modal (simpan AJAX ke material/simpan,
+   dibuka juga dari tombol ikon per baris bahan) dan baris keluar
+   manual bisa diubah lewat modal Ubah Catatan Keluar (AJAX ke
+   material/perbarui). Barang masuk tercatat otomatis dari BAST. */ ?>
 <?php $fmt = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
 <?php $angkaPolos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, '.', ''), '0'), '.'); ?>
 <div class="panel">
@@ -70,60 +72,108 @@
       <span id="ids-material"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} baris buku material terpilih? Sisa stok akan berubah.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
+    <label class="kecil-teks" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" title="Pilih semua catatan keluar yang terlihat" @change="pilihSemua($event)"> Pilih semua</label>
     <form method="post" action="<?= base_url('material/kosongkan') ?>" data-konfirmasi="Kosongkan buku material sekolah ini? Semua catatan KELUAR akan dihapus (hapus lunak); catatan masuk dari BAST tidak terpengaruh dan stok kembali sebesar penerimaan BAST." data-konfirmasi-judul="Kosongkan Buku Material" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="bahaya">Kosongkan Buku Material</button>
     </form>
     <a class="tombol abu" href="<?= base_url('material/cetak') ?>" target="_blank" style="margin-left:auto">Cetak Buku Material</a>
   </div>
-  <p class="kecil-teks" style="margin:0 0 10px">Baris bertanda <strong>Otomatis</strong> berasal dari BAST (tanggal = tanggal BAST) dan tidak dapat dihapus dari sini. Catatan masuk manual lama tidak lagi ditampilkan dan tidak dihitung — stok murni penerimaan BAST dikurangi catatan keluar.</p>
+  <p class="kecil-teks" style="margin:0 0 10px">Tabel gabungan per bahan: <strong>Masuk</strong> = total penerimaan BAST, <strong>Keluar</strong> = total catatan keluar manual, <strong>Sisa Stok</strong> = selisihnya. Tombol <strong>Rincian</strong> membuka sumber masuk per BAST dan daftar keluar bahan itu — tombol Ubah/Hapus catatan keluar dan kotak centang Hapus Terpilih ada di sana. Baris masuk dari BAST tidak dapat diubah/dihapus dari sini. Catatan masuk manual lama tidak lagi ditampilkan dan tidak dihitung — stok murni penerimaan BAST dikurangi catatan keluar.</p>
   <?php
-  $barisBuku = [];
-  foreach ($baris as $r) {
-      $barisBuku[] = ['sel' => [
-          ['html' => ! empty($r['otomatis'])
-              ? '<span class="kecil-teks">Otomatis</span>'
-              : '<input type="checkbox" data-pilih value="' . (int) $r['id'] . '" x-model="terpilih">'],
-          tgl($r['tanggal'] ?? null),
-          (string) ($r['no_bpb'] ?? ''),
-          $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')',
-          (string) ($r['gedung_nama'] ?? '—'),
-          ['teks' => $fmt($r['masuk']), 'angka' => true],
-          ['teks' => $fmt($r['keluar']), 'angka' => true],
-          ['teks' => $fmt($r['sisa']), 'angka' => true],
-          (string) ($r['keterangan'] ?? ''),
-          ['html' => empty($r['otomatis'])
-              ? '<button type="button" class="kecil" onclick="bukaUbahMaterial(this)"'
-                . ' data-id="' . (int) $r['id'] . '"'
-                . ' data-tanggal="' . esc((string) ($r['tanggal'] ?? ''), 'attr') . '"'
-                . ' data-no_bpb="' . esc((string) ($r['no_bpb'] ?? ''), 'attr') . '"'
-                . ' data-gedung_id="' . esc((string) ($r['gedung_id'] ?? ''), 'attr') . '"'
-                . ' data-bahan_id="' . (int) $r['bahan_id'] . '"'
-                . ' data-keluar="' . esc($angkaPolos($r['keluar']), 'attr') . '"'
-                . ' data-keterangan="' . esc((string) ($r['keterangan'] ?? ''), 'attr') . '">Ubah</button> '
-                . '<form class="inline" method="post" action="' . base_url('material/hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'
-              : ''],
+  // Tabel utama gabungan per bahan (keputusan Wilda 1 Des 2026) +
+  // baris rincian per bahan (pola baris-detail Tabel Standar, sama
+  // seperti rincian pekerjaan BOQ Gedung & baris rencana Kurva S).
+  $ikonKeluar = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('keluar') . '</span>';
+  $barisGabungan = [];
+  foreach ($gabungan ?? [] as $g) {
+      $bid = (int) $g['bahan_id'];
+      $labelBahan = $g['kode'] . ' — ' . $g['nama'] . ' (' . ($g['satuan'] ?? '') . ')';
+      // Tombol ikon Catat Material Keluar per baris bahan: membuka
+      // modal Catat yang sama dengan bahan ini terpilih. Nonaktif
+      // bila bahan tidak berstok (tidak ada di pilihan form catat).
+      $bisaCatat = ! empty($bahan_pilih) && (float) $g['sisa'] > 0.0005;
+      $aksi = '<button type="button" class="tombol kecil" data-buka-detail="bahan-' . $bid . '" aria-expanded="false" title="Lihat rincian masuk per BAST dan daftar keluar bahan ini"><span class="panah">&#9656;</span> Rincian</button> '
+          . '<button type="button" class="kecil" title="Catat Material Keluar" aria-label="Catat Material Keluar" onclick="bukaCatatKeluar(' . $bid . ')"' . ($bisaCatat ? '' : ' disabled') . '>' . $ikonKeluar . '</button>';
+      // Indeks cari backend: pencarian menemukan baris bahan dari isi
+      // rinciannya (nomor BAST/BPB, gedung, keterangan) tanpa
+      // mencemari pengurutan & ekspor CSV (pola data-cari-teks).
+      $teksCari = [];
+      foreach ($g['rincian_masuk'] as $rm) {
+          $teksCari[] = 'BAST ' . ($rm['bast_urut'] ?? '') . ' ' . tgl($rm['tanggal'] ?? null);
+      }
+      foreach ($g['rincian_keluar'] as $rk) {
+          $teksCari[] = ($rk['no_bpb'] ?? '') . ' ' . ($rk['gedung_nama'] ?? '') . ' ' . ($rk['keterangan'] ?? '') . ' ' . tgl($rk['tanggal'] ?? null);
+      }
+      $barisGabungan[] = ['atribut' => 'data-cari-teks="' . esc(implode(' ', $teksCari), 'attr') . '"', 'sel' => [
+          ['teks' => $labelBahan, 'class' => 'potong', 'title' => $labelBahan],
+          ['teks' => $fmt($g['masuk']), 'angka' => true],
+          ['teks' => $fmt($g['keluar']), 'angka' => true],
+          ['teks' => $fmt($g['sisa']), 'angka' => true],
+          ['html' => $aksi],
+      ]];
+      // Baris rincian: sumber masuk per BAST + daftar keluar (dengan
+      // centang Hapus Terpilih dan tombol Ubah/Hapus per catatan).
+      $detail = '<div class="detail-pekerjaan">'
+          . '<div class="detail-kepala"><strong>Masuk dari BAST</strong> — ' . esc($labelBahan) . '</div>';
+      if ($g['rincian_masuk'] !== []) {
+          $detail .= '<table class="mini"><tr><th>No. BAST</th><th>Tanggal</th><th>SPK</th><th class="angka">Qty Masuk</th></tr>';
+          foreach ($g['rincian_masuk'] as $rm) {
+              $detail .= '<tr><td>BAST ' . esc((string) ($rm['bast_urut'] ?? '—')) . '</td>'
+                  . '<td>' . esc(tgl($rm['tanggal'] ?? null)) . '</td>'
+                  . '<td>SPK ' . esc(fmtSpk($rm['spk_nomor'] ?? 0)) . '</td>'
+                  . '<td class="angka">' . esc($fmt($rm['qty'])) . '</td></tr>';
+          }
+          $detail .= '</table>';
+      } else {
+          $detail .= '<p class="kecil-teks" style="margin:0">Belum ada penerimaan BAST untuk bahan ini.</p>';
+      }
+      $detail .= '<div class="detail-kepala" style="margin-top:10px"><strong>Keluar</strong></div>';
+      if ($g['rincian_keluar'] !== []) {
+          $detail .= '<table class="mini"><tr><th></th><th>Tanggal</th><th>No. BPB</th><th>Gedung Tujuan</th><th class="angka">Qty</th><th>Keterangan</th><th>Aksi</th></tr>';
+          foreach ($g['rincian_keluar'] as $rk) {
+              $detail .= '<tr>'
+                  . '<td><input type="checkbox" data-pilih value="' . (int) $rk['id'] . '" x-model="terpilih"></td>'
+                  . '<td>' . esc(tgl($rk['tanggal'] ?? null)) . '</td>'
+                  . '<td>' . esc((string) ($rk['no_bpb'] ?? '')) . '</td>'
+                  . '<td>' . esc((string) ($rk['gedung_nama'] ?? '—')) . '</td>'
+                  . '<td class="angka">' . esc($fmt($rk['keluar'])) . '</td>'
+                  . '<td>' . esc((string) ($rk['keterangan'] ?? '')) . '</td>'
+                  . '<td><button type="button" class="kecil" onclick="bukaUbahMaterial(this)"'
+                  . ' data-id="' . (int) $rk['id'] . '"'
+                  . ' data-tanggal="' . esc((string) ($rk['tanggal'] ?? ''), 'attr') . '"'
+                  . ' data-no_bpb="' . esc((string) ($rk['no_bpb'] ?? ''), 'attr') . '"'
+                  . ' data-gedung_id="' . esc((string) ($rk['gedung_id'] ?? ''), 'attr') . '"'
+                  . ' data-bahan_id="' . (int) $rk['bahan_id'] . '"'
+                  . ' data-keluar="' . esc($angkaPolos($rk['keluar']), 'attr') . '"'
+                  . ' data-keterangan="' . esc((string) ($rk['keterangan'] ?? ''), 'attr') . '">Ubah</button> '
+                  . '<form class="inline" method="post" action="' . base_url('material/hapus/' . $rk['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form></td>'
+                  . '</tr>';
+          }
+          $detail .= '</table>';
+      } else {
+          $detail .= '<p class="kecil-teks" style="margin:0">Belum ada catatan keluar untuk bahan ini.</p>';
+      }
+      $detail .= '</div>';
+      $barisGabungan[] = ['class' => 'baris-detail', 'atribut' => 'data-detail="bahan-' . $bid . '"', 'sel' => [
+          ['html' => $detail, 'colspan' => 5],
       ]];
   }
-  if (! $baris) {
-      $barisBuku[] = ['sel' => [['teks' => 'Belum ada catatan — catatan masuk muncul otomatis sesudah ada BAST, catatan keluar dicatat dari form di atas.', 'colspan' => 10]]];
+  if (empty($gabungan)) {
+      $barisGabungan[] = ['sel' => [['teks' => 'Belum ada catatan — catatan masuk muncul otomatis sesudah ada BAST, catatan keluar dicatat dari form di atas.', 'colspan' => 5]]];
   }
   echo tabel_bantu([
-      'cari' => 'Cari catatan material…',
+      'cari' => 'Cari bahan / BAST / BPB…',
       'paginasi' => 10,
+      'class' => 'satu-baris',
       'kolom' => [
-          ['judul_html' => '<input type="checkbox" title="Pilih semua baris" @change="pilihSemua($event)">', 'lebar' => '34px'],
-          ['judul' => 'Tanggal'],
-          ['judul' => 'No. BPB'],
           ['judul' => 'Bahan'],
-          ['judul' => 'Gedung'],
           ['judul' => 'Masuk', 'angka' => true],
           ['judul' => 'Keluar', 'angka' => true],
           ['judul' => 'Sisa Stok', 'angka' => true],
-          ['judul' => 'Keterangan'],
           ['judul' => ''],
       ],
-      'baris' => $barisBuku,
+      'baris' => $barisGabungan,
   ]);
   ?>
 </div>
@@ -283,8 +333,13 @@ foreach ($bahan ?? [] as $b) {
   }
   selB.addEventListener('change', segarkan);
   if (selG) selG.addEventListener('change', segarkan);
-  window.bukaCatatKeluar = function () {
-    window.bukaFormModal('modal-material', { keluar: 0, tanggal: <?= json_encode(date('Y-m-d')) ?>, no_bpb: <?= json_encode($no_bpb_baru ?? '1') ?> });
+  // Tombol ikon per baris bahan pada tabel gabungan memanggil ini
+  // dengan id bahan — modal Catat yang sama terbuka dengan bahan
+  // itu terpilih (peristiwa change memicu petunjuk stok/kebutuhan).
+  window.bukaCatatKeluar = function (bahanId) {
+    var data = { keluar: 0, tanggal: <?= json_encode(date('Y-m-d')) ?>, no_bpb: <?= json_encode($no_bpb_baru ?? '1') ?> };
+    if (bahanId) data.bahan_id = String(bahanId);
+    window.bukaFormModal('modal-material', data);
     if (window.perbaruiSelectCari) {
       modal.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
@@ -336,4 +391,21 @@ foreach ($bahan ?? [] as $b) {
     segarkanUbah();
   };
 })();
+
+// Buka/tutup baris rincian per bahan (baris-detail) pada tabel
+// gabungan — pola yang sama dengan rincian pekerjaan BOQ Gedung &
+// baris rencana Kurva S: kelas 'terbuka' dibaca paginasi.js saat
+// menggambar ulang (paginasi/pencarian/pengurutan), jadi keadaan
+// terbuka bertahan selama baris pemiliknya terlihat.
+document.querySelectorAll('[data-buka-detail]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var baris = document.querySelector('[data-detail="' + btn.getAttribute('data-buka-detail') + '"]');
+    if (!baris) return;
+    var buka = baris.classList.toggle('terbuka');
+    baris.style.display = buka ? '' : 'none';
+    btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
+    var panah = btn.querySelector('.panah');
+    if (panah) panah.innerHTML = buka ? '&#9662;' : '&#9656;';
+  });
+});
 </script>

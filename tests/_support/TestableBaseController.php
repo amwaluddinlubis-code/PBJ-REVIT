@@ -21,6 +21,16 @@ class TestableBaseController extends BaseController
         return $this->rp($n);
     }
 
+    public function pubBarisIsiInvoice(array $rincian): array
+    {
+        return $this->barisIsiInvoice($rincian);
+    }
+
+    public function pubRingkasanIsiInvoice(array $rincian): string
+    {
+        return $this->ringkasanIsiInvoice($rincian);
+    }
+
     public function pubKetentuanPbj(float $nilai): array
     {
         return $this->ketentuanPbj($nilai);

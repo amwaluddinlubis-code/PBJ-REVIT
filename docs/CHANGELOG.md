@@ -2,6 +2,39 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Buku Material gabungan per bahan + isi invoice di Jurnal/Buku Kas
+
+- Keputusan Wilda: tabel utama **Buku Material** kini **gabungan per
+  bahan** (Bahan | Masuk total penerimaan BAST | Keluar total catatan
+  manual | Sisa Stok) dari buku besar yang sama — hitungan stok tidak
+  berubah. Tombol **Rincian** per baris bahan membuka baris rincian
+  (pola baris-detail Tabel Standar) berisi **sumber masuk per BAST**
+  (No. BAST, tanggal, SPK, qty) dan **daftar keluar** bahan itu;
+  tombol **Ubah/Hapus** catatan keluar manual dan kotak centang
+  **Hapus Terpilih** tinggal di daftar keluar tersebut (centang
+  "Pilih semua" pindah ke bilah alat, hanya mencentang baris yang
+  terlihat). Baris masuk dari BAST tetap tanpa Ubah/Hapus.
+- Tombol **ikon saja** per baris bahan (ikon keluar, tooltip persis
+  "Catat Material Keluar") membuka modal Catat Barang Keluar yang
+  sama dengan bahan itu terpilih; nonaktif bila sisa stok bahan
+  habis. Tombol "+ Catat Barang Keluar" di panel atas tetap ada.
+  Cetak Buku Material (format 2.8) tidak berubah.
+- **Tooltip isi invoice** pada kolom Invoice di Jurnal Pembayaran:
+  rincian barang SPK invoice itu ("Membeli {qty} {satuan} {nama}
+  @{harga} = {total}" per baris) dari helper bersama baru
+  `BaseController::rincianBelanjaPerInvoice()` — sumber yang sama
+  dengan rincian cetakan buku kas (`BukuKas::rincianBelanjaInvoice()`
+  kini mendelegasikan ke sana). Invoice tanpa rincian menampilkan
+  keterangan SPK/nilai yang tersedia.
+- **Keterangan isi invoice masuk pencatatan Buku Kas**: isian
+  keterangan modal Catat Pembayaran terisi otomatis ringkasan isi
+  invoice saat invoice dipilih (ketikan pengguna tidak ditimpa), dan
+  server mengisi bawaan yang sama bila keterangan dikosongkan saat
+  Catat Bayar; uraian baris pembayaran invoice di Buku Kas kini
+  memuat keterangan pembayaran itu. Hanya teks uraian/keterangan —
+  jumlah terhitung, saldo, dan snapshot bulan tertutup tidak berubah.
+  Tes unit `testIsiInvoice` ditambahkan.
+
 ## 1 Desember 2026 — Format tampilan: invoice 0001 (tgl), SPK 001, tanpa awalan Rp
 
 - Keputusan Wilda: **nomor invoice** kini tampil 4 digit berawalan nol

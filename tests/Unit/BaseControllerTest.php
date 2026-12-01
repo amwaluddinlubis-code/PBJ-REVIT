@@ -37,6 +37,27 @@ class BaseControllerTest extends CIUnitTestCase
         $this->assertSame('1.234.567', $this->ctrl->pubRp(1234567));
     }
 
+    public function testIsiInvoice(): void
+    {
+        // Teks isi invoice (tooltip Jurnal Pembayaran + keterangan
+        // bawaan Catat Bayar) dari rincianBelanjaPerInvoice().
+        $rincian = [
+            ['nama' => 'Semen', 'satuan' => 'zak', 'qty' => 10.0, 'harga' => 65000.0, 'total' => 650000.0],
+            ['nama' => 'Pasir Urug', 'satuan' => 'm3', 'qty' => 1.25, 'harga' => 200000.0, 'total' => 250000.0],
+        ];
+        $this->assertSame(
+            ['Membeli 10 zak Semen @65.000 = 650.000', 'Membeli 1,25 m3 Pasir Urug @200.000 = 250.000'],
+            $this->ctrl->pubBarisIsiInvoice($rincian)
+        );
+        $this->assertSame(
+            'Membeli 10 zak Semen @65.000 = 650.000; Membeli 1,25 m3 Pasir Urug @200.000 = 250.000',
+            $this->ctrl->pubRingkasanIsiInvoice($rincian)
+        );
+        // Invoice tanpa rincian: ringkasan kosong (keterangan tetap kosong).
+        $this->assertSame([], $this->ctrl->pubBarisIsiInvoice([]));
+        $this->assertSame('', $this->ctrl->pubRingkasanIsiInvoice([]));
+    }
+
     public function testKetentuanPbj(): void
     {
         // Nota ≤ Rp10 juta; Kuitansi ≤ Rp50 juta; SPK > Rp50 juta (Juknis 18/2022).
