@@ -20,11 +20,21 @@ class BiayaLain extends BaseController
             ->get()->getResultArray();
 
         $opsiPajak = $this->opsiPajakBiayaLain();
+        $tautan = $this->tautanSpk(array_column($daftar, 'id'));
         $kelompok = [];
         foreach ($daftar as $r) {
             $r['potongan'] = $this->potonganPajak($r['pajak'] ?? null, (float) $r['jumlah']);
             $r['bersih'] = (float) $r['jumlah'] - $r['potongan'];
             $r['label_pajak'] = $opsiPajak[$r['pajak'] ?? ''] ?? '';
+            // Sisa belum masuk SPK (turunan): total qty baris dikurangi
+            // qty rincian SPK aktif yang tertaut ke baris ini.
+            $t = $tautan[(int) $r['id']] ?? ['spk' => [], 'qty_masuk' => 0.0];
+            $r['total_qty'] = $this->totalQtyBiaya($r);
+            $r['qty_masuk'] = $t['qty_masuk'];
+            $r['nilai_masuk'] = $t['qty_masuk'] * (float) $r['harga_satuan'];
+            $r['sisa_qty'] = round($r['total_qty'] - $t['qty_masuk'], 3);
+            $r['sisa_nilai'] = $r['sisa_qty'] * (float) $r['harga_satuan'];
+            $r['spk_list'] = $t['spk'];
             $kelompok[$r['kelompok']][] = $r;
         }
         $total = array_sum(array_map(static fn ($r) => (float) $r['jumlah'], $daftar));
@@ -32,7 +42,6 @@ class BiayaLain extends BaseController
         return $this->tampil('biayalain/index', [
             'kelompok' => $kelompok,
             'total' => $total,
-            'tautan_spk' => $this->tautanSpk(array_column($daftar, 'id')),
             'verifikasi' => $this->verifikasiAnggaran(),
             'saran_kelompok' => ['Perencanaan & Pengawasan', 'Biaya Pengelolaan'],
             'opsi_pajak' => $opsiPajak,
@@ -104,11 +113,22 @@ class BiayaLain extends BaseController
         return $this->balas(true, 'Baris biaya "' . $baris['uraian'] . '" dihapus.');
     }
 
+    /** Total qty satu baris biaya: volume x periode (periode kosong/0 -> 1). */
+    private function totalQtyBiaya(array $r): float
+    {
+        $periode = ($r['periode'] !== null && (float) $r['periode'] > 0) ? (float) $r['periode'] : 1.0;
+        return round((float) $r['volume'] * $periode, 3);
+    }
+
     /**
-     * Peta tautan baris biaya -> SPK aktif yang memuatnya:
-     * biaya_lain_id => ['spk_id' => id, 'nomor' => nomor SPK].
+     * Peta tautan baris biaya -> SPK aktif yang memuatnya (satu baris
+     * boleh masuk ke banyak SPK):
+     * biaya_lain_id => [
+     *   'spk' => [ ['spk_id' => id, 'nomor' => nomor SPK, 'qty' => qty rincian], ... ],
+     *   'qty_masuk' => total qty rincian SPK aktif untuk baris itu,
+     * ].
      * SPK terhapus lunak dan SPK berstatus Batal tidak dihitung —
-     * baris biaya pada SPK Batal boleh di-generate ulang.
+     * qty pada SPK Batal kembali menjadi sisa yang bisa di-generate.
      */
     private function tautanSpk(array $biayaIds): array
     {
@@ -117,28 +137,37 @@ class BiayaLain extends BaseController
             return [];
         }
         $rows = $this->db()->query(
-            'SELECT d.biaya_lain_id, s.id AS spk_id, s.nomor
+            'SELECT d.biaya_lain_id, s.id AS spk_id, s.nomor, d.qty
              FROM spk_detail d JOIN spk s ON s.id = d.spk_id
              WHERE d.biaya_lain_id IN (' . implode(',', array_fill(0, count($biayaIds), '?')) . ')
                AND d.is_deleted = 0 AND s.is_deleted = 0 AND s.status <> ?
-               AND s.sekolah_id = ?',
+               AND s.sekolah_id = ?
+             ORDER BY s.nomor, d.id',
             [...$biayaIds, 'Batal', $this->sid()]
         )->getResultArray();
         $peta = [];
         foreach ($rows as $r) {
-            $peta[(int) $r['biaya_lain_id']] = ['spk_id' => (int) $r['spk_id'], 'nomor' => (int) $r['nomor']];
+            $id = (int) $r['biaya_lain_id'];
+            $peta[$id] ??= ['spk' => [], 'qty_masuk' => 0.0];
+            $peta[$id]['spk'][] = ['spk_id' => (int) $r['spk_id'], 'nomor' => (int) $r['nomor'], 'qty' => (float) $r['qty']];
+            $peta[$id]['qty_masuk'] = round($peta[$id]['qty_masuk'] + (float) $r['qty'], 3);
         }
         return $peta;
     }
 
     /**
      * Generate satu SPK (gedung NULL) dari baris Biaya Non-Gedung
-     * terpilih. Baris yang sudah tertaut ke SPK aktif dilewati
-     * (anti-dobel). Rincian SPK memakai nama/satuan manual dari
-     * uraian & satuan baris biaya; qty = volume x periode (bila ada),
-     * harga = harga satuan biaya. spk_detail.pajak adalah penanda PPN
-     * rincian, BUKAN kode potongan biaya_lain.pajak — diisi 0; potongan
-     * PPh pada baris biaya hanya acuan tampilan Bersih Diterima.
+     * terpilih (satu SPK boleh memuat banyak uraian). Satu baris boleh
+     * dipecah ke beberapa SPK: qty per baris diambil dari isian
+     * qty_spk[id] (bawaan = sisa qty baris itu; sisa = total qty
+     * volume x periode dikurangi qty rincian SPK aktif yang tertaut).
+     * Baris yang sisanya habis dilewati; qty isian yang tidak valid
+     * (<= 0 atau melebihi sisa) menolak seluruh generate dengan pesan
+     * jelas — tidak diubah diam-diam. Rincian SPK memakai nama/satuan
+     * manual dari uraian & satuan baris biaya, harga = harga satuan
+     * biaya. spk_detail.pajak adalah penanda PPN rincian, BUKAN kode
+     * potongan biaya_lain.pajak — diisi 0; potongan PPh pada baris
+     * biaya hanya acuan tampilan Bersih Diterima.
      */
     public function buatSpk()
     {
@@ -155,11 +184,36 @@ class BiayaLain extends BaseController
         if ($baris === []) {
             return redirect()->to('/biaya-non-gedung')->with('galat', 'Baris biaya terpilih tidak ditemukan pada sekolah aktif.');
         }
-        $tertaut = $this->tautanSpk(array_column($baris, 'id'));
-        $proses = array_values(array_filter($baris, static fn ($r) => ! isset($tertaut[(int) $r['id']])));
-        $dilewati = count($baris) - count($proses);
+        $tautan = $this->tautanSpk(array_column($baris, 'id'));
+        $qtyIsian = (array) $this->request->getPost('qty_spk');
+        $proses = [];
+        $dilewati = 0;
+        $galatQty = [];
+        foreach ($baris as $r) {
+            $id = (int) $r['id'];
+            $sisa = round($this->totalQtyBiaya($r) - ($tautan[$id]['qty_masuk'] ?? 0.0), 3);
+            if ($sisa <= 0) {
+                $dilewati++;
+                continue;
+            }
+            $mentah = $qtyIsian[$id] ?? $qtyIsian[(string) $id] ?? null;
+            if ($mentah === null || trim((string) $mentah) === '') {
+                $qty = $sisa;
+            } else {
+                $qty = round((float) str_replace(',', '.', trim((string) $mentah)), 3);
+                if ($qty <= 0 || $qty > $sisa + 1e-9) {
+                    $galatQty[] = '"' . $r['uraian'] . '" (qty ' . rtrim(rtrim(number_format($qty, 3, ',', '.'), '0'), ',') . ', sisa ' . rtrim(rtrim(number_format($sisa, 3, ',', '.'), '0'), ',') . ')';
+                    continue;
+                }
+            }
+            $r['qty_spk'] = $qty;
+            $proses[] = $r;
+        }
+        if ($galatQty !== []) {
+            return redirect()->to('/biaya-non-gedung')->with('galat', 'Qty tidak valid untuk baris: ' . implode('; ', array_slice($galatQty, 0, 5)) . (count($galatQty) > 5 ? '; …' : '') . '. Qty harus lebih dari 0 dan tidak melebihi sisa — SPK tidak dibuat.');
+        }
         if ($proses === []) {
-            return redirect()->to('/biaya-non-gedung')->with('galat', 'Semua baris biaya terpilih sudah tertaut ke SPK aktif — tidak ada SPK baru yang dibuat.');
+            return redirect()->to('/biaya-non-gedung')->with('galat', 'Semua baris biaya terpilih sisanya sudah habis (seluruh qty sudah masuk SPK aktif) — tidak ada SPK baru yang dibuat.');
         }
 
         $kelompokList = array_values(array_unique(array_map(static fn ($r) => (string) $r['kelompok'], $proses)));
@@ -176,12 +230,11 @@ class BiayaLain extends BaseController
         ]);
         $spkId = (int) $db->insertID();
         foreach ($proses as $r) {
-            $periode = ($r['periode'] !== null && (float) $r['periode'] > 0) ? (float) $r['periode'] : 1.0;
             $db->table('spk_detail')->insert([
                 'sekolah_id' => $this->sid(), 'spk_id' => $spkId,
                 'bahan_id' => null, 'gedung_id' => null,
                 'nama_manual' => $r['uraian'], 'satuan_manual' => $r['satuan'],
-                'qty' => (float) $r['volume'] * $periode,
+                'qty' => $r['qty_spk'],
                 'harga' => (int) round((float) $r['harga_satuan']),
                 'pajak' => 0, 'biaya_lain_id' => (int) $r['id'],
                 'created_at' => $now, 'updated_at' => $now,
@@ -192,7 +245,7 @@ class BiayaLain extends BaseController
 
         $pesan = 'SPK ' . $nomor . ' dibuat dari ' . count($proses) . ' baris Biaya Non-Gedung. Lengkapi penyedia di rincian SPK ini.';
         if ($dilewati > 0) {
-            $pesan .= ' ' . $dilewati . ' baris dilewati karena sudah tertaut ke SPK aktif.';
+            $pesan .= ' ' . $dilewati . ' baris dilewati karena sisanya sudah habis.';
         }
         return redirect()->to('/spk/detail/' . $spkId)->with('sukses', $pesan);
     }
