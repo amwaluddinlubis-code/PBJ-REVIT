@@ -1785,6 +1785,23 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Apakah keterangan pembayaran ditulis sendiri oleh pengguna
+     * (uraian belanja manual), bukan isian otomatis ringkasan isi
+     * invoice? Manual = keterangan tidak kosong dan berbeda dari
+     * ringkasan isi invoice yang dihasilkan helper yang sama dengan
+     * isian otomatis Catat Bayar. Keterangan kosong atau persis
+     * ringkasan otomatis berarti pengguna tidak mengubahnya.
+     * Dipakai cetakan buku kas: uraian belanja manual menyembunyikan
+     * sub-baris rincian otomatis "Membeli …" (keputusan Wilda
+     * 1 Des 2026). Fungsi murni agar dapat diuji tanpa database.
+     */
+    protected function keteranganBayarManual(string $keterangan, array $rincian): bool
+    {
+        $ket = trim($keterangan);
+        return $ket !== '' && $ket !== $this->ringkasanIsiInvoice($rincian);
+    }
+
+    /**
      * Gabungan seluruh transaksi kas sekolah aktif untuk pembukuan
      * (BKU / Buku Bank / Buku Pembantu Kas Tunai menurut Juknis):
      * transaksi manual (kas_transaksi) + pembayaran invoice (keluar via
