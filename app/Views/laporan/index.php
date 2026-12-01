@@ -40,7 +40,7 @@
   $barisPerSpk = [];
   foreach ($perSpk as $s) {
       $barisPerSpk[] = ['sel' => [
-          (string) (int) $s['nomor'],
+          fmtSpk($s['nomor']),
           (string) ($s['paket'] ?? '—'),
           (string) ($s['penyedia'] ?? '—'),
           (string) $s['status'],

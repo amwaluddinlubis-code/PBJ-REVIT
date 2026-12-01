@@ -15,7 +15,7 @@
 $opsiBelum = ['' => '— pilih invoice —'];
 foreach ($belum as $b) {
     $opsiBelum[(int) $b['id']] = [
-        'label' => 'Invoice ' . (int) $b['nomor_urut'] . ' (SPK ' . (int) $b['spk_nomor'] . ') — ' . rp($b['nilai']),
+        'label' => 'Invoice ' . fmtInvoice($b['nomor_urut'], $b['tanggal'] ?? null) . ' (SPK ' . fmtSpk($b['spk_nomor']) . ') — ' . rp($b['nilai']),
         'data' => ['tanggal' => (string) ($b['tanggal'] ?? ''), 'dibayar' => (string) (int) ($b['dibayar'] ?? 0)],
     ];
 }
@@ -112,7 +112,7 @@ foreach ($belum as $b) {
     }
     return inp.value;
   }
-  function rpJs(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+  function rpJs(n) { return Math.round(n).toLocaleString('id-ID'); }
   function segarkanKurang() {
     var m = document.getElementById('modal-jurnal');
     var blok = document.getElementById('info-kurang-jurnal');
@@ -154,8 +154,8 @@ foreach ($belum as $b) {
   $barisJurnal = [];
   foreach ($baris as $r) {
       $tot += (float) $r['dibayar'];
-      $selNilai = rp($r['nilai']) . ((float) $r['nilai'] >= 5000000 ? '<br><span class="kecil-teks">kuitansi ≥ Rp5 jt: materai Rp10.000</span>' : '');
-      $selPph = rp($r['pph22']) . ((float) $r['pph22'] <= 0 && (float) $r['dpp'] > 0 ? '<br><span class="kecil-teks">bebas: DPP ≤ Rp2 jt</span>' : '');
+      $selNilai = rp($r['nilai']) . ((float) $r['nilai'] >= 5000000 ? '<br><span class="kecil-teks">kuitansi ≥ 5 jt: materai 10.000</span>' : '');
+      $selPph = rp($r['pph22']) . ((float) $r['pph22'] <= 0 && (float) $r['dpp'] > 0 ? '<br><span class="kecil-teks">bebas: DPP ≤ 2 jt</span>' : '');
       // Tombol Ubah hanya pada baris Bulan Terbuka (pola Buku Kas);
       // penjaga server di Invoice::jurnalUbah tetap menegakkan semuanya.
       $aksiJurnal = (substr((string) ($r['tanggal'] ?? ''), 0, 7) === ($buku_ym ?? '')
@@ -163,8 +163,8 @@ foreach ($belum as $b) {
           . '<form class="inline" method="post" action="' . base_url('invoice/jurnal-hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris jurnal ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
       $barisJurnal[] = ['sel' => [
           (string) tgl($r['tanggal'] ?? null, '— (belum diisi)'),
-          (int) $r['nomor_urut'] . ' (' . ($r['no_toko'] ?? '') . ')',
-          (string) (int) $r['spk_nomor'],
+          fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null),
+          fmtSpk($r['spk_nomor']),
           ['html' => $selNilai, 'angka' => true],
           ['teks' => rp($r['ppn']), 'angka' => true],
           ['teks' => rp($r['dpp']), 'angka' => true],
@@ -199,7 +199,7 @@ foreach ($belum as $b) {
       'baris' => $barisJurnal,
   ]);
   ?>
-  <p class="kecil-teks">Menurut Juknis Revitalisasi SMP 2026: PPh 22 sebesar 1,5% dihitung dari DPP (nilai di luar PPN) dan tidak dipungut untuk pembelian sampai dengan Rp2.000.000; PPN 11% dipungut bendahara dari bagian harga yang kena PPN; nilai dibayar = nilai tagihan − PPN dipungut − PPh 22.</p>
+  <p class="kecil-teks">Menurut Juknis Revitalisasi SMP 2026: PPh 22 sebesar 1,5% dihitung dari DPP (nilai di luar PPN) dan tidak dipungut untuk pembelian sampai dengan 2.000.000; PPN 11% dipungut bendahara dari bagian harga yang kena PPN; nilai dibayar = nilai tagihan − PPN dipungut − PPh 22.</p>
 </div>
 
 <?= form_modal([
@@ -224,7 +224,7 @@ foreach ($baris as $r) {
         'id' => (int) $r['id'], 'tanggal' => (string) ($r['tanggal'] ?? ''),
         'kanal' => (string) ($r['kanal'] ?? 'tunai'), 'keterangan' => (string) ($r['keterangan'] ?? ''),
         'lantai' => (string) ($r['lantai'] ?? ''),
-        'info' => 'Invoice ' . (int) $r['nomor_urut'] . ' (SPK ' . (int) $r['spk_nomor'] . ') — ' . rp($r['nilai']),
+        'info' => 'Invoice ' . fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null) . ' (SPK ' . fmtSpk($r['spk_nomor']) . ') — ' . rp($r['nilai']),
     ];
 }
 ?>

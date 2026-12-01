@@ -48,10 +48,10 @@ foreach ($inv as $i) {
         'class' => $beda ? 'negatif' : '',
         'sel' => [
             ['html' => '<input type="checkbox" data-pilih value="' . (int) $i['id'] . '" x-model="terpilih">'],
-            (string) (int) $i['nomor_urut'],
+            fmtInvoice($i['nomor_urut'], $i['tanggal'] ?? null),
             (string) ($i['no_toko'] ?? '—'),
             (string) tgl($i['tanggal'] ?? null),
-            ['html' => '<a href="' . base_url('spk/detail/' . $i['spk_id']) . '">' . (int) $i['spk_nomor'] . '</a>'],
+            ['html' => '<a href="' . base_url('spk/detail/' . $i['spk_id']) . '">' . fmtSpk($i['spk_nomor']) . '</a>'],
             (string) ($i['penyedia'] ?? '—'),
             ['teks' => rp($i['nilai']), 'angka' => true],
             ['teks' => rp($i['total_spk']) . ($beda ? ' ⚠' : ''), 'angka' => true],

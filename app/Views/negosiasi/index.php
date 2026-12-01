@@ -1,7 +1,7 @@
 <?php /* Negosiasi: tabel isian massal (grid) memakai helper tabel_bantu();
    form simpan tetap satu form halaman (bukan modal — seluruh tabel
    adalah permukaan isian). */ ?>
-<?php $rp = static fn ($n) => $n === null ? '—' : 'Rp ' . number_format((float) $n, 0, ',', '.'); ?>
+<?php $rp = static fn ($n) => $n === null ? '—' : number_format((float) $n, 0, ',', '.'); ?>
 <div data-bulk-akar x-data="komponenBulk('form-bulk-nego','ids-nego')">
 <div class="panel">
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">

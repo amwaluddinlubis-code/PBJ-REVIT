@@ -43,7 +43,7 @@ tr.total td { font-weight: bold; background: #f4f4f4; }
 <?php endif; ?>
 </div>
 <h1>Laporan Pertanggungjawaban (LPJ) Revitalisasi Sekolah</h1>
-<p class="sub">Tahun Anggaran <?= esc($sekolah['tahun_anggaran'] ?? date('Y')) ?> · Total Anggaran (Bantuan) Rp <?= $rp($anggaran) ?> · Belanja Terbayar Rp <?= $rp($terbayar) ?> · Sisa Pagu Rp <?= $rp($anggaran - $terbayar) ?></p>
+<p class="sub">Tahun Anggaran <?= esc($sekolah['tahun_anggaran'] ?? date('Y')) ?> · Total Anggaran (Bantuan) <?= $rp($anggaran) ?> · Belanja Terbayar Rp <?= $rp($terbayar) ?> · Sisa Pagu Rp <?= $rp($anggaran - $terbayar) ?></p>
 <table>
   <tr><th>No</th><th>Gedung</th><th class="angka">Nilai BOQ</th><th class="angka">Realisasi Fisik</th><th class="angka">Kemajuan %</th><th class="angka">Kebutuhan Bahan</th><th class="angka">SPK Dipesan</th><th class="angka">Invoice Terbayar</th><th class="angka">Upah Dibayar</th></tr>
   <?php $no = 0; foreach ($rekap as $g): $no++; ?>
