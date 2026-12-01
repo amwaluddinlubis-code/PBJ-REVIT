@@ -876,39 +876,6 @@ class BukuKas extends BaseController
     }
 
     /**
-     * Keterangan pembayaran tersimpan per nomor urut invoice, untuk
-     * membedakan uraian belanja manual dari isian otomatis ringkasan
-     * isi invoice pada cetakan buku kas (keputusan Wilda 1 Des 2026):
-     * uraian manual menyembunyikan sub-baris rincian otomatis
-     * "Membeli …". Baris pembayaran tetap ada sesudah bulan ditutup
-     * (hanya hapus lunak), sehingga aturan yang sama berlaku pada
-     * cetakan bulan tertutup; invoice yang baris pembayarannya sudah
-     * tidak ada tidak masuk peta dan rincian otomatisnya tetap tampil
-     * (perilaku lama). Sekolah diisolasi lewat spk.sekolah_id.
-     */
-    private function keteranganBayarInvoice(array $nomorUrut): array
-    {
-        $urut = array_values(array_unique(array_filter(
-            array_map('intval', $nomorUrut),
-            static fn ($u) => $u > 0
-        )));
-        if ($urut === []) {
-            return [];
-        }
-        $peta = [];
-        foreach ($this->db()->query(
-            'SELECT i.nomor_urut, p.keterangan
-             FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
-             JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
-             WHERE s.sekolah_id = ? AND p.is_deleted = 0 AND i.nomor_urut IN (' . implode(',', $urut) . ')',
-            [$this->sid()]
-        )->getResultArray() as $r) {
-            $peta[(int) $r['nomor_urut']] = (string) ($r['keterangan'] ?? '');
-        }
-        return $peta;
-    }
-
-    /**
      * Rincian pembayaran upah untuk baris pembayaran upah pada
      * cetakan buku kas (keputusan Wilda 1 Des 2026): baris upah_bayar
      * anggota transaksi itu, dipetakan per kunci transaksi (grup_id
@@ -973,26 +940,12 @@ class BukuKas extends BaseController
         $baris = array_map(fn ($e) => $e + ['jenis_biaya' => $this->jenisBiaya($e)], $baris);
         // Rincian barang yang dibeli pada baris pembayaran invoice
         // (keterangan uraian cetakan; angka terhitung tidak berubah).
-        // Bila pengguna menginputkan uraian belanja manual (keterangan
-        // pembayaran yang ditulis sendiri, bukan isian otomatis
-        // ringkasan isi invoice), rincian otomatis "Membeli …"
-        // disembunyikan — baris itu hanya menampilkan uraian manual
-        // pada uraiannya (keputusan Wilda 1 Des 2026). Keterangan
-        // kosong/persis isian otomatis berperilaku seperti semula.
+        // Rincian SELALU tampil — termasuk untuk baris berketerangan
+        // manual (koreksi Wilda 1 Des 2026: yang diganti uraian
+        // manual hanyalah uraiannya, bukan rincian barangnya).
         $rincianBelanja = $this->rincianBelanjaInvoice($baris);
         if ($rincianBelanja !== []) {
-            $ketBayar = $this->keteranganBayarInvoice(array_keys($rincianBelanja));
-            $baris = array_map(function ($e) use ($rincianBelanja, $ketBayar) {
-                $rincian = [];
-                if (($e['sumber'] ?? '') === 'invoice') {
-                    $urut = (int) ($e['ref_id'] ?? 0);
-                    $rincian = $rincianBelanja[$urut] ?? [];
-                    if ($rincian !== [] && $this->keteranganBayarManual((string) ($ketBayar[$urut] ?? ''), $rincian)) {
-                        $rincian = [];
-                    }
-                }
-                return $e + ['rincian_belanja' => $rincian];
-            }, $baris);
+            $baris = array_map(static fn ($e) => $e + ['rincian_belanja' => ($e['sumber'] ?? '') === 'invoice' ? ($rincianBelanja[(int) ($e['ref_id'] ?? 0)] ?? []) : []], $baris);
         }
         // Rincian pembayaran upah pada baris pembayaran upah
         // (keterangan uraian cetakan; angka terhitung tidak berubah).

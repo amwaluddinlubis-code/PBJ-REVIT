@@ -1791,14 +1791,38 @@ abstract class BaseController extends Controller
      * ringkasan isi invoice yang dihasilkan helper yang sama dengan
      * isian otomatis Catat Bayar. Keterangan kosong atau persis
      * ringkasan otomatis berarti pengguna tidak mengubahnya.
-     * Dipakai cetakan buku kas: uraian belanja manual menyembunyikan
-     * sub-baris rincian otomatis "Membeli …" (keputusan Wilda
+     * Dipakai uraianBayarInvoice(): keterangan manual menjadi
+     * uraian baris pembayaran apa adanya, tanpa awalan otomatis
+     * "Pembayaran Invoice … (SPK …)" (koreksi keputusan Wilda
      * 1 Des 2026). Fungsi murni agar dapat diuji tanpa database.
      */
     protected function keteranganBayarManual(string $keterangan, array $rincian): bool
     {
         $ket = trim($keterangan);
         return $ket !== '' && $ket !== $this->ringkasanIsiInvoice($rincian);
+    }
+
+    /**
+     * Uraian baris pembayaran invoice pada Buku Kas (layar &
+     * cetakan, dibangun gabungBukuKas()): bila pengguna menulis
+     * keterangan sendiri (uraian belanja manual), uraian adalah
+     * teks manual itu saja — tanpa awalan otomatis "Pembayaran
+     * Invoice 0001 (tgl) (SPK 010) ·" (koreksi keputusan Wilda
+     * 1 Des 2026: rincian barang yang dibeli pada cetakan TIDAK
+     * dihilangkan, yang diganti hanya uraiannya). Keterangan
+     * kosong/persis isian otomatis memakai uraian berawalan
+     * seperti sebelumnya, dengan keterangan (bila ada) di belakang
+     * pemisah " · ". Fungsi murni agar dapat diuji tanpa database.
+     */
+    protected function uraianBayarInvoice(string $keterangan, array $rincian, int $nomorUrut, ?string $tglInv, int $spkNomor, ?string $penyedia): string
+    {
+        $ket = trim($keterangan);
+        if ($this->keteranganBayarManual($ket, $rincian)) {
+            return $ket;
+        }
+        return 'Pembayaran Invoice ' . fmtInvoice($nomorUrut, $tglInv) . ' (SPK ' . fmtSpk($spkNomor) . ')'
+            . ($penyedia ? ' — ' . $penyedia : '')
+            . ($ket !== '' ? ' · ' . $ket : '');
     }
 
     /**
@@ -1832,7 +1856,7 @@ abstract class BaseController extends Controller
         }
 
         $peta = $this->ppnSpkMap();
-        foreach ($db->query(
+        $barisBayar = $db->query(
             'SELECT p.id AS bayar_id, p.created_at AS bayar_dibuat, p.tanggal AS tgl_bayar, p.kanal AS kanal_bayar, p.keterangan AS ket_bayar, i.tanggal AS tgl_inv, i.nomor_urut, i.nilai, i.spk_id,
                     s.nomor AS spk_nomor, py.nama AS penyedia
              FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
@@ -1840,7 +1864,15 @@ abstract class BaseController extends Controller
              LEFT JOIN penyedia py ON py.id = s.penyedia_id
              WHERE s.sekolah_id = ? AND p.is_deleted = 0',
             [$sid]
-        )->getResultArray() as $r) {
+        )->getResultArray();
+        // Rincian per invoice untuk membedakan keterangan manual dari
+        // isian otomatis saat membangun uraian (uraianBayarInvoice);
+        // hanya untuk baris berketerangan agar tanpa query sia-sia.
+        $rincianBayar = $this->rincianBelanjaPerInvoice(array_map(
+            static fn ($r) => (int) $r['nomor_urut'],
+            array_filter($barisBayar, static fn ($r) => trim((string) ($r['ket_bayar'] ?? '')) !== '')
+        ));
+        foreach ($barisBayar as $r) {
             $pjk = $this->pajakPembelian((float) $r['nilai'], $this->ppnInvoice($peta, (int) $r['spk_id'], (float) $r['nilai']));
             // Baris pembayaran (bruto) dan baris pungut pajak DIPISAH
             // (instruksi Wilda 26 Nov 2026): pembayaran keluar sebesar
@@ -1854,15 +1886,18 @@ abstract class BaseController extends Controller
             // Uraian pembayaran memuat keterangan pembayaran bila ada
             // (keputusan Wilda 1 Des 2026): keterangan bawaan saat Catat
             // Bayar adalah ringkasan isi invoice, sehingga isi invoice
-            // ikut tercatat pada uraian Buku Kas. Hanya teks uraian —
-            // jumlah terhitung/saldo tidak berubah, dan uraian snapshot
-            // bulan tertutup yang sudah tersimpan tidak ditulis ulang.
+            // ikut tercatat pada uraian Buku Kas. Bila keterangan
+            // ditulis sendiri oleh pengguna (uraian belanja manual),
+            // uraian adalah teks manual itu saja tanpa awalan otomatis
+            // "Pembayaran Invoice … (SPK …) ·" (koreksi Wilda
+            // 1 Des 2026 — lihat uraianBayarInvoice()). Hanya teks
+            // uraian — jumlah terhitung/saldo tidak berubah, dan
+            // uraian snapshot bulan tertutup yang sudah tersimpan
+            // tidak ditulis ulang.
             $ketBayar = trim((string) ($r['ket_bayar'] ?? ''));
             $entri[] = [
                 'tanggal' => $tglBayar,
-                'uraian' => 'Pembayaran Invoice ' . fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null) . ' (SPK ' . fmtSpk($r['spk_nomor']) . ')'
-                    . ($r['penyedia'] ? ' — ' . $r['penyedia'] : '')
-                    . ($ketBayar !== '' ? ' · ' . $ketBayar : ''),
+                'uraian' => $this->uraianBayarInvoice($ketBayar, $rincianBayar[(int) $r['nomor_urut']] ?? [], (int) $r['nomor_urut'], $r['tgl_inv'] ?? null, (int) $r['spk_nomor'], $r['penyedia'] ?? null),
                 'masuk' => 0.0, 'keluar' => (float) $r['nilai'],
                 'kanal' => $kanalBayar, 'sumber' => 'invoice', 'ref_id' => (int) $r['nomor_urut'],
                 'kategori' => 'belanja',

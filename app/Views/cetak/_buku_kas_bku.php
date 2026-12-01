@@ -71,8 +71,9 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
       <?php foreach ($daftarRincian($k) as $r): ?>
         <tr>
           <td></td><td></td><td></td><td></td>
-          <td></td><td><?= $r['uraian'] ?></td><td></td><td></td><td></td>
+          <td></td><td><?= $r['uraian'] ?></td>
           <td class="angka"><?= $r['jumlah'] ?></td>
+          <td></td><td></td><td></td>
         </tr>
       <?php endforeach; ?>
     <?php endif; ?>
