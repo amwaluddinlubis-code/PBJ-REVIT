@@ -374,11 +374,11 @@ class Rencana extends BaseController
         }
         $db->transComplete();
         foreach ($dibuat as $d) {
-            $this->catatAudit('spk', $d['id'], 'buat', 'SPK ' . $d['nomor'] . ($d['penyedia'] !== '' ? ' (Penyedia: ' . $d['penyedia'] . ')' : '') . ' dibuat dari rencana belanja (' . $d['jml'] . ' bahan).');
+            $this->catatAudit('spk', $d['id'], 'buat', 'SPK ' . fmtSpk($d['nomor']) . ($d['penyedia'] !== '' ? ' (Penyedia: ' . $d['penyedia'] . ')' : '') . ' dibuat dari rencana belanja (' . $d['jml'] . ' bahan).');
         }
         $label = [];
         foreach ($dibuat as $d) {
-            $label[] = 'SPK No. ' . $d['nomor'] . ($d['penyedia'] !== '' ? ' (' . $d['penyedia'] . ')' : '');
+            $label[] = 'SPK No. ' . fmtSpk($d['nomor']) . ($d['penyedia'] !== '' ? ' (' . $d['penyedia'] . ')' : '');
         }
         $pesan = implode(' + ', $label) . ' dibuat dari rencana belanja (' . count($baris) . ' bahan). Lengkapi penyedia & tanggal SPK bila perlu.';
         if ($upah !== []) {

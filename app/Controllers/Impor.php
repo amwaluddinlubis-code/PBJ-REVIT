@@ -134,7 +134,7 @@ class Impor extends BaseController
                 $r = (new ParserTemplate($sekolahId))->impor($path, $pilihan);
                 $r['format'] = 'template';
                 $pesan = sprintf(
-                    'Impor TEMPLATE selesai: %d gedung (%d pekerjaan), %d analisa (%d komponen), %d bahan baru + %d diperbarui, %d jenis upah. Nilai BOQ terhitung Rp %s.',
+                    'Impor TEMPLATE selesai: %d gedung (%d pekerjaan), %d analisa (%d komponen), %d bahan baru + %d diperbarui, %d jenis upah. Nilai BOQ terhitung %s.',
                     $r['gedung'], $r['pekerjaan'], $r['analisa'], $r['komponen'],
                     $r['bahan_baru'], $r['bahan_diperbarui'], $r['upah'],
                     number_format($r['nilai_boq'], 0, ',', '.')
@@ -152,7 +152,7 @@ class Impor extends BaseController
             }
             if (($r['format'] ?? '') === 'perencana' && ($r['biaya_lain']['baris'] ?? 0) > 0) {
                 $pesan .= sprintf(
-                    ' Biaya non-gedung terbaca: %d baris (Rp %s).',
+                    ' Biaya non-gedung terbaca: %d baris (%s).',
                     $r['biaya_lain']['baris'],
                     number_format($r['biaya_lain']['total'], 0, ',', '.')
                 );
@@ -163,7 +163,7 @@ class Impor extends BaseController
                 ? 'pagu belum diatur di Pengaturan'
                 : ($v['selisih'] == 0 ? 'persis sama dengan pagu' : ($v['selisih'] > 0 ? 'di bawah pagu' : 'MELEBIHI pagu'));
             $pesan .= sprintf(
-                ' Verifikasi anggaran: total BOQ %d gedung aktif Rp %s + biaya non-gedung Rp %s = Rp %s vs pagu Rp %s — selisih Rp %s (%s).',
+                ' Verifikasi anggaran: total BOQ %d gedung aktif %s + biaya non-gedung %s = %s vs pagu %s — selisih %s (%s).',
                 $v['gedung'],
                 number_format($v['total_boq'], 0, ',', '.'),
                 number_format($v['biaya_lain'], 0, ',', '.'),

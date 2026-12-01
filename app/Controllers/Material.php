@@ -29,7 +29,7 @@ class Material extends BaseController
             $baris[] = ['id' => null, 'tanggal' => $r['tanggal'], 'no_bpb' => 'BAST ' . $r['bast_urut'],
                 'bahan_id' => (int) $r['bahan_id'], 'kode' => $r['kode'], 'nama' => $r['nama'], 'satuan' => $r['satuan'],
                 'gedung_id' => null, 'gedung_nama' => null, 'masuk' => (float) $r['masuk'], 'keluar' => 0.0,
-                'keterangan' => 'Otomatis dari BAST ' . $r['bast_urut'] . ' — SPK No. ' . $r['spk_nomor'], 'otomatis' => true];
+                'keterangan' => 'Otomatis dari BAST ' . $r['bast_urut'] . ' — SPK No. ' . fmtSpk($r['spk_nomor']), 'otomatis' => true];
         }
         usort($baris, static function ($a, $b) {
             $ta = $a['tanggal'] ?? '9999-12-31';

@@ -128,7 +128,7 @@ class Laporan extends BaseController
         foreach ($this->barisMasukBast() as $r) {
             $baris[] = ['tanggal' => $r['tanggal'], 'no_bpb' => 'BAST ' . $r['bast_urut'], 'kode' => $r['kode'],
                 'nama' => $r['nama'], 'satuan' => $r['satuan'], 'masuk' => (float) $r['masuk'], 'keluar' => 0.0,
-                'keterangan' => 'Otomatis dari BAST — SPK No. ' . $r['spk_nomor']];
+                'keterangan' => 'Otomatis dari BAST — SPK No. ' . fmtSpk($r['spk_nomor'])];
         }
         usort($baris, static function ($a, $b) {
             $ta = $a['tanggal'] ?? '9999-12-31';

@@ -271,7 +271,7 @@ class Kurva extends RencanaMingguan
             }
             $h = $this->intiTargetKurva($r);
             if ($h['ok']) {
-                $ringkasan[] = ($g['nama'] ?? 'Gedung') . ': ' . $h['jumlah'] . ' pekerjaan target senilai Rp ' . number_format($h['total'], 0, ',', '.');
+                $ringkasan[] = ($g['nama'] ?? 'Gedung') . ': ' . $h['jumlah'] . ' pekerjaan target senilai ' . number_format($h['total'], 0, ',', '.');
             } else {
                 if ($baru) {
                     $this->hapusLunak('rencana_mingguan', ['id' => (int) $r['id']]);

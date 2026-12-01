@@ -426,7 +426,7 @@ class Invoice extends BaseController
     public function jurnal()
     {
         $baris = $this->db()->query(
-            'SELECT p.*, i.nomor_urut, i.no_toko, i.nilai, i.spk_id, s.nomor AS spk_nomor
+            'SELECT p.*, i.nomor_urut, i.no_toko, i.nilai, i.tanggal AS tgl_inv, i.spk_id, s.nomor AS spk_nomor
              FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
              JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0 WHERE s.sekolah_id = ? AND p.is_deleted = 0 ORDER BY p.id',
             [$this->sid()]
