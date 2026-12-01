@@ -1,4 +1,4 @@
-<span aria-hidden="true">/</span> <span>SPK Nomor <?= (int) $s['nomor'] ?></span></nav>
+<span aria-hidden="true">/</span> <span>SPK Nomor <?= fmtSpk($s['nomor']) ?></span></nav>
 <?= $this->include('spk/_panel_ringkasan') ?>
 <?= $this->include('spk/_panel_barang') ?>
 <?= $this->include('spk/_panel_peruntukan') ?>

@@ -16,7 +16,7 @@
 
   <button type="button" class="tombol" onclick="bukaUpahBaru()">+ Catat Pembayaran</button>
 </details>
-<?= modal_info('modal-info-catat-upah', 'Informasi Catat Pembayaran Upah', '<p style="margin-top:0;text-align:left">Isi baris Pekerja dan/atau Tukang (orang-hari × tarif); total per baris dan total keseluruhan terhitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan Rp450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif Rp4.500.000 dalam 22 hari kerja per bulan perlu dicek manual).</p>') ?>
+<?= modal_info('modal-info-catat-upah', 'Informasi Catat Pembayaran Upah', '<p style="margin-top:0;text-align:left">Isi baris Pekerja dan/atau Tukang (orang-hari × tarif); total per baris dan total keseluruhan terhitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan 450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif 4.500.000 dalam 22 hari kerja per bulan perlu dicek manual).</p>') ?>
 
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-upah','ids-upahbayar')">
   <h2>Riwayat Pembayaran Upah — Total <?= rp($total) ?> · PPh 21 <?= rp($total_pph21) ?> · Bersih <?= rp($total - $total_pph21) ?></h2>
@@ -153,14 +153,14 @@ $buatGridUpah = static function (string $prefix, string $catatan) use ($tarifMas
         $barisJenis .= '<tr><td style="padding:4px 8px 4px 0;white-space:nowrap"><strong>' . $jenisUpah . '</strong></td>'
             . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="decimal" name="oh_' . $kunciUpah . '" placeholder="mis. 12,5" style="width:110px" aria-label="Orang-hari ' . $jenisUpah . '"></td>'
             . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="numeric" data-uang name="tarif_' . $kunciUpah . '" value="' . ($tarifMaster[$jenisUpah] ?? 0) . '" style="width:150px" aria-label="Tarif ' . $jenisUpah . '"></td>'
-            . '<td style="padding:4px 0;text-align:right;white-space:nowrap"><span id="' . $prefix . '-' . $kunciUpah . '">Rp0</span></td></tr>';
+            . '<td style="padding:4px 0;text-align:right;white-space:nowrap"><span id="' . $prefix . '-' . $kunciUpah . '">0</span></td></tr>';
     }
     return '<div style="margin-top:4px"><table style="border-collapse:collapse;width:100%"><thead><tr>'
         . '<th style="text-align:left;padding:0 8px 4px 0">Jenis Tenaga</th><th style="text-align:left;padding:0 8px 4px 0">Orang-Hari (OH)</th>'
         . '<th style="text-align:left;padding:0 8px 4px 0">Tarif</th><th style="text-align:right;padding:0 0 4px">Total</th></tr></thead><tbody>'
         . $barisJenis
         . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
-        . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="' . $prefix . '-semua">Rp0</strong></td></tr>'
+        . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="' . $prefix . '-semua">0</strong></td></tr>'
         . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">' . $catatan . '</p></div>';
 };
 $gridUpah = $buatGridUpah('total-upah', 'Baris dengan orang-hari kosong dilewati; total per baris = OH × Tarif.');
@@ -227,7 +227,7 @@ foreach ($transaksi as $t) {
 // total keseluruhan terhitung otomatis saat mengetik; tanggal bawaan
 // mengikuti pencatatan terakhir (dijepit Bulan Terbuka). Server
 // menghitung ulang saat simpan — tampilan ini hanya pemberitahuan.
-function rpUpah(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+function rpUpah(n) { return Math.round(n).toLocaleString('id-ID'); }
 function angkaOh(v) { return parseFloat(String(v || '').replace(',', '.')) || 0; }
 function angkaTarif(v) { return parseFloat(String(v || '').replace(/[^\d]/g, '')) || 0; }
 function hitungTotalUpah() {

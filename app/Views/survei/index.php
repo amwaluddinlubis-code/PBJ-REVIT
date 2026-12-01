@@ -3,7 +3,7 @@
    seluruh tabel adalah permukaan isian). */ ?>
 <div class="panel">
   <h2>Jumlah Calon Penyedia Menurut Juknis Revitalisasi<?= tombol_info('modal-info-jumlah-calon-penyedia', 'Informasi jumlah calon penyedia') ?></h2>
-  <?= modal_info('modal-info-jumlah-calon-penyedia', 'Informasi Jumlah Calon Penyedia', '<p style="margin-top:0;text-align:left">Perbandingan harga wajib memenuhi jumlah minimum calon penyedia menurut nilai paket pengadaan: sampai dengan <strong>Rp50 juta</strong> boleh pemilihan langsung atau negosiasi harga (1 penyedia); <strong>Rp50–200 juta</strong> perbandingan dengan paling sedikit <strong>2 calon penyedia</strong>; di atas <strong>Rp200 juta</strong> paling sedikit <strong>3 calon penyedia</strong>. Isi harga dari toko-toko pembanding di bawah ini sebagai bukti perbandingan — panel pada halaman detail SPK akan memperingatkan bila jumlah toko pembanding untuk bahan paket itu masih kurang dari minimum.</p>') ?>
+  <?= modal_info('modal-info-jumlah-calon-penyedia', 'Informasi Jumlah Calon Penyedia', '<p style="margin-top:0;text-align:left">Perbandingan harga wajib memenuhi jumlah minimum calon penyedia menurut nilai paket pengadaan: sampai dengan <strong>50 juta</strong> boleh pemilihan langsung atau negosiasi harga (1 penyedia); <strong>50–200 juta</strong> perbandingan dengan paling sedikit <strong>2 calon penyedia</strong>; di atas <strong>200 juta</strong> paling sedikit <strong>3 calon penyedia</strong>. Isi harga dari toko-toko pembanding di bawah ini sebagai bukti perbandingan — panel pada halaman detail SPK akan memperingatkan bila jumlah toko pembanding untuk bahan paket itu masih kurang dari minimum.</p>') ?>
 </div>
 <div data-bulk-akar x-data="komponenBulk('form-bulk-survei','ids-survei')">
 <div class="panel">
@@ -53,7 +53,7 @@
         for ($t = 1; $t <= 4; $t++) {
             $sel[] = ['html' => '<input type="text" inputmode="numeric" data-uang name="harga[' . (int) $b['id'] . '][' . $t . ']" min="0" step="1" value="' . esc($harga[$b['id']][$t] ?? '', 'attr') . '" style="width:120px">', 'angka' => true];
         }
-        $sel[] = ['teks' => $min !== null ? 'Rp ' . number_format($min, 0, ',', '.') : '—', 'angka' => true];
+        $sel[] = ['teks' => $min !== null ? number_format($min, 0, ',', '.') : '—', 'angka' => true];
         $sel[] = $tokoMin !== null ? (string) ($identitas['toko' . $tokoMin] ?? ('Toko ' . $tokoMin)) : '—';
         $barisSurvei[] = ['sel' => $sel];
     }

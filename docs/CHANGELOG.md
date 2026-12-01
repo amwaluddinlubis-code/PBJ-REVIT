@@ -2,6 +2,37 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Format tampilan: invoice 0001 (tgl), SPK 001, tanpa awalan Rp
+
+- Keputusan Wilda: **nomor invoice** kini tampil 4 digit berawalan nol
+  diikuti tanggal invoice dalam kurung — `0001 (18-05-2026)` — lewat
+  helper baru `fmtInvoice()` di `app/Common.php` (tanpa tanggal tampil
+  nomornya saja `0001`). Diterapkan di register invoice (kolom No.),
+  jurnal pembayaran (kolom Invoice, pilihan invoice, info modal ubah),
+  info modal ubah buku kas, panel BAP/BAST pada detail SPK, peringatan
+  dashboard, serta uraian buku kas "Pembayaran/Pungut … Invoice …"
+  dan uraian peringatan invoice di dashboard. Kolom Invoice jurnal
+  tidak lagi menampilkan No. Invoice Toko (tetap ada di register).
+  Nomor surat lengkap pada cetakan (422/INV/001/tahun) tidak berubah.
+- **Nomor SPK** kini tampil 3 digit berawalan nol (`001`, `002`, …)
+  lewat helper baru `fmtSpk()` di semua titik tampil: daftar SPK,
+  breadcrumb & ringkasan detail, daftar dokumen + judul modal ubah
+  BAP/BAST, register & jurnal invoice, pilihan SPK pada form invoice,
+  lencana SPK Biaya Non-Gedung, dashboard, laporan, cetakan laporan,
+  pesan/audit pembuatan SPK, keterangan material masuk, dan uraian
+  buku kas. Nomor surat lengkap (422/SPK/001/tahun) memang sudah
+  3 digit dan tidak berubah. Data tersimpan tetap integer.
+- **Awalan "Rp" dihilangkan** dari semua tampilan nominal: `rp()` di
+  `app/Common.php` dan `BaseController::rp()` kini hanya mengembalikan
+  angka terformat (`5.600.000`), dan literal "Rp" yang ditulis langsung
+  di view/cetakan/JS/pesan aplikasi ikut dihilangkan (termasuk nilai
+  penanda `*_RP` pada template laporan dan rincian "@{harga}" buku
+  kas). Label satuan kepala kolom `(Rp)`/`(Rp.)` adalah label kolom,
+  bukan awalan nominal — dibiarkan apa adanya. Terbilang tidak
+  berubah. Hanya format tampilan: tidak ada perubahan data, hitungan,
+  validasi, atau migrasi. Tes unit `testRp` dan `UpahGrupTest`
+  disesuaikan ke format baru.
+
 ## 1 Desember 2026 — Baris Biaya Non-Gedung bisa dipecah ke banyak SPK + kolom sisa
 
 - Keputusan Wilda: satu baris uraian Biaya Non-Gedung kini boleh

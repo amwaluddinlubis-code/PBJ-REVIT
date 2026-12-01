@@ -43,7 +43,7 @@ $barisSpk = [];
 foreach ($spk as $s) {
     $barisSpk[] = ['sel' => [
         ['html' => '<input type="checkbox" data-pilih value="' . (int) $s['id'] . '" x-model="terpilih">'],
-        ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . (int) $s['nomor'] . '</a>'],
+        ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . fmtSpk($s['nomor']) . '</a>'],
         (string) tgl($s['tanggal'] ?? null),
         (string) ($s['penyedia'] ?? '—'),
         (string) ($s['paket'] ?? '—'),
