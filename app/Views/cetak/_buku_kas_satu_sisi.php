@@ -26,15 +26,18 @@ $daftarRincian = static function (array $e) use ($fmtQty): array {
   <tr><td>Provinsi</td><td>: <?= esc(($idn['provinsi'] ?? '') !== '' ? $idn['provinsi'] : '—') ?></td></tr>
 </table>
 <table class="baris buku-kas">
+  <thead>
   <tr>
     <th style="width:36px">No</th>
     <th style="width:100px">Tanggal</th>
     <th>Uraian</th>
-    <th style="width:70px">No Bukti</th>
+    <th class="tengah" style="width:70px">No Bukti</th>
     <th class="angka">Debet/Penerimaan (Rp.)</th>
     <th class="angka">Kredit/Pengeluaran (Rp.)</th>
     <th class="angka">Saldo (Rp.)</th>
   </tr>
+  </thead>
+  <tbody>
   <tr>
     <td></td>
     <td><strong><?= esc(tgl($tgl_saldo_awal ?? null)) ?></strong></td>
@@ -47,7 +50,7 @@ $daftarRincian = static function (array $e) use ($fmtQty): array {
       <td><?= $i + 1 ?></td>
       <td><?= esc(tgl($e['tanggal'] ?? null)) ?></td>
       <td><?= esc($e['uraian']) ?></td>
-      <td><?= esc((string) ($e['nomor'] ?? '')) ?></td>
+      <td class="tengah"><?= esc((string) ($e['nomor'] ?? '')) ?></td>
       <td class="angka"><?= $e['masuk'] > 0 ? rp($e['masuk']) : '—' ?></td>
       <td class="angka"><?= $e['keluar'] > 0 ? rp($e['keluar']) : '—' ?></td>
       <td class="angka"><?= rp($e['saldo']) ?></td>
@@ -72,4 +75,5 @@ $daftarRincian = static function (array $e) use ($fmtQty): array {
     <th colspan="6" style="text-align:left">Saldo akhir bulan (penutupan buku)</th>
     <th class="angka"><?= rp($saldo_akhir) ?></th>
   </tr>
+  </tbody>
 </table>

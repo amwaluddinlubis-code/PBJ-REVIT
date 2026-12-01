@@ -30,6 +30,11 @@
   table.spk-resmi .judul-rincian { text-align: center; font-weight: bold; }
   table.spk-resmi .label-isi { display: inline-block; min-width: 170px; }
   td.angka, th.angka { text-align: right; }
+  td.tengah, th.tengah { text-align: center; }
+  /* Kepala kolom semua lembar cetak: rata tengah + latar abu tipis agar
+     berbeda dari isi tabel; tetap terbaca pada cetakan hitam-putih.
+     print-color-adjust agar latarnya ikut tercetak. */
+  thead th, thead th.angka { text-align: center; background: #e4e4e4; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .ttd { display: flex; justify-content: space-between; margin-top: 34px; gap: 30px; }
   .ttd .kol { width: 45%; }
   .ttd .kol3 { width: 33%; }
@@ -37,7 +42,13 @@
   .ruang { height: 70px; }
   p { text-align: justify; line-height: 1.25; }
   .takcetak { text-align: center; margin-bottom: 14px; }
-  @media print { .takcetak { display: none; } }
+  @media print {
+    .takcetak { display: none; }
+    /* Kepala kolom tabel tercetak ulang di halaman 2 dan seterusnya:
+       baris kepala wajib berada di dalam <thead> pada tiap lembar. */
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+  }
   @media screen {
     html { background: #dcdcdc; }
     body { max-width: 186mm; margin: 18px auto; padding: 16mm 14mm; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.25); }

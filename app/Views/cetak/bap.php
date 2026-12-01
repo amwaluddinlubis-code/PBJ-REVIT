@@ -27,10 +27,14 @@ $tahun = trim((string) ($idn['tahun_anggaran'] ?? '')) ?: (! empty($s['tanggal']
 </table>
 <p>Telah melakukan pemeriksaan hasil pekerjaan terhadap hasil pekerjaan sesuai surat pemesanan dimaksud dengan rincian berikut :</p>
 <table class="baris">
+  <thead>
   <tr><th>No</th><th>Nama Barang/Jasa</th><th class="angka">Jumlah</th><th>Spesifikasi</th><th>Kondisi</th></tr>
+  </thead>
+  <tbody>
   <?php $no = 1; foreach ($items as $it): ?>
   <tr><td><?= $no++ ?></td><td><?= esc($it['nama']) ?></td><td class="angka"><?= number_format((float) $it['qty'], 2, ',', '.') ?></td><td><?= esc($it['spesifikasi'] ?? 'Sesuai') ?></td><td><?= esc($it['kondisi']) ?></td></tr>
   <?php endforeach; ?>
+  </tbody>
 </table>
 <p>Demikian Surat Pemeriksaan Hasil Pekerjaan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana seharusnya.</p>
 <div class="ttd">

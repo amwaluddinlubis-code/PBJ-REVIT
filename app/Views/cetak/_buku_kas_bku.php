@@ -31,28 +31,38 @@ $jumlahBaris = max(count($sisiMasuk), count($sisiKeluar));
 $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
 ?>
 <table class="baris buku-dua-sisi buku-kas">
+  <thead>
   <tr><th colspan="4">PENERIMAAN</th><th colspan="6">PENGELUARAN</th></tr>
   <tr>
     <th style="width:6%">Tanggal</th>
     <th style="width:15%">Uraian</th>
-    <th style="width:4%">No Bukti</th>
+    <th class="tengah" style="width:4%">No Bukti</th>
     <th class="angka" style="width:10%">Jumlah (Rp)</th>
     <th style="width:6%">Tanggal</th>
     <th style="width:22%">Uraian</th>
     <th class="angka" style="width:8%">Jml (Rp)</th>
-    <th style="width:4%">No Bukti</th>
+    <th class="tengah" style="width:4%">No Bukti</th>
     <th style="width:4%">Jenis Biaya</th>
     <th class="angka" style="width:9%">Jumlah (Rp)</th>
   </tr>
+  </thead>
+  <tbody>
   <?php for ($i = 0; $i < $jumlahBaris; $i++): ?>
     <?php $m = $sisiMasuk[$i] ?? null; ?>
     <?php $k = $sisiKeluar[$i] ?? null; ?>
+    <?php $rincianK = $k !== null ? $daftarRincian($k) : []; ?>
+    <?php /* Bila uraian penerimaan tidak kosong, sel sisi Penerimaan
+             direntangkan (rowspan) menutupi baris utama + baris-baris
+             rincian pengeluaran di bawahnya agar tidak ada baris
+             kosong/jeda di sisi Penerimaan. */ ?>
+    <?php $rentangMasuk = ($m !== null && trim((string) ($m['uraian'] ?? '')) !== '' && $rincianK !== []) ? 1 + count($rincianK) : 1; ?>
+    <?php $attrRentang = $rentangMasuk > 1 ? ' rowspan="' . $rentangMasuk . '"' : ''; ?>
     <tr>
       <?php if ($m !== null): ?>
-        <td><?= ! empty($m['saldo_awal']) ? '<strong>' . esc(tgl($m['tanggal'] ?? null)) . '</strong>' : esc(tgl($m['tanggal'] ?? null)) ?></td>
-        <td><?= ! empty($m['saldo_awal']) ? '<strong>' . esc($m['uraian']) . '</strong>' : esc($m['uraian']) ?></td>
-        <td><?= esc((string) ($m['nomor'] ?? '')) ?></td>
-        <td class="angka"><?= ! empty($m['saldo_awal']) ? '<strong>' . rp($m['masuk']) . '</strong>' : rp($m['masuk']) ?></td>
+        <td<?= $attrRentang ?>><?= ! empty($m['saldo_awal']) ? '<strong>' . esc(tgl($m['tanggal'] ?? null)) . '</strong>' : esc(tgl($m['tanggal'] ?? null)) ?></td>
+        <td<?= $attrRentang ?>><?= ! empty($m['saldo_awal']) ? '<strong>' . esc($m['uraian']) . '</strong>' : esc($m['uraian']) ?></td>
+        <td class="tengah"<?= $attrRentang ?>><?= esc((string) ($m['nomor'] ?? '')) ?></td>
+        <td class="angka"<?= $attrRentang ?>><?= ! empty($m['saldo_awal']) ? '<strong>' . rp($m['masuk']) . '</strong>' : rp($m['masuk']) ?></td>
       <?php else: ?>
         <td></td><td></td><td></td><td></td>
       <?php endif; ?>
@@ -60,27 +70,26 @@ $totalPenerimaan = (float) $saldo_awal + (float) ($total_masuk ?? 0);
         <td><?= esc(tgl($k['tanggal'] ?? null)) ?></td>
         <td><?= esc($k['uraian']) ?></td>
         <td class="angka"><?= rp($k['keluar']) ?></td>
-        <td><?= esc((string) ($k['nomor'] ?? '')) ?></td>
+        <td class="tengah"><?= esc((string) ($k['nomor'] ?? '')) ?></td>
         <td><?= esc($k['jenis_biaya'] ?? '—') ?></td>
         <td class="angka"><?= rp($k['keluar']) ?></td>
       <?php else: ?>
         <td></td><td></td><td></td><td></td><td></td><td></td>
       <?php endif; ?>
     </tr>
-    <?php if ($k !== null): ?>
-      <?php foreach ($daftarRincian($k) as $r): ?>
-        <tr>
-          <td></td><td></td><td></td><td></td>
-          <td></td><td><?= $r['uraian'] ?></td>
-          <td class="angka"><?= $r['jumlah'] ?></td>
-          <td></td><td></td><td></td>
-        </tr>
-      <?php endforeach; ?>
-    <?php endif; ?>
+    <?php foreach ($rincianK as $r): ?>
+      <tr>
+        <?php if ($rentangMasuk === 1): ?><td></td><td></td><td></td><td></td><?php endif; ?>
+        <td></td><td><?= $r['uraian'] ?></td>
+        <td class="angka"><?= $r['jumlah'] ?></td>
+        <td></td><td></td><td></td>
+      </tr>
+    <?php endforeach; ?>
   <?php endfor; ?>
   <tr><th colspan="4"></th><th colspan="5" style="text-align:left">Total Pengeluaran</th><th class="angka"><?= rp($total_keluar ?? 0) ?></th></tr>
   <tr><th colspan="4"></th><th colspan="5" style="text-align:left">Saldo Kas Umum</th><th class="angka"><?= rp($saldo_akhir) ?></th></tr>
   <tr><th colspan="3" style="text-align:left">Total Penerimaan</th><th class="angka"><?= rp($totalPenerimaan) ?></th><th colspan="5" style="text-align:left">Total Penerimaan</th><th class="angka"><?= rp($totalPenerimaan) ?></th></tr>
+  </tbody>
 </table>
 <?php if (! empty($tutup)): ?>
 <div class="pernyataan">
