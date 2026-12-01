@@ -3,6 +3,7 @@
 <?= view('cetak/_kop', ['idn' => $idn]) ?>
 <h1>Buku Material</h1>
 <table class="baris">
+  <thead>
   <tr>
     <th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">No Urut BPB *)</th>
     <th colspan="6" style="text-align:center">Material</th><th rowspan="2">Keterangan</th>
@@ -10,6 +11,8 @@
   <tr>
     <th class="angka">Masuk</th><th>Sat</th><th class="angka">Keluar</th><th>Sat</th><th class="angka">Sisa</th><th>Sat</th>
   </tr>
+  </thead>
+  <tbody>
   <?php $fmt = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
   <?php if (! $perBahan): ?>
   <tr><td colspan="10">Belum ada catatan — catatan masuk muncul otomatis sesudah ada BAST, catatan keluar dicatat di halaman Buku Material.</td></tr>
@@ -28,6 +31,7 @@
   </tr>
   <?php endforeach; ?>
   <?php endforeach; ?>
+  </tbody>
 </table>
 <p style="text-align:left">Catatan :<br>*) BPB : Buku Penerimaan Barang</p>
 <div class="ttd">

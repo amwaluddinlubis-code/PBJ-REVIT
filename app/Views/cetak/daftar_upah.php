@@ -5,7 +5,10 @@
 <h1>DAFTAR PEMBAYARAN UPAH</h1>
 <div class="nomor">Bulan <?= esc(bulanTahun($bulan)) ?> · Program Revitalisasi Satuan Pendidikan SMP Tahun <?= esc($idn['tahun_anggaran'] ?? '2026') ?></div>
 <table class="baris">
+  <thead>
   <tr><th style="width:34px">No</th><th>Tanggal</th><th>Jenis Tenaga</th><th>Penerima</th><th class="angka">OH</th><th class="angka">Tarif/OH</th><th class="angka">Jumlah Bruto</th><th class="angka">PPh 21</th><th class="angka">Bersih Diterima</th><th style="width:130px">Tanda Tangan Penerima</th></tr>
+  </thead>
+  <tbody>
   <?php $no = 0; foreach ($rows as $u): $no++; ?>
   <tr>
     <td><?= $no ?></td>
@@ -22,6 +25,7 @@
   <?php endforeach; ?>
   <?php if ($rows === []): ?><tr><td colspan="10">Tidak ada pembayaran upah pada bulan ini.</td></tr><?php endif; ?>
   <tr><th colspan="6" style="text-align:right">TOTAL</th><th class="angka"><?= rp($total['bruto']) ?></th><th class="angka"><?= rp($total['pph21']) ?></th><th class="angka"><?= rp($total['bersih']) ?></th><th></th></tr>
+  </tbody>
 </table>
 <p class="kecil">PPh 21 upah harian menurut Juknis: upah sampai dengan 450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari.</p>
 <div class="ttd">

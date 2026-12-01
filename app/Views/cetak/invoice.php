@@ -10,12 +10,16 @@
   <tr><td>Tanggal Invoice</td><td>: <?= esc(tgl($i['tanggal'] ?? null)) ?></td></tr>
 </table>
 <table class="baris">
+  <thead>
   <tr><th>No</th><th>Nama Bahan</th><th class="angka">Qty</th><th>Satuan</th><th class="angka">Harga Satuan</th><th class="angka">Jumlah</th></tr>
+  </thead>
+  <tbody>
   <?php $no = 1; foreach ($detail as $d): ?>
   <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= number_format((float) $d['qty'], 2, ',', '.') ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
   <?php endforeach; ?>
   <tr><th colspan="5" style="text-align:right">Total SPK</th><th class="angka"><?= rp($totalSpk) ?></th></tr>
   <tr><th colspan="5" style="text-align:right">Nilai Tagihan (Invoice)</th><th class="angka"><?= rp($i['nilai']) ?></th></tr>
+  </tbody>
 </table>
 <?php if ((float) $i['nilai'] !== (float) $totalSpk): ?>
 <p><strong>Catatan:</strong> nilai invoice berbeda dari total SPK terkait — periksa kembali dokumen fisik sebelum membayar.</p>

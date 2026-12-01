@@ -36,10 +36,14 @@ $tahun = trim((string) ($idn['tahun_anggaran'] ?? '')) ?: (! empty($s['tanggal']
 <p>Sebagai pihak yang menerima, selanjutnya disebut <strong>PIHAK KEDUA</strong></p>
 <p>PIHAK PERTAMA menyerahkan hasil pekerjaan<?= $namaPekerjaan !== '' ? ' ' . esc($namaPekerjaan) : '' ?> kepada PIHAK KEDUA, dan PIHAK KEDUA telah menerima hasil pekerjaan tersebut dalam jumlah yang lengkap dan kondisi yang baik sesuai dengan rincian berikut :</p>
 <table class="baris">
+  <thead>
   <tr><th>No</th><th>Nama Barang/Jasa</th><th class="angka">Jumlah diserahkan</th><th class="angka">Jumlah diterima</th><th>Kondisi</th></tr>
+  </thead>
+  <tbody>
   <?php $no = 1; foreach ($items as $it): ?>
   <tr><td><?= $no++ ?></td><td><?= esc($it['nama']) ?></td><td class="angka"><?= number_format((float) $it['qty'], 2, ',', '.') ?></td><td class="angka"><?= number_format((float) ($it['diterima'] ?? $it['qty']), 2, ',', '.') ?></td><td><?= esc($it['kondisi'] ?? 'Baik') ?></td></tr>
   <?php endforeach; ?>
+  </tbody>
 </table>
 <p>Berita Acara Serah Terima ini berfungsi sebagai bukti serah terima hasil pekerjaan kepada PIHAK KEDUA, untuk selanjutnya dicatat pada buku penerimaan barang Satuan Pendidikan.</p>
 <p>Demikian Berita Acara Serah Terima ini dibuat dengan sebenarnya untuk digunakan sebagaimana seharusnya.</p>

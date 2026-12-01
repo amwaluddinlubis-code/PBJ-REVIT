@@ -11,13 +11,17 @@
 </table>
 <p>menyerahkan aset hasil Bantuan Pemerintah Program Revitalisasi Satuan Pendidikan Sekolah Menengah Pertama (SMP) Tahun <?= esc($idn['tahun_anggaran'] ?? '2026') ?> kepada Dinas Pendidikan Kabupaten <?= esc($idn['kabupaten'] ?? '') ?> selaku <strong>PIHAK KEDUA</strong> (yang menerima), dengan rincian aset sebagai berikut:</p>
 <table class="baris">
+  <thead>
   <tr><th>Nama Aset</th><th>Lokasi</th><th class="angka">Kemajuan Fisik</th><th class="angka">Nilai Aset (Realisasi BOQ)</th></tr>
+  </thead>
+  <tbody>
   <tr>
     <td><?= esc($g['nama']) ?></td>
     <td><?= esc(trim(($idn['alamat'] ?? '') . ' ' . ($idn['desa'] ?? '') . ' ' . ($idn['kecamatan'] ?? ''))) ?></td>
     <td class="angka"><?= number_format((float) $g['persen_fisik'], 1, ',', '.') ?>%</td>
     <td class="angka"><?= rp($g['nilai_realisasi']) ?></td>
   </tr>
+  </tbody>
 </table>
 <p>Aset tersebut merupakan hasil pembangunan/revitalisasi yang dibiayai dari Bantuan Pemerintah Program Revitalisasi Satuan Pendidikan dan selanjutnya dicatat sebagai barang milik daerah sesuai ketentuan pengelolaan barang milik daerah. Nilai aset mengikuti nilai realisasi pekerjaan (BOQ) pada aplikasi; penyesuaian nilai perolehan akhir mengikuti hasil pemeriksaan dan ketentuan pencatatan aset yang berlaku.</p>
 <p>Demikian Berita Acara Serah Terima Aset ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
