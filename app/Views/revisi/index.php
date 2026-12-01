@@ -17,7 +17,7 @@
         </select>
       </label>
       <label>Tanggal Revisi <input type="date" name="tanggal" value="<?= date('Y-m-d') ?>" required></label>
-      <label>Ringkasan Perubahan <input type="text" name="perubahan" placeholder="cth. Volume plesteran +12 m2, biaya +Rp1.850.000"></label>
+      <label>Ringkasan Perubahan <input type="text" name="perubahan" placeholder="cth. Volume plesteran +12 m2, biaya +1.850.000"></label>
       <label class="md:col-span-2">Uraian Revisi <textarea name="uraian" rows="3" required placeholder="Alasan perubahan, rincian pekerjaan sebelum dan sesudah revisi, serta dampaknya pada biaya dan jadwal"></textarea></label>
       <label>Jenis Revisi
         <select data-select-cari name="jenis">
@@ -31,7 +31,7 @@
       <label>Volume Baru <input type="text" name="volume_baru" inputmode="decimal" placeholder="volume sesudah revisi / volume pengganti"></label>
       <label>Nama Pekerjaan Baru / Pengganti <input type="text" name="nama_baru" placeholder="cth. Pek. Jendela Kayu Kelas II"></label>
       <label>Satuan Pengganti <input type="text" name="satuan_baru" placeholder="cth. unit, m2, ls"></label>
-      <label>Harga Satuan Baru / Pengganti <input type="text" name="harga_baru" inputmode="numeric" data-uang placeholder="Rp per satuan"></label>
+      <label>Harga Satuan Baru / Pengganti <input type="text" name="harga_baru" inputmode="numeric" data-uang placeholder="per satuan"></label>
       <label>Analisa Pengganti
         <select data-select-cari name="kode_analisa_baru" id="pilihAnalisaRevisi">
           <option value="">— tanpa analisa —</option>

@@ -40,7 +40,7 @@ $anggaran = (float) ($idn['total_anggaran'] ?? 0);
         <span class="kecil-teks">Terisi otomatis dari Rekap RAB saat impor dokumen perencana. Isi manual bila sekolah tidak memakai impor.</span>
       </label>
       <label>Belanja terbayar saat ini (terkunci)
-        <input value="Rp <?= $rp($terbayar) ?> — sisa pagu <?= $anggaran > 0 ? 'Rp ' . $rp($anggaran - $terbayar) : 'pagu belum diatur' ?>" disabled>
+        <input value="<?= $rp($terbayar) ?> — sisa pagu <?= $anggaran > 0 ? $rp($anggaran - $terbayar) : 'pagu belum diatur' ?>" disabled>
         <span class="kecil-teks">Pembayaran invoice &amp; upah yang menembus pagu akan ditahan aplikasi.</span>
       </label>
     </div>

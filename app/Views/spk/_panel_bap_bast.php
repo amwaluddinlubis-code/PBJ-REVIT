@@ -73,7 +73,7 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <strong>Invoice</strong>
       <?php if (! empty($tuntas['invoice'])): ?>
-        <span class="kecil-teks">urut <?= (int) $tuntas['invoice']['nomor_urut'] ?></span>
+        <span class="kecil-teks">urut <?= fmtInvoice($tuntas['invoice']['nomor_urut'], $tuntas['invoice']['tanggal'] ?? null) ?></span>
         <span><?= rp($tuntas['invoice']['nilai']) ?></span>
         <span class="lencana <?= $tuntas['invoice']['status'] === 'Sudah Bayar' ? 'hijau' : 'abu' ?>"><?= esc($tuntas['invoice']['status']) ?></span>
         <span style="margin-left:auto"><a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('invoice') ?>">Lihat Invoice</a></span>
@@ -147,7 +147,7 @@ if ($pilihPemeriksa !== '' && ! isset($opsiPemeriksa[$pilihPemeriksa])) {
 <?= form_modal([
     'id' => 'modal-bap-' . (int) $b['id'],
     'judul' => 'Ubah BAP',
-    'judul_ubah' => 'Ubah BAP urut ' . (int) $b['nomor_urut'] . ' — SPK Nomor ' . (int) $s['nomor'],
+    'judul_ubah' => 'Ubah BAP urut ' . (int) $b['nomor_urut'] . ' — SPK Nomor ' . fmtSpk($s['nomor']),
     'aksi' => base_url('dokumen/bap-simpan/' . $b['id']),
     'lebar' => 860,
     'info_html' => '<p class="kecil-teks" style="margin:0 0 12px">Nomor surat: <strong>' . esc($b['surat']) . '</strong> · SPK tanggal <strong>' . esc(tgl($s['tanggal'] ?? null)) . '</strong> · periode <strong>' . esc(tgl($s['tgl_mulai'] ?? null)) . ' s.d. ' . esc(tgl($s['tgl_selesai'] ?? null)) . '</strong></p>',
@@ -189,7 +189,7 @@ $tabelBast .= '</table></div><p class="kecil-teks" style="margin:8px 0 0">Jumlah
 <?= form_modal([
     'id' => 'modal-bast-' . (int) $bs['id'],
     'judul' => 'Ubah BAST',
-    'judul_ubah' => 'Ubah BAST urut ' . (int) $bs['nomor_urut'] . ' — SPK Nomor ' . (int) $s['nomor'],
+    'judul_ubah' => 'Ubah BAST urut ' . (int) $bs['nomor_urut'] . ' — SPK Nomor ' . fmtSpk($s['nomor']),
     'aksi' => base_url('dokumen/bast-simpan/' . $bs['id']),
     'lebar' => 860,
     'info_html' => '<p class="kecil-teks" style="margin:0 0 12px">Nomor surat: <strong>' . esc($bs['surat']) . '</strong>' . (! empty($bs['bap_id']) ? ' · BAP urut ' . (int) ($bs['bap_nomor_urut'] ?? 0) . ' tanggal <strong>' . esc(tgl($bs['bap_tanggal'] ?? null, '(tanggal belum diisi)')) . '</strong>' : ' · <em>belum tertaut BAP</em>') . '</p>',

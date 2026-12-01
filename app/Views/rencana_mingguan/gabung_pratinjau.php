@@ -39,7 +39,7 @@
     var totalEl = document.getElementById('total-gabung');
     if (!tombol || !totalEl) return;
     function rupiah(n) {
-      return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
     function hitungUlang() {
       var tercentang = {};

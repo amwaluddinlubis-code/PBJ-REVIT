@@ -1,6 +1,6 @@
 <?php /* Partial spk/detail: panel ringkasan SPK (desain ulang 26 Nov 2026) — fakta kepala SPK dalam kisi + Ubah SPK lewat modal helper form_modal (_modal_ubah_spk). */ ?>
 <details class="panel panel-lipat" data-lipat-id="spk-detail-spk-nomor" open>
-  <summary>SPK Nomor <?= (int) $s['nomor'] ?> — <?= esc($s['paket'] ?? '') ?></summary>
+  <summary>SPK Nomor <?= fmtSpk($s['nomor']) ?> — <?= esc($s['paket'] ?? '') ?></summary>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-2" style="margin-top:4px">
     <div><span class="kecil-teks">Tanggal SPK</span><br><strong><?= esc(tgl($s['tanggal'] ?? null)) ?></strong></div>
