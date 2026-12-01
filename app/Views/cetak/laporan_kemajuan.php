@@ -23,11 +23,15 @@
 
 <h2 style="margin-top:28px">Lampiran — Rincian Kemajuan per Gedung</h2>
 <table class="baris">
+  <thead>
   <tr><th>Gedung / Paket</th><th class="angka">Nilai BOQ</th><th class="angka">Nilai Realisasi</th><th class="angka">Kemajuan</th></tr>
+  </thead>
+  <tbody>
   <?php foreach ($gedung as $g): ?>
   <tr><td><?= esc($g['nama']) ?></td><td class="angka"><?= rp($g['nilai_boq']) ?></td><td class="angka"><?= rp($g['nilai_realisasi']) ?></td><td class="angka"><?= number_format((float) $g['persen_fisik'], 1, ',', '.') ?>%</td></tr>
   <?php endforeach; ?>
   <tr><th style="text-align:left">Total</th><th class="angka"><?= rp($total_boq) ?></th><th class="angka"><?= rp($total_realisasi) ?></th><th class="angka"><?= number_format($fisik, 1, ',', '.') ?>%</th></tr>
+  </tbody>
 </table>
 <p class="kecil">Lampiran foto dan/atau video pekerjaan yang telah diselesaikan menyertai laporan ini (dokumentasi kondisi sebelum, selama, dan sesudah pekerjaan).</p>
 </body></html>

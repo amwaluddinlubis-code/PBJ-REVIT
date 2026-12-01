@@ -2,6 +2,37 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Kepala kolom cetak berulang + rowspan Penerimaan BKU + No Bukti rata tengah
+
+- **Kepala kolom tercetak ulang di halaman 2 dan seterusnya**
+  (permintaan Wilda): baris kepala kolom semua lembar cetak
+  bertabel kini berada di dalam `<thead>` (isi di `<tbody>`), dan
+  CSS cetak terpusat di `cetak/_gaya.php` memuat
+  `thead { display: table-header-group; }` (+ `tr` tidak terpotong
+  antarhalaman). Berlaku untuk BKU, Buku Bank/Kas Tunai/Pajak,
+  Buku Material, BAP, BAST, BAST Aset, Daftar Pembayaran Upah,
+  Invoice, Laporan Rekap, Laporan Kemajuan, dan SPK Pengingat.
+  Dilewati: tabel menyatu SPK Penyedia (satu tabel berbingkai —
+  baris kepalanya di tengah dokumen, tidak bisa jadi thead tanpa
+  memindahkannya), serta tabel label-nilai tanpa kepala kolom
+  (BA Revisi, Laporan Akhir, Kuitansi, Papan Nama, tabel identitas).
+- **Kepala kolom rata tengah + latar abu tipis**: `thead th`
+  terpusat di `_gaya.php` (`text-align: center; background: #e4e4e4`
+  + `print-color-adjust: exact` agar ikut tercetak dan tetap
+  terbaca hitam-putih). Kepala dengan gaya inline sendiri
+  (mis. rata kiri di Laporan) tidak berubah.
+- **Cetak BKU: sisi Penerimaan memakai rowspan** (permintaan
+  Wilda): bila uraian penerimaan pada suatu baris tidak kosong,
+  sel-sel sisi Penerimaan direntangkan menutupi baris utama +
+  baris-baris rincian pengeluaran di bawahnya
+  (rowspan = 1 + jumlah baris rincian), sehingga tidak ada baris
+  kosong/jeda di sisi Penerimaan. Uraian kosong/tidak ada baris
+  penerimaan berperilaku seperti sebelumnya. Jumlah terhitung,
+  total, dan saldo tidak berubah — hanya struktur sel.
+- **Kolom No. Bukti rata tengah** pada cetakan BKU (kedua sisi)
+  dan Buku Bank/Kas Tunai/Pajak — kepala dan sel isi
+  (`class="tengah"` di `_gaya.php`).
+
 ## 1 Desember 2026 — Koreksi uraian belanja manual + sub-jumlah rincian BKU ke kolom Jml
 
 - **Koreksi atas entri di bawah ini** (Wilda mengoreksi maksudnya

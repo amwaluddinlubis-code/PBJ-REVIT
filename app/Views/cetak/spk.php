@@ -24,7 +24,10 @@
 <p style="text-align:center">Selanjutnya disebut <strong>PIHAK KEDUA</strong></p>
 <p>PIHAK KESATU memerintahkan PIHAK KEDUA untuk melaksanakan pekerjaan <strong><?= esc($s['paket'] ?? '') ?></strong> pada paket <?= esc($idn['paket_pekerjaan'] ?? '') ?> Tahun Anggaran <?= esc($idn['tahun_anggaran'] ?? '') ?>, dengan rincian:</p>
 <table class="baris">
+  <thead>
   <tr><th>No</th><th>Nama Bahan</th><th class="angka">Qty</th><th>Satuan</th><th class="angka">Harga Satuan</th><th class="angka">Jumlah</th></tr>
+  </thead>
+  <tbody>
   <?php $no = 1; $multiGedung = $pengingat && count(array_unique(array_filter(array_map(static fn ($x) => $x['gedung_rincian'] ?? null, $detail)))) > 1; $gedungLalu = null; foreach ($detail as $d): ?>
   <?php if ($multiGedung && ($d['gedung_rincian'] ?? null) !== $gedungLalu): $gedungLalu = $d['gedung_rincian'] ?? null; ?>
   <tr><th colspan="6" style="text-align:left">Untuk Gedung: <?= esc($gedungLalu ?? '—') ?></th></tr>
@@ -32,24 +35,33 @@
   <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= number_format((float) $d['qty'], 2, ',', '.') ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
   <?php endforeach; ?>
   <tr><th colspan="5" style="text-align:right">Nilai Kontrak</th><th class="angka"><?= rp($total) ?></th></tr>
+  </tbody>
 </table>
 <?php if ($pengingat && ! empty($peruntukan)): ?>
 <p style="margin-bottom:4px">Peruntukan bahan per pekerjaan/gedung:</p>
 <table class="baris">
+  <thead>
   <tr><th style="width:40px">No</th><th>Nama Bahan</th><th>Pekerjaan</th><th>Gedung</th><th class="angka">Qty Peruntukan</th><th>Satuan</th></tr>
+  </thead>
+  <tbody>
   <?php $noP = 1; foreach ($detail as $d): foreach ($peruntukan[(int) ($d['detail_id'] ?? 0)] ?? [] as $pu): ?>
   <tr><td><?= $noP++ ?></td><td><?= esc($d['nama']) ?></td><td><?= esc($pu['pekerjaan'] ?? '— (gedung saja)') ?></td><td><?= esc($pu['gedung'] ?? '—') ?></td><td class="angka"><?= number_format((float) $pu['qty'], 3, ',', '.') ?></td><td><?= esc($d['satuan'] ?? '') ?></td></tr>
   <?php endforeach; endforeach; ?>
+  </tbody>
 </table>
 <?php endif; ?>
 <?php if ($pengingat && ! empty($tenaga)): ?>
 <p style="margin-bottom:4px">Perkiraan kebutuhan tenaga kerja untuk paket ini:</p>
 <table class="baris">
+  <thead>
   <tr><th style="width:40px">No</th><th>Jenis Tenaga</th><th>Keahlian</th><th class="angka">Kebutuhan (OH)</th><th class="angka">Perkiraan Orang</th></tr>
+  </thead>
+  <tbody>
   <?php $noT = 1; $totOhT = 0; $totOrangT = 0; foreach ($tenaga as $t): $totOhT += (float) $t['oh']; $totOrangT += (int) ($t['jumlah_orang'] ?? 0); ?>
   <tr><td><?= $noT++ ?></td><td><?= esc($t['jenis']) ?></td><td><?= esc($t['keahlian'] ?? '—') ?></td><td class="angka"><?= number_format((float) $t['oh'], 2, ',', '.') ?></td><td class="angka"><?= $t['jumlah_orang'] === null ? '—' : (int) $t['jumlah_orang'] ?></td></tr>
   <?php endforeach; ?>
   <tr><th colspan="3" style="text-align:right">Total</th><th class="angka"><?= number_format($totOhT, 2, ',', '.') ?></th><th class="angka"><?= $totOrangT ?></th></tr>
+  </tbody>
 </table>
 <?php endif; ?>
 <p>Nilai kontrak sebesar <strong><?= rp($total) ?></strong> (terbilang: <em><?= esc(trim($terbilang)) ?> Rupiah</em>). Jangka waktu pelaksanaan: <?= esc(tgl($s['tgl_mulai'] ?? null)) ?> s.d. <?= esc(tgl($s['tgl_selesai'] ?? null)) ?>. Pembayaran dilakukan setelah barang diterima dan dituangkan dalam Berita Acara Serah Terima.</p>
