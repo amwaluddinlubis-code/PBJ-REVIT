@@ -2,6 +2,29 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 1 Desember 2026 — Baris Biaya Non-Gedung bisa dipecah ke banyak SPK + kolom sisa
+
+- Keputusan Wilda: satu baris uraian Biaya Non-Gedung kini boleh
+  masuk ke **lebih dari satu SPK** (dipecah sebagian-sebagian), dan
+  halaman Biaya Non-Gedung menampilkan **sisa yang belum masuk SPK**
+  per baris. Satu SPK tetap boleh memuat banyak uraian (satu
+  generate = satu SPK untuk semua baris tercentang).
+- Sisa dihitung **turunan** tanpa kolom tersimpan: total qty baris
+  (volume × periode, periode kosong/0 → 1) dikurangi qty rincian
+  SPK aktif yang tertaut (`spk_detail.biaya_lain_id`; SPK terhapus
+  lunak/status Batal tidak dihitung, jadi qty pada SPK Batal kembali
+  menjadi sisa). Kolom baru **Sudah Masuk SPK** dan **Sisa Belum
+  Masuk SPK** (qty + nilai) per baris beserta subtotal nilai per
+  kelompok; lencana tautan "SPK {nomor}" di kolom Aksi kini bisa
+  lebih dari satu.
+- Generate SPK (`BiayaLain::buatSpk`) tidak lagi melewati baris yang
+  sudah tertaut — yang dilewati hanya baris yang **sisanya habis**.
+  Di samping centang ada isian **qty per baris** (bawaan = sisa qty)
+  untuk memecah baris ke beberapa SPK; server menolak seluruh
+  generate bila ada qty tidak valid (≤ 0 atau melebihi sisa) dengan
+  pesan menyebut barisnya — qty tidak diubah diam-diam. Centang &
+  isian dinonaktifkan pada baris yang sisanya habis. Tanpa migrasi.
+
 ## 1 Desember 2026 — Ubah catatan keluar Buku Material
 
 - Keputusan Wilda: baris **keluar manual** pada Buku Material kini
