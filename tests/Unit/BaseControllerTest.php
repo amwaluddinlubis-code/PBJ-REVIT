@@ -31,9 +31,10 @@ class BaseControllerTest extends CIUnitTestCase
 
     public function testRp(): void
     {
-        $this->assertSame('Rp 0', $this->ctrl->pubRp(0));
-        $this->assertSame('Rp 12.346', $this->ctrl->pubRp(12345.67));
-        $this->assertSame('Rp 1.234.567', $this->ctrl->pubRp(1234567));
+        // Tanpa awalan 'Rp' sejak keputusan Wilda 1 Des 2026.
+        $this->assertSame('0', $this->ctrl->pubRp(0));
+        $this->assertSame('12.346', $this->ctrl->pubRp(12345.67));
+        $this->assertSame('1.234.567', $this->ctrl->pubRp(1234567));
     }
 
     public function testKetentuanPbj(): void

@@ -78,7 +78,7 @@ class UpahGrupTest extends CIUnitTestCase
         $this->assertSame('Pembayaran Upah Pekerja 12,5 OH & Tukang 4 OH', $this->ctrl->pubUraianUpahGrup($grup2));
         // Baris tunggal lama berpenerima: format lama dipertahankan.
         $grup3 = $this->ctrl->pubKelompokUpah([$this->baris(7, null, 'Pekerja', 2, 90000, null, 'Sarmin')])[0];
-        $this->assertSame('Upah Pekerja — Sarmin (2 OH × Rp 90.000)', $this->ctrl->pubUraianUpahGrup($grup3));
+        $this->assertSame('Upah Pekerja — Sarmin (2 OH × 90.000)', $this->ctrl->pubUraianUpahGrup($grup3));
         // Baris tunggal tanpa keterangan/penerima.
         $grup4 = $this->ctrl->pubKelompokUpah([$this->baris(9, null, 'Tukang', 3, 120000)])[0];
         $this->assertSame('Pembayaran Upah Tukang 3 OH', $this->ctrl->pubUraianUpahGrup($grup4));
