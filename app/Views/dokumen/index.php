@@ -47,7 +47,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
               . ' <form class="inline" method="post" action="' . base_url('dokumen/bap-buat/' . $s['id']) . '">' . csrf_field() . '<button class="kecil" type="submit">+ Buat BAP</button></form>';
       }
       $barisDok[] = ['sel' => [
-          ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . (int) $s['nomor'] . '</a>'],
+          ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . fmtSpk($s['nomor']) . '</a>'],
           ['html' => esc($s['paket'] ?? '—') . ' · <span class="kecil-teks">' . esc($s['penyedia'] ?? '—') . '</span>'],
           ['html' => $selBapBast, 'gaya' => 'white-space:nowrap'],
           ['html' => '<a class="tombol-cetak tc-spk" href="' . base_url('dokumen/cetak-spk/' . $s['id']) . '" target="_blank" title="Cetak SPK untuk Penyedia (tanpa informasi pekerja/peruntukan)">' . $ikonCetak . ' Cetak Penyedia</a> <a class="tombol-cetak tc-spk" href="' . base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') . '" target="_blank" title="Cetak SPK Pengingat internal (lengkap dengan peruntukan + tenaga)">' . $ikonCetak . ' Cetak Pengingat</a>'],
@@ -106,7 +106,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
   <?= form_modal([
       'id' => 'modal-bap-' . (int) $b['id'],
       'judul' => 'Ubah BAP',
-      'judul_ubah' => 'Ubah BAP urut ' . (int) $b['nomor_urut'] . ' — SPK Nomor ' . (int) $s['nomor'],
+      'judul_ubah' => 'Ubah BAP urut ' . (int) $b['nomor_urut'] . ' — SPK Nomor ' . fmtSpk($s['nomor']),
       'aksi' => base_url('dokumen/bap-simpan/' . $b['id']),
       'lebar' => 860,
       'info_html' => '<p class="kecil-teks" style="margin:0 0 12px">Nomor surat: <strong>' . esc($b['surat'] ?? '') . '</strong> · SPK tanggal <strong>' . esc(tgl($s['tanggal'] ?? null)) . '</strong> · periode <strong>' . esc(tgl($s['tgl_mulai'] ?? null)) . ' s.d. ' . esc(tgl($s['tgl_selesai'] ?? null)) . '</strong></p>',
@@ -150,7 +150,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
   <?= form_modal([
       'id' => 'modal-bast-' . (int) $bs['id'],
       'judul' => 'Ubah BAST',
-      'judul_ubah' => 'Ubah BAST urut ' . (int) $bs['nomor_urut'] . ' — SPK Nomor ' . (int) $s['nomor'],
+      'judul_ubah' => 'Ubah BAST urut ' . (int) $bs['nomor_urut'] . ' — SPK Nomor ' . fmtSpk($s['nomor']),
       'aksi' => base_url('dokumen/bast-simpan/' . $bs['id']),
       'lebar' => 860,
       'info_html' => '<p class="kecil-teks" style="margin:0 0 12px">Nomor surat: <strong>' . esc($bs['surat'] ?? '') . '</strong>' . $infoBap . ' · SPK tanggal <strong>' . esc(tgl($s['tanggal'] ?? null)) . '</strong> · periode <strong>' . esc(tgl($s['tgl_mulai'] ?? null)) . ' s.d. ' . esc(tgl($s['tgl_selesai'] ?? null)) . '</strong></p>',

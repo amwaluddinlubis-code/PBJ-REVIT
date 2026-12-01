@@ -20,9 +20,9 @@
 <?php if ((float) $i['nilai'] !== (float) $totalSpk): ?>
 <p><strong>Catatan:</strong> nilai invoice berbeda dari total SPK terkait — periksa kembali dokumen fisik sebelum membayar.</p>
 <?php endif; ?>
-<p>Nilai tagihan sebesar <strong><?= rp($i['nilai']) ?></strong> (terbilang: <em><?= esc(trim($terbilang)) ?> Rupiah</em>). Pada saat pembayaran: dasar pengenaan pajak (nilai di luar PPN) sebesar <?= rp($pajak['dpp']) ?>; PPN 11% yang dipungut bendahara sebesar <?= rp($pajak['ppn']) ?>; PPh 22 sebesar 1,5% dari DPP sebesar <?= rp($pajak['pph22']) ?><?php if ((float) $pajak['pph22'] <= 0): ?> (tidak dipungut karena nilai pembelian tidak melebihi Rp2.000.000)<?php endif; ?>, sehingga nilai bersih yang diterima penyedia sebesar <?= rp($pajak['dibayar']) ?>. Status saat dicetak: <?= esc($i['status']) ?>.</p>
+<p>Nilai tagihan sebesar <strong><?= rp($i['nilai']) ?></strong> (terbilang: <em><?= esc(trim($terbilang)) ?> Rupiah</em>). Pada saat pembayaran: dasar pengenaan pajak (nilai di luar PPN) sebesar <?= rp($pajak['dpp']) ?>; PPN 11% yang dipungut bendahara sebesar <?= rp($pajak['ppn']) ?>; PPh 22 sebesar 1,5% dari DPP sebesar <?= rp($pajak['pph22']) ?><?php if ((float) $pajak['pph22'] <= 0): ?> (tidak dipungut karena nilai pembelian tidak melebihi 2.000.000)<?php endif; ?>, sehingga nilai bersih yang diterima penyedia sebesar <?= rp($pajak['dibayar']) ?>. Status saat dicetak: <?= esc($i['status']) ?>.</p>
 <?php if ((float) $i['nilai'] >= 5000000): ?>
-<p><strong>Bea materai:</strong> kuitansi pembayaran senilai Rp5.000.000 ke atas wajib dibubuhi materai Rp10.000.</p>
+<p><strong>Bea materai:</strong> kuitansi pembayaran senilai 5.000.000 ke atas wajib dibubuhi materai 10.000.</p>
 <?php endif; ?>
 <div class="ttd">
   <div class="kol tengah">Penyedia<br><?= esc($i['penyedia'] ?? '') ?><div class="ruang"></div><strong><?= esc($i['ttd_penyedia'] ?? '') ?></strong></div>

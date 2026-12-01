@@ -22,7 +22,7 @@
 <table class="baris">
   <tr><th>No. SPK</th><th style="text-align:left">Paket</th><th style="text-align:left">Penyedia</th><th class="angka">Nilai SPK</th><th class="angka">Nilai Invoice</th></tr>
   <?php foreach ($perSpk as $s): ?>
-  <tr><td><?= (int) $s['nomor'] ?></td><td><?= esc($s['paket'] ?? '—') ?></td><td><?= esc($s['penyedia'] ?? '—') ?></td><td class="angka"><?= rp($s['nilai_spk']) ?></td><td class="angka"><?= rp($s['nilai_invoice']) ?></td></tr>
+  <tr><td><?= fmtSpk($s['nomor']) ?></td><td><?= esc($s['paket'] ?? '—') ?></td><td><?= esc($s['penyedia'] ?? '—') ?></td><td class="angka"><?= rp($s['nilai_spk']) ?></td><td class="angka"><?= rp($s['nilai_invoice']) ?></td></tr>
   <?php endforeach; ?>
 </table>
 <div class="ttd">

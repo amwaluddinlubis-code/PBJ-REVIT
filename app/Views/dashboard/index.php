@@ -71,7 +71,7 @@
         <a href="<?= base_url('belum-bernomor') ?>">pasangkan nomornya</a>.</li>
     <?php endif; ?>
     <?php foreach ($invoiceCek as $c): ?>
-      <li>Invoice No. <?= (int) $c['nomor_urut'] ?>: nilai <?= rp($c['nilai']) ?> tidak sama dengan total SPK <?= (int) $c['spk_nomor'] ?> (<?= rp($c['total_spk']) ?>) — <a href="<?= base_url('invoice') ?>">periksa di Register Invoice</a>.</li>
+      <li>Invoice No. <?= fmtInvoice($c['nomor_urut'], $c['tanggal'] ?? null) ?>: nilai <?= rp($c['nilai']) ?> tidak sama dengan total SPK <?= fmtSpk($c['spk_nomor']) ?> (<?= rp($c['total_spk']) ?>) — <a href="<?= base_url('invoice') ?>">periksa di Register Invoice</a>.</li>
     <?php endforeach; ?>
     <?php foreach ($sisaNegatif as $n): ?>
       <li>Sisa bahan negatif: <strong><?= esc($n['kode']) ?> <?= esc($n['nama']) ?></strong> — terpakai <?= rtrim(rtrim(number_format((float) $n['terpakai'], 2, ',', '.'), '0'), ',') ?> dari RAB <?= rtrim(rtrim(number_format((float) $n['qty_rab'], 2, ',', '.'), '0'), ',') ?> — <a href="<?= base_url('sisa-bahan') ?>">lihat di Sisa Bahan</a>.</li>
@@ -80,11 +80,11 @@
       <li><?= esc($p) ?></li>
     <?php endforeach; ?>
     <?php if (($tanpaHarga ?? 0) > 0): ?>
-      <li><strong><?= (int) $tanpaHarga ?> bahan</strong> belum punya harga acuan sehingga terhitung Rp 0 di kebutuhan &amp; rencana belanja —
+      <li><strong><?= (int) $tanpaHarga ?> bahan</strong> belum punya harga acuan sehingga terhitung 0 di kebutuhan &amp; rencana belanja —
         <a href="<?= base_url('bahan') ?>">isi lewat panel Kelengkapan Harga &amp; Tarif</a>.</li>
     <?php endif; ?>
     <?php if (($tanpaTarif ?? 0) > 0): ?>
-      <li><strong><?= (int) $tanpaTarif ?> jenis upah</strong> belum punya tarif sehingga terhitung Rp 0 di kebutuhan upah —
+      <li><strong><?= (int) $tanpaTarif ?> jenis upah</strong> belum punya tarif sehingga terhitung 0 di kebutuhan upah —
         <a href="<?= base_url('bahan') ?>">isi lewat panel Kelengkapan Harga &amp; Tarif</a>.</li>
     <?php endif; ?>
     <?php foreach ($masterKonflik ?? [] as $k): ?>
@@ -185,7 +185,7 @@
   $barisPerSpkDash = [];
   foreach ($perSpk as $s) {
       $barisPerSpkDash[] = ['sel' => [
-          ['html' => '<a href="' . base_url('spk') . '">' . (int) $s['nomor'] . '</a>'],
+          ['html' => '<a href="' . base_url('spk') . '">' . fmtSpk($s['nomor']) . '</a>'],
           (string) tgl($s['tanggal'] ?? null),
           (string) ($s['penyedia'] ?? '—'),
           (string) ($s['paket'] ?? '—'),

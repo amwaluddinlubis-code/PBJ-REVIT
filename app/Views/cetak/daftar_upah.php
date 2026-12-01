@@ -23,7 +23,7 @@
   <?php if ($rows === []): ?><tr><td colspan="10">Tidak ada pembayaran upah pada bulan ini.</td></tr><?php endif; ?>
   <tr><th colspan="6" style="text-align:right">TOTAL</th><th class="angka"><?= rp($total['bruto']) ?></th><th class="angka"><?= rp($total['pph21']) ?></th><th class="angka"><?= rp($total['bersih']) ?></th><th></th></tr>
 </table>
-<p class="kecil">PPh 21 upah harian menurut Juknis: upah sampai dengan Rp450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari.</p>
+<p class="kecil">PPh 21 upah harian menurut Juknis: upah sampai dengan 450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari.</p>
 <div class="ttd">
   <div class="kol">Ketua P2SP<div class="ruang"></div><strong><?= esc($idn['ketua_nama'] ?? '') ?></strong></div>
   <div class="kol">Bendahara<div class="ruang"></div><strong><?= esc(($idn['bendahara_nama'] ?? '') !== '' ? $idn['bendahara_nama'] : ($idn['sekretaris_nama'] ?? '')) ?></strong></div>
