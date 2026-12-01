@@ -241,9 +241,9 @@ class BiayaLain extends BaseController
             ]);
         }
         $db->transComplete();
-        $this->catatAudit('spk', $spkId, 'buat_dari_biaya', 'SPK ' . $nomor . ' dibuat dari ' . count($proses) . ' baris Biaya Non-Gedung (' . implode(', ', $kelompokList) . ').');
+        $this->catatAudit('spk', $spkId, 'buat_dari_biaya', 'SPK ' . fmtSpk($nomor) . ' dibuat dari ' . count($proses) . ' baris Biaya Non-Gedung (' . implode(', ', $kelompokList) . ').');
 
-        $pesan = 'SPK ' . $nomor . ' dibuat dari ' . count($proses) . ' baris Biaya Non-Gedung. Lengkapi penyedia di rincian SPK ini.';
+        $pesan = 'SPK ' . fmtSpk($nomor) . ' dibuat dari ' . count($proses) . ' baris Biaya Non-Gedung. Lengkapi penyedia di rincian SPK ini.';
         if ($dilewati > 0) {
             $pesan .= ' ' . $dilewati . ' baris dilewati karena sisanya sudah habis.';
         }

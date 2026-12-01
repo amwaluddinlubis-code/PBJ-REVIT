@@ -126,15 +126,49 @@ if (! function_exists('ikonSvg')) {
 
 if (! function_exists('rp')) {
     /**
-     * Format uang untuk DITAMPILKAN: 'Rp 1.234.567' (ribuan '.', tanpa
-     * desimal). Satu-satunya sumber format rupiah tampilan — menggantikan
+     * Format uang untuk DITAMPILKAN: '1.234.567' (ribuan '.', tanpa
+     * desimal, TANPA awalan 'Rp' — keputusan Wilda 1 Des 2026).
+     * Satu-satunya sumber format rupiah tampilan — menggantikan
      * closure $rp lokal yang dulu disalin di ±49 berkas view (2026-11-24).
-     * View yang butuh varian lain (null → '—', atau tanpa awalan 'Rp')
-     * tetap mendefinisikan formatter lokalnya sendiri.
+     * View yang butuh varian lain (mis. null → '—') tetap mendefinisikan
+     * formatter lokalnya sendiri. Label satuan kepala kolom seperti
+     * '(Rp)'/'(Rp.)' bukan awalan nominal dan tidak lewat fungsi ini.
      */
     function rp($n): string
     {
-        return 'Rp ' . number_format((float) $n, 0, ',', '.');
+        return number_format((float) $n, 0, ',', '.');
+    }
+}
+
+if (! function_exists('fmtSpk')) {
+    /**
+     * Nomor urut SPK untuk DITAMPILKAN: 3 digit berawalan nol ('001',
+     * '002', …) — keputusan Wilda 1 Des 2026. Data tersimpan tetap
+     * integer; nomor surat lengkap (422/SPK/001/tahun) tetap disusun
+     * BaseController::nomorSurat() yang memang sudah 3 digit.
+     */
+    function fmtSpk($nomor): string
+    {
+        return str_pad((string) (int) $nomor, 3, '0', STR_PAD_LEFT);
+    }
+}
+
+if (! function_exists('fmtInvoice')) {
+    /**
+     * Nomor urut invoice untuk DITAMPILKAN: 4 digit berawalan nol
+     * diikuti tanggal invoice dalam kurung — '0001 (18-05-2026)'
+     * (keputusan Wilda 1 Des 2026; tanggal dd-mm-yyyy). Bila tanggal
+     * tidak tersedia/kosong/tidak valid, tampil nomornya saja ('0001')
+     * tanpa kurung kosong. Data tersimpan tetap integer.
+     */
+    function fmtInvoice($urut, $tgl = null): string
+    {
+        $no = str_pad((string) (int) $urut, 4, '0', STR_PAD_LEFT);
+        if ($tgl === null || $tgl === '' || $tgl === '0000-00-00') {
+            return $no;
+        }
+        $t = strtotime((string) $tgl);
+        return $t === false ? $no : $no . ' (' . date('d-m-Y', $t) . ')';
     }
 }
 

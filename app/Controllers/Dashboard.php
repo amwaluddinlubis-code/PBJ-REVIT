@@ -21,7 +21,7 @@ class Dashboard extends BaseController
         $tanpaSpk = $db->query('SELECT COUNT(*) j, COALESCE(SUM(qty*harga),0) t FROM spk_detail WHERE spk_id IS NULL AND sekolah_id = ? AND is_deleted = 0', [$sid])->getRow();
 
         $invoiceCek = $db->query(
-            'SELECT i.nomor_urut, i.nilai, s.nomor AS spk_nomor, COALESCE(SUM(d.qty*d.harga),0) AS total_spk
+            'SELECT i.nomor_urut, i.nilai, i.tanggal, s.nomor AS spk_nomor, COALESCE(SUM(d.qty*d.harga),0) AS total_spk
              FROM invoice i JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
              LEFT JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
              WHERE s.sekolah_id = ? AND i.is_deleted = 0
@@ -99,7 +99,7 @@ class Dashboard extends BaseController
             [$sid]
         )->getResultArray() as $r) {
             $pecahCek[] = 'Pola pemecahan terdeteksi: ' . (int) $r['j'] . ' invoice ke ' . ($r['penyedia'] ?? 'penyedia yang sama')
-                . ' dalam minggu yang sama, masing-masing ≤ Rp50 juta tetapi totalnya ' . $this->rp($r['total'])
+                . ' dalam minggu yang sama, masing-masing ≤ 50 juta tetapi totalnya ' . $this->rp($r['total'])
                 . ' — gabungan nilai menentukan bentuk dokumen & jumlah calon penyedia; jangan memecah pembelian untuk menghindari ketentuan.';
         }
         foreach ($db->query(
@@ -110,8 +110,8 @@ class Dashboard extends BaseController
              GROUP BY py.nama, bln HAVING j >= 3',
             [$sid]
         )->getResultArray() as $r) {
-            $pecahCek[] = 'Pola pemecahan terdeteksi: ' . (int) $r['j'] . ' invoice ≤ Rp2 juta ke ' . ($r['penyedia'] ?? 'penyedia yang sama')
-                . ' pada ' . $r['bln'] . ' — pembelian maksimal Rp2 juta yang bebas PPh 22 tidak boleh dipecah-pecah.';
+            $pecahCek[] = 'Pola pemecahan terdeteksi: ' . (int) $r['j'] . ' invoice ≤ 2 juta ke ' . ($r['penyedia'] ?? 'penyedia yang sama')
+                . ' pada ' . $r['bln'] . ' — pembelian maksimal 2 juta yang bebas PPh 22 tidak boleh dipecah-pecah.';
         }
 
         // ALERT master: bahan/upah yang sama tetapi satuan atau harga
@@ -224,7 +224,7 @@ class Dashboard extends BaseController
         )->getResultArray() as $r) {
             $tindakLanjut[] = [
                 'jenis' => 'Invoice belum dibayar',
-                'uraian' => 'Invoice No. ' . (int) $r['nomor_urut'] . ' (SPK ' . (int) $r['spk_nomor'] . ') senilai ' . $this->rp($r['nilai']),
+                'uraian' => 'Invoice No. ' . fmtInvoice($r['nomor_urut'], $r['tanggal'] ?? null) . ' (SPK ' . fmtSpk($r['spk_nomor']) . ') senilai ' . $this->rp($r['nilai']),
                 'umur' => $umur($r['tanggal']), 'tautan' => 'invoice/jurnal',
             ];
         }

@@ -25,11 +25,11 @@ class ImporPerencana extends BaseCommand
         $parser = new ParserPerencana($db, $sid);
         $r = $parser->impor($path);
         CLI::write('Analisa: ' . $r['analisa'] . ' | Komponen: ' . $r['komponen'] . ' (tak tertaut: ' . $r['komponen_tak_tertaut'] . ')');
-        CLI::write('Bahan baru: ' . $r['bahan_baru'] . ' | Upah: ' . $r['upah'] . ' | Total anggaran: Rp ' . number_format($r['total_anggaran'], 0, ',', '.'));
+        CLI::write('Bahan baru: ' . $r['bahan_baru'] . ' | Upah: ' . $r['upah'] . ' | Total anggaran: ' . number_format($r['total_anggaran'], 0, ',', '.'));
         foreach ($r['gedung'] as $g) {
             $selisih = $g['total_hitung'] - $g['total_sheet'];
             CLI::write(sprintf(
-                'Gedung %-22s pekerjaan=%-4d hitung=Rp %s sheet=Rp %s selisih=Rp %s',
+                'Gedung %-22s pekerjaan=%-4d hitung=%s sheet=%s selisih=%s',
                 $g['nama'],
                 $g['pekerjaan'],
                 number_format($g['total_hitung'], 0, ',', '.'),

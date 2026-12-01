@@ -1768,7 +1768,7 @@ abstract class BaseController extends Controller
             $kanalBayar = ($r['kanal_bayar'] ?? 'tunai') === 'bank' ? 'bank' : 'tunai';
             $entri[] = [
                 'tanggal' => $tglBayar,
-                'uraian' => 'Pembayaran Invoice ' . (int) $r['nomor_urut'] . ' (SPK ' . (int) $r['spk_nomor'] . ')'
+                'uraian' => 'Pembayaran Invoice ' . fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null) . ' (SPK ' . fmtSpk($r['spk_nomor']) . ')'
                     . ($r['penyedia'] ? ' — ' . $r['penyedia'] : ''),
                 'masuk' => 0.0, 'keluar' => (float) $r['nilai'],
                 'kanal' => $kanalBayar, 'sumber' => 'invoice', 'ref_id' => (int) $r['nomor_urut'],
@@ -1781,7 +1781,7 @@ abstract class BaseController extends Controller
                     $subPjk++;
                     $entri[] = [
                         'tanggal' => $tglBayar,
-                        'uraian' => 'Pungut ' . $labelPjk . ' atas Invoice ' . (int) $r['nomor_urut'] . ' (SPK ' . (int) $r['spk_nomor'] . ')'
+                        'uraian' => 'Pungut ' . $labelPjk . ' atas Invoice ' . fmtInvoice($r['nomor_urut'], $r['tgl_inv'] ?? null) . ' (SPK ' . fmtSpk($r['spk_nomor']) . ')'
                             . ($r['penyedia'] ? ' — ' . $r['penyedia'] : ''),
                         'masuk' => (float) $pjk[$kunciPjk], 'keluar' => 0.0,
                         'kanal' => $kanalBayar, 'sumber' => 'pungut', 'ref_id' => (int) $r['nomor_urut'],
@@ -2210,9 +2210,10 @@ abstract class BaseController extends Controller
         return (int) ($bahan['harga_rab'] ?? 0);
     }
 
+    /** Format rupiah tampilan tanpa awalan 'Rp' (keputusan Wilda 1 Des 2026) — sama dengan rp() global di Common.php. */
     protected function rp($n): string
     {
-        return 'Rp ' . number_format((float) $n, 0, ',', '.');
+        return number_format((float) $n, 0, ',', '.');
     }
 
     /** Ubah angka menjadi kata Bahasa Indonesia (untuk terbilang di dokumen). */
