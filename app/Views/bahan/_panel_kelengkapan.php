@@ -54,5 +54,5 @@
     <p style="margin:12px 0 0"><button type="submit" class="tombol">Simpan Semua Isian</button></p>
   </form>
 </details>
-<?= modal_info('modal-info-kelengkapan-harga', 'Informasi Kelengkapan Harga & Tarif', '<p style="margin-top:0;text-align:left">Bahan tanpa harga acuan terhitung <strong>Rp 0</strong> di kebutuhan &amp; rencana belanja; jenis upah tanpa tarif terhitung Rp 0 di kebutuhan upah. Isi yang kosong di bawah ini lalu klik <strong>Simpan Semua Isian</strong> — yang sudah terisi tidak muncul lagi di panel ini.</p>') ?>
+<?= modal_info('modal-info-kelengkapan-harga', 'Informasi Kelengkapan Harga & Tarif', '<p style="margin-top:0;text-align:left">Bahan tanpa harga acuan terhitung <strong>0</strong> di kebutuhan &amp; rencana belanja; jenis upah tanpa tarif terhitung 0 di kebutuhan upah. Isi yang kosong di bawah ini lalu klik <strong>Simpan Semua Isian</strong> — yang sudah terisi tidak muncul lagi di panel ini.</p>') ?>
 <?php endif; ?>

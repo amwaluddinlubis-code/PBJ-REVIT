@@ -379,14 +379,14 @@ foreach (['Pekerja' => 'pekerja', 'Tukang' => 'tukang'] as $jenisUpah => $kunciU
     $barisJenisUbah .= '<tr data-baris-jenis="' . $kunciUpah . '"><td style="padding:4px 8px 4px 0;white-space:nowrap"><strong>' . $jenisUpah . '</strong></td>'
         . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="decimal" name="oh_' . $kunciUpah . '" placeholder="mis. 12,5" style="width:110px" aria-label="Orang-hari ' . $jenisUpah . '"></td>'
         . '<td style="padding:4px 8px 4px 0"><input type="text" inputmode="numeric" data-uang name="tarif_' . $kunciUpah . '" style="width:150px" aria-label="Tarif ' . $jenisUpah . '"></td>'
-        . '<td style="padding:4px 0;text-align:right;white-space:nowrap"><span id="total-ubah-upah-' . $kunciUpah . '">Rp0</span></td></tr>';
+        . '<td style="padding:4px 0;text-align:right;white-space:nowrap"><span id="total-ubah-upah-' . $kunciUpah . '">0</span></td></tr>';
 }
 $gridUpahUbah = '<div style="margin-top:4px"><table style="border-collapse:collapse;width:100%"><thead><tr>'
     . '<th style="text-align:left;padding:0 8px 4px 0">Jenis Tenaga</th><th style="text-align:left;padding:0 8px 4px 0">Orang-Hari (OH)</th>'
     . '<th style="text-align:left;padding:0 8px 4px 0">Tarif</th><th style="text-align:right;padding:0 0 4px">Total</th></tr></thead><tbody>'
     . $barisJenisUbah
     . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
-    . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="total-ubah-upah-semua">Rp0</strong></td></tr>'
+    . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="total-ubah-upah-semua">0</strong></td></tr>'
     . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">Ubah OH/tarif per jenis lalu simpan; kosongkan OH untuk menghapus baris jenis itu dari transaksi. Total = OH × Tarif.</p></div>';
 ?>
 <?= form_modal([
@@ -419,7 +419,7 @@ foreach ($peta_bayar as $p) {
         'id' => (int) $p['id'], 'tanggal' => (string) ($p['tanggal'] ?? ''),
         'kanal' => (string) ($p['kanal'] ?? 'tunai'), 'keterangan' => (string) ($p['keterangan'] ?? ''),
         'lantai' => (string) ($p['lantai'] ?? ''),
-        'info' => 'Invoice ' . (int) $p['nomor_urut'] . ' (SPK ' . (int) $p['spk_nomor'] . ') — ' . rp($p['nilai']),
+        'info' => 'Invoice ' . fmtInvoice($p['nomor_urut'], $p['tgl_inv'] ?? null) . ' (SPK ' . fmtSpk($p['spk_nomor']) . ') — ' . rp($p['nilai']),
     ];
 }
 $dataUbahUpah = [];
@@ -476,7 +476,7 @@ function bukaUbahKas(jenis, id) {
 // Form Ubah upah mengedit satu transaksi utuh (kedua baris jenis
 // aktif); total per baris (OH x Tarif) dan total keseluruhan
 // terhitung otomatis. Server menghitung ulang saat simpan.
-function rpUpahUbah(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+function rpUpahUbah(n) { return Math.round(n).toLocaleString('id-ID'); }
 function hitungTotalUpahUbah() {
   var m = document.getElementById('modal-upah-ubah');
   if (!m) return;

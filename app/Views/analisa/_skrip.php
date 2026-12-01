@@ -1,6 +1,6 @@
 <?php /* Partial analisa/detail: skrip jembatan modal helper form_modal() — isi otomatis bahan master, pratinjau nilai langsung, keterangan baris Ubah, dan tautan dalam #komponen-{id}. Buka/tutup/kirim/segarkan ditangani form-modal.js. */ ?><script>
 (function () {
-  var rp = function (n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); };
+  var rp = function (n) { return Math.round(n).toLocaleString('id-ID'); };
   var angka = function (s) {
     s = String(s || '').trim();
     if (!s) return 0;

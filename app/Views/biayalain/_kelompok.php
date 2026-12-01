@@ -39,7 +39,7 @@
         ], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
         $lencanaSpk = '';
         foreach ($r['spk_list'] as $sp) {
-            $lencanaSpk .= '<a class="lencana biru" style="text-decoration:none" href="' . base_url('spk/detail/' . (int) $sp['spk_id']) . '" title="Buka rincian SPK ' . (int) $sp['nomor'] . ' (qty ' . $angka($sp['qty']) . ')">SPK ' . (int) $sp['nomor'] . '</a>';
+            $lencanaSpk .= '<a class="lencana biru" style="text-decoration:none" href="' . base_url('spk/detail/' . (int) $sp['spk_id']) . '" title="Buka rincian SPK ' . fmtSpk($sp['nomor']) . ' (qty ' . $angka($sp['qty']) . ')">SPK ' . fmtSpk($sp['nomor']) . '</a>';
         }
         $barisTabel[] = ['sel' => [
             ['html' => '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">'

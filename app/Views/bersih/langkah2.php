@@ -17,7 +17,7 @@
         <td><?= esc($a['kode']) ?></td>
         <td><?= esc($a['nama']) ?></td>
         <td><?= esc($a['satuan'] ?? '') ?></td>
-        <td class="angka">Rp <?= number_format((float) $a['harga_satuan'], 0, ',', '.') ?></td>
+        <td class="angka"><?= number_format((float) $a['harga_satuan'], 0, ',', '.') ?></td>
         <td class="angka"><?= (int) $a['jumlah_komponen'] ?></td>
       </tr>
       <?php endforeach; ?>

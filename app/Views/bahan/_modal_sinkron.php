@@ -10,8 +10,8 @@
               <td x-text="b.kode_analisa"></td>
               <td><span x-text="b.komponen"></span><br><span class="kecil-teks" x-text="b.kode_bahan + ' · ' + b.nama_bahan"></span></td>
               <td x-text="b.satuan"></td>
-              <td class="angka" x-text="'Rp ' + Math.round(b.tarif_lama).toLocaleString('id-ID')"></td>
-              <td class="angka"><strong x-text="'Rp ' + Math.round(b.tarif_baru).toLocaleString('id-ID')"></strong></td>
+              <td class="angka" x-text="Math.round(b.tarif_lama).toLocaleString('id-ID')"></td>
+              <td class="angka"><strong x-text="Math.round(b.tarif_baru).toLocaleString('id-ID')"></strong></td>
             </tr>
           </template>
         </table>
