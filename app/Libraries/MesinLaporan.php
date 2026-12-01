@@ -71,34 +71,34 @@ class MesinLaporan
                         'PENYEDIA_TTD' => 'Nama penanda tangan penyedia', 'PENERIMA_MANUAL' => 'Nama penerima manual (penyedia Masyarakat)',
                     ],
                     'Nilai & Pajak' => [
-                        'TOTAL_SPK' => 'Total nilai SPK (angka polos)', 'TOTAL_SPK_RP' => 'Total nilai SPK (Rp terformat)',
+                        'TOTAL_SPK' => 'Total nilai SPK (angka polos)', 'TOTAL_SPK_RP' => 'Total nilai SPK (terformat ribuan)',
                         'TOTAL_TERBILANG' => 'Total terbilang (tanpa kata Rupiah)',
                         'DPP' => 'DPP (angka polos)', 'PPN' => 'PPN dipungut (angka polos)', 'PPH22' => 'PPh 22 (angka polos)',
-                        'DIBAYAR' => 'Bersih dibayar ke penyedia (angka polos)', 'DIBAYAR_RP' => 'Bersih dibayar (Rp terformat)',
+                        'DIBAYAR' => 'Bersih dibayar ke penyedia (angka polos)', 'DIBAYAR_RP' => 'Bersih dibayar (terformat ribuan)',
                     ],
                     'Dokumen Lanjutan (yang pertama)' => [
                         'BAP_NOMOR_SURAT' => 'Nomor surat BAP pertama', 'BAP_TANGGAL' => 'Tanggal BAP pertama',
                         'BAST_NOMOR_SURAT' => 'Nomor surat BAST pertama', 'BAST_TANGGAL' => 'Tanggal BAST pertama',
-                        'INVOICE_NOMOR_SURAT' => 'Nomor surat invoice pertama', 'INVOICE_NILAI_RP' => 'Nilai invoice pertama (Rp terformat)',
+                        'INVOICE_NOMOR_SURAT' => 'Nomor surat invoice pertama', 'INVOICE_NILAI_RP' => 'Nilai invoice pertama (terformat ribuan)',
                     ],
                 ];
             case 'gedung':
                 return $dasar + [
                     'Gedung' => [
                         'NAMA_GEDUNG' => 'Nama gedung', 'NILAI_BOQ' => 'Nilai BOQ asli dokumen (angka polos)',
-                        'NILAI_BOQ_RP' => 'Nilai BOQ asli (Rp terformat)', 'NILAI_ANALISA' => 'Nilai analisa AHSP berjalan (angka polos)',
-                        'NILAI_ANALISA_RP' => 'Nilai analisa AHSP (Rp terformat)', 'NILAI_REALISASI_RP' => 'Nilai realisasi BOQ gedung ini (Rp terformat)',
+                        'NILAI_BOQ_RP' => 'Nilai BOQ asli (terformat ribuan)', 'NILAI_ANALISA' => 'Nilai analisa AHSP berjalan (angka polos)',
+                        'NILAI_ANALISA_RP' => 'Nilai analisa AHSP (terformat ribuan)', 'NILAI_REALISASI_RP' => 'Nilai realisasi BOQ gedung ini (terformat ribuan)',
                         'PERSEN_FISIK' => 'Kemajuan fisik gedung (%)', 'JUMLAH_PEKERJAAN' => 'Jumlah baris pekerjaan BOQ',
                     ],
                 ];
             case 'sekolah':
                 return $dasar + [
                     'Rekap Sekolah' => [
-                        'TOTAL_ANGGARAN_RP' => 'Total anggaran/pagu sekolah (Rp terformat)',
-                        'TOTAL_BOQ_RP' => 'Total nilai analisa semua gedung didanai (Rp terformat)',
-                        'TOTAL_SPK_RP' => 'Total nilai SPK terdaftar (Rp terformat)',
-                        'TOTAL_TERBAYAR_RP' => 'Total realisasi dibayar bersih (Rp terformat)',
-                        'SISA_PAGU_RP' => 'Sisa pagu (Rp terformat)',
+                        'TOTAL_ANGGARAN_RP' => 'Total anggaran/pagu sekolah (terformat ribuan)',
+                        'TOTAL_BOQ_RP' => 'Total nilai analisa semua gedung didanai (terformat ribuan)',
+                        'TOTAL_SPK_RP' => 'Total nilai SPK terdaftar (terformat ribuan)',
+                        'TOTAL_TERBAYAR_RP' => 'Total realisasi dibayar bersih (terformat ribuan)',
+                        'SISA_PAGU_RP' => 'Sisa pagu (terformat ribuan)',
                         'JUMLAH_GEDUNG' => 'Jumlah gedung didanai', 'JUMLAH_SPK' => 'Jumlah SPK aktif',
                     ],
                 ];
@@ -132,7 +132,7 @@ class MesinLaporan
                     'RPT_INV' => [
                         'RPT_INV_NO' => 'Nomor urut baris', 'RPT_INV_NOMOR_SURAT' => 'Nomor surat invoice',
                         'RPT_INV_TANGGAL' => 'Tanggal invoice', 'RPT_INV_NILAI' => 'Nilai invoice (angka polos)',
-                        'RPT_INV_NILAI_RP' => 'Nilai invoice (Rp terformat)', 'RPT_INV_STATUS' => 'Status bayar invoice',
+                        'RPT_INV_NILAI_RP' => 'Nilai invoice (terformat ribuan)', 'RPT_INV_STATUS' => 'Status bayar invoice',
                     ],
                 ];
             case 'gedung':
@@ -141,7 +141,7 @@ class MesinLaporan
                         'KERJA_NO' => 'Nomor urut baris', 'KERJA_KODE' => 'Kode analisa', 'KERJA_NAMA' => 'Nama pekerjaan',
                         'KERJA_VOLUME' => 'Volume berjalan (2 desimal)', 'KERJA_SATUAN' => 'Satuan',
                         'KERJA_HARGA' => 'Harga satuan berjalan: revisi disahkan/AHSP/dokumen (angka polos) — basis yang sama dengan Nilai Analisa, jadi total kolom KERJA_NILAI menyamai NILAI_ANALISA', 'KERJA_NILAI' => 'Nilai baris berjalan (angka polos)',
-                        'KERJA_HARGA_RP' => 'Harga satuan berjalan (Rp terformat)', 'KERJA_NILAI_RP' => 'Nilai baris berjalan (Rp terformat)',
+                        'KERJA_HARGA_RP' => 'Harga satuan berjalan (terformat ribuan)', 'KERJA_NILAI_RP' => 'Nilai baris berjalan (terformat ribuan)',
                         'KERJA_HARGA_DOKUMEN' => 'Harga satuan dokumen asli (angka polos)', 'KERJA_NILAI_DOKUMEN' => 'Nilai baris pada harga dokumen (angka polos)',
                         'KERJA_REALISASI' => 'Realisasi fisik baris (%)',
                     ],

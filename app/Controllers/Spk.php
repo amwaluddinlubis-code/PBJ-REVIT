@@ -51,9 +51,9 @@ class Spk extends BaseController
         $this->db()->table('spk')->insert($data);
         $peringatan = $this->peringatanCadangan();
         if ($this->request->isAJAX()) {
-            return $this->response->setJSON(['ok' => true, 'pesan' => 'SPK ' . $data['nomor'] . ' dibuat — buka tombol Detail pada barisnya untuk mengisi rincian.' . $peringatan]);
+            return $this->response->setJSON(['ok' => true, 'pesan' => 'SPK ' . fmtSpk($data['nomor']) . ' dibuat — buka tombol Detail pada barisnya untuk mengisi rincian.' . $peringatan]);
         }
-        return redirect()->to('spk/detail/' . $this->db()->insertID())->with('sukses', 'SPK ' . $data['nomor'] . ' dibuat — silakan isi rinciannya.' . $peringatan);
+        return redirect()->to('spk/detail/' . $this->db()->insertID())->with('sukses', 'SPK ' . fmtSpk($data['nomor']) . ' dibuat — silakan isi rinciannya.' . $peringatan);
     }
 
     public function ubah($id)
@@ -290,7 +290,7 @@ class Spk extends BaseController
             ['kunci' => 'bast', 'label' => 'Berita Acara Serah Terima (BAST)', 'ada' => $hitung('SELECT COUNT(*) AS j FROM bast WHERE spk_id = ? AND is_deleted = 0') > 0, 'manual' => false, 'jangkar' => '#panel-bap-bast', 'label_tautan' => 'Isi di panel BAP & BAST'],
             ['kunci' => 'invoice', 'label' => 'Invoice / tagihan penyedia', 'ada' => $hitung('SELECT COUNT(*) AS j FROM invoice WHERE spk_id = ? AND is_deleted = 0') > 0, 'manual' => false, 'tautan' => 'invoice', 'label_tautan' => 'Buka Register Invoice'],
             ['kunci' => 'pembayaran', 'label' => 'Bukti pembayaran (jurnal pembayaran)', 'ada' => $hitung('SELECT COUNT(*) AS j FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0 WHERE i.spk_id = ? AND p.is_deleted = 0') > 0, 'manual' => false, 'tautan' => 'invoice/jurnal', 'label_tautan' => 'Buka Jurnal Pembayaran'],
-            ['kunci' => 'kuitansi', 'label' => 'Kuitansi/faktur fisik dari penyedia (ditandatangani + stempel; bermaterai bila nilai kuitansi ≥ Rp5 juta)', 'ada' => $manual['kuitansi'] ?? false, 'manual' => true],
+            ['kunci' => 'kuitansi', 'label' => 'Kuitansi/faktur fisik dari penyedia (ditandatangani + stempel; bermaterai bila nilai kuitansi ≥ 5 juta)', 'ada' => $manual['kuitansi'] ?? false, 'manual' => true],
         ];
         // Panel Tuntaskan SPK (Ide A): status rantai BAP/BAST/Invoice/Bayar
         // untuk penyelesaian satu panel dari halaman ini.
@@ -390,7 +390,7 @@ class Spk extends BaseController
             'jml_terbap' => $jmlTerbap,
             'penyedia_list' => $penyediaList, 'gedung_list' => $gedungList,
             'gedung_spk' => $s['gedung_id'] ? (array_column($gedungList, 'nama', 'id')[(int) $s['gedung_id']] ?? null) : null,
-        ] + $this->dataModalInvoice($s, $daftarBap, $bastPerBap, $bastUmum, $nilaiPaket) + $this->batasBuku(), 'SPK ' . $s['nomor']);
+        ] + $this->dataModalInvoice($s, $daftarBap, $bastPerBap, $bastUmum, $nilaiPaket) + $this->batasBuku(), 'SPK ' . fmtSpk($s['nomor']));
     }
 
     /** Simpan penanda manual ceklis kelengkapan dokumen SPK. */

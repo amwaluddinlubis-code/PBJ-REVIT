@@ -683,7 +683,7 @@ class ParserPerencana
                 $ket = null;
                 if ($persen > 0 && $nilaiKonstruksi > 0) {
                     $ket = rtrim(rtrim(number_format($persen * 100, 2, ',', '.'), '0'), ',')
-                        . '% dari Nilai Konstruksi Rp ' . number_format($nilaiKonstruksi, 0, ',', '.');
+                        . '% dari Nilai Konstruksi ' . number_format($nilaiKonstruksi, 0, ',', '.');
                 }
                 $sisip([
                     'kelompok' => 'Perencanaan & Pengawasan',

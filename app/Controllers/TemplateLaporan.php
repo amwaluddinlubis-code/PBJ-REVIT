@@ -228,18 +228,18 @@ class TemplateLaporan extends BaseController
             'PENYEDIA_TTD' => $kosong(trim((string) ($s['penerima_manual'] ?? '')) !== '' ? $s['penerima_manual'] : ($s['penyedia_ttd'] ?? ($s['penyedia_nama'] ?? null))),
             'PENERIMA_MANUAL' => $kosong($s['penerima_manual'] ?? null),
             'TOTAL_SPK' => MesinLaporan::angka($total),
-            'TOTAL_SPK_RP' => 'Rp ' . number_format($total, 0, ',', '.'),
+            'TOTAL_SPK_RP' => number_format($total, 0, ',', '.'),
             'TOTAL_TERBILANG' => trim($this->terbilang((int) round($total))),
             'DPP' => MesinLaporan::angka($pajak['dpp']), 'PPN' => MesinLaporan::angka($pajak['ppn']),
             'PPH22' => MesinLaporan::angka($pajak['pph22']),
             'DIBAYAR' => MesinLaporan::angka($pajak['dibayar']),
-            'DIBAYAR_RP' => 'Rp ' . number_format((float) $pajak['dibayar'], 0, ',', '.'),
+            'DIBAYAR_RP' => number_format((float) $pajak['dibayar'], 0, ',', '.'),
             'BAP_NOMOR_SURAT' => $bap ? $this->nomorSurat('BAP', (int) $bap['nomor_urut']) : '-',
             'BAP_TANGGAL' => $bap && ! empty($bap['tanggal']) ? tgl($bap['tanggal']) : '-',
             'BAST_NOMOR_SURAT' => $bast ? $this->nomorSurat('BAST', (int) $bast['nomor_urut']) : '-',
             'BAST_TANGGAL' => $bast && ! empty($bast['tanggal']) ? tgl($bast['tanggal']) : '-',
             'INVOICE_NOMOR_SURAT' => $inv ? $this->nomorSurat('INV', (int) $inv['nomor_urut']) : '-',
-            'INVOICE_NILAI_RP' => $inv ? 'Rp ' . number_format((float) $inv['nilai'], 0, ',', '.') : '-',
+            'INVOICE_NILAI_RP' => $inv ? number_format((float) $inv['nilai'], 0, ',', '.') : '-',
         ];
         $rincian = [];
         $no = 1;
@@ -292,7 +292,7 @@ class TemplateLaporan extends BaseController
             $rptInv[] = [
                 'RPT_INV_NO' => (string) $no++, 'RPT_INV_NOMOR_SURAT' => $this->nomorSurat('INV', (int) $b['nomor_urut']),
                 'RPT_INV_TANGGAL' => ! empty($b['tanggal']) ? tgl($b['tanggal']) : '-',
-                'RPT_INV_NILAI' => MesinLaporan::angka($b['nilai']), 'RPT_INV_NILAI_RP' => 'Rp ' . number_format((float) $b['nilai'], 0, ',', '.'),
+                'RPT_INV_NILAI' => MesinLaporan::angka($b['nilai']), 'RPT_INV_NILAI_RP' => number_format((float) $b['nilai'], 0, ',', '.'),
                 'RPT_INV_STATUS' => $lunas ? 'Sudah Bayar' : 'Belum Bayar',
             ];
         }
@@ -321,9 +321,9 @@ class TemplateLaporan extends BaseController
         }
         $skalar = $this->konteksUmum() + [
             'NAMA_GEDUNG' => (string) $g['nama'],
-            'NILAI_BOQ' => MesinLaporan::angka($asli), 'NILAI_BOQ_RP' => 'Rp ' . number_format($asli, 0, ',', '.'),
-            'NILAI_ANALISA' => MesinLaporan::angka($analisa), 'NILAI_ANALISA_RP' => 'Rp ' . number_format($analisa, 0, ',', '.'),
-            'NILAI_REALISASI_RP' => 'Rp ' . number_format($nilaiRealisasi, 0, ',', '.'),
+            'NILAI_BOQ' => MesinLaporan::angka($asli), 'NILAI_BOQ_RP' => number_format($asli, 0, ',', '.'),
+            'NILAI_ANALISA' => MesinLaporan::angka($analisa), 'NILAI_ANALISA_RP' => number_format($analisa, 0, ',', '.'),
+            'NILAI_REALISASI_RP' => number_format($nilaiRealisasi, 0, ',', '.'),
             'PERSEN_FISIK' => number_format($fisik, 1, ',', '.'),
             'JUMLAH_PEKERJAAN' => (string) count($pekerjaan),
         ];
@@ -337,9 +337,9 @@ class TemplateLaporan extends BaseController
                 'KERJA_NO' => (string) $no++, 'KERJA_KODE' => (string) ($p['kode_analisa'] ?? ''),
                 'KERJA_NAMA' => (string) ($p['nama'] ?? ''), 'KERJA_VOLUME' => MesinLaporan::qty($vol),
                 'KERJA_SATUAN' => (string) ($p['satuan'] ?? ''), 'KERJA_HARGA' => MesinLaporan::angka($berjalan),
-                'KERJA_HARGA_RP' => 'Rp ' . number_format($berjalan, 0, ',', '.'),
+                'KERJA_HARGA_RP' => number_format($berjalan, 0, ',', '.'),
                 'KERJA_NILAI' => MesinLaporan::angka($vol * $berjalan),
-                'KERJA_NILAI_RP' => 'Rp ' . number_format($vol * $berjalan, 0, ',', '.'),
+                'KERJA_NILAI_RP' => number_format($vol * $berjalan, 0, ',', '.'),
                 'KERJA_HARGA_DOKUMEN' => MesinLaporan::angka($p['harga_satuan']),
                 'KERJA_NILAI_DOKUMEN' => MesinLaporan::angka($vol * (float) $p['harga_satuan']),
                 'KERJA_REALISASI' => number_format($vol > 0 ? min(100, $real / $vol * 100) : 0.0, 1, ',', '.'),
@@ -379,11 +379,11 @@ class TemplateLaporan extends BaseController
         }
         $jmlSpk = (int) ($db->query('SELECT COUNT(*) AS j FROM spk WHERE sekolah_id = ? AND is_deleted = 0', [$this->sid()])->getRow()->j ?? 0);
         $skalar = $this->konteksUmum() + [
-            'TOTAL_ANGGARAN_RP' => 'Rp ' . number_format($pagu, 0, ',', '.'),
-            'TOTAL_BOQ_RP' => 'Rp ' . number_format($totalBoq, 0, ',', '.'),
-            'TOTAL_SPK_RP' => 'Rp ' . number_format($totalSpk, 0, ',', '.'),
-            'TOTAL_TERBAYAR_RP' => 'Rp ' . number_format($terbayar, 0, ',', '.'),
-            'SISA_PAGU_RP' => 'Rp ' . number_format($pagu - $terbayar, 0, ',', '.'),
+            'TOTAL_ANGGARAN_RP' => number_format($pagu, 0, ',', '.'),
+            'TOTAL_BOQ_RP' => number_format($totalBoq, 0, ',', '.'),
+            'TOTAL_SPK_RP' => number_format($totalSpk, 0, ',', '.'),
+            'TOTAL_TERBAYAR_RP' => number_format($terbayar, 0, ',', '.'),
+            'SISA_PAGU_RP' => number_format($pagu - $terbayar, 0, ',', '.'),
             'JUMLAH_GEDUNG' => (string) count($gedung), 'JUMLAH_SPK' => (string) $jmlSpk,
         ];
         return [$skalar, ['REKAP' => $rekap]];

@@ -178,7 +178,7 @@ class RencanaMingguan extends BaseController
         if (! $h['ok']) {
             return redirect()->to('rencana-mingguan/' . $id)->with('galat', $h['pesan']);
         }
-        return redirect()->to('rencana-mingguan/' . $id)->with('sukses', 'Target terisi dari Kurva S (minggu kalender ke-' . $h['ke'] . ', pola kejar ketertinggalan): ' . $h['jumlah'] . ' pekerjaan senilai Rp ' . number_format($h['total'], 0, ',', '.') . '. Silakan sesuaikan bila perlu, lalu gunakan daftar belanja bersih di bawah.');
+        return redirect()->to('rencana-mingguan/' . $id)->with('sukses', 'Target terisi dari Kurva S (minggu kalender ke-' . $h['ke'] . ', pola kejar ketertinggalan): ' . $h['jumlah'] . ' pekerjaan senilai ' . number_format($h['total'], 0, ',', '.') . '. Silakan sesuaikan bila perlu, lalu gunakan daftar belanja bersih di bawah.');
     }
 
     /**
@@ -290,7 +290,7 @@ class RencanaMingguan extends BaseController
         $db->transStart();
         $this->terapkanTarget((int) $r['id'], (int) $r['gedung_id'], $map);
         $db->transComplete();
-        $this->catatAudit('rencana_mingguan', (int) $r['id'], 'target_dari_kurva_s', 'Minggu kalender ke-' . $ke . '; ' . count($map) . ' pekerjaan; nilai target Rp ' . number_format($totalTarget, 0, ',', '.'));
+        $this->catatAudit('rencana_mingguan', (int) $r['id'], 'target_dari_kurva_s', 'Minggu kalender ke-' . $ke . '; ' . count($map) . ' pekerjaan; nilai target ' . number_format($totalTarget, 0, ',', '.'));
         return ['ok' => true, 'pesan' => '', 'ke' => $ke, 'jumlah' => count($map), 'total' => $totalTarget];
     }
 
@@ -500,11 +500,11 @@ class RencanaMingguan extends BaseController
         }
         $db->transComplete();
         foreach ($dibuat as $d) {
-            $this->catatAudit('spk', $d['id'], 'buat', 'SPK ' . $d['nomor'] . ($d['penyedia'] !== '' ? ' (Penyedia: ' . $d['penyedia'] . ')' : '') . ' dibuat dari rencana mingguan #' . $id . ' (' . $d['jml'] . ' bahan).');
+            $this->catatAudit('spk', $d['id'], 'buat', 'SPK ' . fmtSpk($d['nomor']) . ($d['penyedia'] !== '' ? ' (Penyedia: ' . $d['penyedia'] . ')' : '') . ' dibuat dari rencana mingguan #' . $id . ' (' . $d['jml'] . ' bahan).');
         }
         $label = [];
         foreach ($dibuat as $d) {
-            $label[] = 'SPK No. ' . $d['nomor'] . ($d['penyedia'] !== '' ? ' (' . $d['penyedia'] . ')' : '');
+            $label[] = 'SPK No. ' . fmtSpk($d['nomor']) . ($d['penyedia'] !== '' ? ' (' . $d['penyedia'] . ')' : '');
         }
         return redirect()->to('/spk/detail/' . $dibuat[0]['id'])->with('sukses',
             implode(' + ', $label) . ' dibuat dari rencana mingguan (' . count($baris) . ' bahan).'
@@ -718,9 +718,9 @@ class RencanaMingguan extends BaseController
         ], $barisSpk, $peruntukan, $upahGabungan, $hari,
             'Otomatis dari gabungan ' . count($rencanaList) . ' rencana mingguan, target ' . $hari . ' hari kerja.');
         $db->transComplete();
-        $this->catatAudit('spk', $hasil['id'], 'buat_gabungan', 'SPK ' . $hasil['nomor'] . ' gabungan dari ' . count($rencanaList) . ' rencana mingguan (' . count($barisSpk) . ' bahan tergabung, ' . count($gedungIds) . ' gedung).');
+        $this->catatAudit('spk', $hasil['id'], 'buat_gabungan', 'SPK ' . fmtSpk($hasil['nomor']) . ' gabungan dari ' . count($rencanaList) . ' rencana mingguan (' . count($barisSpk) . ' bahan tergabung, ' . count($gedungIds) . ' gedung).');
         return redirect()->to('/spk/detail/' . $hasil['id'])->with('sukses',
-            'SPK No. ' . $hasil['nomor'] . ' dibuat dari gabungan ' . count($rencanaList) . ' rencana mingguan (' . count($perBahan) . ' bahan tergabung untuk ' . count($gedungIds) . ' gedung).'
+            'SPK No. ' . fmtSpk($hasil['nomor']) . ' dibuat dari gabungan ' . count($rencanaList) . ' rencana mingguan (' . count($perBahan) . ' bahan tergabung untuk ' . count($gedungIds) . ' gedung).'
             . ' Peruntukan per pekerjaan tercatat di SPK'
             . ($upahGabungan !== [] ? ' beserta kebutuhan tenaga kerja gabungan' : '') . '.'
             . ' Lengkapi penyedia & tanggal SPK bila perlu.');
