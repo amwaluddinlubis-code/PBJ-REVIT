@@ -17,7 +17,7 @@
       $perubahan = abs($g['perubahan']) < 0.5
           ? '<span class="kecil-teks">—</span>'
           : '<span style="color:' . ($g['perubahan'] > 0 ? 'var(--ina-red-700,#a61e1e)' : 'var(--ina-green-700,#1e6b2a)') . '">'
-              . ($g['perubahan'] > 0 ? '+' : '−') . 'Rp ' . number_format(abs((float) $g['perubahan']), 0, ',', '.') . '</span>'
+              . ($g['perubahan'] > 0 ? '+' : '−') . number_format(abs((float) $g['perubahan']), 0, ',', '.') . '</span>'
               . ($g['boq_asli'] > 0 ? ' <span class="kecil-teks">(' . number_format(abs($g['perubahan']) / $g['boq_asli'] * 100, 1, ',', '.') . '%)</span>' : '');
       $barisGedung[] = ['sel' => [
           ['html' => '<input type="checkbox" data-pilih value="' . (int) $g['id'] . '" x-model="terpilih">'],

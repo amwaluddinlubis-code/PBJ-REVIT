@@ -7,7 +7,7 @@
   <label>SPK
     <select name="spk_id" id="pilihSpk" required data-select-cari data-placeholder="— pilih SPK —">
       <?php foreach ($spk['list'] as $s): $w = $spk['warisan'][(int) $s['id']] ?? []; ?>
-        <option value="<?= (int) $s['id'] ?>" data-total="<?= (int) $s['total'] ?>" data-sisa="<?= (int) ($w['sisa'] ?? 0) ?>" data-bast-tanggal="<?= esc($w['bast']['tanggal'] ?? '') ?>" data-status="<?= esc($s['status'] ?? 'Aktif', 'attr') ?>"<?= (old('spk_id', $i['spk_id'] ?? '') == $s['id']) ? ' selected' : '' ?>>SPK <?= (int) $s['nomor'] ?> — <?= esc($s['paket'] ?? '') ?> (total Rp <?= number_format((float) $s['total'], 0, ',', '.') ?>)</option>
+        <option value="<?= (int) $s['id'] ?>" data-total="<?= (int) $s['total'] ?>" data-sisa="<?= (int) ($w['sisa'] ?? 0) ?>" data-bast-tanggal="<?= esc($w['bast']['tanggal'] ?? '') ?>" data-status="<?= esc($s['status'] ?? 'Aktif', 'attr') ?>"<?= (old('spk_id', $i['spk_id'] ?? '') == $s['id']) ? ' selected' : '' ?>>SPK <?= fmtSpk($s['nomor']) ?> — <?= esc($s['paket'] ?? '') ?> (total <?= number_format((float) $s['total'], 0, ',', '.') ?>)</option>
       <?php endforeach; ?>
     </select>
   </label>
@@ -43,7 +43,7 @@
   }
   var nilaiSendiri = <?= (int) ($i['nilai'] ?? 0) ?>;
   var spkSendiri = <?= json_encode((string) ($i['spk_id'] ?? '')) ?>;
-  function rpIndo(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function rpIndo(n) { return Number(n || 0).toLocaleString('id-ID'); }
   function sisaEfektif(spkId) {
     var w = warisan[spkId];
     if (!w) return 0;

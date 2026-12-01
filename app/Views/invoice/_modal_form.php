@@ -9,7 +9,7 @@ $opsiSpk = ['' => '— pilih SPK —'];
 foreach ($spk['list'] ?? [] as $s) {
     $w = $spk['warisan'][(int) $s['id']] ?? [];
     $opsiSpk[(int) $s['id']] = [
-        'label' => 'SPK ' . (int) $s['nomor'] . ' — ' . ($s['paket'] ?? '') . ' (total Rp ' . number_format((float) $s['total'], 0, ',', '.') . ')',
+        'label' => 'SPK ' . fmtSpk($s['nomor']) . ' — ' . ($s['paket'] ?? '') . ' (total ' . number_format((float) $s['total'], 0, ',', '.') . ')',
         'data' => [
             'total' => (int) $s['total'],
             'sisa' => (int) ($w['sisa'] ?? 0),
@@ -56,7 +56,7 @@ foreach ($spk['list'] ?? [] as $s) {
     return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
   }
   var sedangUbah = null;
-  function rpIndo(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function rpIndo(n) { return Number(n || 0).toLocaleString('id-ID'); }
   function sisaEfektif(spkId) {
     var w = warisan[spkId];
     if (!w) return 0;

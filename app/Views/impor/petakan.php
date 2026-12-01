@@ -160,7 +160,7 @@ document.querySelectorAll('select[data-baris]').forEach(function (sel) {
     if (!grup.gedung.length && !grup.non_gedung.length && !grup.referensi.length) {
       html += '<p><b>Tidak ada sheet yang akan diimpor</b> — semua ditandai Lewati.</p>';
     } else {
-      html += '<p>Total nilai sheet Gedung + Biaya Non-Gedung: <b>Rp ' + totalNilai.toLocaleString('id-ID') + '</b></p>';
+      html += '<p>Total nilai sheet Gedung + Biaya Non-Gedung: <b>' + totalNilai.toLocaleString('id-ID') + '</b></p>';
     }
     if (grup.lewati.length) {
       html += '<p>' + grup.lewati.length + ' sheet dilewati (tidak diimpor).</p>';
