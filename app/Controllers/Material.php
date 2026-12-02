@@ -246,7 +246,7 @@ class Material extends BaseController
         }
         // Sejak 25 Nov 2026 form ini HANYA mencatat barang KELUAR; barang
         // masuk tercatat otomatis dari BAST (tanggal BAST).
-        $keluar = (float) str_replace(',', '.', (string) $this->request->getPost('keluar'));
+        $keluar = desimalIndo($this->request->getPost('keluar'));
         if ($keluar <= 0) {
             return $this->balasForm(false, 'Isi jumlah Keluar terlebih dahulu — barang masuk kini tercatat otomatis dari BAST.');
         }
@@ -359,7 +359,7 @@ class Material extends BaseController
         if ($tanggal === '' || strtotime($tanggal) === false) {
             return $this->balasForm(false, 'Tanggal catatan wajib diisi.');
         }
-        $keluar = (float) str_replace(',', '.', (string) $this->request->getPost('keluar'));
+        $keluar = desimalIndo($this->request->getPost('keluar'));
         if ($keluar <= 0) {
             return $this->balasForm(false, 'Isi jumlah Keluar terlebih dahulu — barang masuk tercatat otomatis dari BAST.');
         }

@@ -14,7 +14,7 @@
       $barisAnggaran[] = ['sel' => [
           (string) $g['label'],
           ['teks' => rp($g['anggaran']), 'angka' => true],
-          ['teks' => number_format($g['persen'], 1, ',', '.') . '%', 'angka' => true],
+          ['teks' => persen($g['persen']) . '%', 'angka' => true],
       ]];
   }
   $barisAnggaran[] = ['total' => [

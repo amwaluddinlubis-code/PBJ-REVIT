@@ -35,7 +35,7 @@ foreach ($daftar as $d) { if ($d['acuan']['tanpa_padanan']) { $tanpa++; } elseif
         $selisih = '—';
         if ($rg && $rg['selisih_harga'] !== null) {
             $selisih = '<span style="color:' . ($rg['selisih_harga'] > 0 ? 'var(--ina-green-700,#1e6b2a)' : 'var(--ina-red-700,#a61e1e)') . '">'
-                . ($rg['selisih_harga'] > 0 ? '+' : '−') . number_format(abs($rg['selisih_harga']), 1, ',', '.') . '%</span>';
+                . ($rg['selisih_harga'] > 0 ? '+' : '−') . persen(abs($rg['selisih_harga'])) . '%</span>';
         }
         $barisAcuan[] = ['sel' => [
             (string) $ac['kode_kita'],
@@ -43,8 +43,8 @@ foreach ($daftar as $d) { if ($d['acuan']['tanpa_padanan']) { $tanpa++; } elseif
             $ac['tanpa_padanan']
                 ? ['html' => '<span class="kecil-teks">tidak ada padanan</span>']
                 : $ac['kode_nasional'] . ' — ' . $ac['nama'],
-            ['teks' => $rg ? number_format($rg['harga_kita'], 0, ',', '.') : '—', 'angka' => true],
-            ['teks' => $rg ? number_format($rg['harga_acuan'], 0, ',', '.') : '—', 'angka' => true],
+            ['teks' => $rg ? rp($rg['harga_kita']) : '—', 'angka' => true],
+            ['teks' => $rg ? rp($rg['harga_acuan']) : '—', 'angka' => true],
             ['html' => $selisih, 'angka' => true],
             ['teks' => $rg ? (int) $rg['menyimpang'] . ' komponen' : '—', 'angka' => true],
             ['html' => '<a class="tombol kecil" href="' . base_url('acuan/' . $ac['id']) . '">Banding</a>'],

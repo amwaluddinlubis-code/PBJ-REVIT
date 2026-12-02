@@ -35,7 +35,7 @@
   $barisKebutuhan = [];
   foreach ($kebutuhan_gedung as $kg) {
       $judulGrup = '<strong>' . esc($kg['gedung']['nama']) . '</strong>'
-          . (($kg['persen_sisa'] ?? -1) >= 0 ? ' <span class="kecil-teks">· sisa kebutuhan ' . number_format((float) $kg['persen_sisa'], 1, ',', '.') . '%</span>' : '');
+          . (($kg['persen_sisa'] ?? -1) >= 0 ? ' <span class="kecil-teks">· sisa kebutuhan ' . persen((float) $kg['persen_sisa']) . '%</span>' : '');
       $barisKebutuhan[] = ['grup_html' => $judulGrup];
       foreach ($kg['baris'] as $r) {
           $barisKebutuhan[] = [

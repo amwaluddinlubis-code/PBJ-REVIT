@@ -9,7 +9,7 @@ $opsiSpk = ['' => '— pilih SPK —'];
 foreach ($spk['list'] ?? [] as $s) {
     $w = $spk['warisan'][(int) $s['id']] ?? [];
     $opsiSpk[(int) $s['id']] = [
-        'label' => 'SPK ' . fmtSpk($s['nomor']) . ' — ' . ($s['paket'] ?? '') . ' (total ' . number_format((float) $s['total'], 0, ',', '.') . ')',
+        'label' => 'SPK ' . fmtSpk($s['nomor']) . ' — ' . ($s['paket'] ?? '') . ' (total ' . rp((float) $s['total']) . ')',
         'data' => [
             'total' => (int) $s['total'],
             'sisa' => (int) ($w['sisa'] ?? 0),

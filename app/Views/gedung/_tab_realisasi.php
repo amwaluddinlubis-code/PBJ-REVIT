@@ -1,7 +1,7 @@
 <?php /* Partial gedung/detail tab Realisasi: panel Kemajuan per Pekerjaan + Riwayat Pencatatan Terakhir. Tabel dirender helper tabel_bantu(); form Catat per baris tetap sebaris (isian cepat volume + tanggal). */ ?><div class="panel">
   <h2>Kemajuan per Pekerjaan</h2>
   <div class="bungkus-tabel"><?php
-  $fmtVol = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
+  $fmtVol = static fn ($n) => vol((float) $n);
   $barisKemajuan = [];
   foreach ($pekerjaan as $p) {
       $persen = (float) $p['volume'] > 0 ? min(100, (float) $p['volume_terealisasi'] / (float) $p['volume'] * 100) : 0;
@@ -13,7 +13,7 @@
           ['html' => esc($p['nama']) . (! empty($p['bab']) ? ' <span class="kecil-teks">(' . esc($p['bab']) . ')</span>' : ''), 'class' => 'potong', 'title' => (string) $p['nama']],
           ['teks' => $fmtVol($p['volume']) . ' ' . ($p['satuan'] ?? ''), 'angka' => true],
           ['teks' => $fmtVol($p['volume_terealisasi']), 'angka' => true],
-          ['html' => '<div class="sel-fisik"><div class="bar' . ($persen >= 99.5 ? ' hijau' : '') . '"><div style="width:' . $persen . '%"></div></div><span class="kecil-teks">' . number_format($persen, 1, ',', '.') . '%</span></div>'],
+          ['html' => '<div class="sel-fisik"><div class="bar' . ($persen >= 99.5 ? ' hijau' : '') . '"><div style="width:' . $persen . '%"></div></div><span class="kecil-teks">' . persen($persen) . '%</span></div>'],
           ['html' => '<form method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/realisasi') . '" style="display:flex;gap:5px">'
               . csrf_field()
               . '<input type="text" name="volume" value="' . esc($sisaTeks, 'attr') . '" placeholder="Volume" required style="margin:0;width:84px">'

@@ -7,7 +7,7 @@
   <label>SPK
     <select name="spk_id" id="pilihSpk" required data-select-cari data-placeholder="— pilih SPK —">
       <?php foreach ($spk['list'] as $s): $w = $spk['warisan'][(int) $s['id']] ?? []; ?>
-        <option value="<?= (int) $s['id'] ?>" data-total="<?= (int) $s['total'] ?>" data-sisa="<?= (int) ($w['sisa'] ?? 0) ?>" data-bast-tanggal="<?= esc($w['bast']['tanggal'] ?? '') ?>" data-status="<?= esc($s['status'] ?? 'Aktif', 'attr') ?>"<?= (old('spk_id', $i['spk_id'] ?? '') == $s['id']) ? ' selected' : '' ?>>SPK <?= fmtSpk($s['nomor']) ?> — <?= esc($s['paket'] ?? '') ?> (total <?= number_format((float) $s['total'], 0, ',', '.') ?>)</option>
+        <option value="<?= (int) $s['id'] ?>" data-total="<?= (int) $s['total'] ?>" data-sisa="<?= (int) ($w['sisa'] ?? 0) ?>" data-bast-tanggal="<?= esc($w['bast']['tanggal'] ?? '') ?>" data-status="<?= esc($s['status'] ?? 'Aktif', 'attr') ?>"<?= (old('spk_id', $i['spk_id'] ?? '') == $s['id']) ? ' selected' : '' ?>>SPK <?= fmtSpk($s['nomor']) ?> — <?= esc($s['paket'] ?? '') ?> (total <?= rp((float) $s['total']) ?>)</option>
       <?php endforeach; ?>
     </select>
   </label>

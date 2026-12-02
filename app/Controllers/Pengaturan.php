@@ -115,7 +115,7 @@ class Pengaturan extends BaseController
         }
         // Pagu anggaran: terima ketikan berformat ribuan ("2.540.292.000").
         $pagu = (string) $this->request->getPost('total_anggaran');
-        $data['total_anggaran'] = (float) str_replace(['.', ','], ['', '.'], preg_replace('/[^0-9.,]/', '', $pagu) ?? '0');
+        $data['total_anggaran'] = angkaIndo(preg_replace('/[^0-9.,]/', '', $pagu) ?? '0');
         // Bulan pencatatan tidak lagi diatur manual: Bulan Terbuka adalah
         // turunan Tutup Buku bulanan (BukuKas::tutupBuku/bukaKembali yang
         // menyelaraskan kolom cache bulan_bekerja).

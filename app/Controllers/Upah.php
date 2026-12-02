@@ -100,11 +100,11 @@ class Upah extends BaseController
     {
         $baris = [];
         foreach (['Pekerja' => 'pekerja', 'Tukang' => 'tukang'] as $jenis => $kunci) {
-            $oh = (float) str_replace(',', '.', (string) ($post['oh_' . $kunci] ?? ''));
+            $oh = desimalIndo(($post['oh_' . $kunci] ?? ''));
             if ($oh <= 0) {
                 continue;
             }
-            $tarif = (float) str_replace(['.', ','], ['', '.'], (string) ($post['tarif_' . $kunci] ?? ''));
+            $tarif = angkaIndo(($post['tarif_' . $kunci] ?? ''));
             if ($tarif <= 0) {
                 $tarif = (float) ($tarifMaster[$jenis] ?? 0);
             }
@@ -256,9 +256,9 @@ class Upah extends BaseController
         $jenis = $this->upahKanon((string) $lama['jenis_tenaga']) ?? (string) $lama['jenis_tenaga'];
         $kunci = $jenis === 'Tukang' ? 'tukang' : 'pekerja';
         $ohMentah = $r->getPost('oh_' . $kunci);
-        $oh = (float) str_replace(',', '.', (string) ($ohMentah ?? $r->getPost('orang_hari') ?? ''));
+        $oh = desimalIndo(($ohMentah ?? $r->getPost('orang_hari') ?? ''));
         $tarifMentah = $r->getPost('tarif_' . $kunci);
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) ($tarifMentah ?? $r->getPost('tarif') ?? ''));
+        $tarif = angkaIndo(($tarifMentah ?? $r->getPost('tarif') ?? ''));
         if ($tarif <= 0) {
             $tarif = $this->tarifMasterUpah()[$jenis] ?? 0.0;
         }
@@ -543,7 +543,7 @@ class Upah extends BaseController
         if ($d = $this->penjagaPeran(['bendahara'])) {
             return $d;
         }
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif'));
+        $tarif = angkaIndo($this->request->getPost('tarif'));
         $this->db()->table('upah_master')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->update(['tarif' => $tarif]);
         $this->catatAudit('upah_master', (int) $id, 'ubah-tarif', 'Tarif master upah diperbarui menjadi ' . $this->rp($tarif) . '.');
         return redirect()->to('/upah')->with('sukses', 'Tarif upah diperbarui.');
@@ -556,7 +556,7 @@ class Upah extends BaseController
             return $d;
         }
         $jenis = $this->upahKanon((string) $this->request->getPost('jenis'));
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif'));
+        $tarif = angkaIndo($this->request->getPost('tarif'));
         if ($jenis === null) {
             return $this->balasForm(false,
                 'Master upah hanya mengenal dua jenis: Pekerja dan Tukang. Varian lain dirapikan lewat tombol "Rapikan ke 2 Jenis" di Master Bahan & Upah.');

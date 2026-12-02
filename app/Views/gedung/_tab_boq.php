@@ -13,7 +13,7 @@
     </form>
   </div>
   <div class="bungkus-tabel"><?php
-  $fmtVol = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
+  $fmtVol = static fn ($n) => vol((float) $n);
   $subtotalBab = [];
   foreach ($pekerjaan as $px) {
       $kb = (string) ($px['bab'] ?? '');
@@ -31,7 +31,7 @@
               'atribut' => 'data-bab="' . esc($babLalu ?: '—', 'attr') . '"',
               'sel' => [
                   ['html' => '<button type="button" class="kecil abu tombol-lipat-bab" aria-expanded="true" title="Lipat / buka pekerjaan bab ini" style="margin-right:6px">&#9662;</button>' . esc($babLalu ?: '—'), 'colspan' => 7, 'gaya' => 'font-weight:600;background:#fcfcfd'],
-                  ['teks' => number_format($subtotalBab[(string) ($babLalu ?? '')] ?? 0, 0, ',', '.'), 'angka' => true, 'gaya' => 'font-weight:700;background:#fcfcfd'],
+                  ['teks' => rp($subtotalBab[(string) ($babLalu ?? '')] ?? 0), 'angka' => true, 'gaya' => 'font-weight:700;background:#fcfcfd'],
                   ['teks' => '', 'gaya' => 'background:#fcfcfd'],
               ],
           ];
@@ -59,8 +59,8 @@
                   . ((isset($p['volume_revisi']) && $p['volume_revisi'] !== null) ? ' <span class="lencana abu" title="Diubah oleh BA Revisi yang disahkan">Revisi</span>' : '')
                   . (! empty($p['dari_revisi_id']) ? ' <span class="lencana abu" title="Pekerjaan dari BA Revisi">Pengganti/Baru</span>' : ''), 'angka' => true],
               (string) ($p['satuan'] ?? ''),
-              ['teks' => number_format((float) ($p['harga_berjalan'] ?? $p['harga_satuan']), 0, ',', '.'), 'angka' => true],
-              ['teks' => number_format($vb * (float) ($p['harga_berjalan'] ?? $p['harga_satuan']), 0, ',', '.'), 'angka' => true],
+              ['teks' => rp((float) ($p['harga_berjalan'] ?? $p['harga_satuan'])), 'angka' => true],
+              ['teks' => rp($vb * (float) ($p['harga_berjalan'] ?? $p['harga_satuan'])), 'angka' => true],
               ['html' => '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/volume') . '">'
                   . csrf_field()
                   . '<input type="text" name="volume" value="' . esc((string) $p['volume'], 'attr') . '" style="width:76px;display:inline-block;margin:0;padding:4px 7px"> '
@@ -75,27 +75,27 @@
           ob_start();
           ?>
           <div class="detail-pekerjaan">
-            <div class="detail-kepala">Analisa <strong><?= esc($a['kode']) ?></strong> &mdash; <?= esc($a['nama']) ?> &middot; satuan pekerjaan: <?= esc($a['satuan'] ?? '') ?> &middot; volume: <?= rtrim(rtrim(number_format($vol, 3, ',', '.'), '0'), ',') ?> &middot; harga satuan BOQ: <?= number_format((float) $p['harga_satuan'], 0, ',', '.') ?></div>
+            <div class="detail-kepala">Analisa <strong><?= esc($a['kode']) ?></strong> &mdash; <?= esc($a['nama']) ?> &middot; satuan pekerjaan: <?= esc($a['satuan'] ?? '') ?> &middot; volume: <?= vol($vol) ?> &middot; harga satuan BOQ: <?= rp((float) $p['harga_satuan']) ?></div>
             <table class="mini">
               <tr><th>Jenis</th><th>Komponen</th><th class="angka">Koefisien</th><th>Satuan</th><th class="angka">Harga</th><th class="angka">Nilai / Satuan</th><th class="angka">Kebutuhan Total</th></tr>
               <?php $jenisLalu = null; $subTotal = 0.0; $grand = 0.0; foreach ($a['komponen'] as $k): $nilai = (float) $k['koefisien'] * (float) $k['tarif']; ?>
               <?php if ($jenisLalu !== null && $k['jenis'] !== $jenisLalu): ?>
-              <tr class="subtotal"><td colspan="5">Subtotal <?= esc(ucfirst($jenisLalu)) ?></td><td class="angka"><?= number_format($subTotal, 0, ',', '.') ?></td><td></td></tr>
+              <tr class="subtotal"><td colspan="5">Subtotal <?= esc(ucfirst($jenisLalu)) ?></td><td class="angka"><?= rp($subTotal) ?></td><td></td></tr>
               <?php $subTotal = 0.0; endif; $jenisLalu = $k['jenis']; $subTotal += $nilai; $grand += $nilai; $butuh = (float) $k['koefisien'] * $vol; $butuhKonv = $butuh * (float) ($k['faktor'] ?? 1); ?>
               <tr>
                 <td><span class="lencana <?= $k['jenis'] === 'bahan' ? 'biru' : ($k['jenis'] === 'upah' ? 'hijau' : 'abu') ?>"><?= esc(ucfirst($k['jenis'])) ?></span></td>
                 <td><?= esc($k['nama_master'] ?? $k['nama']) ?><?php if (! empty($k['kode_master'])): ?> <span class="kecil-teks">(<?= esc($k['kode_master']) ?>)</span><?php endif; ?></td>
-                <td class="angka"><?= rtrim(rtrim(number_format((float) $k['koefisien'], 6, ',', '.'), '0'), ',') ?></td>
+                <td class="angka"><?= vol((float) $k['koefisien'], 6) ?></td>
                 <td><?= esc($k['satuan'] ?? '') ?></td>
-                <td class="angka"><?= number_format((float) $k['tarif'], 0, ',', '.') ?></td>
-                <td class="angka"><?= number_format($nilai, 0, ',', '.') ?></td>
+                <td class="angka"><?= rp((float) $k['tarif']) ?></td>
+                <td class="angka"><?= rp($nilai) ?></td>
                 <td class="angka"><?= number_format($butuh, 2, ',', '.') ?> <?= esc($k['satuan'] ?? '') ?><?php if (($k['faktor'] ?? 1) != 1 && ! empty($k['satuan_master'])): ?> &asymp; <?= number_format($butuhKonv, 2, ',', '.') ?> <?= esc($k['satuan_master']) ?><?php endif; ?></td>
               </tr>
               <?php endforeach; ?>
               <?php if ($jenisLalu !== null): ?>
-              <tr class="subtotal"><td colspan="5">Subtotal <?= esc(ucfirst($jenisLalu)) ?></td><td class="angka"><?= number_format($subTotal, 0, ',', '.') ?></td><td></td></tr>
+              <tr class="subtotal"><td colspan="5">Subtotal <?= esc(ucfirst($jenisLalu)) ?></td><td class="angka"><?= rp($subTotal) ?></td><td></td></tr>
               <?php endif; ?>
-              <tr class="total"><td colspan="5">Total komponen per satuan pekerjaan</td><td class="angka"><?= number_format($grand, 0, ',', '.') ?></td><td class="angka">&times; volume = <?= number_format($grand * $vol, 0, ',', '.') ?></td></tr>
+              <tr class="total"><td colspan="5">Total komponen per satuan pekerjaan</td><td class="angka"><?= rp($grand) ?></td><td class="angka">&times; volume = <?= rp($grand * $vol) ?></td></tr>
             </table>
             <?php if ((float) ($a['analisa']['harga_satuan'] ?? 0) <= 0): ?>
             <div class="detail-kaki">Harga satuan analisa ini <strong>belum terverifikasi</strong> dari Harsat dokumen sumber (#REF!).</div>
@@ -104,7 +104,7 @@
             <div class="detail-kaki"><?= (int) $a['tersembunyi'] ?> komponen disembunyikan karena bahan/upah masternya sudah dihapus dari master.</div>
             <?php endif; ?>
             <?php if (abs($grand - (float) $p['harga_satuan']) > 1): ?>
-            <div class="detail-kaki">Catatan: total komponen per satuan di rincian ini (<?= number_format($grand, 0, ',', '.') ?>) dapat berbeda tipis dari harga berjalan (<?= number_format((float) ($p['harga_berjalan'] ?? $p['harga_satuan']), 0, ',', '.') ?>) karena harga berjalan memakai tarif terbesar antara komponen dan Master Upah. Harga satuan dokumen BOQ: <?= number_format((float) $p['harga_satuan'], 0, ',', '.') ?>.</div>
+            <div class="detail-kaki">Catatan: total komponen per satuan di rincian ini (<?= rp($grand) ?>) dapat berbeda tipis dari harga berjalan (<?= rp((float) ($p['harga_berjalan'] ?? $p['harga_satuan'])) ?>) karena harga berjalan memakai tarif terbesar antara komponen dan Master Upah. Harga satuan dokumen BOQ: <?= rp((float) $p['harga_satuan']) ?>.</div>
             <?php endif; ?>
           </div>
           <?php
@@ -118,7 +118,7 @@
   }
   $barisBoq[] = ['total' => [
       ['teks' => 'Grand Total BOQ Berjalan', 'colspan' => 7],
-      ['teks' => number_format($total, 0, ',', '.'), 'angka' => true],
+      ['teks' => rp($total), 'angka' => true],
       '',
   ], 'class' => 'total'];
   echo tabel_bantu([

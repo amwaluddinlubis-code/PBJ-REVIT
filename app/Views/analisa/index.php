@@ -14,7 +14,7 @@
             ['html' => '<strong>' . esc($k['kode']) . '</strong> <span class="kecil-teks">' . esc($k['analisa_nama']) . '</span>'],
             ['teks' => ucfirst($k['jenis'])],
             ['teks' => $k['komponen'], 'class' => 'potong', 'title' => $k['komponen']],
-            ['teks' => rtrim(rtrim(number_format((float) $k['koefisien'], 6, ',', '.'), '0'), ','), 'angka' => true],
+            ['teks' => vol((float) $k['koefisien'], 6), 'angka' => true],
             ['teks' => $k['satuan'] ?? ''],
             ['html' => '<a class="tombol kecil" href="' . base_url('analisa/' . $k['analisa_id']) . '#komponen-' . (int) $k['komponen_id'] . '">Isi Tarif</a>'],
         ]];
@@ -33,7 +33,7 @@
     <div class="bungkus-tabel" style="margin-top:8px"><?php
     $barisBeda = [];
     foreach ($beda_satuan as $r) {
-        $fmtFaktor = static fn ($n) => rtrim(rtrim(number_format((float) $n, 8, ',', '.'), '0'), ',');
+        $fmtFaktor = static fn ($n) => vol((float) $n, 8);
         $aksi = '<button type="button" class="tombol kecil" data-atur-konversi data-bahan="' . (int) $r['bahan_id'] . '" data-nama="' . esc($r['kode'] . ' — ' . $r['nama'], 'attr') . '" data-satuan-komponen="' . esc($r['satuan_komponen'], 'attr') . '" data-satuan-master="' . esc($r['satuan_master'], 'attr') . '" data-faktor="' . esc($fmtFaktor($r['faktor_manual'] ?? $r['faktor_berlaku'])) . '">Atur Faktor</button>';
         if ($r['faktor_manual'] !== null) {
             $aksi .= ' <form class="inline" method="post" action="' . base_url('analisa/hapus-konversi') . '" data-konfirmasi="Hapus konversi manual untuk ' . esc($r['nama'], 'attr') . ' (' . esc($r['satuan_komponen'], 'attr') . ')? Pasangan ini kembali memakai aturan bawaan." style="display:inline">'

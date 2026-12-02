@@ -431,7 +431,7 @@ foreach ($peta_upah as $g) {
     ];
     foreach (['pekerja', 'tukang'] as $kunciJenis) {
         $r = $g[$kunciJenis] ?? null;
-        $d['oh_' . $kunciJenis] = $r !== null ? rtrim(rtrim(number_format((float) $r['orang_hari'], 2, ',', '.'), '0'), ',') : '';
+        $d['oh_' . $kunciJenis] = $r !== null ? vol((float) $r['orang_hari'], 2) : '';
         $d['tarif_' . $kunciJenis] = $r !== null ? (string) (int) round((float) $r['tarif']) : '';
     }
     $dataUbahUpah[(int) $g['kunci']] = $d;

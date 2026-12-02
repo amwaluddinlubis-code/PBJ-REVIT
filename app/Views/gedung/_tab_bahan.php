@@ -15,15 +15,15 @@
               'class' => 'potong', 'title' => (string) $b['nama']],
           ['teks' => number_format((float) $b['qty_butuh'], 2, ',', '.'), 'angka' => true],
           (string) $b['satuan'],
-          ['teks' => number_format((float) $b['harga'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format($nilai, 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $b['harga']), 'angka' => true],
+          ['teks' => rp($nilai), 'angka' => true],
           ['teks' => number_format((float) $b['dipesan'], 2, ',', '.'), 'angka' => true],
           ['teks' => number_format($sisa, 2, ',', '.'), 'angka' => true],
       ]];
   }
   $barisBahan[] = ['total' => [
       ['teks' => 'Total Nilai Kebutuhan Bahan Tertaut', 'colspan' => 5],
-      ['teks' => number_format($totalNilai, 0, ',', '.'), 'angka' => true],
+      ['teks' => rp($totalNilai), 'angka' => true],
       ['teks' => '', 'colspan' => 2],
   ], 'class' => 'total'];
   echo tabel_bantu([

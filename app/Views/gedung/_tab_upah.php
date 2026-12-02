@@ -10,15 +10,15 @@
       $barisUpah[] = ['sel' => [
           (string) $u['jenis'],
           ['teks' => number_format((float) $u['orang_hari'], 2, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $u['tarif'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format($nilai, 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $u['tarif']), 'angka' => true],
+          ['teks' => rp($nilai), 'angka' => true],
           ['teks' => $byr ? number_format((float) $byr['oh'], 2, ',', '.') : '—', 'angka' => true],
-          ['teks' => $byr ? number_format((float) $byr['jml'], 0, ',', '.') : '—', 'angka' => true],
+          ['teks' => $byr ? rp((float) $byr['jml']) : '—', 'angka' => true],
       ]];
   }
   $barisUpah[] = ['total' => [
       ['teks' => 'Total Nilai Kebutuhan Upah', 'colspan' => 3],
-      ['teks' => number_format($totalU, 0, ',', '.'), 'angka' => true],
+      ['teks' => rp($totalU), 'angka' => true],
       ['teks' => '', 'colspan' => 2],
   ], 'class' => 'total'];
   echo tabel_bantu([

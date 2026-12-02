@@ -1,4 +1,4 @@
-<?php $angka = static fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ','); ?>
+<?php $angka = static fn ($n) => vol((float) $n, 2); ?>
 <div class="panel">
   <h2>RAB Gabungan Beberapa Gedung</h2>
   <p style="margin-top:0;color:var(--ta-teks-2)">RAB per gedung tetap tersedia di LPJ Gedung masing-masing. Halaman ini menggabungkan RAB dari gedung-gedung yang dipilih: pekerjaan yang sama (nama dan harga satuan sama) dijumlahkan volumenya lintas gedung. Harga satuan mengikuti analisa yang mengacu Master Bahan &amp; Master Upah.</p>
@@ -26,7 +26,7 @@
           (string) $g['nama'],
           ['teks' => rp($g['nilai_boq']), 'angka' => true],
           ['teks' => rp($g['nilai_realisasi']), 'angka' => true],
-          ['teks' => number_format((float) $g['persen_fisik'], 1, ',', '.') . '%', 'angka' => true],
+          ['teks' => persen((float) $g['persen_fisik']) . '%', 'angka' => true],
           ['html' => '<a href="' . base_url('lpj/gedung/' . $g['id']) . '">RAB per Gedung</a>'],
       ]];
   }

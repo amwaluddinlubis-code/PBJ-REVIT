@@ -63,7 +63,7 @@
   <h2>Perlu perhatian</h2>
   <ul>
     <?php if (! empty($tahap2JatuhTempo)): ?>
-      <li>Kemajuan fisik rata-rata sudah <strong><?= number_format((float) $fisikRata, 1, ',', '.') ?>%</strong> (≥ 50%) tetapi <strong>dana tahap 2 (30%) belum diterima</strong> —
+      <li>Kemajuan fisik rata-rata sudah <strong><?= persen((float) $fisikRata) ?>%</strong> (≥ 50%) tetapi <strong>dana tahap 2 (30%) belum diterima</strong> —
         siapkan Laporan Kemajuan dan ajukan pencairan tahap 2 lewat menu <a href="<?= base_url('penerimaan-dana') ?>">Penerimaan Dana</a>.</li>
     <?php endif; ?>
     <?php if ($tanpaSpk->j > 0): ?>
@@ -74,7 +74,7 @@
       <li>Invoice No. <?= fmtInvoice($c['nomor_urut'], $c['tanggal'] ?? null) ?>: nilai <?= rp($c['nilai']) ?> tidak sama dengan total SPK <?= fmtSpk($c['spk_nomor']) ?> (<?= rp($c['total_spk']) ?>) — <a href="<?= base_url('invoice') ?>">periksa di Register Invoice</a>.</li>
     <?php endforeach; ?>
     <?php foreach ($sisaNegatif as $n): ?>
-      <li>Sisa bahan negatif: <strong><?= esc($n['kode']) ?> <?= esc($n['nama']) ?></strong> — terpakai <?= rtrim(rtrim(number_format((float) $n['terpakai'], 2, ',', '.'), '0'), ',') ?> dari RAB <?= rtrim(rtrim(number_format((float) $n['qty_rab'], 2, ',', '.'), '0'), ',') ?> — <a href="<?= base_url('sisa-bahan') ?>">lihat di Sisa Bahan</a>.</li>
+      <li>Sisa bahan negatif: <strong><?= esc($n['kode']) ?> <?= esc($n['nama']) ?></strong> — terpakai <?= vol((float) $n['terpakai'], 2) ?> dari RAB <?= vol((float) $n['qty_rab'], 2) ?> — <a href="<?= base_url('sisa-bahan') ?>">lihat di Sisa Bahan</a>.</li>
     <?php endforeach; ?>
     <?php foreach ($pecahCek ?? [] as $p): ?>
       <li><?= esc($p) ?></li>
@@ -104,7 +104,7 @@
       }
       $h = '<span class="' . ($nilai > 0 ? 'perubahan-buruk' : 'perubahan-baik') . '">' . ($nilai > 0 ? '+' : '−') . rp(abs($nilai)) . '</span>';
       if ($dasar !== null && $dasar > 0) {
-          $h .= ' <span class="kecil-teks">(' . number_format(abs($nilai) / $dasar * 100, 1, ',', '.') . '%)</span>';
+          $h .= ' <span class="kecil-teks">(' . persen(abs($nilai) / $dasar * 100) . '%)</span>';
       }
       return $h;
   };
@@ -115,7 +115,7 @@
           ['teks' => rp($gd['boq_asli']), 'angka' => true],
           ['teks' => rp($gd['nilai_analisa']), 'angka' => true],
           ['html' => $selPerubahan($gd['perubahan'], $gd['boq_asli']), 'angka' => true],
-          ['html' => '<div class="bar' . ($gd['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . min(100, $gd['persen_fisik']) . '%"></div></div><span class="kecil-teks">' . number_format($gd['persen_fisik'], 1, ',', '.') . '%</span>'],
+          ['html' => '<div class="bar' . ($gd['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . min(100, $gd['persen_fisik']) . '%"></div></div><span class="kecil-teks">' . persen($gd['persen_fisik']) . '%</span>'],
           ['html' => '<a class="tombol kecil" href="' . base_url('gedung/' . $gd['id']) . '">Buka</a>'],
       ]];
   }

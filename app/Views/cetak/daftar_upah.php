@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar Pembayaran Upah <?= esc($bulan) ?></title></head><body>
 <?= view('cetak/_gaya') ?>
 <?= view('cetak/_kop', ['idn' => $idn]) ?>
-<?php $angka = static fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ','); ?>
+<?php $angka = static fn ($n) => vol((float) $n, 2); ?>
 <h1>DAFTAR PEMBAYARAN UPAH</h1>
 <div class="nomor">Bulan <?= esc(bulanTahun($bulan)) ?> · Program Revitalisasi Satuan Pendidikan SMP Tahun <?= esc($idn['tahun_anggaran'] ?? '2026') ?></div>
 <table class="baris">

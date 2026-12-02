@@ -46,7 +46,7 @@ class Gedung extends BaseController
         $this->db()->table('gedung')->insert([
             'sekolah_id' => $this->sid(), 'nama' => $nama,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'nilai_boq' => (float) str_replace(['.', ','], ['', '.'], (string) ($this->request->getPost('nilai_boq') ?? '')),
+            'nilai_boq' => angkaIndo(($this->request->getPost('nilai_boq') ?? '')),
             'urutan' => $urut, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
         ]);
         return $this->balasForm(true, 'Gedung "' . $nama . '" ditambahkan.');
@@ -66,7 +66,7 @@ class Gedung extends BaseController
         // Nilai BOQ dokumen hanya berubah lewat form ini (atau impor) —
         // edit pekerjaan TIDAK menimpanya lagi.
         if ($this->request->getPost('nilai_boq') !== null) {
-            $ubah['nilai_boq'] = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('nilai_boq'));
+            $ubah['nilai_boq'] = angkaIndo($this->request->getPost('nilai_boq'));
         }
         $this->db()->table('gedung')->where('id', (int) $id)->update($ubah);
         return $this->balasForm(true, 'Gedung diperbarui.', '/gedung/' . (int) $id);
@@ -264,7 +264,7 @@ class Gedung extends BaseController
         if ($p === null || $this->ambilGedung((int) $p['gedung_id']) === null) {
             return redirect()->to('/gedung')->with('galat', 'Pekerjaan tidak ditemukan.');
         }
-        $volume = (float) str_replace(',', '.', (string) $this->request->getPost('volume'));
+        $volume = desimalIndo($this->request->getPost('volume'));
         // Volume tidak boleh di bawah realisasi tercatat (sisa negatif).
         $terealisasi = (float) ($db->query(
             'SELECT COALESCE(SUM(volume), 0) AS t FROM realisasi WHERE pekerjaan_id = ? AND is_deleted = 0',
@@ -287,8 +287,8 @@ class Gedung extends BaseController
         if ($this->ambilGedung($gid) === null) {
             return $this->balasForm(false, 'Gedung tidak ditemukan.');
         }
-        $volume = (float) str_replace(',', '.', (string) $this->request->getPost('volume'));
-        $harga = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('harga_satuan'));
+        $volume = desimalIndo($this->request->getPost('volume'));
+        $harga = angkaIndo($this->request->getPost('harga_satuan'));
         $kodeAnalisa = trim((string) $this->request->getPost('kode_analisa')) ?: null;
         $satuan = trim((string) $this->request->getPost('satuan')) ?: null;
         // Kode analisa wajib ada di master analisa — salah ketik membuat
@@ -397,7 +397,7 @@ class Gedung extends BaseController
         if ($p === null || $this->ambilGedung((int) $p['gedung_id']) === null) {
             return redirect()->to('/gedung')->with('galat', 'Pekerjaan tidak ditemukan.');
         }
-        $volume = (float) str_replace(',', '.', (string) $this->request->getPost('volume'));
+        $volume = desimalIndo($this->request->getPost('volume'));
         if ($volume <= 0) {
             return redirect()->to('/gedung/' . (int) $p['gedung_id'] . '/realisasi')->with('galat', 'Volume realisasi harus lebih dari 0.');
         }

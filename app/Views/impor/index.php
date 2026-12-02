@@ -201,9 +201,9 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
         $barisLog[] = ['sel' => [
             ['html' => '<a href="' . base_url('gedung/' . $g['gedung_id']) . '">' . esc($g['nama']) . '</a>'],
             ['teks' => (string) (int) $g['pekerjaan'], 'angka' => true],
-            ['teks' => number_format((float) $g['total_hitung'], 0, ',', '.'), 'angka' => true],
-            ['teks' => number_format((float) $g['total_sheet'], 0, ',', '.'), 'angka' => true],
-            ['html' => abs($selisih) < 1000 ? '<span class="lencana hijau">Sesuai</span>' : number_format($selisih, 0, ',', '.'), 'angka' => true],
+            ['teks' => rp((float) $g['total_hitung']), 'angka' => true],
+            ['teks' => rp((float) $g['total_sheet']), 'angka' => true],
+            ['html' => abs($selisih) < 1000 ? '<span class="lencana hijau">Sesuai</span>' : rp($selisih), 'angka' => true],
         ]];
     }
     echo tabel_bantu([
@@ -217,7 +217,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
         'baris' => $barisLog,
     ]);
     ?>
-    <p class="kecil-teks">Analisa terbaca: <?= (int) ($r['analisa'] ?? 0) ?> · Komponen: <?= (int) ($r['komponen'] ?? 0) ?> · Komponen bahan belum tertaut ke master: <?= (int) ($r['komponen_tak_tertaut'] ?? 0) ?> · Bahan baru: <?= (int) ($r['bahan_baru'] ?? 0) ?> · Jenis upah: <?= (int) ($r['upah'] ?? 0) ?> · Total anggaran (Rekap RAB): <?= number_format((float) ($r['total_anggaran'] ?? 0), 0, ',', '.') ?><?= ! empty($r['npsn']) ? ' · NPSN dokumen: ' . esc($r['npsn']) : '' ?></p>
+    <p class="kecil-teks">Analisa terbaca: <?= (int) ($r['analisa'] ?? 0) ?> · Komponen: <?= (int) ($r['komponen'] ?? 0) ?> · Komponen bahan belum tertaut ke master: <?= (int) ($r['komponen_tak_tertaut'] ?? 0) ?> · Bahan baru: <?= (int) ($r['bahan_baru'] ?? 0) ?> · Jenis upah: <?= (int) ($r['upah'] ?? 0) ?> · Total anggaran (Rekap RAB): <?= rp((float) ($r['total_anggaran'] ?? 0)) ?><?= ! empty($r['npsn']) ? ' · NPSN dokumen: ' . esc($r['npsn']) : '' ?></p>
     <?php endif; ?>
   <?php endforeach; ?>
 </details>

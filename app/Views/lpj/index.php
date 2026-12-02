@@ -13,13 +13,13 @@
 <div class="panel">
   <h2>Rekap LPJ per Gedung <a class="tombol kecil" style="float:right" href="<?= base_url('lpj/cetak') ?>" target="_blank">Cetak LPJ Sekolah</a></h2>
   <?php
-  $fmtAngka = static fn ($n) => number_format((float) $n, 0, ',', '.');
+  $fmtAngka = static fn ($n) => rp((float) $n);
   $barisRekap = [];
   foreach ($rekap as $g) {
       $barisRekap[] = ['sel' => [
           ['html' => '<b>' . esc($g['nama']) . '</b>'],
           ['teks' => $fmtAngka($g['nilai_boq']), 'angka' => true],
-          ['html' => '<div class="bar' . ($g['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . $g['persen_fisik'] . '%"></div></div><span class="kecil-teks">' . number_format($g['persen_fisik'], 1, ',', '.') . '%</span>'],
+          ['html' => '<div class="bar' . ($g['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . $g['persen_fisik'] . '%"></div></div><span class="kecil-teks">' . persen($g['persen_fisik']) . '%</span>'],
           ['teks' => $fmtAngka($g['nilai_kebutuhan_bahan']), 'angka' => true],
           ['teks' => $fmtAngka($g['nilai_spk']), 'angka' => true],
           ['teks' => $fmtAngka($g['invoice_terbayar']), 'angka' => true],

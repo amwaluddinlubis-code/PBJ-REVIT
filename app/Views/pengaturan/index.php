@@ -1,5 +1,5 @@
 <?php
-$rp = static fn ($n) => number_format((float) $n, 0, ',', '.');
+$rp = static fn ($n) => rp((float) $n);
 $f = static function (string $k, string $label, string $petunjuk = '') use ($idn): string {
     return '<label>' . $label . ' <input name="' . $k . '" value="' . esc($idn[$k] ?? '') . '">'
         . ($petunjuk !== '' ? '<span class="kecil-teks">' . $petunjuk . '</span>' : '') . '</label>';

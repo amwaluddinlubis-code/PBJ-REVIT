@@ -682,8 +682,8 @@ class ParserPerencana
                 $persen = self::num($sel[11] ?? null);
                 $ket = null;
                 if ($persen > 0 && $nilaiKonstruksi > 0) {
-                    $ket = rtrim(rtrim(number_format($persen * 100, 2, ',', '.'), '0'), ',')
-                        . '% dari Nilai Konstruksi ' . number_format($nilaiKonstruksi, 0, ',', '.');
+                    $ket = vol($persen * 100, 2)
+                        . '% dari Nilai Konstruksi ' . rp($nilaiKonstruksi);
                 }
                 $sisip([
                     'kelompok' => 'Perencanaan & Pengawasan',

@@ -1,6 +1,6 @@
 <?php
 
-$qty = static fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
+$qty = static fn ($n) => vol((float) $n, 2);
 $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0'), '.');
 ?>
 <p style="margin:0 0 10px"><a href="<?= base_url('rencana-mingguan') ?>">← Semua Rencana Mingguan</a></p>

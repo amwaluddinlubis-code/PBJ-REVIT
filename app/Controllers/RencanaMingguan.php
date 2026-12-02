@@ -87,7 +87,7 @@ class RencanaMingguan extends BaseController
         $target = (array) $this->request->getPost('target');
         $map = [];
         foreach ($target as $pid => $nilai) {
-            $map[(int) $pid] = max(0, (float) str_replace(',', '.', (string) $nilai));
+            $map[(int) $pid] = max(0, desimalIndo($nilai));
         }
         // Peringatan (bukan blokir): target melebihi sisa volume pekerjaan.
         $lebih = [];
@@ -178,7 +178,7 @@ class RencanaMingguan extends BaseController
         if (! $h['ok']) {
             return redirect()->to('rencana-mingguan/' . $id)->with('galat', $h['pesan']);
         }
-        return redirect()->to('rencana-mingguan/' . $id)->with('sukses', 'Target terisi dari Kurva S (minggu kalender ke-' . $h['ke'] . ', pola kejar ketertinggalan): ' . $h['jumlah'] . ' pekerjaan senilai ' . number_format($h['total'], 0, ',', '.') . '. Silakan sesuaikan bila perlu, lalu gunakan daftar belanja bersih di bawah.');
+        return redirect()->to('rencana-mingguan/' . $id)->with('sukses', 'Target terisi dari Kurva S (minggu kalender ke-' . $h['ke'] . ', pola kejar ketertinggalan): ' . $h['jumlah'] . ' pekerjaan senilai ' . rp($h['total']) . '. Silakan sesuaikan bila perlu, lalu gunakan daftar belanja bersih di bawah.');
     }
 
     /**
@@ -290,7 +290,7 @@ class RencanaMingguan extends BaseController
         $db->transStart();
         $this->terapkanTarget((int) $r['id'], (int) $r['gedung_id'], $map);
         $db->transComplete();
-        $this->catatAudit('rencana_mingguan', (int) $r['id'], 'target_dari_kurva_s', 'Minggu kalender ke-' . $ke . '; ' . count($map) . ' pekerjaan; nilai target ' . number_format($totalTarget, 0, ',', '.'));
+        $this->catatAudit('rencana_mingguan', (int) $r['id'], 'target_dari_kurva_s', 'Minggu kalender ke-' . $ke . '; ' . count($map) . ' pekerjaan; nilai target ' . rp($totalTarget));
         return ['ok' => true, 'pesan' => '', 'ke' => $ke, 'jumlah' => count($map), 'total' => $totalTarget];
     }
 
@@ -450,7 +450,7 @@ class RencanaMingguan extends BaseController
         $baris = [];
         foreach ($pilihan as $bahanId) {
             $bahanId = (int) $bahanId;
-            $qty = (float) str_replace(',', '.', (string) ($qtyPost[$bahanId] ?? 0));
+            $qty = desimalIndo(($qtyPost[$bahanId] ?? 0));
             $b = $db->table('bahan')->where(['id' => $bahanId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
             if ($b !== null && $qty > 0) {
                 $pid = (int) ($penyediaPost[$bahanId] ?? 0);
@@ -653,7 +653,7 @@ class RencanaMingguan extends BaseController
                 continue;
             }
             foreach ((array) $perGedung as $gedungId => $q) {
-                $qty = (float) str_replace(',', '.', (string) $q);
+                $qty = desimalIndo($q);
                 if ($qty <= 0) {
                     continue;
                 }

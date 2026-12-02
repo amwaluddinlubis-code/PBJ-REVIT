@@ -21,7 +21,7 @@
       <tr>
         <td><b><?= esc($l['nama']) ?></b><input type="hidden" name="sheet[<?= $i ?>]" value="<?= esc($l['nama']) ?>"></td>
         <td><?= esc($l['jenis']) ?></td>
-        <td class="angka"><?php if ($l['baris'] > 0): ?><?= number_format($l['baris'], 0, ',', '.') ?> baris<?php endif; ?><?php if ($l['total'] > 0): ?><br><?= rp($l['total']) ?><?php endif; ?></td>
+        <td class="angka"><?php if ($l['baris'] > 0): ?><?= rp($l['baris']) ?> baris<?php endif; ?><?php if ($l['total'] > 0): ?><br><?= rp($l['total']) ?><?php endif; ?></td>
         <td>
           <select data-select-cari name="tujuan[<?= $i ?>]" data-baris="<?= $i ?>">
             <?php foreach ($opsi as $nilai => $label): ?>

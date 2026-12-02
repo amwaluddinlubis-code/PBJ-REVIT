@@ -18,7 +18,7 @@
   <tr>
     <td><?= esc($g['nama']) ?></td>
     <td><?= esc(trim(($idn['alamat'] ?? '') . ' ' . ($idn['desa'] ?? '') . ' ' . ($idn['kecamatan'] ?? ''))) ?></td>
-    <td class="angka"><?= number_format((float) $g['persen_fisik'], 1, ',', '.') ?>%</td>
+    <td class="angka"><?= persen((float) $g['persen_fisik']) ?>%</td>
     <td class="angka"><?= rp($g['nilai_realisasi']) ?></td>
   </tr>
   </tbody>

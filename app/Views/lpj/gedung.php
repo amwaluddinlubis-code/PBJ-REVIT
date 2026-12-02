@@ -1,6 +1,6 @@
 <div style="margin-bottom:12px">
   <span class="lencana biru">Nilai BOQ <b>&nbsp;<?= rp($g['nilai_boq']) ?></b></span>
-  <span class="lencana hijau">Fisik <b>&nbsp;<?= number_format($g['persen_fisik'], 1, ',', '.') ?>%</b></span>
+  <span class="lencana hijau">Fisik <b>&nbsp;<?= persen($g['persen_fisik']) ?>%</b></span>
   <span class="lencana abu">Kebutuhan Bahan <b>&nbsp;<?= rp($g['nilai_kebutuhan_bahan']) ?></b></span>
   <span class="lencana abu">SPK Dipesan <b>&nbsp;<?= rp($g['nilai_spk']) ?></b></span>
   <a class="tombol kecil" style="float:right" href="<?= base_url('lpj/cetak/gedung/' . $g['id']) ?>" target="_blank">Cetak LPJ Gedung</a>
@@ -18,14 +18,14 @@
       <?php endif; ?>
       <tr>
         <td><?= esc($p['nama']) ?></td>
-        <td class="angka"><?= rtrim(rtrim(number_format($volB, 3, ',', '.'), '0'), ',') ?> <?= esc($p['satuan'] ?? '') ?></td>
-        <td class="angka"><?= rtrim(rtrim(number_format((float) $p['volume_terealisasi'], 3, ',', '.'), '0'), ',') ?></td>
+        <td class="angka"><?= vol($volB) ?> <?= esc($p['satuan'] ?? '') ?></td>
+        <td class="angka"><?= vol((float) $p['volume_terealisasi']) ?></td>
         <td><div class="bar<?= $persen >= 99.5 ? ' hijau' : '' ?>"><div style="width:<?= $persen ?>%"></div></div></td>
-        <td class="angka"><?= number_format((float) $p['jumlah'], 0, ',', '.') ?></td>
-        <td class="angka"><?= number_format($nilaiReal, 0, ',', '.') ?></td>
+        <td class="angka"><?= rp((float) $p['jumlah']) ?></td>
+        <td class="angka"><?= rp($nilaiReal) ?></td>
       </tr>
     <?php endforeach; ?>
-    <tr class="total"><td colspan="4">Total</td><td class="angka"><?= number_format((float) $g['nilai_boq'], 0, ',', '.') ?></td><td class="angka"><?= number_format((float) $g['nilai_realisasi'], 0, ',', '.') ?></td></tr>
+    <tr class="total"><td colspan="4">Total</td><td class="angka"><?= rp((float) $g['nilai_boq']) ?></td><td class="angka"><?= rp((float) $g['nilai_realisasi']) ?></td></tr>
   </table>
 </div>
 
@@ -39,8 +39,8 @@
           ['teks' => number_format((float) $b['qty_butuh'], 2, ',', '.') . ' ' . ($b['satuan'] ?? ''), 'angka' => true],
           ['teks' => number_format((float) $b['dipesan'], 2, ',', '.'), 'angka' => true],
           ['teks' => number_format((float) $b['qty_butuh'] - (float) $b['dipesan'], 2, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $b['harga'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $b['dipesan'] * (float) $b['harga'], 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $b['harga']), 'angka' => true],
+          ['teks' => rp((float) $b['dipesan'] * (float) $b['harga']), 'angka' => true],
       ]];
   }
   echo tabel_bantu([
@@ -70,13 +70,13 @@
       $barisUpahLpj[] = ['sel' => [
           (string) $u['jenis'],
           ['teks' => number_format((float) $u['orang_hari'], 2, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $u['tarif'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format($n, 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $u['tarif']), 'angka' => true],
+          ['teks' => rp($n), 'angka' => true],
       ]];
   }
   $barisUpahLpj[] = ['total' => [
       ['teks' => 'Total kebutuhan upah · sudah dibayar ' . rp($g['upah_dibayar']), 'colspan' => 3],
-      ['teks' => number_format($totUpah, 0, ',', '.'), 'angka' => true],
+      ['teks' => rp($totUpah), 'angka' => true],
   ], 'class' => 'total'];
   echo tabel_bantu([
       'cari' => 'Cari jenis tenaga…',

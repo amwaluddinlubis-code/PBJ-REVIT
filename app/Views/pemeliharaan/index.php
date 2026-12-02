@@ -8,7 +8,7 @@
   foreach ($tabel as $t) {
       $barisInfo[] = ['sel' => [
           (string) $t['nama'],
-          ['teks' => number_format((float) $t['baris'], 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $t['baris']), 'angka' => true],
           ['teks' => number_format((float) $t['ukuran'] / 1024, 1, ',', '.') . ' KB', 'angka' => true],
       ]];
   }
@@ -104,8 +104,8 @@
       }
       $barisSampah[] = ['sel' => [
           (string) $t['nama'],
-          ['teks' => number_format($t['aktif'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format($t['terhapus'], 0, ',', '.'), 'angka' => true],
+          ['teks' => rp($t['aktif']), 'angka' => true],
+          ['teks' => rp($t['terhapus']), 'angka' => true],
           ['html' => $aksiSampah],
       ]];
   }

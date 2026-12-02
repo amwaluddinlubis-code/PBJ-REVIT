@@ -1,6 +1,6 @@
 <h1><?= esc($judul_buku ?? strtoupper($nama_buku)) ?></h1>
 <?php
-$fmtQty = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
+$fmtQty = static fn ($n) => vol((float) $n);
 $daftarRincian = static function (array $e) use ($fmtQty): array {
     $daftar = [];
     foreach (($e['rincian_belanja'] ?? []) as $r) {

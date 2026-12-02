@@ -17,8 +17,8 @@
       $perubahan = abs($g['perubahan']) < 0.5
           ? '<span class="kecil-teks">—</span>'
           : '<span style="color:' . ($g['perubahan'] > 0 ? 'var(--ina-red-700,#a61e1e)' : 'var(--ina-green-700,#1e6b2a)') . '">'
-              . ($g['perubahan'] > 0 ? '+' : '−') . number_format(abs((float) $g['perubahan']), 0, ',', '.') . '</span>'
-              . ($g['boq_asli'] > 0 ? ' <span class="kecil-teks">(' . number_format(abs($g['perubahan']) / $g['boq_asli'] * 100, 1, ',', '.') . '%)</span>' : '');
+              . ($g['perubahan'] > 0 ? '+' : '−') . rp(abs((float) $g['perubahan'])) . '</span>'
+              . ($g['boq_asli'] > 0 ? ' <span class="kecil-teks">(' . persen(abs($g['perubahan']) / $g['boq_asli'] * 100) . '%)</span>' : '');
       $barisGedung[] = ['sel' => [
           ['html' => '<input type="checkbox" data-pilih value="' . (int) $g['id'] . '" x-model="terpilih">'],
           ['html' => '<b>' . esc($g['nama']) . '</b>'
@@ -29,7 +29,7 @@
           ['teks' => rp($g['nilai_analisa']), 'angka' => true],
           ['html' => $perubahan, 'angka' => true],
           ['teks' => rp($g['nilai_realisasi']), 'angka' => true],
-          ['html' => '<div class="bar' . ($g['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . min(100, $g['persen_fisik']) . '%"></div></div><span class="kecil-teks">' . number_format($g['persen_fisik'], 1, ',', '.') . '%</span>'],
+          ['html' => '<div class="bar' . ($g['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . min(100, $g['persen_fisik']) . '%"></div></div><span class="kecil-teks">' . persen($g['persen_fisik']) . '%</span>'],
           (string) ($g['sumber_sheet'] ?? '—'),
           ['html' => '<a class="tombol kecil" href="' . base_url('gedung/' . $g['id']) . '">Buka</a> '
               . '<form class="inline" method="post" action="' . base_url('gedung/' . $g['id'] . '/didanai') . '">'

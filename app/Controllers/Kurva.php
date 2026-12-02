@@ -271,7 +271,7 @@ class Kurva extends RencanaMingguan
             }
             $h = $this->intiTargetKurva($r);
             if ($h['ok']) {
-                $ringkasan[] = ($g['nama'] ?? 'Gedung') . ': ' . $h['jumlah'] . ' pekerjaan target senilai ' . number_format($h['total'], 0, ',', '.');
+                $ringkasan[] = ($g['nama'] ?? 'Gedung') . ': ' . $h['jumlah'] . ' pekerjaan target senilai ' . rp($h['total']);
             } else {
                 if ($baru) {
                     $this->hapusLunak('rencana_mingguan', ['id' => (int) $r['id']]);
@@ -313,7 +313,7 @@ class Kurva extends RencanaMingguan
         if ($km === null) {
             return redirect()->to($kembali)->with('galat', 'Minggu kalender ke-' . $ke . ' tidak ditemukan.');
         }
-        $nilai = max(0.0, min(100.0, (float) str_replace(',', '.', trim((string) $this->request->getPost('nilai')))));
+        $nilai = max(0.0, min(100.0, desimalIndo(trim((string) $this->request->getPost('nilai')))));
         // Peringatan bila nilai minggu ini diturunkan dari catatan
         // sebelumnya (kumulatif realisasi ikut menurun).
         $lama = $db->table('simulasi_realisasi')
@@ -488,9 +488,9 @@ class Kurva extends RencanaMingguan
         if (! $adaMinggu) {
             return $this->balasForm(false, 'Minggu kalender ke-' . $ke . ' tidak ditemukan — tambahkan dulu pada panel Kalender Minggu.');
         }
-        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $this->request->getPost('jumlah'));
-        $bobot = (float) str_replace(',', '.', trim((string) $this->request->getPost('bobot')));
-        $bobotMinggu = (float) str_replace(',', '.', trim((string) $this->request->getPost('bobot_minggu')));
+        $jumlah = uangIndo($this->request->getPost('jumlah'));
+        $bobot = desimalIndo(trim((string) $this->request->getPost('bobot')));
+        $bobotMinggu = desimalIndo(trim((string) $this->request->getPost('bobot_minggu')));
         if ($bobot < 0 || $bobot > 100 || $bobotMinggu < 0 || $bobotMinggu > 100) {
             return $this->balasForm(false, 'Bobot dan bobot minggu harus antara 0 dan 100%.');
         }

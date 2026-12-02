@@ -13,7 +13,7 @@
       <?php endif; ?>
       <?php if ($banding): ?>
       <tr><td><strong>Harga Satuan</strong></td>
-          <td>Kita <?= number_format($banding['harga_kita'], 0, ',', '.') ?> · Dengan koefisien acuan <?= number_format($banding['harga_acuan'], 0, ',', '.') ?><?php if ($banding['selisih_harga'] !== null): ?> (<?= ($banding['selisih_harga'] > 0 ? '+' : '−') . number_format(abs($banding['selisih_harga']), 1, ',', '.') ?>%)<?php endif; ?></td></tr>
+          <td>Kita <?= rp($banding['harga_kita']) ?> · Dengan koefisien acuan <?= rp($banding['harga_acuan']) ?><?php if ($banding['selisih_harga'] !== null): ?> (<?= ($banding['selisih_harga'] > 0 ? '+' : '−') . persen(abs($banding['selisih_harga'])) ?>%)<?php endif; ?></td></tr>
       <?php endif; ?>
       <?php if ($analisa): ?>
       <tr><td><strong>Perbaiki Analisa</strong></td>
@@ -41,7 +41,7 @@
             } elseif (abs($b['selisih']) <= 5) {
                 $gaya = ' style="color:var(--ina-green-700,#1e6b2a)"';
             }
-            $selisih = '<span' . $gaya . '>' . ($b['selisih'] > 0 ? '+' : '−') . number_format(abs($b['selisih']), 1, ',', '.') . '%</span>';
+            $selisih = '<span' . $gaya . '>' . ($b['selisih'] > 0 ? '+' : '−') . persen(abs($b['selisih'])) . '%</span>';
         }
         $barisBanding[] = ['sel' => [
             (string) $b['nama'],

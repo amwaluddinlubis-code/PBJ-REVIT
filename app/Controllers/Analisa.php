@@ -203,8 +203,8 @@ class Analisa extends BaseController
         $n = 0;
         foreach ((array) ($this->request->getPost('komp') ?? []) as $kid => $v) {
             $ok = $db->table('analisa_komponen')->where(['id' => (int) $kid, 'analisa_id' => $a['id'], 'is_deleted' => 0])->update([
-                'koefisien' => (float) str_replace(',', '.', (string) ($v['koefisien'] ?? 0)),
-                'tarif' => (float) str_replace(['.', ','], ['', '.'], (string) ($v['tarif'] ?? 0)),
+                'koefisien' => desimalIndo(($v['koefisien'] ?? 0)),
+                'tarif' => angkaIndo(($v['tarif'] ?? 0)),
             ]);
             if ($ok) {
                 $n++;
@@ -238,8 +238,8 @@ class Analisa extends BaseController
         }
         $satuan = trim((string) $this->request->getPost('satuan'));
         $this->db()->table('analisa_komponen')->where('id', $kid)->update([
-            'koefisien' => (float) str_replace(',', '.', (string) $this->request->getPost('koefisien')),
-            'tarif'     => (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif')),
+            'koefisien' => desimalIndo($this->request->getPost('koefisien')),
+            'tarif'     => angkaIndo($this->request->getPost('tarif')),
             'satuan'    => $satuan !== '' ? $satuan : $k['satuan'],
         ]);
         $total = $this->hitungUlangHargaSatuan((int) $a['id']);
@@ -261,7 +261,7 @@ class Analisa extends BaseController
         $upahId = null;
         $nama = trim((string) $this->request->getPost('nama'));
         $satuan = trim((string) $this->request->getPost('satuan'));
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif'));
+        $tarif = angkaIndo($this->request->getPost('tarif'));
         if ($jenis === 'bahan' && (int) $this->request->getPost('bahan_id') > 0) {
             $b = $db->table('bahan')->where(['id' => (int) $this->request->getPost('bahan_id'), 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
             if ($b) {
@@ -299,7 +299,7 @@ class Analisa extends BaseController
         }
         $db->table('analisa_komponen')->insert([
             'analisa_id' => $a['id'], 'jenis' => $jenis, 'nama' => $nama, 'satuan' => $satuan ?: null,
-            'koefisien' => (float) str_replace(',', '.', (string) $this->request->getPost('koefisien')),
+            'koefisien' => desimalIndo($this->request->getPost('koefisien')),
             'bahan_id' => $bahanId, 'upah_id' => $upahId, 'tarif' => $tarif,
         ]);
         $this->hitungUlangHargaSatuan((int) $a['id']);
@@ -315,7 +315,7 @@ class Analisa extends BaseController
         $mentah = trim((string) $this->request->getPost('faktor'));
         // Angka Indonesia: koma = desimal; titik ribuan dibuang bila ada koma.
         $faktor = str_contains($mentah, ',')
-            ? (float) str_replace(['.', ','], ['', '.'], $mentah)
+            ? angkaIndo($mentah)
             : (float) $mentah;
         $bahan = $db->table('bahan')->where(['id' => $bahanId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
         if ($bahan === null || $satuan === '' || $faktor <= 0) {
@@ -337,7 +337,7 @@ class Analisa extends BaseController
                 'faktor' => $faktor, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
             ]);
         }
-        $pesanKonversi = 'Konversi satuan ' . $bahan['nama'] . ' (' . $satuan . ' ke ' . ($bahan['satuan'] ?? '') . ') diatur ke faktor ' . rtrim(rtrim(number_format($faktor, 8, ',', '.'), '0'), ',') . '. Kebutuhan bahan dihitung ulang dengan faktor ini.';
+        $pesanKonversi = 'Konversi satuan ' . $bahan['nama'] . ' (' . $satuan . ' ke ' . ($bahan['satuan'] ?? '') . ') diatur ke faktor ' . vol($faktor, 8) . '. Kebutuhan bahan dihitung ulang dengan faktor ini.';
         if ($this->request->isAJAX()) {
             return $this->response->setJSON(['ok' => true, 'pesan' => $pesanKonversi]);
         }

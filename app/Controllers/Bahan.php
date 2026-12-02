@@ -773,7 +773,7 @@ class Bahan extends BaseController
     public function upahSimpan()
     {
         $jenis = trim((string) $this->request->getPost('jenis'));
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif'));
+        $tarif = angkaIndo($this->request->getPost('tarif'));
         if ($jenis === '') {
             return redirect()->to('bahan')->with('galat', 'Jenis tenaga wajib diisi.');
         }
@@ -801,7 +801,7 @@ class Bahan extends BaseController
 
     public function upahPerbarui($id)
     {
-        $tarif = (float) str_replace(['.', ','], ['', '.'], (string) $this->request->getPost('tarif'));
+        $tarif = angkaIndo($this->request->getPost('tarif'));
         $this->db()->table('upah_master')->where(['id' => (int) $id, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->update(['tarif' => $tarif]);
         return redirect()->to('bahan')->with('sukses', 'Tarif Master Upah diperbarui.');
     }
@@ -847,7 +847,7 @@ class Bahan extends BaseController
         $tarifFinal = $this->request->getPost('tarif_final');
         $db->transStart();
         if ($tarifFinal !== null && $tarifFinal !== '') {
-            $db->table('upah_master')->where('id', $tujuanId)->update(['tarif' => (float) str_replace(['.', ','], ['', '.'], (string) $tarifFinal)]);
+            $db->table('upah_master')->where('id', $tujuanId)->update(['tarif' => angkaIndo($tarifFinal)]);
         }
         $namaSumber = [];
         foreach ($sumber as $sidRow) {
@@ -874,7 +874,7 @@ class Bahan extends BaseController
         $tarifFinal = $this->request->getPost('tarif_final');
         if ($tarifFinal !== null && $tarifFinal !== '') {
             $this->db()->table('upah_master')->where(['id' => $utamaId, 'sekolah_id' => $this->sid()])->update([
-                'tarif' => (float) str_replace(['.', ','], ['', '.'], (string) $tarifFinal),
+                'tarif' => angkaIndo($tarifFinal),
             ]);
         }
         $utama = $this->db()->table('upah_master')->where(['id' => $utamaId, 'sekolah_id' => $this->sid()])->get()->getRowArray();

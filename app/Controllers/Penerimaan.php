@@ -59,7 +59,7 @@ class Penerimaan extends BaseController
             return $d;
         }
         $r = $this->request;
-        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $r->getPost('jumlah'));
+        $jumlah = uangIndo($r->getPost('jumlah'));
         $tahap = (int) $r->getPost('tahap');
         if ($jumlah <= 0 || ! $r->getPost('tanggal') || ! in_array($tahap, [1, 2], true)) {
             return $this->balasForm(false, 'Tanggal, tahap (1/2), dan jumlah penerimaan wajib diisi.');
@@ -74,7 +74,7 @@ class Penerimaan extends BaseController
         if ($tahap === 2) {
             $fisik = $this->persenFisik();
             if ($fisik < 50) {
-                $peringatan .= ' Perhatian: kemajuan fisik tercatat ' . number_format($fisik, 1, ',', '.') . '% — Juknis mensyaratkan minimal 50% untuk pencairan Tahap 2.';
+                $peringatan .= ' Perhatian: kemajuan fisik tercatat ' . persen($fisik) . '% — Juknis mensyaratkan minimal 50% untuk pencairan Tahap 2.';
             }
             // SPJ bulan tertutup sebelumnya belum lengkap: peringatan saja.
             $spjBelum = $this->bulanTanpaSnapshot();

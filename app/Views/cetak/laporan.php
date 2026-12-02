@@ -22,7 +22,7 @@
   </thead>
   <tbody>
   <?php foreach ($gedung as $g): ?>
-  <tr><td><?= esc($g['label']) ?></td><td class="angka"><?= rp($g['anggaran']) ?></td><td class="angka"><?= number_format($g['persen'], 1, ',', '.') ?>%</td></tr>
+  <tr><td><?= esc($g['label']) ?></td><td class="angka"><?= rp($g['anggaran']) ?></td><td class="angka"><?= persen($g['persen']) ?>%</td></tr>
   <?php endforeach; ?>
   </tbody>
 </table>

@@ -70,7 +70,7 @@ class Setor extends BaseController
         }
         $r = $this->request;
         $jenis = (string) $r->getPost('jenis');
-        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $r->getPost('jumlah'));
+        $jumlah = uangIndo($r->getPost('jumlah'));
         if (! in_array($jenis, ['pph22', 'ppn', 'pph21', 'pph23', 'pph42', 'sisa_dana'], true)
             || $jumlah <= 0 || ! $r->getPost('tanggal_setor')) {
             return $this->balasForm(false, 'Jenis setoran, tanggal setor, dan jumlah wajib diisi.');

@@ -1,5 +1,5 @@
 <?php /* Partial biayalain/index: panel hero KPI Biaya Non-Gedung (di dalam akar bulk). */ ?>
-<?php $angka = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ','); ?>
+<?php $angka = static fn ($n) => vol((float) $n); ?>
 <?php
 $selisih = (float) ($verifikasi['selisih'] ?? 0);
 $totalKeseluruhan = (float) ($verifikasi['total_semua'] ?? 0);

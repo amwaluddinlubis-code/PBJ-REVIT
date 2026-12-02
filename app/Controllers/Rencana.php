@@ -54,7 +54,7 @@ class Rencana extends BaseController
             if (! isset($daftarPekerjaan[$pid])) {
                 continue;
             }
-            $v = isset($volPost[$pid]) ? (float) str_replace(',', '.', (string) $volPost[$pid]) : $daftarPekerjaan[$pid]['sisa_volume'];
+            $v = isset($volPost[$pid]) ? desimalIndo($volPost[$pid]) : $daftarPekerjaan[$pid]['sisa_volume'];
             $volRencana[$pid] = max(0, $v);
         }
         $sudahHitung = $this->request->getGet('hitung') !== null && $volRencana !== [];
@@ -298,7 +298,7 @@ class Rencana extends BaseController
         $baris = [];
         foreach ($pilihan as $bahanId) {
             $bahanId = (int) $bahanId;
-            $qty = (float) str_replace(',', '.', (string) ($qtyPost[$bahanId] ?? 0));
+            $qty = desimalIndo(($qtyPost[$bahanId] ?? 0));
             $b = $db->table('bahan')->where(['id' => $bahanId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
             if ($b !== null && $qty > 0) {
                 $pid = (int) ($penyediaPost[$bahanId] ?? 0);
@@ -316,7 +316,7 @@ class Rencana extends BaseController
         $volKerja = [];
         foreach ((array) $this->request->getPost('kerja') as $pid => $v) {
             $pid = (int) $pid;
-            $v = (float) str_replace(',', '.', (string) $v);
+            $v = desimalIndo($v);
             if ($pid > 0 && $v > 0) {
                 $volKerja[$pid] = $v;
             }

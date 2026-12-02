@@ -5,7 +5,7 @@
   <?php if ((float) ($a['harga_satuan'] ?? 0) <= 0): ?>
   <p style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:8px 12px">Harga satuan analisa ini tidak terbaca dari sheet Harsat dokumen sumber (tertulis #REF! di dokumennya). Menyimpan perubahan komponen di bawah akan mengisinya dari jumlah komponen.</p>
   <?php endif; ?>
-  <p class="kecil-teks" id="ringkas-analisa" style="margin-top:0">Satuan analisa: <strong><?= esc($a['satuan'] ?? '-') ?></strong> · Harga satuan tersimpan: <strong><?= rp($a['harga_satuan'] ?? 0) ?></strong> · Jumlah komponen: <strong><?= number_format($total, 0, ',', '.') ?></strong> per satuan. Klik Ubah pada komponen untuk mengubah koefisien/tarif lewat modal — kebutuhan bahan &amp; upah di semua gedung yang memakai analisa ini langsung berubah.</p>
+  <p class="kecil-teks" id="ringkas-analisa" style="margin-top:0">Satuan analisa: <strong><?= esc($a['satuan'] ?? '-') ?></strong> · Harga satuan tersimpan: <strong><?= rp($a['harga_satuan'] ?? 0) ?></strong> · Jumlah komponen: <strong><?= rp($total) ?></strong> per satuan. Klik Ubah pada komponen untuk mengubah koefisien/tarif lewat modal — kebutuhan bahan &amp; upah di semua gedung yang memakai analisa ini langsung berubah.</p>
   <p style="margin:0 0 10px"><button type="button" class="tombol" id="btn-tambah-komp">+ Tambah Komponen</button></p>
   <?php if (! empty($acuanInfo)): ?>
   <p class="kecil-teks" style="margin:0 0 10px">Padanan AHSP Nasional: <strong><?= esc($acuanInfo['kode_nasional']) ?> — <?= esc($acuanInfo['nama']) ?></strong>. Kolom <strong>Koef. Acuan</strong> &amp; <strong>Nilai Acuan</strong> (koefisien acuan × tarif komponen ini) tampil sebagai pembanding di samping setiap komponen — dokumen nasional hanya menetapkan koefisien, tarif tetap tarif sekolah. Ubah koefisien lewat tombol Ubah bila ingin menyamakannya. <a href="<?= base_url('acuan') ?>">Buka modul Acuan</a></p>
@@ -13,7 +13,7 @@
 
   <div id="wadah-komponen">
     <?php
-    $fmtKoef = static fn ($n) => rtrim(rtrim(number_format((float) $n, 6, ',', '.'), '0'), ',');
+    $fmtKoef = static fn ($n) => vol((float) $n, 6);
     $kolomKomp = [
         ['judul' => 'Jenis'], ['judul' => 'Komponen'], ['judul' => 'Koefisien', 'angka' => true], ['judul' => 'Satuan'],
         ['judul' => 'Tarif (Rp)', 'angka' => true], ['judul' => 'Nilai / Satuan', 'angka' => true],
@@ -36,7 +36,7 @@
             ['html' => esc($k['nama_master'] ?? $k['nama']) . (! empty($k['kode_master']) ? ' <span class="kecil-teks">(' . esc($k['kode_master']) . ')</span>' : ''), 'class' => 'potong', 'title' => $k['nama']],
             ['teks' => $fmtKoef($k['koefisien']), 'angka' => true],
             ['teks' => $k['satuan'] ?? ''],
-            ['html' => number_format((float) ($k['tarif'] ?? 0), 0, ',', '.') . ($nol ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 7px;border-radius:99px;font-size:11px">tarif 0</span>' : ''), 'angka' => true],
+            ['html' => rp((float) ($k['tarif'] ?? 0)) . ($nol ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 7px;border-radius:99px;font-size:11px">tarif 0</span>' : ''), 'angka' => true],
             ['teks' => rp((float) $k['koefisien'] * (float) ($k['tarif'] ?? 0)), 'angka' => true],
         ];
         if (! empty($acuanInfo)) {

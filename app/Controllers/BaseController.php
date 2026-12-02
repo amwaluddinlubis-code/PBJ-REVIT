@@ -1697,7 +1697,7 @@ abstract class BaseController extends Controller
         if ($ket !== '') {
             return $ket;
         }
-        $oh = static fn ($r) => rtrim(rtrim(number_format((float) ($r['orang_hari'] ?? 0), 2, ',', '.'), '0'), ',');
+        $oh = static fn ($r) => vol((float) ($r['orang_hari'] ?? 0), 2);
         $baris = $grup['baris'] ?? [];
         if (count($baris) === 1 && trim((string) ($baris[0]['penerima'] ?? '')) !== '') {
             $u = $baris[0];
@@ -1763,7 +1763,7 @@ abstract class BaseController extends Controller
      */
     protected function barisIsiInvoice(array $rincian): array
     {
-        $fmtQty = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ',');
+        $fmtQty = static fn ($n) => vol((float) $n);
         $baris = [];
         foreach ($rincian as $r) {
             $baris[] = 'Membeli ' . $fmtQty($r['qty'] ?? 0) . ' ' . trim((string) ($r['satuan'] ?? ''))
@@ -2341,7 +2341,7 @@ abstract class BaseController extends Controller
     /** Format rupiah tampilan tanpa awalan 'Rp' (keputusan Wilda 1 Des 2026) — sama dengan rp() global di Common.php. */
     protected function rp($n): string
     {
-        return number_format((float) $n, 0, ',', '.');
+        return rp((float) $n);
     }
 
     /** Ubah angka menjadi kata Bahasa Indonesia (untuk terbilang di dokumen). */

@@ -26,7 +26,7 @@ tr.total td { font-weight: bold; background: #f4f4f4; }
 </style>
 </head>
 <body>
-<?php $rp = static fn ($n) => number_format((float) $n, 0, ',', '.'); ?>
+<?php $rp = static fn ($n) => rp((float) $n); ?>
 <div class="kop">
 <?php if (! empty($sekolah['logo_pemda'])): ?>
   <div class="baris">
@@ -51,7 +51,7 @@ tr.total td { font-weight: bold; background: #f4f4f4; }
     <td><?= $no ?></td><td><?= esc($g['nama']) ?></td>
     <td class="angka"><?= $rp($g['nilai_boq']) ?></td>
     <td class="angka"><?= $rp($g['nilai_realisasi']) ?></td>
-    <td class="angka"><?= number_format($g['persen_fisik'], 1, ',', '.') ?>%</td>
+    <td class="angka"><?= persen($g['persen_fisik']) ?>%</td>
     <td class="angka"><?= $rp($g['nilai_kebutuhan_bahan']) ?></td>
     <td class="angka"><?= $rp($g['nilai_spk']) ?></td>
     <td class="angka"><?= $rp($g['invoice_terbayar']) ?></td>

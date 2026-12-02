@@ -324,7 +324,7 @@ class BukuKas extends BaseController
         }
         $r = $this->request;
         $uraian = trim((string) $r->getPost('uraian'));
-        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $r->getPost('jumlah'));
+        $jumlah = uangIndo($r->getPost('jumlah'));
         $jenis = (string) $r->getPost('jenis') === 'keluar' ? 'keluar' : 'masuk';
         $kanal = (string) $r->getPost('kanal') === 'tunai' ? 'tunai' : 'bank';
         $kategori = (string) $r->getPost('kategori');
@@ -432,7 +432,7 @@ class BukuKas extends BaseController
             return $this->balasForm(false, $g);
         }
         $uraian = trim((string) $r->getPost('uraian'));
-        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $r->getPost('jumlah'));
+        $jumlah = uangIndo($r->getPost('jumlah'));
         $jenis = (string) $r->getPost('jenis') === 'keluar' ? 'keluar' : 'masuk';
         $kanal = (string) $r->getPost('kanal') === 'tunai' ? 'tunai' : 'bank';
         $kategori = (string) $r->getPost('kategori');
@@ -546,7 +546,7 @@ class BukuKas extends BaseController
         }
         $r = $this->request;
         $tanggal = (string) $r->getPost('tanggal');
-        $jumlah = (float) preg_replace('/[^0-9]/', '', (string) $r->getPost('jumlah'));
+        $jumlah = uangIndo($r->getPost('jumlah'));
         if ($tanggal === '' || $jumlah <= 0) {
             return $this->balasForm(false, 'Tanggal dan jumlah tarik tunai wajib diisi.');
         }
@@ -673,7 +673,7 @@ class BukuKas extends BaseController
             || $r->getPost('bunga_bank') === null || $r->getPost('biaya_bank') === null) {
             return redirect()->to('/buku-kas')->with('galat', 'Daftar periksa tutup buku wajib diisi: saldo rekening koran bank, kas fisik hasil opname, bunga bank, dan biaya bank (isi 0 bila tidak ada).');
         }
-        $angka = static fn ($v) => (float) preg_replace('/[^0-9]/', '', (string) $v);
+        $angka = static fn ($v) => uangIndo($v);
         $saldoKoran = $angka($r->getPost('saldo_koran'));
         $kasFisik = $angka($r->getPost('kas_fisik'));
         $bunga = $angka($r->getPost('bunga_bank'));

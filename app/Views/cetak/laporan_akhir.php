@@ -9,7 +9,7 @@
   <tr><td>Jumlah dana yang digunakan (realisasi pembayaran)</td><td class="angka"><?= rp($digunakan) ?></td></tr>
   <tr><td><strong>Sisa dana</strong></td><td class="angka"><strong><?= rp($sisa) ?></strong></td></tr>
   <?php if ($setor_sisa > 0): ?><tr><td>Sisa dana yang telah disetor ke kas negara</td><td class="angka"><?= rp($setor_sisa) ?></td></tr><?php endif; ?>
-  <tr><td>Kemajuan penyelesaian pekerjaan</td><td class="angka"><?= number_format($fisik, 1, ',', '.') ?>%</td></tr>
+  <tr><td>Kemajuan penyelesaian pekerjaan</td><td class="angka"><?= persen($fisik) ?>%</td></tr>
 </table>
 <ol>
   <li>Pekerjaan telah selesai dilaksanakan sesuai dengan Perjanjian Kerja Sama (PKS) Pemberian Bantuan Pemerintah Program Revitalisasi Satuan Pendidikan.</li>

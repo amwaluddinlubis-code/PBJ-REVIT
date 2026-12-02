@@ -487,7 +487,7 @@ class Spk extends BaseController
         if (! in_array($jenis, ['Pekerja', 'Tukang'], true)) {
             return redirect()->to('spk/detail/' . (int) $spkId)->with('galat', 'Jenis tenaga harus Pekerja atau Tukang.');
         }
-        $oh = (float) str_replace(',', '.', (string) ($this->request->getPost('oh') ?: 0));
+        $oh = desimalIndo(($this->request->getPost('oh') ?: 0));
         $orang = $this->request->getPost('jumlah_orang');
         // Perkiraan orang kosong = ceil(OH ÷ lama periode SPK) bila periode
         // diketahui (pola hitung yang sama dengan jalur Rencana Belanja).
@@ -702,7 +702,7 @@ class Spk extends BaseController
             return redirect()->to('spk/detail/' . $spkId)->with('galat', $kunci);
         }
         $bahanId = (int) $this->request->getPost('bahan_id');
-        $qty = (float) str_replace(',', '.', (string) ($this->request->getPost('qty') ?: 0));
+        $qty = desimalIndo(($this->request->getPost('qty') ?: 0));
         $harga = $this->request->getPost('harga');
         $harga = ($harga === '' || $harga === null) ? $this->hargaAcuan($bahanId) : (int) $harga;
         $pajak = (int) $this->request->getPost('pajak');
@@ -751,7 +751,7 @@ class Spk extends BaseController
         if (! empty($d['spk_id']) && ($kunci = $this->rincianTerkunci((int) $d['spk_id']))) {
             return redirect()->to($kembali)->with('galat', $kunci);
         }
-        $qty = (float) str_replace(',', '.', (string) ($this->request->getPost('qty') ?: 0));
+        $qty = desimalIndo(($this->request->getPost('qty') ?: 0));
         $harga = (int) $this->request->getPost('harga');
         if ($qty <= 0 || $harga < 0) {
             return redirect()->to($kembali)->with('galat', 'Qty harus lebih dari 0 dan harga tidak boleh negatif.');

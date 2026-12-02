@@ -53,7 +53,7 @@
         for ($t = 1; $t <= 4; $t++) {
             $sel[] = ['html' => '<input type="text" inputmode="numeric" data-uang name="harga[' . (int) $b['id'] . '][' . $t . ']" min="0" step="1" value="' . esc($harga[$b['id']][$t] ?? '', 'attr') . '" style="width:120px">', 'angka' => true];
         }
-        $sel[] = ['teks' => $min !== null ? number_format($min, 0, ',', '.') : '—', 'angka' => true];
+        $sel[] = ['teks' => $min !== null ? rp($min) : '—', 'angka' => true];
         $sel[] = $tokoMin !== null ? (string) ($identitas['toko' . $tokoMin] ?? ('Toko ' . $tokoMin)) : '—';
         $barisSurvei[] = ['sel' => $sel];
     }

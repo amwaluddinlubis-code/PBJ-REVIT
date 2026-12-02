@@ -27,7 +27,7 @@ tr.bab td { font-weight: bold; background: #f8f8f8; }
 </style>
 </head>
 <body>
-<?php $rp = static fn ($n) => number_format((float) $n, 0, ',', '.'); ?>
+<?php $rp = static fn ($n) => rp((float) $n); ?>
 <div class="kop">
 <?php if (! empty($sekolah['logo_pemda'])): ?>
   <div class="baris">
@@ -44,7 +44,7 @@ tr.bab td { font-weight: bold; background: #f8f8f8; }
 <?php endif; ?>
 </div>
 <h1>LPJ Gedung — <?= esc($g['nama']) ?></h1>
-<p class="sub">Nilai BOQ <?= $rp($g['nilai_boq']) ?> · Realisasi <?= $rp($g['nilai_realisasi']) ?> (<?= number_format($g['persen_fisik'], 1, ',', '.') ?>%) · Kebutuhan Bahan <?= $rp($g['nilai_kebutuhan_bahan']) ?> · SPK Dipesan <?= $rp($g['nilai_spk']) ?> · Upah Dibayar <?= $rp($g['upah_dibayar']) ?></p>
+<p class="sub">Nilai BOQ <?= $rp($g['nilai_boq']) ?> · Realisasi <?= $rp($g['nilai_realisasi']) ?> (<?= persen($g['persen_fisik']) ?>%) · Kebutuhan Bahan <?= $rp($g['nilai_kebutuhan_bahan']) ?> · SPK Dipesan <?= $rp($g['nilai_spk']) ?> · Upah Dibayar <?= $rp($g['upah_dibayar']) ?></p>
 <table>
   <tr><th>Pekerjaan</th><th class="angka">Volume BOQ</th><th class="angka">Terealisasi</th><th class="angka">%</th><th class="angka">Nilai BOQ</th><th class="angka">Nilai Realisasi</th></tr>
   <?php $babLalu = null; foreach ($pekerjaan as $p): $persen = (float) $p['volume'] > 0 ? min(100, (float) $p['volume_terealisasi'] / (float) $p['volume'] * 100) : 0; ?>
@@ -53,9 +53,9 @@ tr.bab td { font-weight: bold; background: #f8f8f8; }
     <?php endif; ?>
     <tr>
       <td><?= esc($p['nama']) ?></td>
-      <td class="angka"><?= rtrim(rtrim(number_format((float) $p['volume'], 3, ',', '.'), '0'), ',') ?> <?= esc($p['satuan'] ?? '') ?></td>
-      <td class="angka"><?= rtrim(rtrim(number_format((float) $p['volume_terealisasi'], 3, ',', '.'), '0'), ',') ?></td>
-      <td class="angka"><?= number_format($persen, 1, ',', '.') ?>%</td>
+      <td class="angka"><?= vol((float) $p['volume']) ?> <?= esc($p['satuan'] ?? '') ?></td>
+      <td class="angka"><?= vol((float) $p['volume_terealisasi']) ?></td>
+      <td class="angka"><?= persen($persen) ?>%</td>
       <td class="angka"><?= $rp($p['jumlah']) ?></td>
       <td class="angka"><?= $rp((float) $p['volume_terealisasi'] * (float) $p['harga_satuan']) ?></td>
     </tr>

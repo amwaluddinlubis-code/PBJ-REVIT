@@ -10,7 +10,7 @@
       $barisPakai[] = ['sel' => [
           ['html' => '<a href="' . base_url('gedung/' . $pm['gedung_id']) . '">' . esc($pm['gedung']) . '</a>'],
           ['teks' => $pm['nama'], 'class' => 'potong', 'title' => $pm['nama']],
-          ['teks' => rtrim(rtrim(number_format($vb, 3, ',', '.'), '0'), ',') . ' ' . ($pm['satuan'] ?? ''), 'angka' => true],
+          ['teks' => vol($vb) . ' ' . ($pm['satuan'] ?? ''), 'angka' => true],
           ['html' => '<a class="tombol kecil" href="' . base_url('gedung/' . $pm['gedung_id'] . '/boq#pekerjaan-' . $pm['pekerjaan_id']) . '">Buka Pekerjaan</a>'],
       ]];
   }

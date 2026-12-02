@@ -70,9 +70,9 @@ class Revisi extends BaseController
             }
         }
         $volumeBaru = $r->getPost('volume_baru') !== null && $r->getPost('volume_baru') !== ''
-            ? (float) str_replace(',', '.', (string) $r->getPost('volume_baru')) : null;
+            ? desimalIndo($r->getPost('volume_baru')) : null;
         $hargaBaru = $r->getPost('harga_baru') !== null && $r->getPost('harga_baru') !== ''
-            ? (float) str_replace(['.', ','], ['', '.'], (string) $r->getPost('harga_baru')) : null;
+            ? angkaIndo($r->getPost('harga_baru')) : null;
         $namaBaru = trim((string) $r->getPost('nama_baru')) ?: null;
 
         if (in_array($jenis, ['volume', 'hapus', 'ganti'], true) && $pekerjaanId === null) {
@@ -89,7 +89,7 @@ class Revisi extends BaseController
         $perubahan = trim((string) $r->getPost('perubahan')) ?: null;
         if ($perubahan === null && $jenis !== 'catatan') {
             $delta = $this->deltaNilai(['jenis' => $jenis, 'pekerjaan_id' => $pekerjaanId, 'volume_baru' => $volumeBaru, 'harga_baru' => $hargaBaru]);
-            $tanda = ($delta >= 0 ? '+' : '−') . number_format(abs($delta), 0, ',', '.');
+            $tanda = ($delta >= 0 ? '+' : '−') . rp(abs($delta));
             $pRow = $pekerjaanId !== null ? $this->db()->table('pekerjaan')->where('id', $pekerjaanId)->get()->getRowArray() : null;
             $satuan = trim((string) $r->getPost('satuan_baru')) ?: ($pRow['satuan'] ?? '');
             $perubahan = match ($jenis) {
@@ -179,8 +179,8 @@ class Revisi extends BaseController
         $delta = $this->deltaNilai($r);
         if ($ver['pagu'] > 0 && $ver['total_semua'] + $delta > $ver['pagu'] + 0.5) {
             return redirect()->to('/revisi-pekerjaan')->with('galat',
-                'Revisi ditolak: total RAB berjalan menjadi ' . number_format($ver['total_semua'] + $delta, 0, ',', '.')
-                . ', melebihi pagu ' . number_format($ver['pagu'], 0, ',', '.')
+                'Revisi ditolak: total RAB berjalan menjadi ' . rp($ver['total_semua'] + $delta)
+                . ', melebihi pagu ' . rp($ver['pagu'])
                 . '. Kurangi pekerjaan lain lewat revisi terlebih dahulu, atau sesuaikan pagu.');
         }
         $db->transStart();
@@ -206,9 +206,9 @@ class Revisi extends BaseController
             $db->table('revisi_pekerjaan')->where('id', (int) $id)->update(['pekerjaan_baru_id' => $baruId]);
         }
         $db->transComplete();
-        $this->catatAudit('revisi', (int) $id, 'sahkan', 'Revisi disahkan; selisih RAB berjalan ' . ($delta >= 0 ? '+' : '-') . number_format(abs($delta), 0, ',', '.'));
+        $this->catatAudit('revisi', (int) $id, 'sahkan', 'Revisi disahkan; selisih RAB berjalan ' . ($delta >= 0 ? '+' : '-') . rp(abs($delta)));
         return redirect()->to('/revisi-pekerjaan')->with('sukses',
-            'Revisi disahkan — RAB berjalan diperbarui (selisih ' . ($delta >= 0 ? '+' : '−') . number_format(abs($delta), 0, ',', '.') . ').');
+            'Revisi disahkan — RAB berjalan diperbarui (selisih ' . ($delta >= 0 ? '+' : '−') . rp(abs($delta)) . ').');
     }
 
     /** Urungkan dampak sebuah revisi disahkan (pekerjaan pengganti dihapus lunak, berjalan dihitung ulang). */

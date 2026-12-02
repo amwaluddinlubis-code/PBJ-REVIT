@@ -140,6 +140,74 @@ if (! function_exists('rp')) {
     }
 }
 
+if (! function_exists('persen')) {
+    /**
+     * Format persen untuk DITAMPILKAN: satu desimal, koma desimal
+     * ('75,5') — TANPA tanda '%' (pemanggil menambahkannya bila perlu,
+     * mis. nilai placeholder laporan memang tanpa '%').
+     */
+    function persen($n): string
+    {
+        return number_format((float) $n, 1, ',', '.');
+    }
+}
+
+if (! function_exists('vol')) {
+    /**
+     * Format volume/jumlah pecahan untuk DITAMPILKAN: ribuan '.',
+     * desimal ',', nol ekor dibuang ('1.234,5', '3', '0,25').
+     * $des = jumlah desimal maksimum sebelum pemangkasan (bawaan 3,
+     * mengikuti pola salinan terbanyak yang dulu tersebar di view
+     * sebagai closure $fmtVol/$fmtQty/$angka lokal).
+     */
+    function vol($n, int $des = 3): string
+    {
+        return rtrim(rtrim(number_format((float) $n, $des, ',', '.'), '0'), ',');
+    }
+}
+
+if (! function_exists('angkaIndo')) {
+    /**
+     * Baca angka dari isian/teks berformat Indonesia DENGAN pemisah
+     * ribuan: '1.500.000,50' → 1500000.5. Untuk tarif, harga satuan,
+     * dan nilai uang berdesimal dari formulir.
+     * PERHATIAN: titik selalu dianggap pemisah ribuan — '0.85' terbaca
+     * 85. Untuk desimal bergaya mesin ('0.85' tetap 0.85) pakai
+     * desimalIndo().
+     */
+    function angkaIndo($v): float
+    {
+        return (float) str_replace(['.', ','], ['', '.'], (string) $v);
+    }
+}
+
+if (! function_exists('desimalIndo')) {
+    /**
+     * Baca desimal sederhana: koma desimal menjadi titik ('0,85' →
+     * 0.85) dan titik desimal bergaya mesin dibiarkan ('0.85' → 0.85).
+     * Untuk koefisien, volume, dan persen — nilai yang tidak memakai
+     * pemisah ribuan. Kebalikan angkaIndo() soal titik.
+     */
+    function desimalIndo($v): float
+    {
+        return (float) str_replace(',', '.', (string) $v);
+    }
+}
+
+if (! function_exists('uangIndo')) {
+    /**
+     * Baca rupiah BULAT dari isian berformat: semua selain digit
+     * dibuang ('Rp 1.500.000' → 1500000). Untuk jumlah pembayaran dari
+     * formulir yang memang selalu bulat.
+     * PERHATIAN: koma desimal ikut dibuang sebagai digit — '1500,50'
+     * terbaca 150050. Untuk nilai berdesimal pakai angkaIndo().
+     */
+    function uangIndo($v): float
+    {
+        return (float) preg_replace('/[^0-9]/', '', (string) $v);
+    }
+}
+
 if (! function_exists('fmtSpk')) {
     /**
      * Nomor urut SPK untuk DITAMPILKAN: 3 digit berawalan nol ('001',

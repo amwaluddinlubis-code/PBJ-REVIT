@@ -62,10 +62,10 @@ class BiayaLain extends BaseController
         $id = (int) $this->request->getPost('id');
         $kelompok = trim((string) $this->request->getPost('kelompok'));
         $uraian = trim((string) $this->request->getPost('uraian'));
-        $volume = (float) str_replace(',', '.', (string) $this->request->getPost('volume'));
+        $volume = desimalIndo($this->request->getPost('volume'));
         $periodeRaw = trim((string) $this->request->getPost('periode'));
-        $periode = $periodeRaw === '' ? null : (float) str_replace(',', '.', $periodeRaw);
-        $harga = (float) preg_replace('/[^0-9]/', '', (string) $this->request->getPost('harga_satuan'));
+        $periode = $periodeRaw === '' ? null : desimalIndo($periodeRaw);
+        $harga = uangIndo($this->request->getPost('harga_satuan'));
         if ($kelompok === '' || $uraian === '' || $volume <= 0) {
             return $this->balas(false, 'Kelompok, uraian, dan volume wajib diisi.');
         }
@@ -200,9 +200,9 @@ class BiayaLain extends BaseController
             if ($mentah === null || trim((string) $mentah) === '') {
                 $qty = $sisa;
             } else {
-                $qty = round((float) str_replace(',', '.', trim((string) $mentah)), 3);
+                $qty = round(desimalIndo(trim((string) $mentah)), 3);
                 if ($qty <= 0 || $qty > $sisa + 1e-9) {
-                    $galatQty[] = '"' . $r['uraian'] . '" (qty ' . rtrim(rtrim(number_format($qty, 3, ',', '.'), '0'), ',') . ', sisa ' . rtrim(rtrim(number_format($sisa, 3, ',', '.'), '0'), ',') . ')';
+                    $galatQty[] = '"' . $r['uraian'] . '" (qty ' . vol($qty) . ', sisa ' . vol($sisa) . ')';
                     continue;
                 }
             }

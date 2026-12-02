@@ -17,7 +17,7 @@
   <summary>Kontrol Pagu (Total Belanja ≤ Total Anggaran)</summary>
 
   <div class="bar<?= $persen > 90 ? '' : ' hijau' ?>" style="height:10px"><div style="width:<?= $persen ?>%;<?= $persen > 90 ? 'background:var(--ina-red-500,#f02d2d)' : '' ?>"></div></div>
-  <p class="kecil-teks" style="margin-bottom:0">Terpakai <?= number_format($persen, 1, ',', '.') ?>%. Harga satuan belanja boleh melebihi harga dokumen perencana (selisihnya tampil di laporan); yang dikunci hanya total keseluruhan. Pembayaran yang menembus pagu akan ditahan aplikasi.</p>
+  <p class="kecil-teks" style="margin-bottom:0">Terpakai <?= persen($persen) ?>%. Harga satuan belanja boleh melebihi harga dokumen perencana (selisihnya tampil di laporan); yang dikunci hanya total keseluruhan. Pembayaran yang menembus pagu akan ditahan aplikasi.</p>
 </details>
 <?php endif; ?>
 
@@ -88,13 +88,13 @@
           (string) $a['nama'],
           ['teks' => (string) (int) $a['pekerjaan'], 'angka' => true],
           ['teks' => number_format((float) $a['volume'], 2, ',', '.') . ' ' . ($a['satuan'] ?? ''), 'angka' => true],
-          ['teks' => number_format((float) $a['harga'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $a['nilai'], 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $a['harga']), 'angka' => true],
+          ['teks' => rp((float) $a['nilai']), 'angka' => true],
       ]];
   }
   $barisAnalisa[] = ['total' => [
       ['teks' => 'Total Nilai Analisa Pekerjaan Terpilih', 'colspan' => 5],
-      ['teks' => number_format($totalNilaiAnalisa, 0, ',', '.'), 'angka' => true],
+      ['teks' => rp($totalNilaiAnalisa), 'angka' => true],
   ], 'class' => 'total'];
   echo tabel_bantu([
       'cari' => 'Cari analisa…',
@@ -139,8 +139,8 @@
         <td class="angka"><?= number_format((float) $b['qty_butuh'], 2, ',', '.') ?></td>
         <td class="angka"><?= number_format((float) $b['dipesan'], 2, ',', '.') ?></td>
         <td class="angka"><b><?= number_format((float) $b['sisa'], 2, ',', '.') ?></b></td>
-        <td class="angka"><?= number_format((float) $b['harga'], 0, ',', '.') ?></td>
-        <td class="angka"><?= number_format($nilaiSisa, 0, ',', '.') ?></td>
+        <td class="angka"><?= rp((float) $b['harga']) ?></td>
+        <td class="angka"><?= rp($nilaiSisa) ?></td>
         <td><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc($polos($b['sisa'])) ?>" style="margin:0"></td>
         <td>
           <?php if (($b['analisa_pertama'] ?? 0) > 0): ?><a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini">Analisa</a> <?php endif; ?>
@@ -152,7 +152,7 @@
         </select></td>
       </tr>
       <?php endforeach; ?>
-      <tr class="total"><td colspan="6">Total Nilai Sisa Kebutuhan</td><td class="angka"><?= number_format($totalSisa, 0, ',', '.') ?></td><td></td><td></td><td></td></tr>
+      <tr class="total"><td colspan="6">Total Nilai Sisa Kebutuhan</td><td class="angka"><?= rp($totalSisa) ?></td><td></td><td></td><td></td></tr>
     </table>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3" style="margin-top:14px">
       <label>Gedung tujuan SPK
@@ -204,14 +204,14 @@
       $barisUpah[] = ['sel' => [
           (string) $u['jenis'],
           ['teks' => number_format((float) $u['orang_hari'], 2, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $u['tarif'], 0, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $u['nilai'], 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $u['tarif']), 'angka' => true],
+          ['teks' => rp((float) $u['nilai']), 'angka' => true],
           ['html' => '<b>' . (int) $u['jumlah_pekerja'] . ' orang</b>', 'angka' => true],
       ]];
   }
   $barisUpah[] = ['total' => [
       ['teks' => 'Total Nilai Kebutuhan Upah', 'colspan' => 3],
-      ['teks' => number_format($totalUpah, 0, ',', '.'), 'angka' => true],
+      ['teks' => rp($totalUpah), 'angka' => true],
       ['teks' => $totalPekerja . ' orang', 'angka' => true],
   ], 'class' => 'total'];
   echo tabel_bantu([

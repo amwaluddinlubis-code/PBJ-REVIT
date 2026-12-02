@@ -4,7 +4,7 @@ $tabAktif = $tab ?? 'boq';
 ?>
 <div style="margin-bottom:12px">
   <span class="lencana biru">Nilai BOQ <b>&nbsp;<?= rp($g['nilai_boq']) ?></b></span>
-  <span class="lencana hijau">Realisasi <b>&nbsp;<?= rp($nilai_realisasi) ?> (<?= number_format($persen_fisik, 1, ',', '.') ?>%)</b></span>
+  <span class="lencana hijau">Realisasi <b>&nbsp;<?= rp($nilai_realisasi) ?> (<?= persen($persen_fisik) ?>%)</b></span>
   <?php if (! empty($g['sumber_sheet'])): ?><span class="lencana abu">Sumber sheet: <?= esc($g['sumber_sheet']) ?></span><?php endif; ?>
   <a class="tombol kecil" style="float:right" href="<?= base_url('rencana-belanja?gedung=' . $g['id']) ?>">Buat Rencana Belanja Gedung Ini</a>
   <?php foreach ($template_gedung ?? [] as $tpl): ?>

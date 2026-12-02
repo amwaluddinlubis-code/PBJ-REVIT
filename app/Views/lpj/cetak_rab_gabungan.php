@@ -25,7 +25,7 @@ tr.total td { font-weight: bold; background: #f4f4f4; }
 </style>
 </head>
 <body>
-<?php $angka = static fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ','); ?>
+<?php $angka = static fn ($n) => vol((float) $n, 2); ?>
 <div class="kop">
 <?php if (! empty($sekolah['logo_pemda'])): ?>
   <div class="baris">

@@ -12,7 +12,7 @@
 <p>dengan ini menyatakan sebagai berikut:</p>
 <p>Berdasarkan Surat Keputusan Pejabat Pembuat Komitmen Direktorat Sekolah Menengah Pertama tentang Penetapan Penerima Bantuan Pemerintah Program Revitalisasi Satuan Pendidikan Sekolah Menengah Pertama (SMP) Nomor ............................ Tanggal ............................ dan Perjanjian Kerja Sama Pemberian Bantuan Pemerintah Program Revitalisasi Nomor ............................ Tanggal ............................ untuk Revitalisasi Satuan <?= esc($idn['nama_sekolah'] ?? '') ?> dengan nilai bantuan sebesar <?= rp($pagu) ?>.</p>
 <ol>
-  <li>Sampai dengan tanggal <?= esc(tglPanjang(date('Y-m-d'))) ?>, kemajuan penyelesaian pekerjaan Revitalisasi Satuan Pendidikan sebesar <strong><?= number_format($fisik, 1, ',', '.') ?>%</strong>.</li>
+  <li>Sampai dengan tanggal <?= esc(tglPanjang(date('Y-m-d'))) ?>, kemajuan penyelesaian pekerjaan Revitalisasi Satuan Pendidikan sebesar <strong><?= persen($fisik) ?>%</strong>.</li>
   <li>Apabila di kemudian hari, atas laporan penyelesaian pekerjaan yang telah dibuat mengakibatkan kerugian negara maka saya bersedia untuk dituntut penggantian kerugian negara sesuai dengan ketentuan peraturan perundang-undangan.</li>
 </ol>
 <p>Demikian Laporan Kemajuan Penyelesaian Pekerjaan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
@@ -28,9 +28,9 @@
   </thead>
   <tbody>
   <?php foreach ($gedung as $g): ?>
-  <tr><td><?= esc($g['nama']) ?></td><td class="angka"><?= rp($g['nilai_boq']) ?></td><td class="angka"><?= rp($g['nilai_realisasi']) ?></td><td class="angka"><?= number_format((float) $g['persen_fisik'], 1, ',', '.') ?>%</td></tr>
+  <tr><td><?= esc($g['nama']) ?></td><td class="angka"><?= rp($g['nilai_boq']) ?></td><td class="angka"><?= rp($g['nilai_realisasi']) ?></td><td class="angka"><?= persen((float) $g['persen_fisik']) ?>%</td></tr>
   <?php endforeach; ?>
-  <tr><th style="text-align:left">Total</th><th class="angka"><?= rp($total_boq) ?></th><th class="angka"><?= rp($total_realisasi) ?></th><th class="angka"><?= number_format($fisik, 1, ',', '.') ?>%</th></tr>
+  <tr><th style="text-align:left">Total</th><th class="angka"><?= rp($total_boq) ?></th><th class="angka"><?= rp($total_realisasi) ?></th><th class="angka"><?= persen($fisik) ?>%</th></tr>
   </tbody>
 </table>
 <p class="kecil">Lampiran foto dan/atau video pekerjaan yang telah diselesaikan menyertai laporan ini (dokumentasi kondisi sebelum, selama, dan sesudah pekerjaan).</p>

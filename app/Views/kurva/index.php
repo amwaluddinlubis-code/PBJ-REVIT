@@ -1,7 +1,7 @@
 <?php
 
 $tgl = static fn ($d) => $d ? date('d/m/Y', strtotime((string) $d)) : '';
-$angka4 = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, ',', '.'), '0'), ',');
+$angka4 = static fn ($n) => vol((float) $n, 4);
 $resmi = ($mode ?? 'perkiraan') === 'resmi';
 $lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">Deviasi ≤ -10%</span>' : '';
 // Jumlah kolom tabel mingguan (untuk colspan baris rincian baris rencana).
@@ -39,12 +39,12 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
   <?php if ($total): ?>
   <h2>Total Sekolah — Basis Nilai Realisasi <?= rp($basis) ?> (BOQ berjalan + biaya non-gedung)<?= $lencanaDeviasi ?></h2>
   <?php else: ?>
-  <h2><?= esc($g['nama']) ?> — Nilai BOQ <?= rp($g['nilai_boq']) ?> · Realisasi saat ini <?= number_format((float) $g['persen_fisik'], 1, ',', '.') ?>%<?= $lencanaDeviasi ?></h2>
+  <h2><?= esc($g['nama']) ?> — Nilai BOQ <?= rp($g['nilai_boq']) ?> · Realisasi saat ini <?= persen((float) $g['persen_fisik']) ?>%<?= $lencanaDeviasi ?></h2>
   <?php endif; ?>
   <?php if (! empty($peringatanDeviasi)): ?>
   <div class="peringatan">
     <h2>Perlu perhatian</h2>
-    <p style="margin:0">Deviasi kumulatif mencapai <strong><?= number_format((float) $deviasiTerkini, 1, ',', '.') ?>%</strong> (≤ -10%) pada minggu ke-<?= (int) $mingguTerkini ?>. Disarankan mengajukan <a href="<?= base_url('revisi-pekerjaan') ?>">BA Revisi Pekerjaan</a> agar target kembali realistis.</p>
+    <p style="margin:0">Deviasi kumulatif mencapai <strong><?= persen((float) $deviasiTerkini) ?>%</strong> (≤ -10%) pada minggu ke-<?= (int) $mingguTerkini ?>. Disarankan mengajukan <a href="<?= base_url('revisi-pekerjaan') ?>">BA Revisi Pekerjaan</a> agar target kembali realistis.</p>
   </div>
   <?php endif; ?>
   <?= $svg ?>
@@ -75,10 +75,10 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
     <tr<?= $cariTeks !== '' ? ' data-cari-teks="' . esc($cariTeks, 'attr') . '"' : '' ?>>
       <td><?= (int) $m['ke'] ?></td>
       <td><?= ! empty($m['mulai']) ? $tgl($m['mulai']) . ' s/d ' . $tgl($m['tanggal']) : 's/d ' . $tgl($m['tanggal']) ?></td>
-      <td class="angka"><?= number_format($m['rencana'], 1, ',', '.') ?>%</td>
-      <td class="angka"><?= number_format($m['realisasi'], 1, ',', '.') ?>%</td>
+      <td class="angka"><?= persen($m['rencana']) ?>%</td>
+      <td class="angka"><?= persen($m['realisasi']) ?>%</td>
       <td class="angka"><?= rp($m['nilai']) ?></td>
-      <td class="angka"><span style="color:<?= $dev < -0.05 ? 'var(--ina-red-700,#a61e1e)' : 'var(--ina-green-700,#1e6b2a)' ?>"><?= number_format($dev, 1, ',', '.') ?>%</span></td>
+      <td class="angka"><span style="color:<?= $dev < -0.05 ? 'var(--ina-red-700,#a61e1e)' : 'var(--ina-green-700,#1e6b2a)' ?>"><?= persen($dev) ?>%</span></td>
       <?php if ($resmi): ?>
       <td>
         <?php if (! $total): ?>

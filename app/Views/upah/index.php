@@ -43,7 +43,7 @@
           return ['teks' => '—', 'angka' => true];
       }
       return ['html' => '<span style="display:block;text-align:right">' . number_format((float) $r['orang_hari'], 2, ',', '.')
-          . '<br><span class="kecil-teks">× ' . number_format((float) $r['tarif'], 0, ',', '.') . ' = ' . number_format((float) $r['jumlah'], 0, ',', '.') . '</span></span>'];
+          . '<br><span class="kecil-teks">× ' . rp((float) $r['tarif']) . ' = ' . rp((float) $r['jumlah']) . '</span></span>'];
   };
   $barisUpah = [];
   foreach ($transaksi as $t) {
@@ -69,9 +69,9 @@
           ['html' => $ketHtml],
           $selJenis($t['pekerja']),
           $selJenis($t['tukang']),
-          ['teks' => number_format((float) $t['jumlah'], 0, ',', '.'), 'angka' => true],
-          ['teks' => (float) $t['pph21'] > 0 ? number_format((float) $t['pph21'], 0, ',', '.') : '—', 'angka' => true],
-          ['teks' => number_format((float) $t['bersih'], 0, ',', '.'), 'angka' => true],
+          ['teks' => rp((float) $t['jumlah']), 'angka' => true],
+          ['teks' => (float) $t['pph21'] > 0 ? rp((float) $t['pph21']) : '—', 'angka' => true],
+          ['teks' => rp((float) $t['bersih']), 'angka' => true],
           ['html' => '<button type="button" class="kecil" onclick="bukaDetailUpah(' . (int) $t['kunci'] . ')">Detail</button> '
               . '<form class="inline" method="post" action="' . base_url('upah/' . $t['kunci'] . '/hapus') . '" data-konfirmasi="Hapus transaksi pembayaran upah ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
       ]];
@@ -192,7 +192,7 @@ foreach ($transaksi as $t) {
     ];
     foreach (['pekerja' => 'Pekerja', 'tukang' => 'Tukang'] as $kunci => $jenis) {
         $r = $t[$kunci];
-        $d['oh_' . $kunci] = $r !== null ? rtrim(rtrim(number_format((float) $r['orang_hari'], 2, ',', '.'), '0'), ',') : '';
+        $d['oh_' . $kunci] = $r !== null ? vol((float) $r['orang_hari'], 2) : '';
         $d['tarif_' . $kunci] = $r !== null ? (string) (int) round((float) $r['tarif']) : (string) ($tarifMaster[$jenis] ?? 0);
     }
     $dataDetailUpah[(int) $t['kunci']] = $d;

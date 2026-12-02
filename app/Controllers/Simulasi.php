@@ -338,7 +338,7 @@ class Simulasi extends Rencana
                 $mentah = $masukan[$ke][$gid] ?? null;
                 $nilai = $mentah === null || trim((string) $mentah) === ''
                     ? 0.0
-                    : max(0.0, (float) str_replace(',', '.', (string) $mentah));
+                    : max(0.0, desimalIndo($mentah));
                 if ($this->simpanRealisasiSimulasi($ke, $gid, $nilai)) {
                     $tersimpan++;
                 }

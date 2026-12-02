@@ -2,7 +2,7 @@
   <h2>Penerimaan Dana Bantuan Revitalisasi — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-penerimaan-dana', 'Informasi penerimaan dana bantuan') ?></h2>
   <?= modal_info('modal-info-penerimaan-dana', 'Informasi Penerimaan Dana Bantuan', '<p style="margin-top:0;text-align:left">Menurut Juknis Revitalisasi SMP 2026, dana bantuan dicairkan bertahap: <b>Tahap 1 sebesar 70%</b> dan <b>Tahap 2 sebesar 30%</b> setelah kemajuan penyelesaian pekerjaan mencapai minimal 50% (dibuktikan Laporan Kemajuan + kuitansi penerimaan uang). Setiap penerimaan tercatat di sini dan otomatis masuk Buku Kas.</p>') ?>
   <?php
-  $statusTahap2 = $terima2 >= $target2 && $pagu > 0 ? 'Lengkap' : ($terima2 > 0 ? 'Sebagian' : ($fisik >= 50 ? 'Dapat diajukan — kemajuan fisik ' . number_format($fisik, 1, ',', '.') . '% sudah ≥ 50%' : 'Belum dapat diajukan — kemajuan fisik ' . number_format($fisik, 1, ',', '.') . '% (syarat ≥ 50%)'));
+  $statusTahap2 = $terima2 >= $target2 && $pagu > 0 ? 'Lengkap' : ($terima2 > 0 ? 'Sebagian' : ($fisik >= 50 ? 'Dapat diajukan — kemajuan fisik ' . persen($fisik) . '% sudah ≥ 50%' : 'Belum dapat diajukan — kemajuan fisik ' . persen($fisik) . '% (syarat ≥ 50%)'));
   $barisTahap = [
       ['sel' => [
           'Tahap 1 (70%)',

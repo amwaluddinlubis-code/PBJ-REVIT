@@ -71,7 +71,7 @@ class Pemeliharaan extends BaseController
         if ($b >= 1024) {
             return number_format($b / 1024, 1, ',', '.') . ' KB';
         }
-        return number_format($b, 0, ',', '.') . ' B';
+        return rp($b) . ' B';
     }
 
     /** Semua tabel database aktif beserta ukuran & perkiraan barisnya. */

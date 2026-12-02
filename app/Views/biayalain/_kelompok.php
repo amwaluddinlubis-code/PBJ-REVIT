@@ -8,7 +8,7 @@
    (bawaan = sisa qty, terikat ke form-spk-biaya lewat atribut form); centang &
    isian dinonaktifkan bila sisa habis. Nilai bawaan isian qty ditulis polos
    (titik desimal, tanpa pemisah ribuan) agar parsing server tidak ambigu. */ ?>
-<?php $angka = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, ',', '.'), '0'), ','); ?>
+<?php $angka = static fn ($n) => vol((float) $n); ?>
 <?php $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, '.', ''), '0'), '.'); ?>
 <?php foreach ($kelompok as $namaKelompok => $barisList): ?>
   <details class="panel biaya-data"<?= count($barisList) <= 10 ? ' open' : '' ?>>

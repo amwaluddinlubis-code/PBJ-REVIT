@@ -137,7 +137,7 @@ class Impor extends BaseController
                     'Impor TEMPLATE selesai: %d gedung (%d pekerjaan), %d analisa (%d komponen), %d bahan baru + %d diperbarui, %d jenis upah. Nilai BOQ terhitung %s.',
                     $r['gedung'], $r['pekerjaan'], $r['analisa'], $r['komponen'],
                     $r['bahan_baru'], $r['bahan_diperbarui'], $r['upah'],
-                    number_format($r['nilai_boq'], 0, ',', '.')
+                    rp($r['nilai_boq'])
                 );
             } else {
                 $r = (new ParserPerencana($this->db(), $sekolahId))->impor($path, $pilihan);
@@ -154,7 +154,7 @@ class Impor extends BaseController
                 $pesan .= sprintf(
                     ' Biaya non-gedung terbaca: %d baris (%s).',
                     $r['biaya_lain']['baris'],
-                    number_format($r['biaya_lain']['total'], 0, ',', '.')
+                    rp($r['biaya_lain']['total'])
                 );
             }
             $v = $this->verifikasiAnggaran($sekolahId);
@@ -165,11 +165,11 @@ class Impor extends BaseController
             $pesan .= sprintf(
                 ' Verifikasi anggaran: total BOQ %d gedung aktif %s + biaya non-gedung %s = %s vs pagu %s — selisih %s (%s).',
                 $v['gedung'],
-                number_format($v['total_boq'], 0, ',', '.'),
-                number_format($v['biaya_lain'], 0, ',', '.'),
-                number_format($v['total_semua'], 0, ',', '.'),
-                number_format($v['pagu'], 0, ',', '.'),
-                number_format($v['selisih'], 0, ',', '.'),
+                rp($v['total_boq']),
+                rp($v['biaya_lain']),
+                rp($v['total_semua']),
+                rp($v['pagu']),
+                rp($v['selisih']),
                 $statusV
             );
         } catch (\Throwable $e) {

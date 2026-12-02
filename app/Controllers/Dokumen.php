@@ -319,7 +319,7 @@ class Dokumen extends BaseController
                 if ($milik === 0) {
                     continue;
                 }
-                $qty = (float) str_replace(',', '.', (string) $qtyDiterima);
+                $qty = desimalIndo($qtyDiterima);
                 if ($qty < 0) {
                     return $this->galatDokumen('Jumlah diterima tidak boleh negatif.');
                 }
