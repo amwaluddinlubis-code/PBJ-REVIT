@@ -2,6 +2,18 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 2 Desember 2026 — Perbaikan impor kedua Kurva S
+
+- **Impor Kurva S kedua (Time Schedule revisi) tidak lagi gagal**
+  (atas persetujuan Wilda): `PengimporKurvaS::impor()` kini
+  menghidupkan kembali baris `kurva_minggu` bernomor sama yang baru
+  dihapus lunak (pola yang sama dengan `Kurva::mingguSimpan`),
+  alih-alih insert ulang yang menabrak kunci unik
+  `(sekolah_id, minggu_ke)` dari migrasi 000020. `kurva_rencana`
+  tidak berubah (merujuk `minggu_ke`, bukan id). Tanpa migrasi.
+  Dijaga tes Database baru `ImporKurvaSTest` (impor pertama +
+  impor kedua revisi).
+
 ## 1 Desember 2026 — Kepala kolom cetak berulang + rowspan Penerimaan BKU + No Bukti rata tengah
 
 - **Kepala kolom tercetak ulang di halaman 2 dan seterusnya**

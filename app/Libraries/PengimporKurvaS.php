@@ -69,11 +69,27 @@ class PengimporKurvaS
             ->update(['is_deleted' => 1, 'deleted_at' => $sekarang, 'updated_at' => $sekarang]);
 
         foreach ($minggu as $m) {
-            $db->table('kurva_minggu')->insert([
-                'sekolah_id' => $this->sid, 'minggu_ke' => (int) ($m['ke'] ?? 0),
+            $ke = (int) ($m['ke'] ?? 0);
+            // Kunci unik (sekolah_id, minggu_ke) tetap dipegang baris yang
+            // baru dihapus lunak di atas — hidupkan kembali baris bernomor
+            // sama (pola yang sama dengan Kurva::mingguSimpan), jangan
+            // insert ulang agar impor kedua tidak menabrak kunci unik.
+            $lama = $db->table('kurva_minggu')
+                ->where(['sekolah_id' => $this->sid, 'minggu_ke' => $ke])
+                ->get()->getRowArray();
+            $dataMinggu = [
                 'tanggal_mulai' => $m['mulai'] ?? null, 'tanggal_selesai' => $m['selesai'] ?? null,
-                'created_at' => $sekarang, 'updated_at' => $sekarang,
-            ]);
+                'updated_at' => $sekarang,
+            ];
+            if ($lama !== null) {
+                $db->table('kurva_minggu')->where('id', (int) $lama['id'])
+                    ->update($dataMinggu + ['is_deleted' => 0, 'deleted_at' => null]);
+            } else {
+                $db->table('kurva_minggu')->insert($dataMinggu + [
+                    'sekolah_id' => $this->sid, 'minggu_ke' => $ke,
+                    'created_at' => $sekarang,
+                ]);
+            }
         }
         $pemetaan = [];
         $totalBobot = 0.0;
