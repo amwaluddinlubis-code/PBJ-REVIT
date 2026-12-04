@@ -33,7 +33,7 @@ class ImporKurvaS extends BaseCommand
             CLI::error($e->getMessage());
             return;
         }
-        CLI::write('Minggu: ' . $r['minggu'] . ' | Baris bab: ' . $r['baris'] . ' | Total bobot: ' . number_format($r['total_bobot'], 2, ',', '.') . '%');
+        CLI::write('Minggu: ' . $r['minggu'] . ' | Baris bab: ' . $r['baris'] . ' | Total bobot: ' . des2($r['total_bobot']) . '%');
         foreach ($r['pemetaan'] as $grup => $gedung) {
             CLI::write(sprintf('  %-18s -> %s', $grup, $gedung ?? '(kurva total saja)'));
         }

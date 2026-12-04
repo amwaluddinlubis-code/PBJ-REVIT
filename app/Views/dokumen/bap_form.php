@@ -26,7 +26,7 @@
     <?php foreach ($items as $it): ?>
     <tr>
       <td><?= esc($it['nama']) ?></td>
-      <td class="angka"><?= number_format((float) $it['qty'], 2, ',', '.') ?></td>
+      <td class="angka"><?= des2((float) $it['qty']) ?></td>
       <td><?= esc($it['satuan'] ?? '') ?></td>
       <td>
         <select data-select-cari name="spesifikasi[<?= (int) $it['bd_id'] ?>]" style="width:150px">

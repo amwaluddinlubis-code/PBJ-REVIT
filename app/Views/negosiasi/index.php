@@ -37,7 +37,7 @@
             ['html' => '<input type="checkbox" data-pilih value="' . (int) $b['id'] . '" x-model="terpilih">'],
             (string) $b['kode'],
             (string) $b['nama'],
-            ['teks' => number_format($qty, 2, ',', '.'), 'angka' => true],
+            ['teks' => des2($qty), 'angka' => true],
             ['teks' => $rp($b['terpilih']), 'angka' => true],
             ['html' => '<input type="number" name="penawaran[' . (int) $b['id'] . ']" min="0" step="1" value="' . esc($pen ?? '', 'attr') . '" style="width:120px">', 'angka' => true],
             ['html' => '<input type="number" name="nego[' . (int) $b['id'] . ']" min="0" step="1" value="' . esc($b['nego'] ?? '', 'attr') . '" style="width:120px">', 'angka' => true],

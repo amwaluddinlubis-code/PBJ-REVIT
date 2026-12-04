@@ -13,12 +13,12 @@
               . (! empty($b['dikonversi']) ? ' <span class="lencana kuning" title="Dikonversi dari satuan AHSP ke satuan beli">dikonversi</span>' : '')
               . (! empty($b['satuan_beda']) ? ' <span class="lencana abu" title="Satuan komponen AHSP berbeda dari satuan bahan master — periksa kewajaran jumlahnya">satuan beda</span>' : ''),
               'class' => 'potong', 'title' => (string) $b['nama']],
-          ['teks' => number_format((float) $b['qty_butuh'], 2, ',', '.'), 'angka' => true],
+          ['teks' => des2((float) $b['qty_butuh']), 'angka' => true],
           (string) $b['satuan'],
           ['teks' => rp((float) $b['harga']), 'angka' => true],
           ['teks' => rp($nilai), 'angka' => true],
-          ['teks' => number_format((float) $b['dipesan'], 2, ',', '.'), 'angka' => true],
-          ['teks' => number_format($sisa, 2, ',', '.'), 'angka' => true],
+          ['teks' => des2((float) $b['dipesan']), 'angka' => true],
+          ['teks' => des2($sisa), 'angka' => true],
       ]];
   }
   $barisBahan[] = ['total' => [

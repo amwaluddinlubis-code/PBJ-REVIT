@@ -1,5 +1,5 @@
 <?php /* Sisa Bahan: tabel daftar memakai helper tabel_bantu(). */ ?>
-<?php $fmt = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
+<?php $fmt = static fn ($n) => des2((float) $n); ?>
 <div class="panel">
   <p class="kecil-teks" style="margin-top:0">Qty RAB mengikuti kebutuhan analisa gedung didanai (sama seperti Master Bahan); Masuk SPK dari rincian SPK; stok gudang = penerimaan BAST dikurangi catatan keluar di <a href="<?= base_url('material') ?>">Buku Material</a>. Nama bahan membuka <a href="<?= base_url('bahan') ?>">Master Bahan</a>; kebutuhan &amp; belanja direncanakan di <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a>.<?php if (($jmlSembunyi ?? 0) > 0): ?> <?php if (! empty($tampilSemua)): ?>Menampilkan semua bahan, termasuk <?= (int) $jmlSembunyi ?> bahan tanpa kebutuhan. <a href="<?= base_url('sisa-bahan') ?>">Sembunyikan yang tanpa kebutuhan</a>.<?php else: ?><?= (int) $jmlSembunyi ?> bahan tanpa kebutuhan disembunyikan. <a href="<?= base_url('sisa-bahan?semua=1') ?>">Tampilkan semua</a>.<?php endif; ?><?php endif; ?></p>
   <?php

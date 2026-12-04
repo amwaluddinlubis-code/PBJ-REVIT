@@ -13,7 +13,7 @@
   </tr>
   </thead>
   <tbody>
-  <?php $fmt = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
+  <?php $fmt = static fn ($n) => des2((float) $n); ?>
   <?php if (! $perBahan): ?>
   <tr><td colspan="10">Belum ada catatan — catatan masuk muncul otomatis sesudah ada BAST, catatan keluar dicatat di halaman Buku Material.</td></tr>
   <?php endif; ?>

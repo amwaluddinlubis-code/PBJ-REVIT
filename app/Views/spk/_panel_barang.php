@@ -14,7 +14,7 @@
     <td><?= esc($d['kode']) ?></td>
     <td><?= esc($d['nama']) ?></td>
     <?php if (! empty($gabungan)): ?><td><?= esc($d['gedung_rincian'] ?? '—') ?></td><?php endif; ?>
-    <td class="angka"><?= number_format((float) $d['qty'], 2, ',', '.') ?></td>
+    <td class="angka"><?= des2((float) $d['qty']) ?></td>
     <td><?= esc($d['satuan'] ?? '') ?></td>
     <td class="angka"><?= rp($d['harga']) ?></td>
     <td class="angka"><?= rp($d['total']) ?></td>

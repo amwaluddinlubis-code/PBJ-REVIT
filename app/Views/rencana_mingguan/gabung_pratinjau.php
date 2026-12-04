@@ -1,4 +1,4 @@
-<?php $num = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
+<?php $num = static fn ($n) => des2((float) $n); ?>
 <div class="panel">
   <h2 style="margin-top:0">Pratinjau SPK Gabungan<?= tombol_info('modal-info-pratinjau-spk-gabungan', 'Informasi pratinjau SPK gabungan') ?></h2>
   <p class="kecil-teks">Dari <?= count($rencana) ?> rencana mingguan:

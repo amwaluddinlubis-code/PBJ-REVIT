@@ -56,4 +56,14 @@ class HelperAngkaTest extends CIUnitTestCase
         $this->assertSame('100,0', persen(100));
         $this->assertSame('0,0', persen(0));
     }
+
+    public function testDes2TepatDuaDesimal(): void
+    {
+        $this->assertSame('1.234,50', des2(1234.5));
+        $this->assertSame('3,00', des2(3.0));
+        $this->assertSame('0,25', des2(0.25));
+        $this->assertSame('1.000,00', des2(1000));
+        $this->assertSame('0,00', des2(0));
+        $this->assertSame('21.414,32', des2(21414.319));
+    }
 }

@@ -28,7 +28,7 @@
   foreach ($daftar as $r) {
       $barisRm[] = ['sel' => [
           ['html' => '<strong>' . esc($r['gedung_nama']) . '</strong>'],
-          date('d/m/Y', strtotime($r['minggu_mulai'])) . ' – ' . date('d/m/Y', strtotime($r['minggu_mulai'] . ' +6 days')),
+          tgl($r['minggu_mulai']) . ' – ' . tgl($r['minggu_mulai'] . ' +6 days'),
           ['teks' => (string) ($r['keterangan'] ?? '-'), 'class' => 'potong', 'title' => (string) ($r['keterangan'] ?? '')],
           ['teks' => (string) (int) $r['jml_target'], 'angka' => true],
           ['html' => '<a class="tombol kecil" href="' . base_url('rencana-mingguan/' . $r['id']) . '">Buka</a>'
@@ -50,7 +50,7 @@
   ]);
   ?></div>
   <?php foreach ($daftar as $r): ?>
-  <form id="hapus-rm-<?= (int) $r['id'] ?>" method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/hapus') ?>" data-konfirmasi="Hapus rencana mingguan <?= esc($r['gedung_nama']) ?> (<?= esc(date('d/m/Y', strtotime($r['minggu_mulai']))) ?>)? Target di dalamnya ikut terhapus." style="display:none"><?= csrf_field() ?></form>
+  <form id="hapus-rm-<?= (int) $r['id'] ?>" method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/hapus') ?>" data-konfirmasi="Hapus rencana mingguan <?= esc($r['gedung_nama']) ?> (<?= esc(tgl($r['minggu_mulai'])) ?>)? Target di dalamnya ikut terhapus." style="display:none"><?= csrf_field() ?></form>
   <?php endforeach; ?>
   <?php endif; ?>
 </div>

@@ -19,7 +19,7 @@ foreach ($detail as $d) {
     $barisBelum[] = ['sel' => [
         (string) ($d['kode'] ?: '—'),
         (string) $d['nama'],
-        ['teks' => number_format((float) $d['qty'], 2, ',', '.'), 'angka' => true],
+        ['teks' => des2((float) $d['qty']), 'angka' => true],
         (string) ($d['satuan'] ?? ''),
         ['teks' => rp($d['harga']), 'angka' => true],
         ['teks' => rp($d['total']), 'angka' => true],

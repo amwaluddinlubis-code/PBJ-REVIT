@@ -32,7 +32,7 @@ $tahun = trim((string) ($idn['tahun_anggaran'] ?? '')) ?: (! empty($s['tanggal']
   </thead>
   <tbody>
   <?php $no = 1; foreach ($items as $it): ?>
-  <tr><td><?= $no++ ?></td><td><?= esc($it['nama']) ?></td><td class="angka"><?= number_format((float) $it['qty'], 2, ',', '.') ?></td><td><?= esc($it['spesifikasi'] ?? 'Sesuai') ?></td><td><?= esc($it['kondisi']) ?></td></tr>
+  <tr><td><?= $no++ ?></td><td><?= esc($it['nama']) ?></td><td class="angka"><?= des2((float) $it['qty']) ?></td><td><?= esc($it['spesifikasi'] ?? 'Sesuai') ?></td><td><?= esc($it['kondisi']) ?></td></tr>
   <?php endforeach; ?>
   </tbody>
 </table>

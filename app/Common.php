@@ -152,6 +152,20 @@ if (! function_exists('persen')) {
     }
 }
 
+if (! function_exists('des2')) {
+    /**
+     * Format kuantitas untuk DITAMPILKAN dengan TEPAT dua desimal,
+     * koma desimal ('1.234,50', '3,00', '0,25'). Untuk volume,
+     * orang-hari, dan bobot persen Kurva S yang memang tampil selalu
+     * 2 desimal. BUKAN rupiah (pakai rp()) dan BUKAN format mesin;
+     * jangan diganti vol() — vol() membuang nol ekor.
+     */
+    function des2($n): string
+    {
+        return number_format((float) $n, 2, ',', '.');
+    }
+}
+
 if (! function_exists('vol')) {
     /**
      * Format volume/jumlah pecahan untuk DITAMPILKAN: ribuan '.',

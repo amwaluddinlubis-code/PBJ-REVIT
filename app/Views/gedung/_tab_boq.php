@@ -89,7 +89,7 @@
                 <td><?= esc($k['satuan'] ?? '') ?></td>
                 <td class="angka"><?= rp((float) $k['tarif']) ?></td>
                 <td class="angka"><?= rp($nilai) ?></td>
-                <td class="angka"><?= number_format($butuh, 2, ',', '.') ?> <?= esc($k['satuan'] ?? '') ?><?php if (($k['faktor'] ?? 1) != 1 && ! empty($k['satuan_master'])): ?> &asymp; <?= number_format($butuhKonv, 2, ',', '.') ?> <?= esc($k['satuan_master']) ?><?php endif; ?></td>
+                <td class="angka"><?= des2($butuh) ?> <?= esc($k['satuan'] ?? '') ?><?php if (($k['faktor'] ?? 1) != 1 && ! empty($k['satuan_master'])): ?> &asymp; <?= des2($butuhKonv) ?> <?= esc($k['satuan_master']) ?><?php endif; ?></td>
               </tr>
               <?php endforeach; ?>
               <?php if ($jenisLalu !== null): ?>

@@ -9,10 +9,10 @@
       $byr = $upah_dibayar[$u['jenis']] ?? null;
       $barisUpah[] = ['sel' => [
           (string) $u['jenis'],
-          ['teks' => number_format((float) $u['orang_hari'], 2, ',', '.'), 'angka' => true],
+          ['teks' => des2((float) $u['orang_hari']), 'angka' => true],
           ['teks' => rp((float) $u['tarif']), 'angka' => true],
           ['teks' => rp($nilai), 'angka' => true],
-          ['teks' => $byr ? number_format((float) $byr['oh'], 2, ',', '.') : '—', 'angka' => true],
+          ['teks' => $byr ? des2((float) $byr['oh']) : '—', 'angka' => true],
           ['teks' => $byr ? rp((float) $byr['jml']) : '—', 'angka' => true],
       ]];
   }

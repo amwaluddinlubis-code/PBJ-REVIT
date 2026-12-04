@@ -272,7 +272,7 @@ class Gedung extends BaseController
         )->getRowArray()['t'] ?? 0);
         if ($volume < $terealisasi - 0.0001) {
             return redirect()->to('/gedung/' . (int) $p['gedung_id'] . '/boq')->with('galat',
-                'Volume ditolak: realisasi pekerjaan ini sudah tercatat ' . number_format($terealisasi, 2, ',', '.') . ' ' . ($p['satuan'] ?? '')
+                'Volume ditolak: realisasi pekerjaan ini sudah tercatat ' . des2($terealisasi) . ' ' . ($p['satuan'] ?? '')
                 . ' — volume tidak boleh lebih kecil dari itu. Koreksi realisasinya terlebih dahulu bila memang keliru.');
         }
         $db->table('pekerjaan')->where('id', (int) $pekerjaanId)->update([
@@ -410,8 +410,8 @@ class Gedung extends BaseController
         )->getRowArray()['t'] ?? 0);
         if ($sudah + $volume > $berjalan + 0.0001) {
             return redirect()->to('/gedung/' . (int) $p['gedung_id'] . '/realisasi')->with('galat',
-                'Realisasi ditolak: total menjadi ' . number_format($sudah + $volume, 2, ',', '.') . ' ' . $p['satuan']
-                . ', melebihi volume RAB berjalan ' . number_format($berjalan, 2, ',', '.') . ' ' . $p['satuan']
+                'Realisasi ditolak: total menjadi ' . des2($sudah + $volume) . ' ' . $p['satuan']
+                . ', melebihi volume RAB berjalan ' . des2($berjalan) . ' ' . $p['satuan']
                 . '. Buat BA Revisi dan sahkan terlebih dahulu bila volume memang bertambah.');
         }
         $db->table('realisasi')->insert([

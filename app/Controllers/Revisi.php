@@ -93,9 +93,9 @@ class Revisi extends BaseController
             $pRow = $pekerjaanId !== null ? $this->db()->table('pekerjaan')->where('id', $pekerjaanId)->get()->getRowArray() : null;
             $satuan = trim((string) $r->getPost('satuan_baru')) ?: ($pRow['satuan'] ?? '');
             $perubahan = match ($jenis) {
-                'volume' => 'Volume ' . number_format($pRow ? $this->volBerjalan($pRow) : 0, 2, ',', '.') . ' → ' . number_format((float) $volumeBaru, 2, ',', '.') . ' ' . $satuan . '; selisih biaya ' . $tanda,
+                'volume' => 'Volume ' . des2($pRow ? $this->volBerjalan($pRow) : 0) . ' → ' . des2((float) $volumeBaru) . ' ' . $satuan . '; selisih biaya ' . $tanda,
                 'hapus' => 'Pekerjaan dihapus dari RAB berjalan; selisih biaya ' . $tanda,
-                'baru' => 'Pekerjaan baru ' . $namaBaru . ' ' . number_format((float) $volumeBaru, 2, ',', '.') . ' ' . $satuan . '; biaya ' . $tanda,
+                'baru' => 'Pekerjaan baru ' . $namaBaru . ' ' . des2((float) $volumeBaru) . ' ' . $satuan . '; biaya ' . $tanda,
                 'ganti' => 'Diganti dengan ' . $namaBaru . '; selisih biaya ' . $tanda,
                 default => null,
             };
@@ -168,8 +168,8 @@ class Revisi extends BaseController
             $berjalanBaru = $r['jenis'] === 'volume' ? (float) $r['volume_baru'] : 0.0;
             if ($berjalanBaru < $realisasi - 0.0001) {
                 return redirect()->to('/revisi-pekerjaan')->with('galat',
-                    'Revisi ditolak: volume berjalan pekerjaan ini menjadi ' . number_format($berjalanBaru, 2, ',', '.')
-                    . ', di bawah realisasi yang sudah tercatat (' . number_format($realisasi, 2, ',', '.')
+                    'Revisi ditolak: volume berjalan pekerjaan ini menjadi ' . des2($berjalanBaru)
+                    . ', di bawah realisasi yang sudah tercatat (' . des2($realisasi)
                     . '). Sesuaikan volume revisi atau koreksi realisasinya terlebih dahulu.');
             }
         }

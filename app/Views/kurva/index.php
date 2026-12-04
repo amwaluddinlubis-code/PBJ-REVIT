@@ -1,6 +1,6 @@
 <?php
 
-$tgl = static fn ($d) => $d ? date('d/m/Y', strtotime((string) $d)) : '';
+$tgl = static fn ($d) => $d ? tgl($d, '') : '';
 $angka4 = static fn ($n) => vol((float) $n, 4);
 $resmi = ($mode ?? 'perkiraan') === 'resmi';
 $lencanaDeviasi = ! empty($peringatanDeviasi) ? ' <span class="lencana kuning">Deviasi ≤ -10%</span>' : '';

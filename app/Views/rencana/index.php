@@ -47,9 +47,9 @@
         <td><?= esc($p['gedung_nama']) ?></td>
         <td><?= esc($p['nama']) ?><?php if (! empty($p['bab'])): ?><br><span class="kecil-teks"><?= esc($p['bab']) ?></span><?php endif; ?></td>
         <td><?= esc($p['kode_analisa'] ?? '') ?><?php if (! empty($p['nama_analisa'])): ?><br><span class="kecil-teks"><?= esc($p['nama_analisa']) ?></span><?php endif; ?></td>
-        <td class="angka"><?= number_format((float) $p['volume_berjalan'], 2, ',', '.') ?> <?= esc($p['satuan'] ?? '') ?></td>
-        <td class="angka"><?= number_format((float) $p['realisasi'], 2, ',', '.') ?></td>
-        <td class="angka"><b><?= number_format((float) $p['sisa_volume'], 2, ',', '.') ?></b></td>
+        <td class="angka"><?= des2((float) $p['volume_berjalan']) ?> <?= esc($p['satuan'] ?? '') ?></td>
+        <td class="angka"><?= des2((float) $p['realisasi']) ?></td>
+        <td class="angka"><b><?= des2((float) $p['sisa_volume']) ?></b></td>
         <td><input type="text" name="vol[<?= $pid ?>]" value="<?= esc($polos($terpilih ? ($vol_rencana[$pid] ?? $p['sisa_volume']) : $p['sisa_volume'])) ?>" style="margin:0"></td>
       </tr>
       <?php endforeach; ?>
@@ -87,7 +87,7 @@
           ['html' => '<a class="lencana abu" style="text-decoration:none" href="' . base_url('analisa/' . (int) $a['id']) . '">' . esc($a['kode']) . '</a>'],
           (string) $a['nama'],
           ['teks' => (string) (int) $a['pekerjaan'], 'angka' => true],
-          ['teks' => number_format((float) $a['volume'], 2, ',', '.') . ' ' . ($a['satuan'] ?? ''), 'angka' => true],
+          ['teks' => des2((float) $a['volume']) . ' ' . ($a['satuan'] ?? ''), 'angka' => true],
           ['teks' => rp((float) $a['harga']), 'angka' => true],
           ['teks' => rp((float) $a['nilai']), 'angka' => true],
       ]];
@@ -136,9 +136,9 @@
       <tr>
         <td><input type="checkbox" name="pilih[]" value="<?= (int) $b['bahan_id'] ?>"<?= $b['sisa'] > 0 ? ' checked' : '' ?> style="width:auto;margin:0"></td>
         <td><?= esc($b['kode']) ?> — <?= esc($b['nama']) ?><?= ! empty($b['dikonversi']) ? ' <span class="lencana kuning">dikonversi</span>' : '' ?><?= ! empty($b['satuan_beda']) ? ' <span class="lencana abu">satuan beda</span>' : '' ?><br><span class="kecil-teks">satuan: <?= esc($b['satuan']) ?></span></td>
-        <td class="angka"><?= number_format((float) $b['qty_butuh'], 2, ',', '.') ?></td>
-        <td class="angka"><?= number_format((float) $b['dipesan'], 2, ',', '.') ?></td>
-        <td class="angka"><b><?= number_format((float) $b['sisa'], 2, ',', '.') ?></b></td>
+        <td class="angka"><?= des2((float) $b['qty_butuh']) ?></td>
+        <td class="angka"><?= des2((float) $b['dipesan']) ?></td>
+        <td class="angka"><b><?= des2((float) $b['sisa']) ?></b></td>
         <td class="angka"><?= rp((float) $b['harga']) ?></td>
         <td class="angka"><?= rp($nilaiSisa) ?></td>
         <td><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc($polos($b['sisa'])) ?>" style="margin:0"></td>
@@ -186,7 +186,7 @@
   </form>
   <?php endforeach; ?>
   <?php if (! empty($hasil['kebutuhan']['tak_tertaut'])): ?>
-  <p class="kecil-teks" style="margin-bottom:0">Komponen bahan yang belum tertaut ke master bahan (belum bisa direncanakan belanjanya): <?php $tt = []; foreach ($hasil['kebutuhan']['tak_tertaut'] as $nama => $q) { $tt[] = esc($nama) . ' (' . number_format((float) $q, 2, ',', '.') . ')'; } echo implode(', ', $tt); ?>. Tautkan dari tab Kebutuhan Bahan pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a> — panel Komponen Belum Tertaut ada di sana.</p>
+  <p class="kecil-teks" style="margin-bottom:0">Komponen bahan yang belum tertaut ke master bahan (belum bisa direncanakan belanjanya): <?php $tt = []; foreach ($hasil['kebutuhan']['tak_tertaut'] as $nama => $q) { $tt[] = esc($nama) . ' (' . des2((float) $q) . ')'; } echo implode(', ', $tt); ?>. Tautkan dari tab Kebutuhan Bahan pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a> — panel Komponen Belum Tertaut ada di sana.</p>
   <?php endif; ?>
 </details>
 <?= modal_info('modal-info-rencana-langkah3', 'Informasi Langkah 3 — Kebutuhan Bahan', '<p style="margin-top:0;text-align:left">Satu SPK dibuat per penyedia (bahan sejenis tergabung satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan catatan tenaga Langkah 4 di SPK pertama. Pilih penyedia per baris bahan; &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>') ?>
@@ -203,7 +203,7 @@
       $totalPekerja += (int) $u['jumlah_pekerja'];
       $barisUpah[] = ['sel' => [
           (string) $u['jenis'],
-          ['teks' => number_format((float) $u['orang_hari'], 2, ',', '.'), 'angka' => true],
+          ['teks' => des2((float) $u['orang_hari']), 'angka' => true],
           ['teks' => rp((float) $u['tarif']), 'angka' => true],
           ['teks' => rp((float) $u['nilai']), 'angka' => true],
           ['html' => '<b>' . (int) $u['jumlah_pekerja'] . ' orang</b>', 'angka' => true],

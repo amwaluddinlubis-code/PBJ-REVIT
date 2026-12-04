@@ -1,6 +1,6 @@
 <?php
 
-$num = static fn ($n) => number_format((float) $n, 2, ',', '.');
+$num = static fn ($n) => des2((float) $n);
 $pct = static function ($n) {
     $s = rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0'), '.');
     return $s === '' || $s === '-0' ? '0' : str_replace('.', ',', $s);
@@ -131,7 +131,7 @@ $pct = static function ($n) {
   ?>
   <ul>
     <?php foreach ($grupAktif as $kunci => $items): [$gidAktif, $babAktif] = explode('|', $kunci, 2); ?>
-    <li><strong><?= esc($gedung[(int) $gidAktif]['nama'] ?? '') ?> — <?= esc(ucwords(strtolower($babAktif))) ?></strong>: <?= implode('; ', array_map(static fn ($a) => esc($a['nama']) . ' (' . number_format((float) $a['volume'], 2, ',', '.') . ' ' . esc($a['satuan']) . ')', $items)) ?></li>
+    <li><strong><?= esc($gedung[(int) $gidAktif]['nama'] ?? '') ?> — <?= esc(ucwords(strtolower($babAktif))) ?></strong>: <?= implode('; ', array_map(static fn ($a) => esc($a['nama']) . ' (' . des2((float) $a['volume']) . ' ' . esc($a['satuan']) . ')', $items)) ?></li>
     <?php endforeach; ?>
   </ul>
   <?php endif; ?>

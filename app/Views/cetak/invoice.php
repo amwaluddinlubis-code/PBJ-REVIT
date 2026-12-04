@@ -15,7 +15,7 @@
   </thead>
   <tbody>
   <?php $no = 1; foreach ($detail as $d): ?>
-  <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= number_format((float) $d['qty'], 2, ',', '.') ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
+  <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= des2((float) $d['qty']) ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
   <?php endforeach; ?>
   <tr><th colspan="5" style="text-align:right">Total SPK</th><th class="angka"><?= rp($totalSpk) ?></th></tr>
   <tr><th colspan="5" style="text-align:right">Nilai Tagihan (Invoice)</th><th class="angka"><?= rp($i['nilai']) ?></th></tr>

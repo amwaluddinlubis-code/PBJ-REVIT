@@ -102,7 +102,7 @@ class RencanaMingguan extends BaseController
             )->getRowArray()['t'] ?? 0);
             $sisa = $this->volBerjalan($p) - $terealisasi;
             if ($vol > $sisa + 0.0001) {
-                $lebih[] = $p['nama'] . ' (target ' . number_format($vol, 2, ',', '.') . ' > sisa ' . number_format(max(0, $sisa), 2, ',', '.') . ' ' . ($p['satuan'] ?? '') . ')';
+                $lebih[] = $p['nama'] . ' (target ' . des2($vol) . ' > sisa ' . des2(max(0, $sisa)) . ' ' . ($p['satuan'] ?? '') . ')';
             }
         }
         $this->db()->transStart();
@@ -464,7 +464,7 @@ class RencanaMingguan extends BaseController
             return redirect()->to('rencana-mingguan/' . $id)->with('galat', 'Centang minimal satu bahan dengan jumlah beli lebih dari 0.');
         }
         $gedung = $this->ambilGedung((int) $r['gedung_id']);
-        $paketDasar = 'Rencana mingguan ' . date('d/m/Y', strtotime($r['minggu_mulai'])) . ' — ' . ($gedung['nama'] ?? '');
+        $paketDasar = 'Rencana mingguan ' . tgl($r['minggu_mulai']) . ' — ' . ($gedung['nama'] ?? '');
         // Kontribusi kebutuhan kotor per pekerjaan (untuk peruntukan) dan
         // kebutuhan upah (untuk tenaga SPK pertama) dari hitungan yang sama.
         $hitung = $this->hitung($r);
@@ -494,7 +494,7 @@ class RencanaMingguan extends BaseController
                 'penyedia_id' => $penyediaId > 0 ? $penyediaId : null,
                 'paket' => $paketDasar,
             ], $barisPenyedia, $peruntukan, $pertama ? $hitung['upah'] : [], $hari,
-                'Otomatis dari Rencana Mingguan — target minggu ' . date('d/m/Y', strtotime($r['minggu_mulai'])) . ', target ' . $hari . ' hari kerja.');
+                'Otomatis dari Rencana Mingguan — target minggu ' . tgl($r['minggu_mulai']) . ', target ' . $hari . ' hari kerja.');
             $dibuat[] = ['penyedia' => $penyediaId > 0 ? ($penyediaSah[$penyediaId] ?? '') : '', 'jml' => count($barisPenyedia)] + $hasil;
             $pertama = false;
         }
@@ -683,7 +683,7 @@ class RencanaMingguan extends BaseController
         $minggu = [];
         foreach ($rencanaList as $r) {
             $namaGedung[(int) $r['gedung_id']] = (string) $r['gedung_nama'];
-            $minggu[] = date('d/m/Y', strtotime($r['minggu_mulai']));
+            $minggu[] = tgl($r['minggu_mulai']);
         }
         $paketDasar = 'Gabungan rencana mingguan ' . implode(', ', array_unique($minggu)) . ' — ' . implode(', ', array_map(static fn ($gid) => $namaGedung[$gid] ?? '', $gedungIds));
         // Kontribusi per pekerjaan + upah dari hitungan tiap rencana.

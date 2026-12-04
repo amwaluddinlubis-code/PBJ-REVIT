@@ -5,7 +5,7 @@
    dibuka juga dari tombol ikon per baris bahan) dan baris keluar
    manual bisa diubah lewat modal Ubah Catatan Keluar (AJAX ke
    material/perbarui). Barang masuk tercatat otomatis dari BAST. */ ?>
-<?php $fmt = static fn ($n) => number_format((float) $n, 2, ',', '.'); ?>
+<?php $fmt = static fn ($n) => des2((float) $n); ?>
 <?php $angkaPolos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, '.', ''), '0'), '.'); ?>
 <div class="panel">
   <h2>Catat Barang Keluar<?= tombol_info('modal-info-catat-keluar', 'Informasi catat barang keluar') ?></h2>
@@ -238,7 +238,7 @@ foreach ($gedung ?? [] as $g) {
 $opsiBahan = ['' => '— pilih bahan —'];
 foreach ($bahan_pilih as $b) {
     $opsiBahan[(int) $b['id']] = [
-        'label' => $b['kode'] . ' — ' . $b['nama'] . ' — sisa ' . number_format((float) $b['stok'], 2, ',', '.') . ' ' . ($b['satuan'] ?? ''),
+        'label' => $b['kode'] . ' — ' . $b['nama'] . ' — sisa ' . des2((float) $b['stok']) . ' ' . ($b['satuan'] ?? ''),
         'data' => ['stok' => (float) $b['stok'], 'satuan' => (string) ($b['satuan'] ?? '')],
     ];
 }
@@ -272,7 +272,7 @@ $opsiBahanUbah = ['' => '— pilih bahan —'];
 foreach ($bahan ?? [] as $b) {
     $sisaBahan = (float) ($stok_bahan[(int) $b['id']] ?? 0);
     $opsiBahanUbah[(int) $b['id']] = [
-        'label' => $b['kode'] . ' — ' . $b['nama'] . ' — sisa ' . number_format($sisaBahan, 2, ',', '.') . ' ' . ($b['satuan'] ?? ''),
+        'label' => $b['kode'] . ' — ' . $b['nama'] . ' — sisa ' . des2($sisaBahan) . ' ' . ($b['satuan'] ?? ''),
         'data' => ['stok' => $sisaBahan, 'satuan' => (string) ($b['satuan'] ?? '')],
     ];
 }

@@ -6,7 +6,7 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
 <p style="margin:0 0 10px"><a href="<?= base_url('rencana-mingguan') ?>">← Semua Rencana Mingguan</a></p>
 <div class="panel">
   <h2 style="margin-top:0">Rencana Mingguan — <?= esc($gedung['nama'] ?? '') ?></h2>
-  <p class="kecil-teks" style="margin-top:0">Minggu <?= esc(date('d/m/Y', strtotime($r['minggu_mulai']))) ?> – <?= esc(date('d/m/Y', strtotime($r['minggu_mulai'] . ' +6 days'))) ?><?= ! empty($r['keterangan']) ? ' · ' . esc($r['keterangan']) : '' ?>. Isi volume yang ditargetkan selesai minggu ini, lalu daftar belanja bersih terhitung di bawah.</p>
+  <p class="kecil-teks" style="margin-top:0">Minggu <?= esc(tgl($r['minggu_mulai'])) ?> – <?= esc(tgl($r['minggu_mulai'] . ' +6 days')) ?><?= ! empty($r['keterangan']) ? ' · ' . esc($r['keterangan']) : '' ?>. Isi volume yang ditargetkan selesai minggu ini, lalu daftar belanja bersih terhitung di bawah.</p>
 
   <?php if (! empty($adaKurva)): ?>
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/target-kurva') ?>" data-konfirmasi="Isi target otomatis dari rencana Kurva S resmi? Target per bab dihitung dari rencana kumulatif dokumen s.d. minggu kalender tanggal mulai rencana ini, dikurangi realisasi yang sudah tercatat (mengejar ketertinggalan), lalu dibagi ke pekerjaan menurut sisa nilainya. Target yang sudah terisi pada pekerjaan di bab terpetakan akan diganti; pekerjaan lain tidak diubah." data-konfirmasi-judul="Ambil Target dari Kurva S" data-konfirmasi-tombol="Ya, Isi Target" style="margin:0 0 12px">

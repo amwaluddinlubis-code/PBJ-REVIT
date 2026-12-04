@@ -42,7 +42,7 @@
       if ($r === null) {
           return ['teks' => '—', 'angka' => true];
       }
-      return ['html' => '<span style="display:block;text-align:right">' . number_format((float) $r['orang_hari'], 2, ',', '.')
+      return ['html' => '<span style="display:block;text-align:right">' . des2((float) $r['orang_hari'])
           . '<br><span class="kecil-teks">× ' . rp((float) $r['tarif']) . ' = ' . rp((float) $r['jumlah']) . '</span></span>'];
   };
   $barisUpah = [];
@@ -59,7 +59,7 @@
           $sub[] = implode(', ', array_unique($penerima));
       }
       foreach ($t['lain'] as $u) {
-          $sub[] = $u['jenis_tenaga'] . ' ' . number_format((float) $u['orang_hari'], 2, ',', '.') . ' OH';
+          $sub[] = $u['jenis_tenaga'] . ' ' . des2((float) $u['orang_hari']) . ' OH';
       }
       $ketHtml = esc($t['keterangan'] ?? '—')
           . ($sub !== [] ? '<br><span class="kecil-teks">' . esc(implode(' · ', $sub)) . '</span>' : '');

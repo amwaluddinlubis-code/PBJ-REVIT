@@ -11,7 +11,7 @@
   foreach ($kebutuhan['tak_tertaut'] as $t) {
       $barisTaut[] = ['sel' => [
           ['teks' => (string) $t['nama'], 'class' => 'potong', 'title' => (string) $t['nama']],
-          ['teks' => number_format((float) $t['qty_butuh'], 2, ',', '.'), 'angka' => true],
+          ['teks' => des2((float) $t['qty_butuh']), 'angka' => true],
           ['html' => '<form method="post" action="' . base_url('gedung/tautkan') . '" style="display:flex;gap:6px">'
               . csrf_field()
               . '<input type="hidden" name="nama_komponen" value="' . esc($t['nama'], 'attr') . '">'

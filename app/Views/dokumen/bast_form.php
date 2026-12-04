@@ -14,7 +14,7 @@
     <?php foreach ($items as $it): ?>
     <tr>
       <td><?= esc($it['nama']) ?></td>
-      <td class="angka"><?= number_format((float) $it['qty'], 2, ',', '.') ?></td>
+      <td class="angka"><?= des2((float) $it['qty']) ?></td>
       <td><input name="diterima[<?= (int) $it['detail_id'] ?>]" value="<?= esc(number_format((float) $it['diterima'], 2, '.', ''), 'attr') ?>" inputmode="decimal" style="width:110px;text-align:right"></td>
       <td><?= esc($it['satuan'] ?? '') ?></td>
       <td>

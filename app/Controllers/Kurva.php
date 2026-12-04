@@ -195,12 +195,12 @@ class Kurva extends RencanaMingguan
         } catch (\Throwable $e) {
             return redirect()->to('kurva-s')->with('galat', 'Impor Kurva S gagal: ' . $e->getMessage());
         }
-        $this->catatAudit('kurva_rencana', null, 'impor', $r['baris'] . ' baris bab, ' . $r['minggu'] . ' minggu, total bobot ' . number_format($r['total_bobot'], 2, ',', '.') . '%');
+        $this->catatAudit('kurva_rencana', null, 'impor', $r['baris'] . ' baris bab, ' . $r['minggu'] . ' minggu, total bobot ' . des2($r['total_bobot']) . '%');
         $peta = [];
         foreach ($r['pemetaan'] as $grup => $gedung) {
             $peta[] = $grup . ' → ' . ($gedung ?? 'kurva total saja');
         }
-        return redirect()->to('kurva-s')->with('sukses', 'Rencana Kurva S resmi terimpor: ' . $r['baris'] . ' baris bab dalam ' . $r['minggu'] . ' minggu (total bobot ' . number_format($r['total_bobot'], 2, ',', '.') . '%). Pemetaan kelompok: ' . implode('; ', $peta) . '.');
+        return redirect()->to('kurva-s')->with('sukses', 'Rencana Kurva S resmi terimpor: ' . $r['baris'] . ' baris bab dalam ' . $r['minggu'] . ' minggu (total bobot ' . des2($r['total_bobot']) . '%). Pemetaan kelompok: ' . implode('; ', $peta) . '.');
     }
 
     /**
@@ -320,11 +320,11 @@ class Kurva extends RencanaMingguan
             ->where(['sekolah_id' => $this->sid(), 'minggu_ke' => $ke, 'gedung_id' => $gid, 'is_deleted' => 0])
             ->get()->getRowArray();
         $peringatan = ($lama !== null && $nilai < (float) $lama['bobot'] - 0.0001)
-            ? ' Perhatian: nilai ini lebih kecil dari catatan sebelumnya (' . number_format((float) $lama['bobot'], 2, ',', '.') . '%) sehingga kumulatif realisasi menurun — pastikan memang koreksi.'
+            ? ' Perhatian: nilai ini lebih kecil dari catatan sebelumnya (' . des2((float) $lama['bobot']) . '%) sehingga kumulatif realisasi menurun — pastikan memang koreksi.'
             : '';
         $this->simpanRealisasiSimulasi($ke, $gid, $nilai);
-        $this->catatAudit('simulasi_realisasi', null, 'simpan_dari_kurva_s', 'Realisasi simulasi minggu ke-' . $ke . ' gedung ' . $gid . ' = ' . number_format($nilai, 2, ',', '.') . '% (diisi dari halaman Kurva S).');
-        return redirect()->to($kembali)->with('sukses', 'Realisasi minggu ke-' . $ke . ' tersimpan: ' . number_format($nilai, 2, ',', '.') . '% — Simulasi Mingguan kini memakai nilai ini.' . $peringatan);
+        $this->catatAudit('simulasi_realisasi', null, 'simpan_dari_kurva_s', 'Realisasi simulasi minggu ke-' . $ke . ' gedung ' . $gid . ' = ' . des2($nilai) . '% (diisi dari halaman Kurva S).');
+        return redirect()->to($kembali)->with('sukses', 'Realisasi minggu ke-' . $ke . ' tersimpan: ' . des2($nilai) . '% — Simulasi Mingguan kini memakai nilai ini.' . $peringatan);
     }
 
     /** Balasan form modal CRUD Kurva S (pola Bahan::balasForm): AJAX -> JSON {ok, pesan}; biasa -> redirect flash ke halaman Kurva S dengan tampilan gedung dipertahankan (isian tersembunyi 'kembali'). */

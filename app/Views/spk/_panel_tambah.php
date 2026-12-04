@@ -7,7 +7,7 @@
       <select name="bahan_id" id="pilihBahan" required data-select-cari data-placeholder="— pilih bahan —">
         <option value="">— pilih bahan —</option>
         <?php foreach ($bahan as $b): ?>
-          <option value="<?= (int) $b['id'] ?>" data-harga="<?= (int) $b['harga_acuan'] ?>" data-sisa="<?= $b['sisa_butuh'] === null ? '' : esc(rtrim(rtrim(number_format((float) $b['sisa_butuh'], 3, '.', ''), '0'), '.')) ?>"><?= esc($b['kode']) ?> — <?= esc($b['nama']) ?> (<?= esc($b['satuan'] ?? '') ?>)<?= $b['sisa_butuh'] !== null ? ' · sisa kebutuhan ' . esc(number_format((float) $b['sisa_butuh'], 2, ',', '.')) : '' ?></option>
+          <option value="<?= (int) $b['id'] ?>" data-harga="<?= (int) $b['harga_acuan'] ?>" data-sisa="<?= $b['sisa_butuh'] === null ? '' : esc(rtrim(rtrim(number_format((float) $b['sisa_butuh'], 3, '.', ''), '0'), '.')) ?>"><?= esc($b['kode']) ?> — <?= esc($b['nama']) ?> (<?= esc($b['satuan'] ?? '') ?>)<?= $b['sisa_butuh'] !== null ? ' · sisa kebutuhan ' . esc(des2((float) $b['sisa_butuh'])) : '' ?></option>
         <?php endforeach; ?>
       </select>
     </label>

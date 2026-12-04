@@ -15,7 +15,7 @@
             (string) $b['nama'],
             (string) ($b['satuan'] ?? ''),
             ['teks' => rp($b['harga_rab']), 'angka' => true],
-            ['teks' => number_format((float) $b['qty_rkb'] + (float) $b['qty_adm'] + (float) $b['qty_toilet'], 2, ',', '.'), 'angka' => true],
+            ['teks' => des2((float) $b['qty_rkb'] + (float) $b['qty_adm'] + (float) $b['qty_toilet']), 'angka' => true],
         ]];
     }
     echo tabel_bantu([

@@ -11,7 +11,7 @@ foreach ($tenaga as $t) {
     $barisTenaga[] = ['sel' => [
         (string) $t['jenis'],
         (string) ($t['keahlian'] ?? '—'),
-        ['teks' => number_format((float) $t['oh'], 2, ',', '.'), 'angka' => true],
+        ['teks' => des2((float) $t['oh']), 'angka' => true],
         ['teks' => $t['jumlah_orang'] === null ? '—' : (string) (int) $t['jumlah_orang'], 'angka' => true],
         (string) ($t['keterangan'] ?? '—'),
         ['html' => '<form class="inline" method="post" action="' . base_url('spk/tenaga-hapus/' . $t['id']) . '" data-konfirmasi="Hapus baris kebutuhan tenaga ini?">'
@@ -21,7 +21,7 @@ foreach ($tenaga as $t) {
 }
 $barisTenaga[] = ['total' => [
     ['html' => '<b>TOTAL</b>', 'colspan' => 2, 'gaya' => 'text-align:right'],
-    ['html' => '<b>' . number_format($totOh, 2, ',', '.') . ' OH</b>', 'angka' => true],
+    ['html' => '<b>' . des2($totOh) . ' OH</b>', 'angka' => true],
     ['html' => '<b>' . $totOrang . ' orang</b>', 'angka' => true],
     ['teks' => '', 'colspan' => 2],
 ]];

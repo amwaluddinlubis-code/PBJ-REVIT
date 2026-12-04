@@ -36,9 +36,9 @@
   foreach ($kebutuhan['tertaut'] as $b) {
       $barisBahanLpj[] = ['sel' => [
           $b['kode'] . ' — ' . $b['nama'],
-          ['teks' => number_format((float) $b['qty_butuh'], 2, ',', '.') . ' ' . ($b['satuan'] ?? ''), 'angka' => true],
-          ['teks' => number_format((float) $b['dipesan'], 2, ',', '.'), 'angka' => true],
-          ['teks' => number_format((float) $b['qty_butuh'] - (float) $b['dipesan'], 2, ',', '.'), 'angka' => true],
+          ['teks' => des2((float) $b['qty_butuh']) . ' ' . ($b['satuan'] ?? ''), 'angka' => true],
+          ['teks' => des2((float) $b['dipesan']), 'angka' => true],
+          ['teks' => des2((float) $b['qty_butuh'] - (float) $b['dipesan']), 'angka' => true],
           ['teks' => rp((float) $b['harga']), 'angka' => true],
           ['teks' => rp((float) $b['dipesan'] * (float) $b['harga']), 'angka' => true],
       ]];
@@ -69,7 +69,7 @@
       $totUpah += $n;
       $barisUpahLpj[] = ['sel' => [
           (string) $u['jenis'],
-          ['teks' => number_format((float) $u['orang_hari'], 2, ',', '.'), 'angka' => true],
+          ['teks' => des2((float) $u['orang_hari']), 'angka' => true],
           ['teks' => rp((float) $u['tarif']), 'angka' => true],
           ['teks' => rp($n), 'angka' => true],
       ]];

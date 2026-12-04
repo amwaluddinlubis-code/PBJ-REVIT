@@ -38,10 +38,10 @@ foreach ($bahan as $b) {
             (string) ($b['satuan'] ?? ''),
             ['teks' => rp($b['harga_rab']), 'angka' => true],
             ['html' => $selTarif],
-            ['teks' => number_format((float) $b['qty_total'], 2, ',', '.'), 'angka' => true],
+            ['teks' => des2((float) $b['qty_total']), 'angka' => true],
             ['teks' => rp($b['anggaran']), 'angka' => true],
-            ['teks' => number_format((float) $b['terpakai'], 2, ',', '.'), 'angka' => true],
-            ['teks' => number_format($sisa, 2, ',', '.'), 'angka' => true],
+            ['teks' => des2((float) $b['terpakai']), 'angka' => true],
+            ['teks' => des2($sisa), 'angka' => true],
             ['html' => '<button type="button" class="kecil" @click="bukaUbah($event.currentTarget.dataset)"'
                 . ' data-id="' . (int) $b['id'] . '" data-kode="' . esc($b['kode'], 'attr') . '" data-nama="' . esc($b['nama'], 'attr') . '"'
                 . ' data-satuan="' . esc($b['satuan'] ?? '', 'attr') . '" data-harga="' . (float) $b['harga_rab'] . '"'

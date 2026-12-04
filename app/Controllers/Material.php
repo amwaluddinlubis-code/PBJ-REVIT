@@ -254,8 +254,8 @@ class Material extends BaseController
         // (penerimaan BAST − yang sudah keluar) bahan itu.
         $stok = $this->stokPerBahan()[$bahanId] ?? 0.0;
         if ($keluar > $stok + 0.0005) {
-            return $this->balasForm(false, 'Keluar ' . number_format($keluar, 2, ',', '.') . ' ' . ($bahan['satuan'] ?? '')
-                . ' melebihi stok tersedia ' . number_format(max($stok, 0), 2, ',', '.') . ' ' . ($bahan['satuan'] ?? '')
+            return $this->balasForm(false, 'Keluar ' . des2($keluar) . ' ' . ($bahan['satuan'] ?? '')
+                . ' melebihi stok tersedia ' . des2(max($stok, 0)) . ' ' . ($bahan['satuan'] ?? '')
                 . ' untuk ' . $bahan['kode'] . ' — ' . $bahan['nama'] . '. Stok tersedia = penerimaan BAST dikurangi yang sudah keluar.');
         }
         $gedungId = (int) $this->request->getPost('gedung_id') ?: null;
@@ -373,7 +373,7 @@ class Material extends BaseController
         $sesudah = $this->sisaMinimumBahan($bahanId, $id, ['tanggal' => $tanggal, 'keluar' => $keluar]);
         if ($sesudah['min'] < -0.0005 && $sesudah['min'] < $sebelum['min'] - 0.0005) {
             return $this->balasForm(false, 'Perubahan ini membuat sisa stok ' . $bahan['kode'] . ' — ' . $bahan['nama']
-                . ' negatif (' . number_format($sesudah['min'], 2, ',', '.') . ' ' . ($bahan['satuan'] ?? '')
+                . ' negatif (' . des2($sesudah['min']) . ' ' . ($bahan['satuan'] ?? '')
                 . ' pada ' . tgl($sesudah['tanggal']) . ') — jumlah keluar melebihi stok yang tersedia pada tanggal itu. Kurangi jumlah keluar atau mundurkan tanggalnya sesudah penerimaan BAST.');
         }
         $gedungId = (int) $this->request->getPost('gedung_id') ?: null;
@@ -391,7 +391,7 @@ class Material extends BaseController
         ]);
         $this->catatAudit('buku_material', $id, 'ubah',
             'Catatan keluar diubah: ' . $lama['kode'] . ' — ' . $lama['nama'] . ' keluar '
-            . number_format((float) $lama['keluar'], 2, ',', '.') . ' → ' . number_format($keluar, 2, ',', '.') . ' ' . ($bahan['satuan'] ?? '')
+            . des2((float) $lama['keluar']) . ' → ' . des2($keluar) . ' ' . ($bahan['satuan'] ?? '')
             . ($bahanId !== (int) $lama['bahan_id'] ? ', bahan diganti ke ' . $bahan['kode'] . ' — ' . $bahan['nama'] : '')
             . ', tanggal ' . tgl($lama['tanggal'] ?? null) . ' → ' . tgl($tanggal) . '.');
         return $this->balasForm(true, 'Baris buku material diperbarui.');

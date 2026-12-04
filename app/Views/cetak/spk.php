@@ -32,7 +32,7 @@
   <?php if ($multiGedung && ($d['gedung_rincian'] ?? null) !== $gedungLalu): $gedungLalu = $d['gedung_rincian'] ?? null; ?>
   <tr><th colspan="6" style="text-align:left">Untuk Gedung: <?= esc($gedungLalu ?? '—') ?></th></tr>
   <?php endif; ?>
-  <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= number_format((float) $d['qty'], 2, ',', '.') ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
+  <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= des2((float) $d['qty']) ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
   <?php endforeach; ?>
   <tr><th colspan="5" style="text-align:right">Nilai Kontrak</th><th class="angka"><?= rp($total) ?></th></tr>
   </tbody>
@@ -58,9 +58,9 @@
   </thead>
   <tbody>
   <?php $noT = 1; $totOhT = 0; $totOrangT = 0; foreach ($tenaga as $t): $totOhT += (float) $t['oh']; $totOrangT += (int) ($t['jumlah_orang'] ?? 0); ?>
-  <tr><td><?= $noT++ ?></td><td><?= esc($t['jenis']) ?></td><td><?= esc($t['keahlian'] ?? '—') ?></td><td class="angka"><?= number_format((float) $t['oh'], 2, ',', '.') ?></td><td class="angka"><?= $t['jumlah_orang'] === null ? '—' : (int) $t['jumlah_orang'] ?></td></tr>
+  <tr><td><?= $noT++ ?></td><td><?= esc($t['jenis']) ?></td><td><?= esc($t['keahlian'] ?? '—') ?></td><td class="angka"><?= des2((float) $t['oh']) ?></td><td class="angka"><?= $t['jumlah_orang'] === null ? '—' : (int) $t['jumlah_orang'] ?></td></tr>
   <?php endforeach; ?>
-  <tr><th colspan="3" style="text-align:right">Total</th><th class="angka"><?= number_format($totOhT, 2, ',', '.') ?></th><th class="angka"><?= $totOrangT ?></th></tr>
+  <tr><th colspan="3" style="text-align:right">Total</th><th class="angka"><?= des2($totOhT) ?></th><th class="angka"><?= $totOrangT ?></th></tr>
   </tbody>
 </table>
 <?php endif; ?>
@@ -92,7 +92,7 @@
   <tr><td class="judul-rincian" colspan="6">RINCIAN PEKERJAAN</td></tr>
   <tr><th style="width:4%">No</th><th style="width:27%">Uraian Barang/jasa</th><th class="angka" style="width:11%">Jumlah (qty)</th><th style="width:17%">Spesifikasi / Satuan Ukuran</th><th class="angka" style="width:16%">Harga Satuan</th><th class="angka" style="width:25%">Total Harga</th></tr>
   <?php $no = 1; foreach ($detail as $d): ?>
-  <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= number_format((float) $d['qty'], 2, ',', '.') ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
+  <tr><td><?= $no++ ?></td><td><?= esc($d['nama']) ?></td><td class="angka"><?= des2((float) $d['qty']) ?></td><td><?= esc($d['satuan'] ?? '') ?></td><td class="angka"><?= rp($d['harga']) ?></td><td class="angka"><?= rp($d['total']) ?></td></tr>
   <?php endforeach; ?>
   <tr><td rowspan="4" colspan="3"></td><td colspan="2">PPN</td><td class="angka"><?= rp($ppnTotal ?? 0) ?></td></tr>
   <tr><td colspan="2">Biaya Pengiriman</td><td class="angka"><?= rp(0) ?></td></tr>
