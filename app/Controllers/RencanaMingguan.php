@@ -60,7 +60,7 @@ class RencanaMingguan extends BaseController
         $this->db()->table('rencana_mingguan')->insert([
             'sekolah_id' => $this->sid(), 'gedung_id' => $gedungId, 'minggu_mulai' => $mulai,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         $id = (int) $this->db()->insertID();
         $this->catatAudit('rencana_mingguan', $id, 'buat', 'Rencana mingguan dibuat untuk gedung ' . ($this->ambilGedung($gedungId)['nama'] ?? '') . ', minggu mulai ' . $mulai . '.');
@@ -138,12 +138,12 @@ class RencanaMingguan extends BaseController
             }
             if ($ada !== null) {
                 $db->table('rencana_mingguan_detail')->where('id', (int) $ada['id'])->update([
-                    'volume_target' => $vol, 'is_deleted' => 0, 'deleted_at' => null, 'updated_at' => date('Y-m-d H:i:s'),
+                    'volume_target' => $vol, 'is_deleted' => 0, 'deleted_at' => null, 'updated_at' => waktuDb(),
                 ]);
             } else {
                 $db->table('rencana_mingguan_detail')->insert([
                     'rencana_id' => $rencanaId, 'pekerjaan_id' => $pid, 'volume_target' => $vol,
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
             }
         }

@@ -47,7 +47,7 @@ class Gedung extends BaseController
             'sekolah_id' => $this->sid(), 'nama' => $nama,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
             'nilai_boq' => angkaIndo(($this->request->getPost('nilai_boq') ?? '')),
-            'urutan' => $urut, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'urutan' => $urut, 'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return $this->balasForm(true, 'Gedung "' . $nama . '" ditambahkan.');
     }
@@ -61,7 +61,7 @@ class Gedung extends BaseController
         $ubah = [
             'nama' => trim((string) $this->request->getPost('nama')) ?: $g['nama'],
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ];
         // Nilai BOQ dokumen hanya berubah lewat form ini (atau impor) —
         // edit pekerjaan TIDAK menimpanya lagi.
@@ -419,7 +419,7 @@ class Gedung extends BaseController
             'tanggal' => (string) ($this->request->getPost('tanggal') ?: date('Y-m-d')),
             'volume' => $volume,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(),
         ]);
         return redirect()->to('/gedung/' . (int) $p['gedung_id'] . '/realisasi')->with('sukses', 'Kemajuan "' . $p['nama'] . '" dicatat.');
     }

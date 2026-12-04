@@ -84,7 +84,7 @@ class BiayaLain extends BaseController
             'jumlah' => $volume * ($periode !== null && $periode > 0 ? $periode : 1) * $harga,
             'pajak' => $pajak !== '' ? $pajak : null,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ];
         $db = $this->db();
         if ($id > 0) {
@@ -97,7 +97,7 @@ class BiayaLain extends BaseController
         }
         $data['sekolah_id'] = $this->sid();
         $data['sumber'] = 'manual';
-        $data['created_at'] = date('Y-m-d H:i:s');
+        $data['created_at'] = waktuDb();
         $db->table('biaya_lain')->insert($data);
         return $this->balas(true, 'Baris biaya "' . $uraian . '" ditambahkan.');
     }
@@ -219,7 +219,7 @@ class BiayaLain extends BaseController
         $kelompokList = array_values(array_unique(array_map(static fn ($r) => (string) $r['kelompok'], $proses)));
         $nomor = $this->nomorSpkBerikutnya();
         $tglDok = $this->tanggalBulanBekerja();
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $db->transStart();
         $db->table('spk')->insert([
             'sekolah_id' => $this->sid(), 'nomor' => $nomor,

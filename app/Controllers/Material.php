@@ -270,7 +270,7 @@ class Material extends BaseController
             'masuk' => 0,
             'keluar' => $keluar,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return $this->balasForm(true, 'Baris buku material dicatat.');
     }
@@ -387,7 +387,7 @@ class Material extends BaseController
             'gedung_id' => $gedungId,
             'keluar' => $keluar,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ]);
         $this->catatAudit('buku_material', $id, 'ubah',
             'Catatan keluar diubah: ' . $lama['kode'] . ' — ' . $lama['nama'] . ' keluar '

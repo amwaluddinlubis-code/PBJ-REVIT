@@ -68,7 +68,7 @@ class Pengguna extends BaseController
             'username' => $username, 'nama' => $nama, 'peran' => $peran,
             'harus_ganti_sandi' => 1,
             'password_hash' => password_hash($sandi, PASSWORD_DEFAULT),
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return $this->balasForm(true, 'Pengguna "' . $username . '" ditambahkan.');
     }
@@ -87,7 +87,7 @@ class Pengguna extends BaseController
         $data = [
             'nama' => trim((string) $r->getPost('nama')),
             'peran' => in_array((string) $r->getPost('peran'), self::PERAN, true) ? (string) $r->getPost('peran') : 'operator',
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ];
         if ($data['nama'] === '') {
             return $this->balasForm(false, 'Nama pengguna tidak boleh kosong.');
@@ -259,7 +259,7 @@ class Pengguna extends BaseController
             return redirect()->to('/profil')->with('galat', 'Nama tidak boleh kosong.');
         }
         $this->db()->table('users')->where('id', (int) $this->pengguna['id'])->update([
-            'nama' => $nama, 'updated_at' => date('Y-m-d H:i:s'),
+            'nama' => $nama, 'updated_at' => waktuDb(),
         ]);
         session()->set('pengguna_nama', $nama);
         return redirect()->to('/profil')->with('sukses', 'Profil diperbarui.');
@@ -283,7 +283,7 @@ class Pengguna extends BaseController
         }
         $this->db()->table('users')->where('id', (int) $this->pengguna['id'])->update([
             'password_hash' => password_hash($baru, PASSWORD_DEFAULT),
-            'harus_ganti_sandi' => 0, 'updated_at' => date('Y-m-d H:i:s'),
+            'harus_ganti_sandi' => 0, 'updated_at' => waktuDb(),
         ]);
         session()->set('harus_ganti_sandi', false);
         return redirect()->to('/profil')->with('sukses', 'Kata sandi berhasil diganti.');

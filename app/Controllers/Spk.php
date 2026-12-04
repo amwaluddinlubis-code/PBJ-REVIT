@@ -47,7 +47,7 @@ class Spk extends BaseController
             return redirect()->back()->withInput()->with('galat', $g);
         }
         $data['sekolah_id'] = $this->sid();
-        $data['created_at'] = $data['updated_at'] = date('Y-m-d H:i:s');
+        $data['created_at'] = $data['updated_at'] = waktuDb();
         $this->db()->table('spk')->insert($data);
         $peringatan = $this->peringatanCadangan();
         if ($this->request->isAJAX()) {
@@ -79,7 +79,7 @@ class Spk extends BaseController
             }
             return redirect()->back()->withInput()->with('galat', $g);
         }
-        $data['updated_at'] = date('Y-m-d H:i:s');
+        $data['updated_at'] = waktuDb();
         $this->db()->table('spk')->where(['id' => (int) $id, 'sekolah_id' => $this->sid()])->update($data);
         $peringatan = $this->peringatanCadangan();
         if ($this->request->isAJAX()) {
@@ -139,13 +139,13 @@ class Spk extends BaseController
         try {
             $db->query(
                 'UPDATE spk_detail_peruntukan SET is_deleted = 1, deleted_at = ?, updated_at = ? WHERE is_deleted = 0 AND detail_id IN (SELECT id FROM spk_detail WHERE spk_id = ?)',
-                [date('Y-m-d H:i:s'), date('Y-m-d H:i:s'), (int) $id]
+                [waktuDb(), waktuDb(), (int) $id]
             );
         } catch (\Throwable $e) {
             // tabel peruntukan belum dimigrasi (000035)
         }
         $db->table('spk_detail')->where(['spk_id' => (int) $id, 'is_deleted' => 0])
-            ->update(['spk_id' => null, 'updated_at' => date('Y-m-d H:i:s')]);
+            ->update(['spk_id' => null, 'updated_at' => waktuDb()]);
         $this->hapusLunak('spk', ['id' => (int) $id, 'sekolah_id' => $this->sid()]);
         return redirect()->to('spk')->with('sukses', 'SPK dihapus; rincian barangnya kini berstatus belum bernomor.');
     }
@@ -160,13 +160,13 @@ class Spk extends BaseController
         try {
             $this->db()->query(
                 'UPDATE spk_detail_peruntukan SET is_deleted = 1, deleted_at = ?, updated_at = ? WHERE is_deleted = 0 AND detail_id IN (SELECT id FROM spk_detail WHERE spk_id = ?)',
-                [date('Y-m-d H:i:s'), date('Y-m-d H:i:s'), $id]
+                [waktuDb(), waktuDb(), $id]
             );
         } catch (\Throwable $e) {
             // tabel peruntukan belum dimigrasi (000035)
         }
         $this->db()->table('spk_detail')->where(['spk_id' => $id, 'is_deleted' => 0])
-            ->update(['spk_id' => null, 'updated_at' => date('Y-m-d H:i:s')]);
+            ->update(['spk_id' => null, 'updated_at' => waktuDb()]);
         $this->hapusLunak('spk', ['id' => $id, 'sekolah_id' => $this->sid()]);
         return true;
     }
@@ -408,11 +408,11 @@ class Spk extends BaseController
         $db = $this->db();
         $lama = $db->table('dokumen_spk')->where(['spk_id' => (int) $id, 'item' => $item, 'is_deleted' => 0])->get()->getRowArray();
         if ($lama) {
-            $db->table('dokumen_spk')->where('id', $lama['id'])->update(['ada' => $ada, 'updated_at' => date('Y-m-d H:i:s')]);
+            $db->table('dokumen_spk')->where('id', $lama['id'])->update(['ada' => $ada, 'updated_at' => waktuDb()]);
         } else {
             $db->table('dokumen_spk')->insert([
                 'sekolah_id' => $this->sid(), 'spk_id' => (int) $id, 'item' => $item, 'ada' => $ada,
-                'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                'created_at' => waktuDb(), 'updated_at' => waktuDb(),
             ]);
         }
         return redirect()->to('spk/detail/' . (int) $id)->with('sukses', 'Ceklis kelengkapan dokumen diperbarui.');
@@ -450,7 +450,7 @@ class Spk extends BaseController
             return redirect()->to('spk/detail/' . (int) $id)->with('galat', 'Tanggal terima (' . tgl($tgl) . ') tidak boleh sebelum tanggal SPK (' . tgl($s['tanggal']) . ').');
         }
         $total = (int) round(array_sum(array_map(static fn ($d) => (float) $d['qty'] * (float) $d['harga'], $detail)));
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $db->transStart();
         $urutBap = (int) $db->query('SELECT MAX(nomor_urut) m FROM bap')->getRow()->m + 1;
         $db->table('bap')->insert(['spk_id' => (int) $id, 'nomor_urut' => $urutBap, 'tanggal' => $tgl, 'created_at' => $now, 'updated_at' => $now]);
@@ -501,7 +501,7 @@ class Spk extends BaseController
             'oh' => round($oh, 2),
             'jumlah_orang' => ($orang === '' || $orang === null) ? null : max(0, (int) $orang),
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return redirect()->to('spk/detail/' . (int) $spkId)->with('sukses', 'Baris kebutuhan tenaga kerja ditambahkan.');
     }
@@ -592,7 +592,7 @@ class Spk extends BaseController
         if ($kanal === 'bank' && ($g = $this->galatRekeningPenyedia((int) $inv['spk_id']))) {
             return redirect()->to('spk/detail/' . (int) $id)->with('galat', $g);
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $db->transBegin();
         if ($kurang > 0 && $tarikOtomatis) {
             $this->tulisTarikTunai($tgl, $kurang, 'Otomatis untuk pembayaran Invoice ' . (int) $inv['nomor_urut']);
@@ -718,7 +718,7 @@ class Spk extends BaseController
             ->orderBy('id')->get()->getRowArray();
         if ($ada !== null) {
             $this->db()->table('spk_detail')->where('id', (int) $ada['id'])->update([
-                'qty' => (float) $ada['qty'] + $qty, 'updated_at' => date('Y-m-d H:i:s'),
+                'qty' => (float) $ada['qty'] + $qty, 'updated_at' => waktuDb(),
             ]);
             $detailId = (int) $ada['id'];
             $pesan = 'Bahan yang sama sudah ada di SPK ini — jumlahnya digabungkan ke baris yang ada.';
@@ -728,7 +728,7 @@ class Spk extends BaseController
                 'spk_id' => (int) $spkId, 'bahan_id' => $bahanId,
                 'qty' => $qty, 'harga' => $harga,
                 'pajak' => $pajak,
-                'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                'created_at' => waktuDb(), 'updated_at' => waktuDb(),
             ]);
             $detailId = (int) $this->db()->insertID();
             $pesan = 'Baris ditambahkan.';
@@ -760,7 +760,7 @@ class Spk extends BaseController
             'qty' => $qty,
             'harga' => $harga,
             'pajak' => (int) $this->request->getPost('pajak'),
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ]);
         // Peruntukan ikut diskalakan proporsional agar jumlahnya tetap
         // sama dengan qty baris yang baru.
@@ -775,7 +775,7 @@ class Spk extends BaseController
                 foreach ($puRows as $r) {
                     $baru = $alokasi[(int) $r['id']] ?? 0.0;
                     if ($baru > 0) {
-                        $this->db()->table('spk_detail_peruntukan')->where('id', (int) $r['id'])->update(['qty' => $baru, 'updated_at' => date('Y-m-d H:i:s')]);
+                        $this->db()->table('spk_detail_peruntukan')->where('id', (int) $r['id'])->update(['qty' => $baru, 'updated_at' => waktuDb()]);
                     } else {
                         $this->hapusLunak('spk_detail_peruntukan', ['id' => (int) $r['id']]);
                     }
@@ -798,7 +798,7 @@ class Spk extends BaseController
         // Peruntukan baris ini ikut dihapus lunak.
         try {
             $this->db()->table('spk_detail_peruntukan')->where(['detail_id' => (int) $detailId, 'is_deleted' => 0])
-                ->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+                ->update(['is_deleted' => 1, 'deleted_at' => waktuDb(), 'updated_at' => waktuDb()]);
         } catch (\Throwable $e) {
             // tabel peruntukan belum dimigrasi (000035)
         }
@@ -824,7 +824,7 @@ class Spk extends BaseController
         if ($spkId <= 0 || $this->db()->table('spk')->where(['id' => $spkId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->countAllResults() === 0) {
             return redirect()->to('belum-bernomor')->with('galat', 'Pilih dulu nomor SPK dari sekolah aktif.');
         }
-        $this->db()->table('spk_detail')->where('id', (int) $detailId)->update(['spk_id' => $spkId, 'updated_at' => date('Y-m-d H:i:s')]);
+        $this->db()->table('spk_detail')->where('id', (int) $detailId)->update(['spk_id' => $spkId, 'updated_at' => waktuDb()]);
         return redirect()->to('belum-bernomor')->with('sukses', 'Baris dipasangkan ke SPK.');
     }
 
@@ -834,7 +834,7 @@ class Spk extends BaseController
         $penyediaBaru = trim((string) $r->getPost('penyedia_baru'));
         $penyediaId = (int) $r->getPost('penyedia_id') ?: null;
         if ($penyediaBaru !== '') {
-            $this->db()->table('penyedia')->insert(['sekolah_id' => $this->sid(), 'nama' => $penyediaBaru, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+            $this->db()->table('penyedia')->insert(['sekolah_id' => $this->sid(), 'nama' => $penyediaBaru, 'created_at' => waktuDb(), 'updated_at' => waktuDb()]);
             $penyediaId = (int) $this->db()->insertID();
         }
         $tgl = static fn ($v) => ($v === '' || $v === null) ? null : $v;

@@ -498,7 +498,7 @@ class ParserPerencana
                 if ($b && (trim((string) $b['satuan']) === '-' || trim((string) $b['satuan']) === '')) {
                     $db->table('bahan')->where('id', $bahanId)->update([
                         'satuan' => $satuanBeli, 'harga_rab' => (int) round($hargaBeli),
-                        'updated_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => waktuDb(),
                     ]);
                     $stat['bahan_diperbaiki']++;
                 }
@@ -508,7 +508,7 @@ class ParserPerencana
                     'sekolah_id' => $this->sid, 'kode' => 'B' . str_pad((string) $maksKode, 3, '0', STR_PAD_LEFT),
                     'nama' => $rows[0]['nama'], 'satuan' => $satuanBeli, 'harga_rab' => (int) round($hargaBeli),
                     'qty_rkb' => 0, 'qty_adm' => 0, 'qty_toilet' => 0,
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
                 $bahanId = (int) $db->insertID();
                 $stat['bahan_baru']++;
@@ -633,13 +633,13 @@ class ParserPerencana
      */
     private function imporBiayaLain(PembacaXlsxMentah $p, array $pilihan = []): array
     {
-        $this->db->table('biaya_lain')->where(['sekolah_id' => $this->sid, 'sumber' => 'impor', 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+        $this->db->table('biaya_lain')->where(['sekolah_id' => $this->sid, 'sumber' => 'impor', 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
         $hasil = ['baris' => 0, 'total' => 0.0];
         $sisip = function (array $r) use (&$hasil) {
             $r['sekolah_id'] = $this->sid;
             $r['sumber'] = 'impor';
-            $r['created_at'] = date('Y-m-d H:i:s');
-            $r['updated_at'] = date('Y-m-d H:i:s');
+            $r['created_at'] = waktuDb();
+            $r['updated_at'] = waktuDb();
             $this->db->table('biaya_lain')->insert($r);
             $hasil['baris']++;
             $hasil['total'] += (float) $r['jumlah'];
@@ -842,7 +842,7 @@ class ParserPerencana
         }
         $items = $this->barisPerabot($p, $sheet);
         $this->db->table('biaya_lain')->where('sekolah_id', $this->sid)
-            ->where('sumber', 'impor')->where('is_deleted', 0)->like('kelompok', 'Perabot', 'after')->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+            ->where('sumber', 'impor')->where('is_deleted', 0)->like('kelompok', 'Perabot', 'after')->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
         $total = 0.0;
         foreach ($items as $it) {
             $this->db->table('biaya_lain')->insert([
@@ -1011,8 +1011,8 @@ class ParserPerencana
                 'jumlah' => $it['jumlah'],
                 'keterangan' => ($it['bab'] ?? '') !== '' ? $it['bab'] : null,
                 'sumber' => 'impor',
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
+                'created_at' => waktuDb(),
+                'updated_at' => waktuDb(),
             ]);
             $n++;
             $total += (float) $it['jumlah'];
@@ -1101,7 +1101,7 @@ class ParserPerencana
                     'sekolah_id' => $this->sid, 'kode' => $kode, 'nama' => $nama,
                     'satuan' => self::teks($sel[3] ?? '') ?: '-', 'harga_rab' => (int) round($harga),
                     'qty_rkb' => 0, 'qty_adm' => 0, 'qty_toilet' => 0,
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
                 $peta[$kunci] = (int) $this->db->insertID();
                 $peta[$dasar] = $peta[$kunci];
@@ -1163,7 +1163,7 @@ class ParserPerencana
                 $row = $this->db->table('analisa')->where(['sekolah_id' => $this->sid, 'kode' => $kode])->get()->getRowArray();
                 $aid = (int) $row['id'];
                 $this->db->table('analisa')->where('id', $aid)->update(['nama' => $blok['nama'], 'satuan' => $blok['satuan'], 'is_deleted' => 0, 'deleted_at' => null]);
-                $this->db->table('analisa_komponen')->where(['analisa_id' => $aid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+                $this->db->table('analisa_komponen')->where(['analisa_id' => $aid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
                 foreach ($blok['komponen'] as $k) {
                     $bahanId = null;
                     // Harga satuan komponen dari sheet Analisa adalah acuan utama
@@ -1351,18 +1351,18 @@ class ParserPerencana
             $gid = (int) $ada['id'];
             // Gedung yang pernah terhapus-lunak DIHIDUPKAN kembali: tanpa ini
             // impor ulang "berhasil" tetapi gedungnya tetap tidak tampil.
-            $ubah = ['nilai_boq' => $total, 'updated_at' => date('Y-m-d H:i:s'), 'is_deleted' => 0, 'deleted_at' => null];
+            $ubah = ['nilai_boq' => $total, 'updated_at' => waktuDb(), 'is_deleted' => 0, 'deleted_at' => null];
             if ($namaTampil !== null && trim($namaTampil) !== '') {
                 $ubah['nama'] = trim($namaTampil);
             }
             $db->table('gedung')->where('id', $gid)->update($ubah);
-            $db->table('pekerjaan')->where(['gedung_id' => $gid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+            $db->table('pekerjaan')->where(['gedung_id' => $gid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
         } else {
             $urut = (int) ($db->query('SELECT COALESCE(MAX(urutan),0) m FROM gedung WHERE sekolah_id = ?', [$this->sid])->getRow()->m ?? 0) + 1;
             $db->table('gedung')->insert([
                 'sekolah_id' => $this->sid, 'nama' => ($namaTampil !== null && trim($namaTampil) !== '') ? trim($namaTampil) : $namaSheet, 'nilai_boq' => $total,
                 'sumber_sheet' => $namaSheet, 'urutan' => $urut,
-                'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                'created_at' => waktuDb(), 'updated_at' => waktuDb(),
             ]);
             $gid = (int) $db->insertID();
         }

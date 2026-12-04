@@ -148,7 +148,7 @@ class Pemeliharaan extends BaseController
         $path = $this->folderBackup() . '/' . $nama;
         $fh = fopen($path, 'wb');
         fwrite($fh, "-- Backup database PBJ-REVIT (dibuat dari modul Pemeliharaan Database)\n");
-        fwrite($fh, '-- Database: ' . $db->getDatabase() . ' · ' . date('Y-m-d H:i:s') . "\n");
+        fwrite($fh, '-- Database: ' . $db->getDatabase() . ' · ' . waktuDb() . "\n");
         fwrite($fh, "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
 
         $daftarTabel = [];

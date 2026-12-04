@@ -119,7 +119,7 @@ class Revisi extends BaseController
             'nama_baru' => $namaBaru,
             'satuan_baru' => trim((string) $r->getPost('satuan_baru')) ?: null,
             'kode_analisa_baru' => trim((string) $r->getPost('kode_analisa_baru')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return redirect()->to('/revisi-pekerjaan')->with('sukses', 'Revisi pekerjaan dicatat sebagai draft. Sahkan agar mengubah RAB berjalan.' . $peringatan);
     }
@@ -185,7 +185,7 @@ class Revisi extends BaseController
         }
         $db->transStart();
         $db->table('revisi_pekerjaan')->where('id', (int) $id)
-            ->update(['status' => 'disahkan', 'disahkan_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+            ->update(['status' => 'disahkan', 'disahkan_at' => waktuDb(), 'updated_at' => waktuDb()]);
         if (in_array($r['jenis'], ['volume', 'hapus'], true) && ! empty($r['pekerjaan_id'])) {
             $this->segarkanBerjalan((int) $r['pekerjaan_id']);
         }
@@ -234,7 +234,7 @@ class Revisi extends BaseController
         }
         $db->transStart();
         $db->table('revisi_pekerjaan')->where('id', (int) $id)
-            ->update(['status' => 'draft', 'disahkan_at' => null, 'pekerjaan_baru_id' => null, 'updated_at' => date('Y-m-d H:i:s')]);
+            ->update(['status' => 'draft', 'disahkan_at' => null, 'pekerjaan_baru_id' => null, 'updated_at' => waktuDb()]);
         $this->batalkanDampak($r);
         $db->transComplete();
         $this->catatAudit('revisi', (int) $id, 'batal-sah', 'Pengesahan revisi dibatalkan; RAB berjalan dikembalikan.');

@@ -9,7 +9,6 @@
    isian dinonaktifkan bila sisa habis. Nilai bawaan isian qty ditulis polos
    (titik desimal, tanpa pemisah ribuan) agar parsing server tidak ambigu. */ ?>
 <?php $angka = static fn ($n) => vol((float) $n); ?>
-<?php $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, '.', ''), '0'), '.'); ?>
 <?php foreach ($kelompok as $namaKelompok => $barisList): ?>
   <details class="panel biaya-data"<?= count($barisList) <= 10 ? ' open' : '' ?>>
     <summary class="tabel-kepala">
@@ -44,7 +43,7 @@
         $barisTabel[] = ['sel' => [
             ['html' => '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">'
                 . '<input type="checkbox" data-pilih value="' . (int) $r['id'] . '" x-model="terpilih"' . ($sisaHabis ? ' disabled title="Sisa habis — seluruh qty sudah masuk SPK aktif"' : '') . '>'
-                . '<input type="text" inputmode="decimal" form="form-spk-biaya" name="qty_spk[' . (int) $r['id'] . ']" value="' . $polos($r['sisa_qty']) . '" style="width:84px" aria-label="Qty masuk SPK untuk ' . esc($r['uraian']) . '" title="Qty yang dimasukkan ke SPK berikutnya (bawaan = sisa)"' . ($sisaHabis ? ' disabled' : '') . '>'
+                . '<input type="text" inputmode="decimal" form="form-spk-biaya" name="qty_spk[' . (int) $r['id'] . ']" value="' . polos($r['sisa_qty'], 3) . '" style="width:84px" aria-label="Qty masuk SPK untuk ' . esc($r['uraian']) . '" title="Qty yang dimasukkan ke SPK berikutnya (bawaan = sisa)"' . ($sisaHabis ? ' disabled' : '') . '>'
                 . '</div>'],
             ['html' => '<div class="baris-uraian"><b>' . esc($r['uraian']) . '</b>' . (! empty($r['keterangan']) ? '<br><span class="kecil-teks">' . esc($r['keterangan']) . '</span>' : '') . '</div>'],
             ['html' => $angka($r['volume']) . ' <span class="kecil-teks" style="color:var(--ta-teks-3)">' . esc($r['satuan'] ?? '') . '</span>', 'angka' => true],

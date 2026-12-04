@@ -329,12 +329,12 @@ class Analisa extends BaseController
         ])->get()->getRowArray();
         if ($ada !== null) {
             $db->table('bahan_konversi')->where('id', $ada['id'])->update([
-                'faktor' => $faktor, 'is_deleted' => 0, 'deleted_at' => null, 'updated_at' => date('Y-m-d H:i:s'),
+                'faktor' => $faktor, 'is_deleted' => 0, 'deleted_at' => null, 'updated_at' => waktuDb(),
             ]);
         } else {
             $db->table('bahan_konversi')->insert([
                 'sekolah_id' => $this->sid(), 'bahan_id' => $bahanId, 'satuan_komponen' => $satuan,
-                'faktor' => $faktor, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                'faktor' => $faktor, 'created_at' => waktuDb(), 'updated_at' => waktuDb(),
             ]);
         }
         $pesanKonversi = 'Konversi satuan ' . $bahan['nama'] . ' (' . $satuan . ' ke ' . ($bahan['satuan'] ?? '') . ') diatur ke faktor ' . vol($faktor, 8) . '. Kebutuhan bahan dihitung ulang dengan faktor ini.';

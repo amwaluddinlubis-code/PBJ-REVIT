@@ -60,7 +60,7 @@ class Auth extends BaseController
                     'sekolah_id' => null, 'user_id' => (int) $user['id'], 'username' => $user['username'],
                     'entitas' => 'akun', 'entitas_id' => (int) $user['id'], 'aksi' => 'masuk',
                     'keterangan' => 'Masuk sebagai ' . $user['peran'], 'ip' => $this->request->getIPAddress(),
-                    'created_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(),
                 ]);
             }
         } catch (\Throwable $e) {

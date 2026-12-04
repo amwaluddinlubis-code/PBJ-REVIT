@@ -24,7 +24,7 @@ class ImporJson extends BaseCommand
         }
         $d  = json_decode((string) file_get_contents($path), true);
         $db = \Config\Database::connect();
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
 
         $db->transStart();
 

@@ -29,11 +29,11 @@ class Pengaturan extends BaseController
         }
         $db = $this->db();
         $ada = $db->table('aplikasi_pengaturan')->where('kunci', 'login_version')->get()->getRowArray();
-        $data = ['nilai' => $versi, 'updated_at' => date('Y-m-d H:i:s')];
+        $data = ['nilai' => $versi, 'updated_at' => waktuDb()];
         if ($ada) {
             $db->table('aplikasi_pengaturan')->where('id', (int) $ada['id'])->update($data);
         } else {
-            $db->table('aplikasi_pengaturan')->insert($data + ['kunci' => 'login_version', 'created_at' => date('Y-m-d H:i:s')]);
+            $db->table('aplikasi_pengaturan')->insert($data + ['kunci' => 'login_version', 'created_at' => waktuDb()]);
         }
         return redirect()->to('pengaturan')->with('sukses', 'Halaman login aktif diubah ke ' . strtoupper($versi) . '.');
     }
@@ -85,7 +85,7 @@ class Pengaturan extends BaseController
             return redirect()->to('pengaturan/akses-menu')->with('sukses', 'Akses menu dikembalikan ke bawaan.');
         }
         $isian = (array) $this->request->getPost('akses');
-        $sekarang = date('Y-m-d H:i:s');
+        $sekarang = waktuDb();
         foreach ($peranList as $peran) {
             $db->table('akses_menu')->where('peran', $peran)->delete();
             foreach (\App\Libraries\AksesMenu::semuaKunci() as $menu) {
@@ -126,7 +126,7 @@ class Pengaturan extends BaseController
         if ($logoBaru !== null) {
             $data['logo_pemda'] = $logoBaru === '' ? null : $logoBaru;
         }
-        $data['updated_at'] = date('Y-m-d H:i:s');
+        $data['updated_at'] = waktuDb();
         $this->db()->table('sekolah')->where('id', $this->sid())->update($data);
         $pesan = 'Identitas disimpan — kop surat dan dokumen mengikuti otomatis.' . $logoPeringatan;
         // Peringatan: pagu baru di bawah belanja yang sudah tercatat.
@@ -221,7 +221,7 @@ class Pengaturan extends BaseController
             'ttd_nama' => trim((string) $this->request->getPost('ttd_nama')) ?: null,
             'no_rekening' => trim((string) $this->request->getPost('no_rekening')) ?: null,
             'nama_bank' => trim((string) $this->request->getPost('nama_bank')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return $this->balasForm(true, 'Penyedia ditambahkan.' . ($ganda > 0 ? ' Perhatian: sudah ada penyedia bernama sama — periksa apakah ini memang toko yang berbeda.' : ''));
     }
@@ -247,7 +247,7 @@ class Pengaturan extends BaseController
             'ttd_nama' => trim((string) $this->request->getPost('ttd_nama')) ?: null,
             'no_rekening' => trim((string) $this->request->getPost('no_rekening')) ?: null,
             'nama_bank' => trim((string) $this->request->getPost('nama_bank')) ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ]);
         return $this->balasForm(true, 'Penyedia "' . $nama . '" diperbarui.' . ($ganda > 0 ? ' Perhatian: ada penyedia lain bernama sama.' : ''));
     }

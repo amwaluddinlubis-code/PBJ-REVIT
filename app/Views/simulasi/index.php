@@ -2,7 +2,7 @@
 
 $num = static fn ($n) => des2((float) $n);
 $pct = static function ($n) {
-    $s = rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0'), '.');
+    $s = polos($n, 4);
     return $s === '' || $s === '-0' ? '0' : str_replace('.', ',', $s);
 };
 ?>

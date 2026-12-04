@@ -1,7 +1,6 @@
 <?php
 
 $qty = static fn ($n) => vol((float) $n, 2);
-$polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0'), '.');
 ?>
 <p style="margin:0 0 10px"><a href="<?= base_url('rencana-mingguan') ?>">← Semua Rencana Mingguan</a></p>
 <div class="panel">
@@ -28,7 +27,7 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
         <td class="angka"><?= $qty($p['vol_berjalan']) ?> <?= esc($p['satuan'] ?? '') ?></td>
         <td class="angka"><?= $qty($p['terealisasi']) ?></td>
         <td class="angka"><?= $qty($sisa) ?></td>
-        <td class="angka"><input type="text" name="target[<?= (int) $p['id'] ?>]" value="<?= $p['target'] !== null ? esc($polos($p['target'])) : '' ?>" placeholder="0" style="width:100px;margin:0;text-align:right"></td>
+        <td class="angka"><input type="text" name="target[<?= (int) $p['id'] ?>]" value="<?= $p['target'] !== null ? esc(polos($p['target'], 4)) : '' ?>" placeholder="0" style="width:100px;margin:0;text-align:right"></td>
       </tr>
       <?php endforeach; ?>
     </table></div>
@@ -63,7 +62,7 @@ $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0
         <td class="angka"><?= $qty($b['kotor']) ?></td>
         <td class="angka"><?= $qty($b['stok']) ?></td>
         <td class="angka"><?= $qty($b['berjalan']) ?></td>
-        <td class="angka"><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc($polos($b['bersih'])) ?>" style="width:100px;margin:0;text-align:right"></td>
+        <td class="angka"><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc(polos($b['bersih'], 4)) ?>" style="width:100px;margin:0;text-align:right"></td>
         <td class="angka"><?= rp($b['harga']) ?></td>
         <td class="angka"><?= rp($b['nilai']) ?></td>
         <td><select data-select-cari class="penyedia-baris-rm" name="penyedia[<?= (int) $b['bahan_id'] ?>]" style="margin:0">

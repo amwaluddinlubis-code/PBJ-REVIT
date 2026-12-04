@@ -43,7 +43,7 @@ abstract class BaseController extends Controller
         } else {
             $b->where($syarat);
         }
-        $b->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+        $b->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
     }
 
     /** Id tercentang dari formulir hapus massal (POST ids[]). */
@@ -75,7 +75,7 @@ abstract class BaseController extends Controller
                 'aksi'       => $aksi,
                 'keterangan' => $keterangan,
                 'ip'         => $this->request->getIPAddress(),
-                'created_at' => date('Y-m-d H:i:s'),
+                'created_at' => waktuDb(),
             ]);
         } catch (\Throwable $e) {
             // abaikan — audit tidak boleh menghalangi pekerjaan
@@ -948,10 +948,10 @@ abstract class BaseController extends Controller
         if ($nilai > 0) {
             if ($ada) {
                 $db->table('simulasi_realisasi')->where('id', (int) $ada['id'])
-                    ->update(['bobot' => $nilai, 'is_deleted' => 0, 'deleted_at' => null, 'updated_at' => date('Y-m-d H:i:s')]);
+                    ->update(['bobot' => $nilai, 'is_deleted' => 0, 'deleted_at' => null, 'updated_at' => waktuDb()]);
             } else {
                 $db->table('simulasi_realisasi')
-                    ->insert(['sekolah_id' => $this->sid(), 'minggu_ke' => $mingguKe, 'gedung_id' => $gedungId, 'bobot' => $nilai, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+                    ->insert(['sekolah_id' => $this->sid(), 'minggu_ke' => $mingguKe, 'gedung_id' => $gedungId, 'bobot' => $nilai, 'created_at' => waktuDb(), 'updated_at' => waktuDb()]);
             }
             return true;
         }
@@ -1070,7 +1070,7 @@ abstract class BaseController extends Controller
         if ($alokasi === [] || ! $this->db()->tableExists('spk_detail_peruntukan')) {
             return;
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         foreach ($alokasi as $a) {
             if ((float) ($a['qty'] ?? 0) <= 0) {
                 continue;
@@ -1107,7 +1107,7 @@ abstract class BaseController extends Controller
             }
             $perJenis[$kanon] = ($perJenis[$kanon] ?? 0.0) + $oh;
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $n = 0;
         foreach ($perJenis as $jenis => $oh) {
             $this->db()->table('spk_tenaga')->insert([
@@ -1138,7 +1138,7 @@ abstract class BaseController extends Controller
     protected function tulisSpkBaru(array $kepala, array $baris, array $peruntukan = [], array $tenaga = [], int $hariTenaga = 6, string $keteranganTenaga = ''): array
     {
         $db = $this->db();
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $nomor = $this->nomorSpkBerikutnya();
         $db->table('spk')->insert($kepala + [
             'sekolah_id' => $this->sid(), 'nomor' => $nomor,
@@ -1478,7 +1478,7 @@ abstract class BaseController extends Controller
     {
         $bt = $this->bulanTerbuka();
         $this->db()->table('sekolah')->where('id', $this->sid())
-            ->update(['bulan_bekerja' => $bt['bulan'] ?? null, 'updated_at' => date('Y-m-d H:i:s')]);
+            ->update(['bulan_bekerja' => $bt['bulan'] ?? null, 'updated_at' => waktuDb()]);
     }
 
     protected function cekPagu(float $tambahan): array
@@ -2168,7 +2168,7 @@ abstract class BaseController extends Controller
      */
     protected function tulisTarikTunai(string $tanggal, float $jumlah, ?string $keterangan = null): array
     {
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $dasar = [
             'sekolah_id' => $this->sid(),
             'tanggal' => $tanggal,
@@ -2312,12 +2312,12 @@ abstract class BaseController extends Controller
         }
         $lama = $db->table('penyedia')->where(['sekolah_id' => $this->sid(), 'nama' => 'Masyarakat', 'is_deleted' => 1])->get()->getRowArray();
         if ($lama) {
-            $db->table('penyedia')->where('id', (int) $lama['id'])->update(['is_deleted' => 0, 'deleted_at' => null, 'updated_at' => date('Y-m-d H:i:s')]);
+            $db->table('penyedia')->where('id', (int) $lama['id'])->update(['is_deleted' => 0, 'deleted_at' => null, 'updated_at' => waktuDb()]);
             return (int) $lama['id'];
         }
         $db->table('penyedia')->insert([
             'sekolah_id' => $this->sid(), 'nama' => 'Masyarakat',
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return (int) $db->insertID();
     }

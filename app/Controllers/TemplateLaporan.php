@@ -76,7 +76,7 @@ class TemplateLaporan extends BaseController
             'sekolah_id' => $this->sid(), 'jenis' => $jenis,
             'nama' => $namaTemplate,
             'berkas' => $namaFile, 'placeholder_terpakai' => implode(',', $terpakai), 'aktif' => 1,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         $id = (int) $this->db()->insertID();
         $this->catatAudit('laporan_template', $id, 'unggah', 'Template ' . $jenis . ' diunggah (' . count($terpakai) . ' placeholder terdeteksi).');
@@ -106,7 +106,7 @@ class TemplateLaporan extends BaseController
         $t = $this->ambil((int) $id);
         if ($t !== null) {
             $this->db()->table('laporan_template')->where('id', (int) $id)
-                ->update(['aktif' => (int) $t['aktif'] === 1 ? 0 : 1, 'updated_at' => date('Y-m-d H:i:s')]);
+                ->update(['aktif' => (int) $t['aktif'] === 1 ? 0 : 1, 'updated_at' => waktuDb()]);
         }
         return redirect()->to('template-laporan')->with('sukses', 'Status template diubah.');
     }

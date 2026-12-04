@@ -6,8 +6,9 @@ use CodeIgniter\Test\CIUnitTestCase;
 
 /**
  * Helper angka bersama di app/Common.php: parser isian Indonesia
- * (angkaIndo/desimalIndo/uangIndo) dan formatter tampilan
- * (vol/persen). Murni fungsi — tidak menyentuh DB.
+ * (angkaIndo/desimalIndo/uangIndo), formatter tampilan
+ * (vol/persen/des2), format polos isian (polos), dan stempel
+ * waktu simpan (waktuDb). Murni fungsi — tidak menyentuh DB.
  */
 class HelperAngkaTest extends CIUnitTestCase
 {
@@ -65,5 +66,38 @@ class HelperAngkaTest extends CIUnitTestCase
         $this->assertSame('1.000,00', des2(1000));
         $this->assertSame('0,00', des2(0));
         $this->assertSame('21.414,32', des2(21414.319));
+    }
+
+    public function testPolosTitikDesimalTanpaRibuan(): void
+    {
+        // Bulat: nol ekor dan titik ikut terbuang.
+        $this->assertSame('3', polos(3.0));
+        $this->assertSame('0', polos(0));
+        // Desimal dipertahankan dengan titik mesin.
+        $this->assertSame('0.25', polos(0.25));
+        $this->assertSame('1234.5', polos(1234.5));
+        // Angka besar TANPA pemisah ribuan (beda dari vol()).
+        $this->assertSame('1500000.5', polos(1500000.5));
+        $this->assertSame('1000', polos(1000));
+        // Jumlah desimal maksimum bisa diatur per situs (3 bawaan, 4 di beberapa view).
+        $this->assertSame('1.235', polos(1.23456));
+        $this->assertSame('1.2346', polos(1.23456, 4));
+        $this->assertSame('2.5', polos(2.5, 4));
+        // Tepi: membulat ke nol tetap tampil '0' (termasuk negatif
+        // yang membulat ke nol — number_format PHP 8 melepas tandanya),
+        // dan negatif biasa mempertahankan tanda minusnya.
+        $this->assertSame('0', polos(0.0004, 3));
+        $this->assertSame('0', polos(-0.00001, 4));
+        $this->assertSame('-2.5', polos(-2.5, 4));
+    }
+
+    public function testWaktuDbFormatDanKesegaran(): void
+    {
+        $sebelum = date('Y-m-d H:i:s');
+        $w       = waktuDb();
+        $sesudah = date('Y-m-d H:i:s');
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $w);
+        // Sama dengan date('Y-m-d H:i:s') polos (toleransi pergantian detik).
+        $this->assertTrue($w === $sebelum || $w === $sesudah, "waktuDb() = {$w}, di luar [{$sebelum}, {$sesudah}]");
     }
 }

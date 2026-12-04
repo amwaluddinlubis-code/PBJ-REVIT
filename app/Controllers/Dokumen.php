@@ -123,7 +123,7 @@ class Dokumen extends BaseController
         $row = $db->query('SELECT MAX(nomor_urut) m FROM bap')->getRow();
         $db->table('bap')->insert([
             'spk_id' => (int) $spkId, 'nomor_urut' => ((int) $row->m) + 1,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         $bapId = (int) $db->insertID();
         // BAP berikutnya hanya berisi rincian yang BELUM ter-BAP — menyalin
@@ -217,7 +217,7 @@ class Dokumen extends BaseController
         $ubahBap = [
             'nomor_urut' => $nomor,
             'tanggal' => $tanggal ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ];
         if ($this->adaPemeriksaBap()) {
             $ubahBap['pemeriksa_barang'] = $pemeriksa !== '' ? $pemeriksa : null;
@@ -257,7 +257,7 @@ class Dokumen extends BaseController
         $row = $db->query('SELECT MAX(nomor_urut) m FROM bast')->getRow();
         $db->table('bast')->insert([
             'spk_id' => (int) $bap['spk_id'], 'bap_id' => (int) $bapId, 'nomor_urut' => ((int) $row->m) + 1,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         if ($this->request->getPost('balik') === 'spk') {
             return redirect()->to('spk/detail/' . (int) $bap['spk_id'])->with('sukses', 'BAST dibuat untuk BAP urut ' . (int) $bap['nomor_urut'] . ' — lengkapi tanggalnya lewat tombol Ubah BAST di panel BAP & BAST halaman ini.');
@@ -333,19 +333,19 @@ class Dokumen extends BaseController
         $db->table('bast')->where('id', (int) $bastId)->update([
             'nomor_urut' => $nomor,
             'tanggal' => $tanggal ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ]);
         foreach ($itemBastBaru as $detailId => $nilai) {
             $ada = $db->table('bast_detail')->where(['bast_id' => (int) $bastId, 'detail_id' => $detailId, 'is_deleted' => 0])->get()->getRowArray();
             if ($ada) {
                 $db->table('bast_detail')->where('id', (int) $ada['id'])->update([
-                    'qty_diterima' => $nilai['qty'], 'kondisi' => $nilai['kondisi'], 'updated_at' => date('Y-m-d H:i:s'),
+                    'qty_diterima' => $nilai['qty'], 'kondisi' => $nilai['kondisi'], 'updated_at' => waktuDb(),
                 ]);
             } else {
                 $db->table('bast_detail')->insert([
                     'bast_id' => (int) $bastId, 'detail_id' => $detailId,
                     'qty_diterima' => $nilai['qty'], 'kondisi' => $nilai['kondisi'],
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
             }
         }

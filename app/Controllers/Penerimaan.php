@@ -101,7 +101,7 @@ class Penerimaan extends BaseController
             'jenis' => 'masuk',
             'jumlah' => $jumlah,
             'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         $this->catatAudit('penerimaan', (int) $this->db()->insertID(), 'buat', 'Penerimaan tahap ' . $tahap . ' sebesar ' . $this->rp($jumlah));
         return $this->balasForm(true, 'Penerimaan tahap ' . $tahap . ' dicatat dan masuk Buku Kas.' . $peringatan);

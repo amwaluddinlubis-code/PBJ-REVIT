@@ -6,7 +6,6 @@
    manual bisa diubah lewat modal Ubah Catatan Keluar (AJAX ke
    material/perbarui). Barang masuk tercatat otomatis dari BAST. */ ?>
 <?php $fmt = static fn ($n) => des2((float) $n); ?>
-<?php $angkaPolos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 3, '.', ''), '0'), '.'); ?>
 <div class="panel">
   <h2>Catat Barang Keluar<?= tombol_info('modal-info-catat-keluar', 'Informasi catat barang keluar') ?></h2>
   <?= modal_info('modal-info-catat-keluar', 'Informasi Catat Barang Keluar', '<p style="margin-top:0;text-align:left">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih gedung tujuan dan bahan; petunjuk di bawah form menunjukkan kebutuhan gedung itu dan stok tersedia bahan ini, agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>') ?>
@@ -145,7 +144,7 @@
                   . ' data-no_bpb="' . esc((string) ($rk['no_bpb'] ?? ''), 'attr') . '"'
                   . ' data-gedung_id="' . esc((string) ($rk['gedung_id'] ?? ''), 'attr') . '"'
                   . ' data-bahan_id="' . (int) $rk['bahan_id'] . '"'
-                  . ' data-keluar="' . esc($angkaPolos($rk['keluar']), 'attr') . '"'
+                  . ' data-keluar="' . esc(polos($rk['keluar'], 3), 'attr') . '"'
                   . ' data-keterangan="' . esc((string) ($rk['keterangan'] ?? ''), 'attr') . '">Ubah</button> '
                   . '<form class="inline" method="post" action="' . base_url('material/hapus/' . $rk['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form></td>'
                   . '</tr>';

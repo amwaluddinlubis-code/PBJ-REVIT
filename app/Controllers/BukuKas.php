@@ -400,7 +400,7 @@ class BukuKas extends BaseController
             'jumlah' => $jumlah,
             'koreksi_ref' => $koreksiRef,
             'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         $this->catatAudit('kas', (int) $this->db()->insertID(), 'buat', 'Transaksi kas manual: ' . $uraian . ' ' . $this->rp($jumlah));
         return $this->balasForm(true, 'Transaksi kas dicatat dan masuk ke buku kas.' . $peringatan);
@@ -513,7 +513,7 @@ class BukuKas extends BaseController
             'jumlah' => $jumlah,
             'koreksi_ref' => $koreksiRef,
             'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ]);
         // Saldo kanal terdampak (lama dan/atau baru) tidak boleh minus
         // pada tanggal mana pun sesudah perubahan.
@@ -682,7 +682,7 @@ class BukuKas extends BaseController
         // diisi/nol berarti dilewati dan tutup buku tetap berjalan.
         $pajakBunga = $angka($r->getPost('pajak_bunga'));
         $penjelasan = trim((string) $r->getPost('penjelasan_rekon')) ?: null;
-        $now0 = date('Y-m-d H:i:s');
+        $now0 = waktuDb();
         $tglAkhirBulan = date('Y-m-t', strtotime($bt['ym'] . '-01'));
         // Bunga/biaya yang dinyatakan dicatat sebagai transaksi kas
         // otomatis bila belum tercatat bulan ini (pola ARKAS).
@@ -735,7 +735,7 @@ class BukuKas extends BaseController
                 + array_sum(array_column($baris, 'masuk'))
                 - array_sum(array_column($baris, 'keluar'));
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $this->db()->table('tutup_buku')->insert([
             'sekolah_id' => $this->sid(),
             'tahun' => $bt['tahun'], 'bulan' => $bt['bulan'],
@@ -798,7 +798,7 @@ class BukuKas extends BaseController
         if (! $row) {
             return redirect()->to('/buku-kas')->with('galat', 'Catatan tutup buku tidak ditemukan.');
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         // Snapshot bulan yang dibuka kembali ikut dibatalkan agar buku
         // kembali dibaca dari data hidup.
         $idBatal = array_column($this->db()->table('tutup_buku')

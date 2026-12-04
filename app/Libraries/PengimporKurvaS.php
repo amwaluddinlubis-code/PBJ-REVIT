@@ -60,7 +60,7 @@ class PengimporKurvaS
             ->orderBy('urutan, id')->get()->getResultArray();
         $peta = $this->petaGrup($gedung);
         $namaGedung = array_column($gedung, 'nama', 'id');
-        $sekarang = date('Y-m-d H:i:s');
+        $sekarang = waktuDb();
 
         $db->transStart();
         $db->table('kurva_rencana')->where('sekolah_id', $this->sid)

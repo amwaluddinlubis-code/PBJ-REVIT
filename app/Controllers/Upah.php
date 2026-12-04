@@ -198,7 +198,7 @@ class Upah extends BaseController
                 'penerima' => null,
                 'orang_hari' => $b['oh'], 'tarif' => $b['tarif'], 'jumlah' => $b['jumlah'],
                 'keterangan' => $keterangan,
-                'created_at' => date('Y-m-d H:i:s'),
+                'created_at' => waktuDb(),
             ]);
             $idBaru = (int) $db->insertID();
             if ($grupId === null) {
@@ -417,7 +417,7 @@ class Upah extends BaseController
                     'penerima' => null,
                     'orang_hari' => $b['oh'], 'tarif' => $b['tarif'], 'jumlah' => $b['jumlah'],
                     'keterangan' => $keterangan,
-                    'created_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(),
                 ]);
                 $this->catatAudit('upah_bayar', (int) $db->insertID(), 'buat', 'Pembayaran upah ' . $b['jenis'] . ' sebesar ' . $this->rp($b['jumlah']));
             }

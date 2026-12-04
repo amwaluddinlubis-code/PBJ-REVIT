@@ -1,4 +1,3 @@
-<?php $polos = static fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0'), '.'); ?>
 <div class="kartu-kpi">
   <div class="kpi"><div class="label">Total Anggaran (Pagu)</div><div class="nilai"><?= $anggaran > 0 ? rp($anggaran) : 'Belum diatur' ?></div></div>
   <div class="kpi"><div class="label">Belanja Terbayar</div><div class="nilai"><?= rp($terbayar) ?></div></div>
@@ -50,7 +49,7 @@
         <td class="angka"><?= des2((float) $p['volume_berjalan']) ?> <?= esc($p['satuan'] ?? '') ?></td>
         <td class="angka"><?= des2((float) $p['realisasi']) ?></td>
         <td class="angka"><b><?= des2((float) $p['sisa_volume']) ?></b></td>
-        <td><input type="text" name="vol[<?= $pid ?>]" value="<?= esc($polos($terpilih ? ($vol_rencana[$pid] ?? $p['sisa_volume']) : $p['sisa_volume'])) ?>" style="margin:0"></td>
+        <td><input type="text" name="vol[<?= $pid ?>]" value="<?= esc(polos($terpilih ? ($vol_rencana[$pid] ?? $p['sisa_volume']) : $p['sisa_volume'], 4)) ?>" style="margin:0"></td>
       </tr>
       <?php endforeach; ?>
     </table>
@@ -118,7 +117,7 @@
   <form method="post" action="<?= base_url('rencana-belanja/buat-spk') ?>">
     <?= csrf_field() ?>
     <?php foreach ($vol_rencana ?? [] as $pidK => $vK): ?>
-    <input type="hidden" name="kerja[<?= (int) $pidK ?>]" value="<?= esc($polos($vK)) ?>">
+    <input type="hidden" name="kerja[<?= (int) $pidK ?>]" value="<?= esc(polos($vK, 4)) ?>">
     <?php endforeach; ?>
     <input type="hidden" name="hari" value="<?= (int) ($hari_kerja ?? 6) ?>">
     <p style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
@@ -141,7 +140,7 @@
         <td class="angka"><b><?= des2((float) $b['sisa']) ?></b></td>
         <td class="angka"><?= rp((float) $b['harga']) ?></td>
         <td class="angka"><?= rp($nilaiSisa) ?></td>
-        <td><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc($polos($b['sisa'])) ?>" style="margin:0"></td>
+        <td><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc(polos($b['sisa'], 4)) ?>" style="margin:0"></td>
         <td>
           <?php if (($b['analisa_pertama'] ?? 0) > 0): ?><a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini">Analisa</a> <?php endif; ?>
           <button type="submit" class="tombol kecil bahaya" form="hapus-rencana-bahan-<?= (int) $b['bahan_id'] ?>">Hapus</button>

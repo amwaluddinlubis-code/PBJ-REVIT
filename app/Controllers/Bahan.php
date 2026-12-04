@@ -441,7 +441,7 @@ class Bahan extends BaseController
                 }
                 $db->table('upah_master')->insert([
                     'sekolah_id' => $sid, 'jenis' => $kanon, 'satuan' => 'Oh', 'tarif' => $tarif,
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
                 $ada = ['id' => (int) $db->insertID()];
             }
@@ -619,14 +619,14 @@ class Bahan extends BaseController
         // (sekolah, kode) dipegang baris lunak itu, jadi insert akan gagal).
         $lama = $this->db()->table('bahan')->where(['kode' => $data['kode'], 'sekolah_id' => $this->sid(), 'is_deleted' => 1])->get()->getRowArray();
         if ($lama) {
-            $data['updated_at'] = date('Y-m-d H:i:s');
+            $data['updated_at'] = waktuDb();
             $data['is_deleted'] = 0;
             $data['deleted_at'] = null;
             $this->db()->table('bahan')->where('id', (int) $lama['id'])->update($data);
             return $this->balasForm(true, 'Bahan ' . $data['kode'] . ' dihidupkan kembali dari data yang pernah dihapus.');
         }
         $data['sekolah_id'] = $this->sid();
-        $data['created_at'] = $data['updated_at'] = date('Y-m-d H:i:s');
+        $data['created_at'] = $data['updated_at'] = waktuDb();
         $this->db()->table('bahan')->insert($data);
         return $this->balasForm(true, 'Bahan ' . $data['kode'] . ' ditambahkan.');
     }
@@ -656,7 +656,7 @@ class Bahan extends BaseController
         if ($sama = $this->namaBahanDipakai($data['nama'], (int) $id)) {
             return $this->balasForm(false, 'Nama itu sudah dipakai bahan ' . $sama['kode'] . '. Satu bahan hanya boleh punya satu satuan dan satu harga — gunakan fitur Gabungkan Duplikat di halaman Master Bahan.');
         }
-        $data['updated_at'] = date('Y-m-d H:i:s');
+        $data['updated_at'] = waktuDb();
         $this->db()->table('bahan')->where(['id' => (int) $id, 'sekolah_id' => $this->sid()])->update($data);
         return $this->balasForm(true, 'Bahan ' . $data['kode'] . ' diperbarui.');
     }
@@ -693,7 +693,7 @@ class Bahan extends BaseController
         // pengguna pada formulir alert menjadi satuan/harga master.
         $satuanFinal = trim((string) $this->request->getPost('satuan_final'));
         $hargaFinal = $this->request->getPost('harga_final');
-        $perbaikan = ['updated_at' => date('Y-m-d H:i:s')];
+        $perbaikan = ['updated_at' => waktuDb()];
         if ($satuanFinal !== '') {
             $perbaikan['satuan'] = $satuanFinal;
         }
@@ -725,7 +725,7 @@ class Bahan extends BaseController
                 'qty_rkb' => (float) $utama['qty_rkb'] + (float) $lain['qty_rkb'],
                 'qty_adm' => (float) $utama['qty_adm'] + (float) $lain['qty_adm'],
                 'qty_toilet' => (float) $utama['qty_toilet'] + (float) $lain['qty_toilet'],
-                'updated_at' => date('Y-m-d H:i:s'),
+                'updated_at' => waktuDb(),
             ]);
             $utama['qty_rkb'] = (float) $utama['qty_rkb'] + (float) $lain['qty_rkb'];
             $utama['qty_adm'] = (float) $utama['qty_adm'] + (float) $lain['qty_adm'];
@@ -757,7 +757,7 @@ class Bahan extends BaseController
             }
             $aktif = $db->table($tabel)->where($syarat)->where('is_deleted', 0)->get()->getRowArray();
             if ($aktif) {
-                $db->table($tabel)->where('id', $r['id'])->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+                $db->table($tabel)->where('id', $r['id'])->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
                 continue;
             }
             $mati = $db->table($tabel)->where($syarat)->where('is_deleted', 1)->get()->getRowArray();

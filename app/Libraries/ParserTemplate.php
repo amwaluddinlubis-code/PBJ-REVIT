@@ -100,7 +100,7 @@ class ParserTemplate
             }
         }
         if ($data) {
-            $data['updated_at'] = date('Y-m-d H:i:s');
+            $data['updated_at'] = waktuDb();
             $this->db->table('sekolah')->where('id', $this->sid)->update($data);
         }
     }
@@ -178,7 +178,7 @@ class ParserTemplate
             if ($ada) {
                 $this->db->table('bahan')->where('id', $ada['id'])->update([
                     'nama' => $nama, 'satuan' => $satuan,
-                    'harga_rab' => (int) round($harga), 'updated_at' => date('Y-m-d H:i:s'),
+                    'harga_rab' => (int) round($harga), 'updated_at' => waktuDb(),
                 ]);
                 $stat['bahan_diperbarui']++;
             } else {
@@ -188,7 +188,7 @@ class ParserTemplate
                 $this->db->table('bahan')->insert([
                     'sekolah_id' => $this->sid, 'kode' => $kode, 'nama' => $nama, 'satuan' => $satuan,
                     'harga_rab' => (int) round($harga), 'qty_rkb' => 0, 'qty_adm' => 0, 'qty_toilet' => 0,
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
                 $stat['bahan_baru']++;
             }
@@ -256,7 +256,7 @@ class ParserTemplate
                     $ubah['harga_satuan'] = $hargaResmi;
                 }
                 $this->db->table('analisa')->where('id', $aid)->update($ubah);
-                $this->db->table('analisa_komponen')->where(['analisa_id' => $aid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+                $this->db->table('analisa_komponen')->where(['analisa_id' => $aid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
             } else {
                 $this->db->table('analisa')->insert(['sekolah_id' => $this->sid, 'kode' => $kode, 'nama' => $g['nama'], 'satuan' => $g['satuan'], 'harga_satuan' => $hargaResmi]);
                 $aid = (int) $this->db->insertID();
@@ -335,8 +335,8 @@ class ParserTemplate
                         'jumlah' => $it['jumlah'],
                         'keterangan' => $it['bab'],
                         'sumber' => 'impor',
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
+                        'created_at' => waktuDb(),
+                        'updated_at' => waktuDb(),
                     ]);
                     $stat['biaya_lain']++;
                 }
@@ -350,13 +350,13 @@ class ParserTemplate
             $total = array_sum(array_column($items, 'jumlah'));
             if ($ada) {
                 $gid = (int) $ada['id'];
-                $this->db->table('pekerjaan')->where(['gedung_id' => $gid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
-                $this->db->table('gedung')->where('id', $gid)->update(['nilai_boq' => $total, 'updated_at' => date('Y-m-d H:i:s')]);
+                $this->db->table('pekerjaan')->where(['gedung_id' => $gid, 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
+                $this->db->table('gedung')->where('id', $gid)->update(['nilai_boq' => $total, 'updated_at' => waktuDb()]);
             } else {
                 $this->db->table('gedung')->insert([
                     'sekolah_id' => $this->sid, 'nama' => $namaGedung, 'nilai_boq' => $total,
                     'sumber_sheet' => null, 'urutan' => ++$urut,
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
                 $gid = (int) $this->db->insertID();
             }
@@ -449,7 +449,7 @@ class ParserTemplate
         if (! $p->adaSheet('BiayaLain')) {
             return;
         }
-        $this->db->table('biaya_lain')->where(['sekolah_id' => $this->sid, 'sumber' => 'impor', 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+        $this->db->table('biaya_lain')->where(['sekolah_id' => $this->sid, 'sumber' => 'impor', 'is_deleted' => 0])->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
         foreach ($this->barisData($p, 'BiayaLain', 8, 'kelompok') as $sel) {
             $kelompok = trim((string) ($sel[0] ?? ''));
             $uraian = trim((string) ($sel[1] ?? ''));
@@ -471,8 +471,8 @@ class ParserTemplate
                 'jumlah' => $volume * ($periode !== null && $periode > 0 ? $periode : 1) * $harga,
                 'keterangan' => trim((string) ($sel[7] ?? '')) ?: null,
                 'sumber' => 'impor',
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
+                'created_at' => waktuDb(),
+                'updated_at' => waktuDb(),
             ]);
             $stat['biaya_lain']++;
         }

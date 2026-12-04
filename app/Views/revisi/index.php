@@ -13,7 +13,7 @@
       <label>Pekerjaan (opsional)
         <select data-select-cari name="pekerjaan_id" id="pilihPekerjaanRevisi">
           <option value="">— umum / beberapa pekerjaan —</option>
-          <?php foreach ($pekerjaan as $p): ?><option value="<?= (int) $p['id'] ?>" data-gedung="<?= (int) $p['gedung_id'] ?>" data-volume="<?= esc(rtrim(rtrim(number_format((float) $p['vol_berjalan'], 3, '.', ''), '0'), '.')) ?>" data-harga="<?= (int) round((float) $p['harga_berjalan']) ?>" data-satuan="<?= esc($p['satuan'] ?? '', 'attr') ?>" data-nama="<?= esc($p['nama'], 'attr') ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
+          <?php foreach ($pekerjaan as $p): ?><option value="<?= (int) $p['id'] ?>" data-gedung="<?= (int) $p['gedung_id'] ?>" data-volume="<?= esc(polos($p['vol_berjalan'], 3)) ?>" data-harga="<?= (int) round((float) $p['harga_berjalan']) ?>" data-satuan="<?= esc($p['satuan'] ?? '', 'attr') ?>" data-nama="<?= esc($p['nama'], 'attr') ?>"><?= esc($p['nama']) ?></option><?php endforeach; ?>
         </select>
       </label>
       <label>Tanggal Revisi <input type="date" name="tanggal" value="<?= date('Y-m-d') ?>" required></label>

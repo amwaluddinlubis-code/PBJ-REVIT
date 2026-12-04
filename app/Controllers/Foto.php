@@ -66,7 +66,7 @@ class Foto extends BaseController
             'tanggal' => (string) $r->getPost('tanggal') ?: date('Y-m-d'),
             'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
             'berkas' => 'uploads/foto-progres/' . $namaBaru,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         return redirect()->to('/foto-progres')->with('sukses', 'Foto progres tersimpan.');
     }

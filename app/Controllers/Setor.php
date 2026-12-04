@@ -125,7 +125,7 @@ class Setor extends BaseController
             'kode_billing' => trim((string) $r->getPost('kode_billing')) ?: null,
             'ntpn' => trim((string) $r->getPost('ntpn')) ?: null,
             'keterangan' => trim((string) $r->getPost('keterangan')) ?: null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
         $this->catatAudit('bukti_setor', (int) $this->db()->insertID(), 'buat', 'Bukti setor pajak dicatat.');
         return $this->balasForm(true, 'Bukti setor dicatat dan masuk Buku Kas sebagai uang keluar.' . $peringatan);

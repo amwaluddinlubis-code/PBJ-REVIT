@@ -179,7 +179,7 @@ class Bersih extends BaseController
         foreach ($analisaIds as $aid) {
             $a = $db->table('analisa')->where(['id' => $aid, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
             if ($a) {
-                $db->table('analisa_komponen')->where('analisa_id', $aid)->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+                $db->table('analisa_komponen')->where('analisa_id', $aid)->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
                 $this->hapusLunak('analisa', ['id' => $aid, 'sekolah_id' => $this->sid()]);
             }
         }

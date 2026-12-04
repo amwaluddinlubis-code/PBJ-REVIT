@@ -256,7 +256,7 @@ class Kurva extends RencanaMingguan
                 $db->table('rencana_mingguan')->insert([
                     'sekolah_id' => $this->sid(), 'gedung_id' => $gid, 'minggu_mulai' => $km['tanggal_mulai'],
                     'keterangan' => 'Dari Kurva S — minggu ke-' . $ke,
-                    'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+                    'created_at' => waktuDb(), 'updated_at' => waktuDb(),
                 ]);
                 $r = $this->ambilRencana((int) $db->insertID());
                 $baru = true;
@@ -408,7 +408,7 @@ class Kurva extends RencanaMingguan
         if ($tabrak !== null && (int) $tabrak['is_deleted'] === 0) {
             return $this->balasForm(false, 'Minggu ke-' . $ke . ' sudah ada pada kalender proyek.');
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $data = ['minggu_ke' => $ke, 'tanggal_mulai' => $mulai, 'tanggal_selesai' => $selesai, 'updated_at' => $now];
         if ($tabrak !== null) {
             // Hidupkan kembali baris terhapus bernomor sama.
@@ -508,7 +508,7 @@ class Kurva extends RencanaMingguan
                 return $this->balasForm(false, 'Baris rencana bab "' . $bab . '" pada minggu ke-' . $ke . ' sudah ada untuk cakupan ini — ubah baris itu saja.');
             }
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $data = [
             'gedung_id' => $gid, 'grup' => $grup, 'bab' => $bab,
             'jumlah' => $jumlah, 'bobot' => $bobot, 'minggu_ke' => $ke, 'bobot_minggu' => $bobotMinggu,

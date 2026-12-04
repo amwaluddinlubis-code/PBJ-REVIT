@@ -137,11 +137,11 @@ class Invoice extends BaseController
         $db = $this->db();
         $db->transBegin();
         if ($id > 0) {
-            $data['updated_at'] = date('Y-m-d H:i:s');
+            $data['updated_at'] = waktuDb();
             $db->table('invoice')->where('id', $id)->update($data);
             $invoiceId = $id;
         } else {
-            $data['created_at'] = $data['updated_at'] = date('Y-m-d H:i:s');
+            $data['created_at'] = $data['updated_at'] = waktuDb();
             $db->table('invoice')->insert($data);
             $invoiceId = (int) $db->insertID();
         }
@@ -597,9 +597,9 @@ class Invoice extends BaseController
             'tanggal' => $this->request->getPost('tanggal') ?: null,
             'kanal' => $kanal,
             'keterangan' => $keteranganBayar !== '' ? $keteranganBayar : null,
-            'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
-        $db->table('invoice')->where('id', $invoiceId)->update(['status' => 'Sudah Bayar', 'updated_at' => date('Y-m-d H:i:s')]);
+        $db->table('invoice')->where('id', $invoiceId)->update(['status' => 'Sudah Bayar', 'updated_at' => waktuDb()]);
         // Verifikasi akhir di dalam transaksi: saldo akhir hari kanal
         // terdampak tidak minus (nilai bersih per hari, pungut pajak
         // pada hari yang sama ikut dihitung).
@@ -674,7 +674,7 @@ class Invoice extends BaseController
             'tanggal' => $tglBaruPost !== '' ? $tglBaruPost : null,
             'kanal' => $kanal,
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_at' => waktuDb(),
         ]);
         // Saldo kanal terdampak (lama dan/atau baru) tidak boleh minus
         // pada tanggal mana pun sesudah perubahan.
@@ -705,7 +705,7 @@ class Invoice extends BaseController
         if ($p) {
             $this->db()->transStart();
             $this->hapusLunak('pembayaran', ['id' => (int) $id]);
-            $this->db()->table('invoice')->where('id', $p['invoice_id'])->update(['status' => 'Belum Bayar', 'updated_at' => date('Y-m-d H:i:s')]);
+            $this->db()->table('invoice')->where('id', $p['invoice_id'])->update(['status' => 'Belum Bayar', 'updated_at' => waktuDb()]);
             $this->db()->transComplete();
             $this->catatAudit('pembayaran', (int) $id, 'hapus', 'Jurnal pembayaran dihapus; invoice kembali Belum Bayar.');
         }

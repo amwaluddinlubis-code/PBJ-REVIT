@@ -41,7 +41,7 @@ class PengimporAcuan
             $sudah[(string) $r['kode_kita']] = true;
         }
         $templat = $db->table('ahsp_acuan')->where('sekolah_id', null)->where('is_deleted', 0)->get()->getResultArray();
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $n = 0;
         $db->transStart();
         foreach ($templat as $t) {
@@ -76,7 +76,7 @@ class PengimporAcuan
         if (! is_array($items)) {
             throw new \RuntimeException('Struktur JSON tidak dikenal: kunci "item" tidak ada.');
         }
-        $now = date('Y-m-d H:i:s');
+        $now = waktuDb();
         $nItem = 0;
         $nKomp = 0;
         $nTanpa = 0;

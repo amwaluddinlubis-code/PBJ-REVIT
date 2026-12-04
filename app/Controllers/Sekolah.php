@@ -38,7 +38,7 @@ class Sekolah extends BaseController
         if (trim((string) $data['nama_sekolah']) === '') {
             return $this->balasForm(false, 'Nama sekolah wajib diisi.');
         }
-        $data['created_at'] = $data['updated_at'] = date('Y-m-d H:i:s');
+        $data['created_at'] = $data['updated_at'] = waktuDb();
         $this->db()->table('sekolah')->insert($data);
         $id = (int) $this->db()->insertID();
         // Acuan AHSP per sekolah: sekolah baru langsung menerima salinan

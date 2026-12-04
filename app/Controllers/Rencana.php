@@ -219,7 +219,7 @@ class Rencana extends BaseController
         }
         $jmlAnalisa = count(array_unique(array_column($baris, 'analisa_id')));
         $db->table('analisa_komponen')->whereIn('id', array_map('intval', array_column($baris, 'id')))
-            ->update(['is_deleted' => 1, 'deleted_at' => date('Y-m-d H:i:s')]);
+            ->update(['is_deleted' => 1, 'deleted_at' => waktuDb()]);
         $diSpk = (int) $db->table('spk_detail')->where(['bahan_id' => (int) $id, 'is_deleted' => 0])->countAllResults();
         $pesan = 'Bahan ' . $bahan['nama'] . ' dihapus dari rencana: ' . count($baris) . ' komponen di ' . $jmlAnalisa . ' analisa dihapus dari Analisa (dapat dipulihkan lewat Pemeliharaan Database, menu Sampah). Bahan ini hilang dari kebutuhan semua gedung.';
         if ($diSpk > 0) {

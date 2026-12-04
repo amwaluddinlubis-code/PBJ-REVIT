@@ -42,6 +42,22 @@ if (! function_exists('tglWaktu')) {
     }
 }
 
+if (! function_exists('waktuDb')) {
+    /**
+     * Stempel waktu "sekarang" untuk DISIMPAN ke kolom datetime
+     * database: 'Y-m-d H:i:s'. Ekstraksi murni dari date('Y-m-d H:i:s')
+     * polos yang dulu tersebar di ±129 situs — jam yang dipakai tetap
+     * jam lokal server (App.php tidak memasang date_default_timezone_set,
+     * jadi perilaku tidak berubah). JANGAN diganti Time::now() atau
+     * dipaksa UTC: itu menggeser semua stempel tersimpan. Namanya bukan
+     * now() karena CI4 sudah memiliki fungsi global now().
+     */
+    function waktuDb(): string
+    {
+        return date('Y-m-d H:i:s');
+    }
+}
+
 if (! function_exists('namaBulanIndo')) {
     /** Nama bulan bahasa Indonesia dari nomor bulan 1–12. */
     function namaBulanIndo(int $b): string
@@ -177,6 +193,23 @@ if (! function_exists('vol')) {
     function vol($n, int $des = 3): string
     {
         return rtrim(rtrim(number_format((float) $n, $des, ',', '.'), '0'), ',');
+    }
+}
+
+if (! function_exists('polos')) {
+    /**
+     * Format angka POLOS untuk nilai isian form / atribut value yang
+     * dibaca ulang mesin: titik desimal, TANPA pemisah ribuan, nol ekor
+     * dibuang ('1234.5', '3', '0.25'). $des = jumlah desimal maksimum
+     * sebelum pemangkasan — samakan dengan pola lama situs pemanggil
+     * (3 atau 4). SENGAJA terpisah dari vol()/des2(): vol() adalah
+     * format tampilan Indonesia (koma desimal, titik ribuan) dan des2()
+     * selalu tepat dua desimal; polos() untuk nilai yang diparsing
+     * server sebagai desimal sederhana.
+     */
+    function polos($n, int $des = 3): string
+    {
+        return rtrim(rtrim(number_format((float) $n, $des, '.', ''), '0'), '.');
     }
 }
 

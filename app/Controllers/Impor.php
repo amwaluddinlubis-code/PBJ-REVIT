@@ -177,7 +177,7 @@ class Impor extends BaseController
         }
         $this->db()->table('impor_log')->insert([
             'sekolah_id' => $sekolahId, 'berkas' => $namaTampil,
-            'ringkasan' => json_encode($r), 'created_at' => date('Y-m-d H:i:s'),
+            'ringkasan' => json_encode($r), 'created_at' => waktuDb(),
         ]);
         $this->catatAudit('impor', null, 'buat', $pesan);
         return redirect()->to('/impor')->with('sukses', $pesan);

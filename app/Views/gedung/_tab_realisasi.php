@@ -8,7 +8,7 @@
       // Isian awal = sisa volume (berjalan − terealisasi), ditulis polos
       // bertitik desimal agar parsing server tidak berubah.
       $sisaVol = max(0, (float) ($p['vol_berjalan'] ?? $p['volume']) - (float) $p['volume_terealisasi']);
-      $sisaTeks = $sisaVol > 0 ? rtrim(rtrim(number_format($sisaVol, 3, '.', ''), '0'), '.') : '';
+      $sisaTeks = $sisaVol > 0 ? polos($sisaVol, 3) : '';
       $barisKemajuan[] = ['sel' => [
           ['html' => esc($p['nama']) . (! empty($p['bab']) ? ' <span class="kecil-teks">(' . esc($p['bab']) . ')</span>' : ''), 'class' => 'potong', 'title' => (string) $p['nama']],
           ['teks' => $fmtVol($p['volume']) . ' ' . ($p['satuan'] ?? ''), 'angka' => true],
