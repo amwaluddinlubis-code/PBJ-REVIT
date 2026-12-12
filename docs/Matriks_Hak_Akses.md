@@ -1,6 +1,6 @@
 # Matriks Hak Akses — Aplikasi Analisa Perencana
 
-- Terakhir diverifikasi: 30 November 2026
+- Terakhir diverifikasi: 12 Desember 2026
 - Sumber: `app/Libraries/AksesMenu.php`, `app/Filters/AuthFilter.php`, `app/Controllers/*`
   (`penjagaPeran`), `app/Views/layout/main.php`
 
@@ -27,13 +27,21 @@ Grup dan kunci menu (kunci = segmen pertama URL):
 
 | Grup | Kunci |
 |---|---|
-| Perencanaan | impor, analisa, acuan, validasi-harga, bersih, rencana-belanja, rencana-mingguan, simulasi, biaya-non-gedung |
+| Perencanaan | impor, analisa (termasuk tab Acuan AHSP), bersih, rencana-belanja, rencana-mingguan, simulasi, biaya-non-gedung |
 | Pembangunan Gedung | gedung, foto-progres, kurva-s, laporan-kemajuan, revisi-pekerjaan |
-| Belanja | spk, belum-bernomor, survei, negosiasi, dokumen |
-| Material | bahan, material, sisa-bahan |
-| Keuangan | penerimaan-dana, invoice, buku-kas, bukti-setor, upah |
+| Belanja | spk (termasuk tab Belum Bernomor), survei (Survei & Negosiasi Harga), dokumen |
+| Material | bahan (termasuk tab Validasi Harga), material (termasuk tab Sisa Bahan) |
+| Keuangan | keuangan, penerimaan-dana, invoice, buku-kas (termasuk tab SPJ Bulanan), bukti-setor, upah |
 | Laporan | lpj, laporan, template-laporan |
 | Pengaturan | pengaturan, sekolah |
+
+Kunci lama `belum-bernomor`, `sisa-bahan`, `validasi-harga`, `negosiasi`,
+dan `acuan` tidak lagi ada di katalog sejak penggabungan modul jadi tab
+(12 Desember 2026), tetapi baris hak lama tetap dihormati: peran yang dulu
+boleh membuka halaman lama tetap bisa membuka tabnya di halaman induk
+(hak induk efektif = induk ATAU kunci lama: `belum-bernomor` → `spk`,
+`sisa-bahan` → `material`, `validasi-harga` → `bahan`,
+`negosiasi` → `survei`, `acuan` → `analisa`).
 
 ## 3. Gerbang aksi sensitif (penjagaPeran)
 
