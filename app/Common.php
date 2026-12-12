@@ -84,6 +84,70 @@ if (! function_exists('tglPanjang')) {
     }
 }
 
+if (! function_exists('rekomendasiTanggalKeluar')) {
+    /**
+     * Rekomendasi tanggal keluar bahan di bulan yang sama dengan
+     * tanggal masuknya (keputusan AMWAL 12 Des 2026). Acuan masuk =
+     * BAST tertua yang stoknya masih tersisa menurut FIFO (total
+     * keluar yang sudah tercatat menghabiskan BAST paling awal dulu,
+     * konsisten alokasi pemenuhan Rencana Mingguan); bila stok habis
+     * dipakai BAST masuk terakhir bahan itu. $masuk: daftar
+     * ['tanggal' => 'Y-m-d', 'bast_urut' => ..., 'qty' => float].
+     * Tanggal rekomendasi: hari ini bila masih di bulan masuk;
+     * tanggal terakhir bulan masuk bila bulan itu sudah lewat;
+     * tanggal masuk bila BAST-nya masih di masa depan. Rekomendasi
+     * tidak mendahului catatan keluar terakhir bahan itu — bila
+     * keluar terakhir sudah melewati bulan masuk, rekomendasi null
+     * (mustahil) dan form hanya menampilkan peringatan, tanpa
+     * memblokir simpan. Hasil null bila belum ada penerimaan BAST.
+     */
+    function rekomendasiTanggalKeluar(array $masuk, float $totalKeluar, ?string $keluarTerakhir, string $hariIni): ?array
+    {
+        $baris = [];
+        foreach ($masuk as $m) {
+            $tgl = substr((string) ($m['tanggal'] ?? ''), 0, 10);
+            if (strtotime($tgl) !== false && (float) ($m['qty'] ?? 0) > 0) {
+                $baris[] = ['tanggal' => $tgl, 'bast_urut' => $m['bast_urut'] ?? null, 'qty' => (float) $m['qty']];
+            }
+        }
+        if ($baris === [] || strtotime($hariIni) === false) {
+            return null;
+        }
+        usort($baris, static fn ($a, $b) => strcmp($a['tanggal'], $b['tanggal'])
+            ?: ((int) $a['bast_urut'] <=> (int) $b['bast_urut']));
+        $sisaKeluar = max(0.0, $totalKeluar);
+        $acuan = null;
+        foreach ($baris as $m) {
+            if ($sisaKeluar < $m['qty'] - 0.0005) {
+                $acuan = $m;
+                break;
+            }
+            $sisaKeluar -= $m['qty'];
+        }
+        $acuan ??= $baris[count($baris) - 1];
+        $bulanMasuk = substr($acuan['tanggal'], 0, 7);
+        $akhirBulan = date('Y-m-t', strtotime($acuan['tanggal']));
+        $terakhir = $keluarTerakhir !== null && strtotime($keluarTerakhir) !== false
+            ? substr($keluarTerakhir, 0, 10) : null;
+        $mustahil = $terakhir !== null && $terakhir > $akhirBulan;
+        $rekomendasi = null;
+        if (! $mustahil) {
+            if (substr($hariIni, 0, 7) === $bulanMasuk) {
+                $rekomendasi = max($hariIni, $acuan['tanggal']);
+            } elseif ($hariIni < $bulanMasuk . '-01') {
+                $rekomendasi = $acuan['tanggal'];
+            } else {
+                $rekomendasi = $akhirBulan;
+            }
+            if ($terakhir !== null && $terakhir > $rekomendasi) {
+                $rekomendasi = $terakhir;
+            }
+        }
+        return ['bast_urut' => $acuan['bast_urut'], 'tanggal_masuk' => $acuan['tanggal'],
+            'bulan_masuk' => $bulanMasuk, 'rekomendasi' => $rekomendasi, 'mustahil' => $mustahil];
+    }
+}
+
 if (! function_exists('namaHariIndo')) {
     /** Nama hari bahasa Indonesia dari tanggal ISO: "Kamis". */
     function namaHariIndo($iso): string

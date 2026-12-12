@@ -284,7 +284,10 @@ foreach ($bahan_pilih as $b) {
         ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
-    'catatan_html' => '<p class="kecil-teks" id="info-catatan" hidden style="margin:12px 0 0"></p>',
+    'catatan_html' => '<p class="kecil-teks" id="info-catatan" hidden style="margin:12px 0 0"></p>'
+        . '<div id="rek-catatan" hidden style="margin:8px 0 0"><span class="kecil-teks" id="rek-catatan-teks"></span> '
+        . '<button type="button" class="kecil" id="rek-catatan-pakai" hidden>Pakai rekomendasi</button>'
+        . '<p class="peringatan-kuning" id="rek-catatan-awas" hidden style="margin:8px 0 0">Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.</p></div>',
     'tombol' => ['simpan_teks' => 'Catat', 'hapus' => false],
 ]) ?>
 <?php endif; ?>
@@ -318,11 +321,77 @@ foreach ($bahan ?? [] as $b) {
         ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
-    'catatan_html' => '<p class="kecil-teks" id="info-ubah" hidden style="margin:12px 0 0"></p>',
+    'catatan_html' => '<p class="kecil-teks" id="info-ubah" hidden style="margin:12px 0 0"></p>'
+        . '<div id="rek-ubah" hidden style="margin:8px 0 0"><span class="kecil-teks" id="rek-ubah-teks"></span> '
+        . '<button type="button" class="kecil" id="rek-ubah-pakai" hidden>Pakai rekomendasi</button>'
+        . '<p class="peringatan-kuning" id="rek-ubah-awas" hidden style="margin:8px 0 0">Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.</p></div>',
     'tombol' => ['simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan', 'hapus' => false],
 ]) ?>
 
 <script>
+// Rekomendasi tanggal keluar sebulan dengan tanggal masuk (BAST
+// acuan FIFO dari server): keterangan + tombol Pakai rekomendasi +
+// peringatan kuning bila tanggal dipilih di luar bulan masuk.
+// Tidak pernah memblokir simpan.
+window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
+  var kotak = document.getElementById(awalan);
+  var teks = document.getElementById(awalan + '-teks');
+  var pakai = document.getElementById(awalan + '-pakai');
+  var awas = document.getElementById(awalan + '-awas');
+  var inpTgl = modal.querySelector('[name="tanggal"]');
+  if (!kotak || !teks || !pakai || !awas || !inpTgl) return null;
+  var rek = null;
+  var fmtTgl = function (iso) {
+    var b = String(iso || '').split('-');
+    return b.length === 3 ? b[2] + '/' + b[1] + '/' + b[0] : iso;
+  };
+  // Isian tanggal tampil dd-mm-yyyy (skrip layout), rekomendasi dari
+  // server ISO — konversi dua arah di sini.
+  var isoDariIsian = function () {
+    var v = String(inpTgl.value || '').trim();
+    var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(v);
+    if (m) return m[3] + '-' + m[2] + '-' + m[1];
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+  };
+  var tulisTanggal = function (iso) {
+    var b = String(iso).split('-');
+    inpTgl.value = b[2] + '-' + b[1] + '-' + b[0];
+    inpTgl.dispatchEvent(new Event('input', { bubbles: true }));
+    inpTgl.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  function periksa() {
+    if (!rek) { kotak.hidden = true; return; }
+    var iso = isoDariIsian();
+    var luar = !iso || iso.slice(0, 7) !== rek.bulan_masuk;
+    awas.hidden = !luar;
+    pakai.hidden = !(luar && rek.rekomendasi);
+  }
+  pakai.addEventListener('click', function () {
+    if (rek && rek.rekomendasi) {
+      tulisTanggal(rek.rekomendasi);
+      periksa();
+    }
+  });
+  inpTgl.addEventListener('input', periksa);
+  inpTgl.addEventListener('change', periksa);
+  return {
+    segarkan: function (bahanId, rekOverride, paksaIsi) {
+      rek = rekOverride || (peta || {})[bahanId] || null;
+      if (!rek) { kotak.hidden = true; return; }
+      var t = 'Rekomendasi: keluar di bulan yang sama dengan masuk (BAST ' + rek.bast_urut + ', ' + fmtTgl(rek.tanggal_masuk) + ')';
+      t += rek.rekomendasi
+        ? ' — tanggal rekomendasi ' + fmtTgl(rek.rekomendasi) + '.'
+        : '. Catatan keluar terakhir sudah melewati bulan itu, jadi tidak ada tanggal rekomendasi yang tidak mendahuluinya.';
+      teks.textContent = t;
+      kotak.hidden = false;
+      if (paksaIsi && rek.rekomendasi) tulisTanggal(rek.rekomendasi);
+      periksa();
+    },
+    periksa: periksa,
+    sembunyi: function () { rek = null; kotak.hidden = true; }
+  };
+};
+
 // Jembatan modal Catat Barang Keluar: membuka form_modal dan mengisi
 // petunjuk stok/kebutuhan dari peta JSON halaman.
 (function () {
@@ -333,6 +402,7 @@ foreach ($bahan ?? [] as $b) {
   var selB = modal.querySelector('select[name="bahan_id"]');
   var info = document.getElementById('info-catatan');
   if (!selB || !info) return;
+  var rekKeluar = window.pasangRekomendasiKeluar(modal, 'rek-catatan', <?= json_encode($peta_rekomendasi ?? [], JSON_NUMERIC_CHECK) ?>);
   var fmt = function (n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 }); };
   function segarkan() {
     if (!selB.value) { info.hidden = true; return; }
@@ -361,6 +431,9 @@ foreach ($bahan ?? [] as $b) {
     }
   }
   selB.addEventListener('change', segarkan);
+  selB.addEventListener('change', function () {
+    if (rekKeluar) rekKeluar.segarkan(selB.value, null, true);
+  });
   if (selG) selG.addEventListener('change', segarkan);
   // Tombol ikon per baris bahan pada tabel gabungan memanggil ini
   // dengan id bahan — modal Catat yang sama terbuka dengan bahan
@@ -373,6 +446,10 @@ foreach ($bahan ?? [] as $b) {
       modal.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
     info.hidden = true;
+    if (rekKeluar) {
+      if (bahanId) rekKeluar.segarkan(String(bahanId), null, true);
+      else rekKeluar.sembunyi();
+    }
   };
 })();
 
@@ -386,6 +463,8 @@ foreach ($bahan ?? [] as $b) {
   var selB = modal.querySelector('select[name="bahan_id"]');
   var info = document.getElementById('info-ubah');
   if (!selB || !info) return;
+  var rekUbah = window.pasangRekomendasiKeluar(modal, 'rek-ubah', <?= json_encode($peta_rekomendasi ?? [], JSON_NUMERIC_CHECK) ?>);
+  var petaRekUbah = <?= json_encode($peta_rekomendasi_ubah ?? [], JSON_NUMERIC_CHECK) ?>;
   var fmt = function (n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 }); };
   var bahanLama = '';
   var keluarLama = 0;
@@ -406,6 +485,11 @@ foreach ($bahan ?? [] as $b) {
     info.hidden = false;
   }
   selB.addEventListener('change', segarkanUbah);
+  selB.addEventListener('change', function () {
+    // Bahan diganti: rekomendasi bahan baru dan tanggal diisi awal
+    // rekomendasinya; bahan sama: cukup periksa tanggal yang ada.
+    if (rekUbah) rekUbah.segarkan(selB.value, null, selB.value !== bahanLama);
+  });
   window.bukaUbahMaterial = function (btn) {
     var d = btn.dataset;
     bahanLama = d.bahan_id || '';
@@ -418,6 +502,7 @@ foreach ($bahan ?? [] as $b) {
       modal.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
     segarkanUbah();
+    if (rekUbah) rekUbah.segarkan(d.bahan_id, petaRekUbah[d.id] || null, false);
   };
 })();
 

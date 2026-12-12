@@ -200,7 +200,47 @@ class Material extends BaseController
             $r['stok'] = $stok[(int) $r['bahan_id']] ?? 0.0;
             $rekapNonGedung[] = $r;
         }
+        // Rekomendasi tanggal keluar sebulan dengan tanggal masuk
+        // (keputusan AMWAL 12 Des 2026): per bahan dari rincian masuk
+        // BAST + total/terakhir keluarnya; untuk form Ubah dihitung
+        // per catatan keluar dengan baris itu sendiri dikeluarkan
+        // dari hitungan. Murni petunjuk form — tidak memblokir simpan
+        // dan tidak mengubah stok/alokasi.
+        $petaRekomendasi = [];
+        $petaRekomendasiUbah = [];
+        foreach ($gabungan as $g) {
+            $masuk = array_map(static fn ($rm) => ['tanggal' => $rm['tanggal'] ?? null,
+                'bast_urut' => $rm['bast_urut'] ?? null, 'qty' => (float) $rm['qty']], $g['rincian_masuk']);
+            $terakhir = null;
+            foreach ($g['rincian_keluar'] as $rk) {
+                $t = substr((string) ($rk['tanggal'] ?? ''), 0, 10);
+                if ($t !== '' && ($terakhir === null || $t > $terakhir)) {
+                    $terakhir = $t;
+                }
+            }
+            $rek = rekomendasiTanggalKeluar($masuk, (float) $g['keluar'], $terakhir, date('Y-m-d'));
+            if ($rek !== null) {
+                $petaRekomendasi[(int) $g['bahan_id']] = $rek;
+            }
+            foreach ($g['rincian_keluar'] as $rk) {
+                $terakhirLain = null;
+                foreach ($g['rincian_keluar'] as $lain) {
+                    if ((int) $lain['id'] === (int) $rk['id']) {
+                        continue;
+                    }
+                    $t = substr((string) ($lain['tanggal'] ?? ''), 0, 10);
+                    if ($t !== '' && ($terakhirLain === null || $t > $terakhirLain)) {
+                        $terakhirLain = $t;
+                    }
+                }
+                $rekUbah = rekomendasiTanggalKeluar($masuk, (float) $g['keluar'] - (float) $rk['keluar'], $terakhirLain, date('Y-m-d'));
+                if ($rekUbah !== null) {
+                    $petaRekomendasiUbah[(int) $rk['id']] = $rekUbah;
+                }
+            }
+        }
         return $this->tampil('material/index', ['gabungan' => $gabungan, 'bahan' => $bahan, 'gedung' => $gedung, 'rekap_gedung' => $rekapGedung,
+            'peta_rekomendasi' => $petaRekomendasi, 'peta_rekomendasi_ubah' => $petaRekomendasiUbah,
             'rekap_non_gedung' => $rekapNonGedung, 'stok_bahan' => $stok,
             'bahan_pilih' => $bahanPilih, 'kebutuhan_gedung' => $kebutuhanTampil, 'semua_kebutuhan_gedung' => $kebutuhanGedung,
             'f_gedung' => $fGedung, 'peta_info' => $petaInfo, 'no_bpb_baru' => (string) ($maxBpb + 1)], 'Buku Material — Aplikasi PBJ Sekolah');
