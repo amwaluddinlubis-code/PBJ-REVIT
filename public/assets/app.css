@@ -5434,3 +5434,46 @@ body:not(.login) .dashboard-hero .tombol.hero-sekunder {
 body:not(.login) .dashboard-hero .tombol .ikon-tombol {
   vertical-align: 0;
 }
+
+/* ===== Audit GUI Impor 12 Des 2026 (1-12) ===== */
+.cara-impor{border-top:1px solid var(--ui-stroke,#e2e8f0);padding:14px 0 4px;margin-top:14px}
+.cara-impor h3{margin:0 0 8px}
+.impor-sekolah{display:block;max-width:520px}
+.impor-catatan-sekolah{margin:4px 0 0}
+.kosong-impor{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ui-surface-soft,#f7f9fc);border:1px dashed var(--ui-stroke-strong,#cbd5e1);border-radius:14px;padding:12px 14px}
+.kosong-impor p{margin:0;flex:1 1 320px}
+.kosong-impor button[disabled]{opacity:.55;cursor:not-allowed}
+.impor-berkas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;align-content:start}
+.impor-label{flex:1 1 100%;font-size:var(--ui-text-xs);font-weight:600;color:var(--ui-text-2,#475569)}
+.impor-pilih{cursor:pointer}
+.impor-file-sembunyi{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.verifikasi-impor{max-width:900px}
+.status-verifikasi{font-size:var(--ui-text-xs)}
+.status-verifikasi.hijau{color:#1e6b2a}.status-verifikasi.kuning{color:#8a6100}.status-verifikasi.merah{color:#a61e1e}
+html.gelap .status-verifikasi.hijau{color:#7ee2a0}
+html.gelap .status-verifikasi.kuning{color:#f2c14e}
+html.gelap .status-verifikasi.merah{color:#ff9d9d}
+html.gelap .kosong-impor{background:rgba(255,255,255,.04)}
+/* 7: tombol ? lebih besar, warna konsisten biru IDDS */
+.tombol-info{width:26px;height:26px;background:var(--ta-biru-50,#e8f1fe);border-color:rgba(9,104,246,.35);color:var(--ta-biru,#0968f6);font-weight:700}
+html.gelap .tombol-info{background:rgba(9,104,246,.22);color:#8fc1ff;border-color:rgba(143,193,255,.45)}
+/* 8: pil header sejajar 36px; tombol utama presisi label 31,5px */
+.topbar .cari,.cip-top,.grup-font,.tombol-ikon-top,.tombol-samping,.tombol-user{height:36px;min-height:36px;box-sizing:border-box}
+.grup-font{display:inline-flex;align-items:center}
+.cip-top{display:inline-flex;align-items:center}
+html.gelap .cip-top{background:rgba(9,104,246,.22);color:#cfe5ff}
+body:not(.login) button:not(.kecil):not(.tombol-info),body:not(.login) .tombol:not(.kecil){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:0;padding:5px 18px;line-height:1.5;white-space:nowrap}
+body:not(.login) .tombol .ikon-tombol,body:not(.login) button .ikon-tombol{vertical-align:0}
+/* 11: kontras teks kecil + breadcrumb */
+.kecil-teks{font-size:var(--ui-text-xs);color:var(--ui-text-2,#475569)}
+html.gelap .kecil-teks{color:#b8c4d6}
+.remah{color:var(--ui-text-2,#475569)}
+html.gelap .remah{color:#b8c4d6}
+th{color:var(--ui-text-2,#475569)}
+html.gelap th{color:#b8c4d6}
+label{color:var(--ui-text-2,#475569)}
+html.gelap label{color:#c4d0e0}
+/* 11/12: sidebar nama tak terpotong penting, radius pil konsisten */
+.samping select,.samping nav a,.samping nav .parent{border-radius:999px}
+.samping .nama-sekolah,.samping select{white-space:normal}
+.samping .ui-daisy-select button,.samping select{white-space:normal;text-align:left;line-height:1.3;min-height:36px;height:auto}

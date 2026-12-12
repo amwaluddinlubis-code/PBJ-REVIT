@@ -149,6 +149,8 @@ Sheet yang tidak ingin diimpor juga bisa dibuang dari daftar dengan tombol **Hap
    - **Cara 1 — Dari Folder (disarankan):** salin berkas `.xlsx` ke folder `writable/impor` di folder aplikasi, muat ulang halaman, pilih berkasnya, klik impor. Cara ini **tanpa batas ukuran berkas**.
    - **Cara 2 — Impor Ulang:** mengimpor ulang berkas terakhir yang pernah diunggah (tersimpan di server).
    - **Cara 3 — Unggah:** pilih berkas dari komputer. Bila gagal karena ukuran (berkas perencana umumnya 8–17 MB), pakai Cara 1.
+
+Halaman impor: satu pemilih **Sekolah tujuan impor** di atas berlaku untuk ketiga cara. Cara 1 tidak lagi menampilkan alamat folder mentah — klik **Salin Alamat Folder** untuk menyalinnya. Cara 3 memakai tombol **Pilih Berkas** dan menampilkan nama berkas terpilih. (Audit GUI 12 Des 2026.)
 3. Tunggu sampai selesai (workbook besar perlu beberapa detik sampai ±1 menit; jangan tutup halaman).
 
 Sesudah impor berhasil, pesan sukses langsung memuat **verifikasi anggaran**: total BOQ seluruh gedung aktif dibandingkan dengan pagu anggaran sekolah. Perbandingan yang sama selalu tampil di panel **Verifikasi Anggaran** di halaman Impor dan di baris bawah panel Pembangunan Gedung pada Dashboard — total BOQ adalah penjumlahan biaya (volume × harga satuan) semua pekerjaan dari gedung yang aktif, ditambah **biaya non-gedung** (Bab 7), pagu diambil dari isian di Pengaturan, dan selisihnya diberi status *Sesuai / Di bawah pagu / Melebihi pagu*. Bila total BOQ melebihi pagu, periksa kembali gedung mana saja yang memang termasuk paket yang didanai, atau sesuaikan pagu di Pengaturan bila ada perubahan anggaran resmi.
