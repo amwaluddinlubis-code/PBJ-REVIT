@@ -6,9 +6,11 @@ use CodeIgniter\Test\CIUnitTestCase;
 
 /**
  * Tautan rincian "Masuk dari BAST" Buku Material (12 Des 2026):
- * No. BAST membuka cetak BAST dan SPK membuka cetak pengingat SPK
- * (peruntukan gedung bahan), tab baru. ID sumber dibawa
- * barisMasukBast() sampai ke view.
+ * No. BAST membuka cetak BAST (tab baru); SPK membuka modal
+ * Kebutuhan Gedung bahan itu (keputusan AMWAL 12 Des 2026,
+ * menggantikan tautan cetak pengingat SPK di rincian ini saja) —
+ * per gedung yang membutuhkan: Kebutuhan | Distribusi | Sisa.
+ * ID sumber dibawa barisMasukBast() sampai ke view.
  */
 class TautanMaterialTest extends CIUnitTestCase
 {
@@ -27,7 +29,23 @@ class TautanMaterialTest extends CIUnitTestCase
 
         $view = (string) file_get_contents($root . 'app/Views/material/index.php');
         $this->assertStringContainsString("base_url('dokumen/cetak-bast/' . (int) \$rm['bast_id'])", $view);
-        $this->assertStringContainsString("base_url('dokumen/cetak-spk/' . (int) \$rm['spk_id'] . '?cetak=pengingat')", $view);
-        $this->assertStringContainsString('peruntukan gedung', $view);
+        // Sel SPK bukan lagi tautan cetak pengingat: tombol modal
+        // Kebutuhan Gedung bahan baris itu.
+        $this->assertStringNotContainsString('cetak-spk', $view);
+        $this->assertStringContainsString("bukaInfoPanel(event,\'modal-kebutuhan-gedung-' . \$bid . '\')", $view);
+        $this->assertStringContainsString("include('material/_modal_kebutuhan_gedung')", $view);
+
+        // Data modal dihitung controller dari panel kebutuhan yang
+        // sama: hanya gedung berkebutuhan > 0 untuk bahan itu.
+        $this->assertStringContainsString("'kebutuhan_per_bahan' => \$kebutuhanPerBahan", $material);
+        $this->assertStringContainsString("'distribusi' => (float) \$r['keluar']", $material);
+
+        $modal = (string) file_get_contents($root . 'app/Views/material/_modal_kebutuhan_gedung.php');
+        $this->assertStringContainsString('Kebutuhan Gedung — ', $modal);
+        $this->assertStringContainsString('<th>Gedung</th><th class="angka">Kebutuhan</th><th class="angka">Distribusi</th><th class="angka">Sisa</th>', $modal);
+        $this->assertStringContainsString('sisa-negatif', $modal);
+        $this->assertStringContainsString('(kelebihan ', $modal);
+        $this->assertStringContainsString('data-fm-tutup>Mengerti</button>', $modal);
+        $this->assertStringContainsString('Belum ada gedung yang membutuhkan bahan ini', $modal);
     }
 }

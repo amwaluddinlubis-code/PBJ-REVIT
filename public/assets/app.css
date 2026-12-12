@@ -5547,3 +5547,9 @@ html.gelap body:not(.login) button[disabled]:hover,html.gelap body:not(.login) .
 .zona-bahaya:not(.panel){padding:10px 12px;border-radius:12px}
 .zona-bahaya{background:rgba(166,30,30,.04)}
 html.gelap .zona-bahaya{background:rgba(217,45,32,.08);border-color:rgba(255,157,157,.45)}
+
+/* ===== Modal Kebutuhan Gedung per bahan 12 Des 2026 ===== */
+/* Sisa negatif (distribusi melebihi kebutuhan) merah terbaca terang+dark. */
+.sisa-negatif{color:#b42318;font-weight:700}
+html.gelap .sisa-negatif{color:#ff9d9d}
+html.gelap tr.negatif td{background:rgba(217,45,32,.14)}

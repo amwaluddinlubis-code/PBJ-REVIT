@@ -171,6 +171,33 @@ class Material extends BaseController
         // Urutan panel: gedung dengan persentase sisa kebutuhan TERBESAR
         // lebih dulu (yang paling belum terpenuhi pekerjaannya).
         usort($kebutuhanGedung, static fn ($a, $b) => $b['persen_sisa'] <=> $a['persen_sisa']);
+        // Modal Kebutuhan Gedung per bahan (keputusan AMWAL 12 Des
+        // 2026): dari rincian masuk BAST, sel SPK membuka modal ini —
+        // hanya bahan itu, per gedung yang membutuhkannya: Kebutuhan
+        // (BOQ x koefisien, sumber sama panel di atas), Distribusi
+        // (keluar tercatat ke gedung itu), Sisa = Kebutuhan −
+        // Distribusi. Memakai hitungan panel yang sama, tanpa query
+        // tambahan; gedung tanpa kebutuhan bahan itu tidak tampil.
+        $kebutuhanPerBahan = [];
+        foreach ($gabungan as $g) {
+            if ($g['rincian_masuk'] === []) {
+                continue;
+            }
+            $bid = (int) $g['bahan_id'];
+            $barisModal = [];
+            foreach ($kebutuhanGedung as $kg) {
+                foreach ($kg['baris'] as $r) {
+                    if ((int) $r['bahan_id'] === $bid && (float) $r['butuh'] > 0.0005) {
+                        $barisModal[] = ['gedung' => (string) $kg['gedung']['nama'],
+                            'butuh' => (float) $r['butuh'], 'distribusi' => (float) $r['keluar'],
+                            'sisa' => (float) $r['butuh'] - (float) $r['keluar']];
+                    }
+                }
+            }
+            usort($barisModal, static fn ($a, $b) => strcmp($a['gedung'], $b['gedung']));
+            $kebutuhanPerBahan[$bid] = ['kode' => $g['kode'], 'nama' => $g['nama'],
+                'satuan' => $g['satuan'], 'baris' => $barisModal];
+        }
         // Saringan panel kebutuhan per gedung (GET f_gedung); peta petunjuk
         // form catat tetap memakai daftar lengkap.
         $fGedung = (int) ($this->request->getGet('f_gedung') ?? 0);
@@ -243,6 +270,7 @@ class Material extends BaseController
             'peta_rekomendasi' => $petaRekomendasi, 'peta_rekomendasi_ubah' => $petaRekomendasiUbah,
             'rekap_non_gedung' => $rekapNonGedung, 'stok_bahan' => $stok,
             'bahan_pilih' => $bahanPilih, 'kebutuhan_gedung' => $kebutuhanTampil, 'semua_kebutuhan_gedung' => $kebutuhanGedung,
+            'kebutuhan_per_bahan' => $kebutuhanPerBahan,
             'f_gedung' => $fGedung, 'peta_info' => $petaInfo, 'no_bpb_baru' => (string) ($maxBpb + 1)], 'Buku Material — Aplikasi PBJ Sekolah');
     }
 
