@@ -132,9 +132,19 @@
       if ($g['rincian_masuk'] !== []) {
           $detail .= '<table class="mini"><tr><th>No. BAST</th><th>Tanggal</th><th>SPK</th><th class="angka">Qty Masuk</th></tr>';
           foreach ($g['rincian_masuk'] as $rm) {
-              $detail .= '<tr><td>BAST ' . esc((string) ($rm['bast_urut'] ?? '—')) . '</td>'
+              // No. BAST -> cetak BAST; SPK -> cetak pengingat SPK
+              // (memuat peruntukan gedung bahan ini), tab baru.
+              $teksBast = 'BAST ' . esc((string) ($rm['bast_urut'] ?? '—'));
+              $selBast = ! empty($rm['bast_id'])
+                  ? '<a href="' . base_url('dokumen/cetak-bast/' . (int) $rm['bast_id']) . '" target="_blank" rel="noopener" title="Cetak BAST ini (tab baru)">' . $teksBast . '</a>'
+                  : $teksBast;
+              $teksSpk = 'SPK ' . esc(fmtSpk($rm['spk_nomor'] ?? 0));
+              $selSpk = ! empty($rm['spk_id'])
+                  ? '<a href="' . base_url('dokumen/cetak-spk/' . (int) $rm['spk_id'] . '?cetak=pengingat') . '" target="_blank" rel="noopener" title="Cetak pengingat SPK ini — lihat peruntukan gedung bahannya (tab baru)">' . $teksSpk . '</a>'
+                  : $teksSpk;
+              $detail .= '<tr><td>' . $selBast . '</td>'
                   . '<td>' . esc(tgl($rm['tanggal'] ?? null)) . '</td>'
-                  . '<td>SPK ' . esc(fmtSpk($rm['spk_nomor'] ?? 0)) . '</td>'
+                  . '<td>' . $selSpk . '</td>'
                   . '<td class="angka">' . esc($fmt($rm['qty'])) . '</td></tr>';
           }
           $detail .= '</table>';

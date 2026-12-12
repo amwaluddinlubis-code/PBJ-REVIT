@@ -32,7 +32,8 @@ class Material extends BaseController
                 'keterangan' => 'Otomatis dari BAST ' . $r['bast_urut'] . ' — SPK No. ' . fmtSpk($r['spk_nomor']), 'otomatis' => true,
                 // Kunci sumber BAST untuk rincian per bahan di halaman
                 // Material (cetakan mengabaikan kunci tambahan ini).
-                'bast_urut' => $r['bast_urut'] ?? null, 'spk_nomor' => $r['spk_nomor'] ?? null];
+                'bast_urut' => $r['bast_urut'] ?? null, 'spk_nomor' => $r['spk_nomor'] ?? null,
+                'bast_id' => $r['bast_id'] ?? null, 'spk_id' => $r['spk_id'] ?? null];
         }
         usort($baris, static function ($a, $b) {
             $ta = $a['tanggal'] ?? '9999-12-31';
@@ -79,7 +80,8 @@ class Material extends BaseController
             $gabungan[$bid]['keluar'] += (float) $r['keluar'];
             if (! empty($r['otomatis'])) {
                 $gabungan[$bid]['rincian_masuk'][] = ['bast_urut' => $r['bast_urut'] ?? null, 'tanggal' => $r['tanggal'] ?? null,
-                    'spk_nomor' => $r['spk_nomor'] ?? null, 'qty' => (float) $r['masuk']];
+                    'spk_nomor' => $r['spk_nomor'] ?? null, 'qty' => (float) $r['masuk'],
+                    'bast_id' => $r['bast_id'] ?? null, 'spk_id' => $r['spk_id'] ?? null];
             } else {
                 $gabungan[$bid]['rincian_keluar'][] = $r;
             }

@@ -396,7 +396,8 @@ abstract class BaseController extends Controller
      * beberapa BAST, dipakai yang tanggalnya paling awal). Tanggal =
      * tanggal BAST; kosong -> tanggal BAP -> tanggal pembuatan BAST.
      * Kolom: detail_id, bahan_id, kode, nama, satuan, masuk, tanggal,
-     * spk_nomor, bast_urut.
+     * spk_nomor, bast_urut, spk_id, bast_id (id untuk tautan cetak
+     * dari rincian Buku Material).
      */
     protected function barisMasukBast(): array
     {
@@ -412,7 +413,7 @@ abstract class BaseController extends Controller
         foreach ($db->query(
             'SELECT d.id AS detail_id, d.bahan_id, b.kode, b.nama, b.satuan, d.qty AS masuk,
                     COALESCE(x.tanggal, bp.tanggal, DATE(x.created_at)) AS tanggal,
-                    s.nomor AS spk_nomor, x.nomor_urut AS bast_urut
+                    s.nomor AS spk_nomor, x.nomor_urut AS bast_urut, s.id AS spk_id, x.id AS bast_id
              FROM spk_detail d
              JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
              JOIN bahan b ON b.id = d.bahan_id
@@ -428,7 +429,7 @@ abstract class BaseController extends Controller
         foreach ($db->query(
             'SELECT d.id AS detail_id, d.bahan_id, b.kode, b.nama, b.satuan, d.qty AS masuk,
                     COALESCE(y.tanggal, DATE(y.created_at)) AS tanggal,
-                    s.nomor AS spk_nomor, y.nomor_urut AS bast_urut
+                    s.nomor AS spk_nomor, y.nomor_urut AS bast_urut, s.id AS spk_id, y.id AS bast_id
              FROM spk_detail d
              JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
              JOIN bahan b ON b.id = d.bahan_id
