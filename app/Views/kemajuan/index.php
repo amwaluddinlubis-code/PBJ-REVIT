@@ -3,9 +3,9 @@
   <?= modal_info('modal-info-laporan-kemajuan', 'Informasi Laporan Kemajuan & Akhir', '<p style="margin-top:0;text-align:left">Mengikuti format dokumen Juknis Revitalisasi SMP 2026. <b>Laporan Kemajuan</b> dipakai untuk pengajuan pencairan dana tahap 2 (syarat: kemajuan penyelesaian pekerjaan minimal 50%, dilampiri foto). <b>Laporan Akhir</b> dibuat setelah pekerjaan selesai 100%, memuat dana awal, dana yang digunakan, dan sisa dana. Nomor SK PPK dan nomor PKS pada format resmi diisi manual pada hasil cetak karena tidak tersimpan di aplikasi.</p>') ?>
   <div class="kartu-kpi">
     <div class="kpi"><div class="label">Kemajuan Fisik Keseluruhan</div><div class="nilai"><?= persen($fisik) ?>%</div></div>
-    <div class="kpi"><div class="label">Dana Diterima</div><div class="nilai"><?= rp($diterima) ?></div></div>
-    <div class="kpi"><div class="label">Dana Digunakan (terbayar)</div><div class="nilai"><?= rp($digunakan) ?></div></div>
-    <div class="kpi"><div class="label">Sisa Dana</div><div class="nilai"><?= rp($sisa) ?></div></div>
+    <div class="kpi"><div class="label">Dana Diterima (Rp)</div><div class="nilai"><?= rp($diterima) ?></div></div>
+    <div class="kpi"><div class="label">Dana Digunakan (terbayar) (Rp)</div><div class="nilai"><?= rp($digunakan) ?></div></div>
+    <div class="kpi"><div class="label">Sisa Dana (Rp)</div><div class="nilai"><?= rp($sisa) ?></div></div>
   </div>
   <div class="aksi" style="justify-content:flex-start;gap:8px">
     <a class="tombol" href="<?= base_url('laporan-kemajuan/cetak-kemajuan') ?>" target="_blank">Cetak Laporan Kemajuan</a>
@@ -38,11 +38,10 @@
       ['html' => '<b>' . persen($fisik) . '%</b>', 'angka' => true],
   ]];
   echo tabel_bantu([
-      'cari' => 'Cari gedung…',
       'kolom' => [
           ['judul' => 'Gedung / Paket'],
-          ['judul' => 'Nilai BOQ', 'angka' => true],
-          ['judul' => 'Nilai Realisasi', 'angka' => true],
+          ['judul' => 'Nilai BOQ (Rp)', 'angka' => true],
+          ['judul' => 'Nilai Realisasi (Rp)', 'angka' => true],
           ['judul' => 'Kemajuan Fisik', 'angka' => true],
       ],
       'baris' => $barisKemajuan,

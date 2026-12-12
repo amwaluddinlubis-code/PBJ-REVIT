@@ -3,6 +3,8 @@
   <div class="bungkus-tabel"><?php
   $barisBahan = [];
   $totalNilai = 0;
+  $adaDipesan = false;
+  foreach ($kebutuhan['tertaut'] as $bx) { if ((float) $bx['dipesan'] > 0) { $adaDipesan = true; break; } }
   foreach ($kebutuhan['tertaut'] as $b) {
       $nilai = (float) $b['qty_butuh'] * (float) $b['harga'];
       $totalNilai += $nilai;
@@ -12,19 +14,21 @@
           ['html' => esc($b['nama'])
               . (! empty($b['dikonversi']) ? ' <span class="lencana kuning" title="Dikonversi dari satuan AHSP ke satuan beli">dikonversi</span>' : '')
               . (! empty($b['satuan_beda']) ? ' <span class="lencana abu" title="Satuan komponen AHSP berbeda dari satuan bahan master — periksa kewajaran jumlahnya">satuan beda</span>' : ''),
-              'class' => 'potong', 'title' => (string) $b['nama']],
+              'class' => 'nama-bungkus', 'title' => (string) $b['nama']],
           ['teks' => des2((float) $b['qty_butuh']), 'angka' => true],
           (string) $b['satuan'],
           ['teks' => rp((float) $b['harga']), 'angka' => true],
           ['teks' => rp($nilai), 'angka' => true],
-          ['teks' => des2((float) $b['dipesan']), 'angka' => true],
-          ['teks' => des2($sisa), 'angka' => true],
+          ...($adaDipesan ? [
+              ['teks' => des2((float) $b['dipesan']), 'angka' => true],
+              ['teks' => des2($sisa), 'angka' => true],
+          ] : []),
       ]];
   }
   $barisBahan[] = ['total' => [
       ['teks' => 'Total Nilai Kebutuhan Bahan Tertaut', 'colspan' => 5],
       ['teks' => rp($totalNilai), 'angka' => true],
-      ['teks' => '', 'colspan' => 2],
+      ...($adaDipesan ? [['teks' => '', 'colspan' => 2]] : []),
   ], 'class' => 'total'];
   echo tabel_bantu([
       'cari' => 'Cari…',
@@ -37,8 +41,10 @@
           ['judul' => 'Satuan'],
           ['judul' => 'Harga Acuan', 'angka' => true],
           ['judul' => 'Nilai Kebutuhan', 'angka' => true],
-          ['judul' => 'Sudah Dipesan*', 'angka' => true],
-          ['judul' => 'Sisa', 'angka' => true],
+          ...($adaDipesan ? [
+              ['judul' => 'Sudah Dipesan*', 'angka' => true],
+              ['judul' => 'Sisa', 'angka' => true],
+          ] : []),
       ],
       'baris' => $barisBahan,
   ]);

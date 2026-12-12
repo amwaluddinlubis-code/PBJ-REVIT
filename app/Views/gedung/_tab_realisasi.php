@@ -8,15 +8,16 @@
       // Isian awal = sisa volume (berjalan − terealisasi), ditulis polos
       // bertitik desimal agar parsing server tidak berubah.
       $sisaVol = max(0, (float) ($p['vol_berjalan'] ?? $p['volume']) - (float) $p['volume_terealisasi']);
-      $sisaTeks = $sisaVol > 0 ? polos($sisaVol, 3) : '';
+      $sisaTeks = '';
+      $placeholderVol = $sisaVol > 0 ? 'Sisa ' . str_replace('.', ',', polos($sisaVol, 3)) : 'Selesai';
       $barisKemajuan[] = ['sel' => [
-          ['html' => esc($p['nama']) . (! empty($p['bab']) ? ' <span class="kecil-teks">(' . esc($p['bab']) . ')</span>' : ''), 'class' => 'potong', 'title' => (string) $p['nama']],
+          ['html' => esc($p['nama']) . (! empty($p['bab']) ? ' <span class="kecil-teks">(' . esc($p['bab']) . ')</span>' : ''), 'class' => 'nama-bungkus', 'title' => (string) $p['nama']],
           ['teks' => $fmtVol($p['volume']) . ' ' . ($p['satuan'] ?? ''), 'angka' => true],
           ['teks' => $fmtVol($p['volume_terealisasi']), 'angka' => true],
           ['html' => '<div class="sel-fisik"><div class="bar' . ($persen >= 99.5 ? ' hijau' : '') . '"><div style="width:' . $persen . '%"></div></div><span class="kecil-teks">' . persen($persen) . '%</span></div>'],
           ['html' => '<form method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/realisasi') . '" style="display:flex;gap:5px">'
               . csrf_field()
-              . '<input type="text" name="volume" value="' . esc($sisaTeks, 'attr') . '" placeholder="Volume" required style="margin:0;width:84px">'
+              . '<input type="text" name="volume" value="' . esc($sisaTeks, 'attr') . '" placeholder="' . esc($placeholderVol, 'attr') . '" title="Volume kemajuan baru" required style="margin:0;width:84px">'
               . '<input type="date" name="tanggal" value="' . date('Y-m-d') . '" style="margin:0;width:132px">'
               . '<button class="kecil" type="submit">Catat</button></form>'],
       ]];

@@ -1,16 +1,5 @@
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-gedung','ids-gedung')">
   <h2>Daftar Gedung — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></h2>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
-    <form id="form-bulk-gedung" method="post" action="<?= base_url('gedung/hapus-massal') ?>" data-konfirmasi-judul="Hapus Gedung Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
-      <?= csrf_field() ?>
-      <span id="ids-gedung"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} gedung terpilih beserta seluruh BOQ dan realisasinya?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
-    </form>
-    <form method="post" action="<?= base_url('gedung/kosongkan') ?>" data-konfirmasi="Kosongkan daftar gedung sekolah ini? Semua <?= count($gedung) ?> gedung aktif beserta BOQ dan realisasinya akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Gedung" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Daftar Gedung</button>
-    </form>
-  </div>
   <?php
   $barisGedung = [];
   foreach ($gedung as $g) {
@@ -61,9 +50,21 @@
       'baris' => $barisGedung,
   ]);
   ?>
+  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
+    <form id="form-bulk-gedung" method="post" action="<?= base_url('gedung/hapus-massal') ?>" data-konfirmasi-judul="Hapus Gedung Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
+      <?= csrf_field() ?>
+      <span id="ids-gedung"></span>
+      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} gedung terpilih beserta seluruh BOQ dan realisasinya?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+    </form>
+    <form method="post" action="<?= base_url('gedung/kosongkan') ?>" data-konfirmasi="Kosongkan daftar gedung sekolah ini? Semua <?= count($gedung) ?> gedung aktif beserta BOQ dan realisasinya akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Gedung" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Daftar Gedung</button>
+    </form>
+    </div>
 </div>
 <div class="panel">
   <h2>Tambah Gedung Manual</h2>
+  <p class="kecil-teks">Untuk gedung di luar dokumen perencana. Gedung dari impor tampil otomatis di daftar atas.</p>
   <button type="button" class="tombol" onclick="bukaFormModal('modal-gedung')">+ Tambah Gedung</button>
 </div>
 <?= form_modal([

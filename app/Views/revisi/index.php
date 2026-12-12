@@ -20,7 +20,7 @@
       <label>Ringkasan Perubahan <input type="text" name="perubahan" placeholder="cth. Volume plesteran +12 m2, biaya +1.850.000"></label>
       <label class="md:col-span-2">Uraian Revisi <textarea name="uraian" rows="3" required placeholder="Alasan perubahan, rincian pekerjaan sebelum dan sesudah revisi, serta dampaknya pada biaya dan jadwal"></textarea></label>
       <label>Jenis Revisi
-        <select data-select-cari name="jenis">
+        <select data-select-cari name="jenis" id="pilihJenisRevisi">
           <option value="catatan">Catatan saja (tidak mengubah RAB)</option>
           <option value="volume">Ubah volume pekerjaan terpilih</option>
           <option value="ganti">Ganti pekerjaan (mis. jendela aluminium → kayu)</option>
@@ -28,11 +28,11 @@
           <option value="hapus">Hapus pekerjaan dari RAB berjalan</option>
         </select>
       </label>
-      <label>Volume Baru <input type="text" name="volume_baru" inputmode="decimal" placeholder="volume sesudah revisi / volume pengganti"></label>
-      <label>Nama Pekerjaan Baru / Pengganti <input type="text" name="nama_baru" placeholder="cth. Pek. Jendela Kayu Kelas II"></label>
-      <label>Satuan Pengganti <input type="text" name="satuan_baru" placeholder="cth. unit, m2, ls"></label>
-      <label>Harga Satuan Baru / Pengganti <input type="text" name="harga_baru" inputmode="numeric" data-uang placeholder="per satuan"></label>
-      <label>Analisa Pengganti
+      <label data-jenis-field="volume ganti baru">Volume Baru <input type="text" name="volume_baru" inputmode="decimal" placeholder="volume sesudah revisi / volume pengganti"></label>
+      <label data-jenis-field="ganti baru">Nama Pekerjaan Baru / Pengganti <input type="text" name="nama_baru" placeholder="cth. Pek. Jendela Kayu Kelas II"></label>
+      <label data-jenis-field="ganti baru">Satuan Pengganti <input type="text" name="satuan_baru" placeholder="cth. unit, m2, ls"></label>
+      <label data-jenis-field="ganti baru">Harga Satuan Baru / Pengganti <input type="text" name="harga_baru" inputmode="numeric" data-uang placeholder="per satuan"></label>
+      <label data-jenis-field="ganti baru">Analisa Pengganti
         <select data-select-cari name="kode_analisa_baru" id="pilihAnalisaRevisi">
           <option value="">— tanpa analisa —</option>
           <?php foreach ($analisa as $a): ?><option value="<?= esc($a['kode']) ?>" data-harga="<?= $a['harga_ahsp'] === null ? '' : (int) round((float) $a['harga_ahsp']) ?>"><?= esc($a['kode']) ?> — <?= esc($a['nama']) ?></option><?php endforeach; ?>
@@ -96,22 +96,19 @@
     });
   }
   saringPekerjaan();
+  var selJenis = document.getElementById('pilihJenisRevisi');
+  function saringJenis() {
+    var j = selJenis ? selJenis.value : 'catatan';
+    document.querySelectorAll('[data-jenis-field]').forEach(function (el) {
+      el.style.display = el.getAttribute('data-jenis-field').split(' ').indexOf(j) >= 0 ? '' : 'none';
+    });
+  }
+  if (selJenis) { selJenis.addEventListener('change', saringJenis); saringJenis(); }
 })();
 </script>
 
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-revisi','ids-revisi')">
   <h2>Riwayat Revisi</h2>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
-    <form id="form-bulk-revisi" method="post" action="<?= base_url('revisi-pekerjaan/hapus-massal') ?>" data-konfirmasi-judul="Hapus Catatan Revisi Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
-      <?= csrf_field() ?>
-      <span id="ids-revisi"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan revisi terpilih?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
-    </form>
-    <form method="post" action="<?= base_url('revisi-pekerjaan/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat revisi sekolah ini? Semua <?= count($revisi) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Revisi" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Riwayat Revisi</button>
-    </form>
-  </div>
   <?php
   // Tabel riwayat memakai helper tabel_bantu(); form Catat Revisi di atas
   // tetap form halaman (form panjang berjenjang, bukan modal).
@@ -159,4 +156,15 @@
       'baris' => $barisRevisi,
   ]);
   ?>
+  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
+    <form id="form-bulk-revisi" method="post" action="<?= base_url('revisi-pekerjaan/hapus-massal') ?>" data-konfirmasi-judul="Hapus Catatan Revisi Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
+      <?= csrf_field() ?>
+      <span id="ids-revisi"></span>
+      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan revisi terpilih?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+    </form>
+    <form method="post" action="<?= base_url('revisi-pekerjaan/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat revisi sekolah ini? Semua <?= count($revisi) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Revisi" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Riwayat Revisi</button>
+    </form>
+    </div>
 </div>

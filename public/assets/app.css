@@ -5516,3 +5516,15 @@ table.tabel-biaya{min-width:1180px}
 table.tabel-biaya th:last-child,table.tabel-biaya td:last-child{position:sticky;right:0;background:var(--ui-surface,#fff);box-shadow:-6px 0 8px -6px rgba(15,23,42,.25);z-index:2}
 html.gelap table.tabel-biaya th:last-child,html.gelap table.tabel-biaya td:last-child{background:#16233a}
 table.tabel-biaya td:nth-child(2){min-width:220px;white-space:normal;word-break:break-word}
+
+/* ===== Audit GUI menu Pembangunan Gedung 12 Des 2026 ===== */
+/* Baris bab BOQ/LPJ: tint token, terbaca terang+dark (bukan #fcfcfd sebaris). */
+tr.baris-bab td,td.sel-bab{background:rgba(9,104,246,.07);font-weight:600}
+td.sel-bab.tebal{font-weight:700}
+html.gelap tr.baris-bab td,html.gelap td.sel-bab{background:rgba(125,184,255,.14);color:#e8f1ff}
+/* BOQ: gulir dalam panel, kolom aksi sticky tetap terlihat. */
+table.tabel-boq{min-width:1080px}
+table.tabel-boq th:last-child,table.tabel-boq td:last-child{position:sticky;right:0;background:var(--ui-surface,#fff);box-shadow:-6px 0 8px -6px rgba(15,23,42,.25);z-index:2}
+html.gelap table.tabel-boq th:last-child,html.gelap table.tabel-boq td:last-child{background:#16233a}
+/* Select rata kiri seperti isian teks. */
+select,.ui-daisy-select button{text-align:left}

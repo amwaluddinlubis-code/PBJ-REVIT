@@ -53,7 +53,7 @@ class Kurva extends RencanaMingguan
                     $mode = 'resmi';
                     [$minggu, $svg, $basis] = $this->hitungResmi((int) $g['id']);
                 } else {
-                    [$minggu, $svg] = $this->hitung($g);
+                    [$minggu, $svg] = $this->hitungPerkiraan($g);
                     $basis = (float) $g['nilai_boq'];
                 }
             }
@@ -669,7 +669,7 @@ class Kurva extends RencanaMingguan
     }
 
     /** @return array{0: array, 1: string} baris mingguan + SVG kurva */
-    private function hitung(array $g): array
+    private function hitungPerkiraan(array $g): array
     {
         $db = $this->db();
         $spk = $db->query(

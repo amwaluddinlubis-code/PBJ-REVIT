@@ -14,13 +14,13 @@
     <tr><th>Pekerjaan</th><th class="angka">Volume BOQ</th><th class="angka">Terealisasi</th><th>% </th><th class="angka">Nilai BOQ</th><th class="angka">Nilai Realisasi</th></tr>
     <?php $babLalu = null; foreach ($pekerjaan as $p): $volB = (float) ($p['volume_revisi'] ?? $p['volume']); $persen = $volB > 0 ? min(100, (float) $p['volume_terealisasi'] / $volB * 100) : 0; $nilaiReal = (float) $p['volume_terealisasi'] * (float) ($p['harga_revisi'] ?? $p['harga_satuan']); ?>
       <?php if ($p['bab'] !== $babLalu): $babLalu = $p['bab']; ?>
-      <tr><td colspan="6" style="font-weight:600;background:#fcfcfd"><?= esc($babLalu ?: '—') ?></td></tr>
+      <tr class="baris-bab"><td colspan="6" class="sel-bab"><?= esc(ltrim((string)($babLalu ?: '—'), '/ ')) ?></td></tr>
       <?php endif; ?>
       <tr>
         <td><?= esc($p['nama']) ?></td>
         <td class="angka"><?= vol($volB) ?> <?= esc($p['satuan'] ?? '') ?></td>
         <td class="angka"><?= vol((float) $p['volume_terealisasi']) ?></td>
-        <td><div class="bar<?= $persen >= 99.5 ? ' hijau' : '' ?>"><div style="width:<?= $persen ?>%"></div></div></td>
+        <td><div style="display:flex;align-items:center;gap:6px"><div class="bar<?= $persen >= 99.5 ? ' hijau' : '' ?>" style="flex:1"><div style="width:<?= $persen ?>%"></div></div><span class="kecil-teks"><?= persen($persen) ?>%</span></div></td>
         <td class="angka"><?= rp((float) $p['jumlah']) ?></td>
         <td class="angka"><?= rp($nilaiReal) ?></td>
       </tr>

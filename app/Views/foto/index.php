@@ -15,7 +15,7 @@
       </label>
       <label>Tanggal Foto <input type="date" name="tanggal" value="<?= date('Y-m-d') ?>" required></label>
       <label class="md:col-span-2">Keterangan <input type="text" name="keterangan" placeholder="cth. Pemasangan rangka atap minggu ke-6"></label>
-      <label>Berkas Foto (JPG/PNG/WebP, maks 5 MB) <input type="file" name="foto" accept="image/*" required></label>
+      <div class="impor-berkas"><span class="impor-label">Berkas Foto (JPG/PNG/WebP, maks 5 MB)</span><label class="tombol abu impor-pilih" for="berkas-foto"><span class="ikon-tombol"><?= ikonSvg('impor') ?></span>Pilih Berkas</label><span class="kecil-teks" id="nama-berkas-foto">Belum ada berkas dipilih</span><input class="impor-file-sembunyi" id="berkas-foto" type="file" name="foto" accept="image/*" required></div>
     </div>
     <div class="aksi" style="justify-content:flex-start"><button type="submit">Unggah Foto</button></div>
   </form>
@@ -24,7 +24,7 @@
 <div class="panel" data-bulk-akar x-data="{ ...komponenBulk('form-bulk-foto','ids-foto'), kata: '' }">
   <h2>Galeri Foto Progres</h2>
   <?php if ($foto === []): ?>
-    <p>Belum ada foto terdokumentasi.</p>
+    <p>Belum ada foto terdokumentasi. Unggah foto kondisi <b>sebelum</b> pekerjaan, <b>selama</b> tahap pekerjaan (mingguan), dan <b>akhir</b> pekerjaan lewat formulir di atas — foto ini menjadi lampiran laporan kemajuan dan LPJ.</p>
   <?php else: ?>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px">
     <input type="search" placeholder="Saring foto (tahap, gedung, keterangan)…" x-model="kata" style="flex:1;min-width:200px">
@@ -55,3 +55,4 @@
   </div>
   <?php endif; ?>
 </div>
+<script>(function(){var i=document.getElementById('berkas-foto'),n=document.getElementById('nama-berkas-foto');if(i&&n)i.addEventListener('change',function(){n.textContent=i.files&&i.files[0]?i.files[0].name:'Belum ada berkas dipilih';});})();</script>

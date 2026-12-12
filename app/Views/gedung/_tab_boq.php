@@ -30,9 +30,9 @@
               'class' => 'baris-bab',
               'atribut' => 'data-bab="' . esc($babLalu ?: '—', 'attr') . '"',
               'sel' => [
-                  ['html' => '<button type="button" class="kecil abu tombol-lipat-bab" aria-expanded="true" title="Lipat / buka pekerjaan bab ini" style="margin-right:6px">&#9662;</button>' . esc($babLalu ?: '—'), 'colspan' => 7, 'gaya' => 'font-weight:600;background:#fcfcfd'],
-                  ['teks' => rp($subtotalBab[(string) ($babLalu ?? '')] ?? 0), 'angka' => true, 'gaya' => 'font-weight:700;background:#fcfcfd'],
-                  ['teks' => '', 'gaya' => 'background:#fcfcfd'],
+                  ['html' => '<button type="button" class="kecil abu tombol-lipat-bab" aria-expanded="true" title="Lipat / buka pekerjaan bab ini" style="margin-right:6px">&#9662;</button>' . esc(ltrim((string)($babLalu ?: '—'), '/ ')), 'colspan' => 7, 'class' => 'sel-bab'],
+                  ['teks' => rp($subtotalBab[(string) ($babLalu ?? '')] ?? 0), 'angka' => true, 'class' => 'sel-bab tebal'],
+                  ['teks' => '', 'class' => 'sel-bab'],
               ],
           ];
       }
@@ -52,7 +52,7 @@
           'atribut' => 'id="pekerjaan-' . (int) $p['id'] . '"',
           'sel' => [
               ['html' => '<input type="checkbox" data-pilih value="' . (int) $p['id'] . '" x-model="terpilih">'],
-              ['html' => $namaSel, 'class' => 'potong', 'title' => (string) $p['nama']],
+              ['html' => $namaSel, 'class' => 'nama-bungkus', 'title' => (string) $p['nama']],
               ['html' => $kodeSel],
               ['teks' => $fmtVol($p['volume']), 'angka' => true],
               ['html' => $fmtVol($vb)
@@ -63,7 +63,7 @@
               ['teks' => rp($vb * (float) ($p['harga_berjalan'] ?? $p['harga_satuan'])), 'angka' => true],
               ['html' => '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/volume') . '">'
                   . csrf_field()
-                  . '<input type="text" name="volume" value="' . esc((string) $p['volume'], 'attr') . '" style="width:76px;display:inline-block;margin:0;padding:4px 7px"> '
+                  . '<input type="text" name="volume" value="' . esc(str_replace('.', ',', polos($p['volume'], 4)), 'attr') . '" style="width:76px;display:inline-block;margin:0;padding:4px 7px"> '
                   . '<button class="kecil" type="submit">Simpan</button></form> '
                   . '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/hapus') . '" data-konfirmasi="Hapus pekerjaan ini?">'
                   . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
@@ -124,7 +124,7 @@
   echo tabel_bantu([
       'cari' => 'Cari pekerjaan…',
       'paginasi' => 25,
-      'class' => 'satu-baris',
+      'class' => 'satu-baris tabel-boq',
       'kolom' => [
           ['judul_html' => '<input type="checkbox" title="Pilih semua pekerjaan" @change="pilihSemua($event)">', 'lebar' => '34px'],
           ['judul' => 'Pekerjaan'],

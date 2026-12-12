@@ -267,6 +267,8 @@ Di lapangan, pekerjaan dapat berubah: volume bertambah/berkurang, pekerjaan baru
 Prinsip yang sama berlaku untuk harga: nilai BOQ di Dashboard adalah gabungan nilai asli dokumen dan nilai hasil hitungan analisa berjalan; selisih keduanya ditampilkan berdampingan di panel Dashboard agar keputusan revisi anggaran (BA Revisi ke pemberi bantuan) punya dasar angka.
 
 ### Kurva S
+> Catatan tampilan (12 Des 2026): halaman Kurva S diperbaiki dari error; tabel BOQ bergulir di dalam panel dengan kolom aksi tetap terlihat, tombol berbahaya Kelola Gedung/BA Revisi berada di zona bahaya bawah tabel, field BA Revisi tampil sesuai jenis revisi, dan unggah Foto Progres memakai tombol Pilih Berkas.
+
 
 Menu **Pembangunan Gedung → Kurva S** menggambar garis rencana kumulatif melawan realisasi kumulatif mingguan (dari catatan realisasi BOQ), dalam format dokumen jadwal Juknis:
 
