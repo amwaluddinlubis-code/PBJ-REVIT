@@ -7,7 +7,7 @@ class Spk extends BaseController
     public function index()
     {
         $spk = $this->db()->query(
-            'SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai
+            'SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai, ' . $this->kolomStatusSpk() . '
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
              LEFT JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
              WHERE s.sekolah_id = ? AND s.is_deleted = 0
@@ -31,7 +31,7 @@ class Spk extends BaseController
     {
         $this->penyediaMasyarakatId();
         return $this->tampil('spk/form', [
-            's' => ['nomor' => $this->nomorSpkBerikutnya(), 'status' => 'Aktif', 'tanggal' => $this->tanggalBulanBekerja()],
+            's' => ['nomor' => $this->nomorSpkBerikutnya(), 'tanggal' => $this->tanggalBulanBekerja()],
             'penyedia' => $this->db()->table('penyedia')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray(),
             'aksi' => 'spk/simpan',
         ] + $this->batasBuku(), 'SPK Baru');
@@ -46,6 +46,8 @@ class Spk extends BaseController
             }
             return redirect()->back()->withInput()->with('galat', $g);
         }
+        // Status otomatis: SPK baru selalu mulai 'Aktif' (bukan dari POST).
+        $data['status'] = 'Aktif';
         $data['sekolah_id'] = $this->sid();
         $data['created_at'] = $data['updated_at'] = waktuDb();
         $this->db()->table('spk')->insert($data);
@@ -103,7 +105,7 @@ class Spk extends BaseController
 
     /**
      * Kunci referensial: SPK yang sudah punya turunan (BAP/BAST/invoice
-     * aktif) tidak bisa dihapus — pembatalan lewat status Batal.
+     * aktif) tidak bisa dihapus — pembatalan lewat tombol Batalkan SPK.
      * Mengembalikan pesan galat atau null bila boleh dihapus.
      */
     private function galatHapusSpk(int $id): ?string
@@ -120,7 +122,7 @@ class Spk extends BaseController
             $turunan[] = 'invoice';
         }
         if ($turunan !== []) {
-            return 'SPK ini sudah punya dokumen turunan (' . implode(', ', $turunan) . ') sehingga tidak bisa dihapus. Untuk membatalkannya, ubah status SPK menjadi Batal — pencadangan pagunya ikut bebas.';
+            return 'SPK ini sudah punya dokumen turunan (' . implode(', ', $turunan) . ') sehingga tidak bisa dihapus. Untuk membatalkannya, gunakan tombol Batalkan SPK di Register/Detail SPK — pencadangan pagunya ikut bebas.';
         }
         return null;
     }
@@ -200,11 +202,92 @@ class Spk extends BaseController
         return redirect()->to('spk')->with('sukses', 'Register SPK dikosongkan: ' . $n . ' SPK dihapus; semua rincian barangnya kini berstatus belum bernomor.');
     }
 
+    /**
+     * Batalkan SPK (tombol khusus, bukan dropdown status): hanya
+     * ketua/kepsek/admin (pola aksi persetujuan pengesahan revisi),
+     * tercatat di audit. SPK yang sudah punya invoice lunas berjurnal
+     * (termasuk yang status turunannya Selesai) tidak bisa dibatalkan —
+     * koreksi lewat penghapusan jurnal pembayaran terlebih dahulu.
+     * SPK Batal tidak mencadangkan pagu dan tidak bisa dibuatkan
+     * BAP/invoice baru (penjaga lama di Dokumen/Invoice tetap berlaku).
+     */
+    public function batalkan($id)
+    {
+        if ($d = $this->penjagaPeran(['ketua', 'kepsek'])) {
+            return $d;
+        }
+        $tujuan = $this->request->getPost('balik') === 'register' ? 'spk' : 'spk/detail/' . (int) $id;
+        if ($g = $this->prosesBatalkanSpk((int) $id)) {
+            return redirect()->to($tujuan)->with('galat', $g);
+        }
+        return redirect()->to($tujuan)->with('sukses', 'SPK dibatalkan — pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat untuk SPK ini.');
+    }
+
+    /** Aktifkan kembali SPK Batal: penanda Batal dicabut, status kembali turunan invoice. */
+    public function aktifkan($id)
+    {
+        if ($d = $this->penjagaPeran(['ketua', 'kepsek'])) {
+            return $d;
+        }
+        $tujuan = $this->request->getPost('balik') === 'register' ? 'spk' : 'spk/detail/' . (int) $id;
+        [$galat, $statusBaru] = $this->prosesAktifkanSpk((int) $id);
+        if ($galat !== null) {
+            return redirect()->to($tujuan)->with('galat', $galat);
+        }
+        return redirect()->to($tujuan)->with('sukses', 'SPK diaktifkan kembali — statusnya kini ' . $statusBaru . ' (otomatis dari invoice-nya).');
+    }
+
+    /** Inti batalkan SPK: pesan galat, atau null bila berhasil. */
+    protected function prosesBatalkanSpk(int $id): ?string
+    {
+        $s = $this->spkDenganHitunganInvoice($id);
+        if ($s === null) {
+            return 'SPK tidak ditemukan di sekolah aktif.';
+        }
+        if (($s['status'] ?? null) === 'Batal') {
+            return 'SPK ini sudah berstatus Batal.';
+        }
+        if ((int) ($s['inv_lunas'] ?? 0) > 0) {
+            return 'SPK ini tidak bisa dibatalkan karena sudah ada invoice yang lunas berjurnal (status ' . statusSpk($s) . ') — hapus jurnal pembayarannya terlebih dahulu bila memang perlu dikoreksi.';
+        }
+        $this->db()->table('spk')->where(['id' => $id, 'sekolah_id' => $this->sid()])
+            ->update(['status' => 'Batal', 'updated_at' => waktuDb()]);
+        $this->catatAudit('spk', $id, 'batalkan', 'SPK ' . fmtSpk($s['nomor']) . ' dibatalkan (sebelumnya ' . statusSpk($s) . '); pencadangan pagu bebas.');
+        return null;
+    }
+
+    /** Inti aktifkan kembali: [pesan galat|null, status turunan sesudah aktif]. */
+    protected function prosesAktifkanSpk(int $id): array
+    {
+        $s = $this->spkDenganHitunganInvoice($id);
+        if ($s === null) {
+            return ['SPK tidak ditemukan di sekolah aktif.', null];
+        }
+        if (($s['status'] ?? null) !== 'Batal') {
+            return ['SPK ini tidak berstatus Batal — statusnya ' . statusSpk($s) . ' (otomatis), tidak perlu diaktifkan kembali.', null];
+        }
+        $this->db()->table('spk')->where(['id' => $id, 'sekolah_id' => $this->sid()])
+            ->update(['status' => 'Aktif', 'updated_at' => waktuDb()]);
+        $s['status'] = 'Aktif';
+        $statusBaru = statusSpk($s);
+        $this->catatAudit('spk', $id, 'aktifkan', 'SPK ' . fmtSpk($s['nomor']) . ' diaktifkan kembali; status turunan ' . $statusBaru . '.');
+        return [null, $statusBaru];
+    }
+
+    /** Baris SPK sekolah aktif + hitungan invoice statusSpk(), atau null. */
+    private function spkDenganHitunganInvoice(int $id): ?array
+    {
+        return $this->db()->query(
+            'SELECT s.*, ' . $this->kolomStatusSpk() . ' FROM spk s WHERE s.id = ? AND s.sekolah_id = ? AND s.is_deleted = 0',
+            [$id, $this->sid()]
+        )->getRowArray() ?: null;
+    }
+
     public function detail($id)
     {
         $db = $this->db();
         $s = $db->query(
-            'SELECT s.*, s.ttd_penyedia AS ttd_asli, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COALESCE(NULLIF(TRIM(s.ttd_penyedia), ""), NULLIF(TRIM(s.penerima_manual), "")) AS ttd_penyedia FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.id = ? AND s.is_deleted = 0',
+            'SELECT s.*, s.ttd_penyedia AS ttd_asli, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COALESCE(NULLIF(TRIM(s.ttd_penyedia), ""), NULLIF(TRIM(s.penerima_manual), "")) AS ttd_penyedia, ' . $this->kolomStatusSpk() . ' FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id WHERE s.id = ? AND s.is_deleted = 0',
             [(int) $id]
         )->getRowArray();
         if (! $s || (int) $s['sekolah_id'] !== $this->sid()) {
@@ -856,7 +939,9 @@ class Spk extends BaseController
             'gedung_id' => (int) $r->getPost('gedung_id') ?: null,
             'ttd_penyedia' => $ttd,
             'paket' => trim((string) $r->getPost('paket')) ?: null,
-            'status' => (string) $r->getPost('status') ?: 'Aktif',
+            // Status TIDAK diterima dari POST: status SPK otomatis
+            // (statusSpk()); ubah mempertahankan penanda Batal yang ada,
+            // SPK baru diisi 'Aktif' di simpan().
         ];
         return $data;
     }

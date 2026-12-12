@@ -287,6 +287,47 @@ if (! function_exists('fmtInvoice')) {
     }
 }
 
+if (! function_exists('statusSpk')) {
+    /**
+     * Status SPK OTOMATIS (turunan, bukan isian manual): kolom
+     * spk.status hanya menyimpan penanda 'Batal' — nilai lama
+     * 'Aktif'/'Selesai' di kolom itu TIDAK dipercaya. Selain Batal,
+     * status diturunkan dari hitungan invoice aktif yang disediakan
+     * query pemanggil sebagai kunci inv_total, inv_belum_bayar, dan
+     * inv_lunas (lihat BaseController::kolomStatusSpk()):
+     * - inv_total = 0                       -> 'Aktif'
+     * - ada invoice belum lunas berjurnal   -> 'Menunggu Bayar'
+     *   (inv_belum_bayar > 0; invoice 'Sudah Bayar' tanpa jurnal
+     *   pembayaran aktif ikut terhitung belum lunas)
+     * - semua invoice lunas berjurnal       -> 'Selesai'
+     *   (status invoice 'Sudah Bayar' DAN punya jurnal aktif)
+     * Pembatalan/pengaktifan kembali hanya lewat tombol khusus
+     * Spk::batalkan()/aktifkan() (ketua/kepsek/admin, tercatat audit).
+     */
+    function statusSpk(array $s): string
+    {
+        if (($s['status'] ?? null) === 'Batal') {
+            return 'Batal';
+        }
+        $total = (int) ($s['inv_total'] ?? 0);
+        if ($total <= 0) {
+            return 'Aktif';
+        }
+        if ((int) ($s['inv_belum_bayar'] ?? 0) > 0) {
+            return 'Menunggu Bayar';
+        }
+        return (int) ($s['inv_lunas'] ?? 0) >= $total ? 'Selesai' : 'Menunggu Bayar';
+    }
+}
+
+if (! function_exists('kelasStatusSpk')) {
+    /** Kelas lencana (.lencana.*) untuk status turunan statusSpk(). */
+    function kelasStatusSpk(string $status): string
+    {
+        return ['Aktif' => 'biru', 'Menunggu Bayar' => 'kuning', 'Selesai' => 'hijau', 'Batal' => 'abu'][$status] ?? 'abu';
+    }
+}
+
 if (! function_exists('sel_tabel_html')) {
     /**
      * Render satu sel untuk tabel_bantu(): string -> diescape; array

@@ -698,6 +698,24 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Fragmen SELECT hitungan invoice untuk status SPK otomatis
+     * (statusSpk() di Common.php): inv_total = invoice aktif,
+     * inv_lunas = invoice 'Sudah Bayar' yang punya jurnal pembayaran
+     * aktif, inv_belum_bayar = sisanya (termasuk 'Sudah Bayar' tanpa
+     * jurnal aktif — belum terbukti terbayar). $alias = alias tabel
+     * spk pada query pemanggil. Setiap query yang MENAMPILKAN status
+     * SPK wajib menyertakan fragmen ini; jangan menampilkan
+     * spk.status mentah (kolom itu hanya penanda 'Batal').
+     */
+    protected function kolomStatusSpk(string $alias = 's'): string
+    {
+        $lunas = "i.status = 'Sudah Bayar' AND EXISTS (SELECT 1 FROM pembayaran pb WHERE pb.invoice_id = i.id AND pb.is_deleted = 0)";
+        return "(SELECT COUNT(*) FROM invoice i WHERE i.spk_id = {$alias}.id AND i.is_deleted = 0) AS inv_total, "
+            . "(SELECT COUNT(*) FROM invoice i WHERE i.spk_id = {$alias}.id AND i.is_deleted = 0 AND NOT ({$lunas})) AS inv_belum_bayar, "
+            . "(SELECT COUNT(*) FROM invoice i WHERE i.spk_id = {$alias}.id AND i.is_deleted = 0 AND {$lunas}) AS inv_lunas";
+    }
+
+    /**
      * Pencadangan pagu sejak SPK (pola encumbrance SIPD/SAKTI): pagu
      * tersedia = total anggaran − terbayar − nilai SPK aktif yang belum
      * terbayar. SPK berstatus Batal tidak mencadangkan pagu. Kunci:
@@ -1142,7 +1160,8 @@ abstract class BaseController extends Controller
         $nomor = $this->nomorSpkBerikutnya();
         $db->table('spk')->insert($kepala + [
             'sekolah_id' => $this->sid(), 'nomor' => $nomor,
-            'status' => $kepala['status'] ?? 'Aktif',
+            // Status SPK otomatis: kolom hanya penanda Batal.
+            'status' => ($kepala['status'] ?? null) === 'Batal' ? 'Batal' : 'Aktif',
             'created_at' => $now, 'updated_at' => $now,
         ]);
         $spkId = (int) $db->insertID();

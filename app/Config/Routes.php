@@ -53,6 +53,8 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('spk/hapus/(:num)', 'Spk::hapus/$1');
     $routes->post('spk/hapus-massal', 'Spk::hapusMassal');
     $routes->post('spk/kosongkan', 'Spk::kosongkan');
+    $routes->post('spk/batalkan/(:num)', 'Spk::batalkan/$1');
+    $routes->post('spk/aktifkan/(:num)', 'Spk::aktifkan/$1');
     $routes->get('spk/detail/(:num)', 'Spk::detail/$1');
     $routes->post('spk/ceklis/(:num)', 'Spk::ceklis/$1');
     $routes->post('spk/tuntaskan/(:num)', 'Spk::tuntaskan/$1');

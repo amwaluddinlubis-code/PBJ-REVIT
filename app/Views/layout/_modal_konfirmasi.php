@@ -71,7 +71,7 @@
   function bukaModal(form) {
     formAntrian = form;
     const aksi = form.getAttribute('action') || '';
-    const bahaya = aksi.includes('hapus');
+    const bahaya = aksi.includes('hapus') || aksi.includes('batalkan');
     judulEl.textContent = form.dataset.konfirmasiJudul || (bahaya ? 'Konfirmasi Hapus' : 'Konfirmasi');
     if (form.dataset.konfirmasiHtml) {
       pesanEl.innerHTML = form.dataset.konfirmasiHtml;

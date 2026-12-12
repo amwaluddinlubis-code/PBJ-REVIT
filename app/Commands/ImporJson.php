@@ -116,7 +116,8 @@ class ImporJson extends BaseCommand
                 'tgl_mulai' => $s['mulai'], 'tgl_selesai' => $s['selesai'],
                 'penyedia_id' => $buatPenyedia($s['penyedia']),
                 'ttd_penyedia' => $s['ttd'], 'paket' => $s['paket'],
-                'status' => $s['status'] ?: 'Aktif',
+                // Status SPK otomatis: kolom hanya penanda Batal.
+                'status' => ($s['status'] ?? null) === 'Batal' ? 'Batal' : 'Aktif',
                 'created_at' => $now, 'updated_at' => $now,
             ]);
             $spkId[$s['nomor']] = (int) $db->insertID();

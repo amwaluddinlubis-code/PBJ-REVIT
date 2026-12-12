@@ -43,7 +43,7 @@
           fmtSpk($s['nomor']),
           (string) ($s['paket'] ?? '—'),
           (string) ($s['penyedia'] ?? '—'),
-          (string) $s['status'],
+          ['html' => '<span class="lencana ' . kelasStatusSpk(statusSpk($s)) . '">' . esc(statusSpk($s)) . '</span>'],
           ['teks' => rp($s['nilai_spk']), 'angka' => true],
           ['teks' => rp($s['nilai_invoice']), 'angka' => true],
           ['teks' => (string) (int) $s['jumlah_bayar'], 'angka' => true],

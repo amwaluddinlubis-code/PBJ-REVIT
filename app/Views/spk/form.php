@@ -27,13 +27,7 @@
   <label>Paket Pekerjaan <input name="paket" value="<?= esc(old('paket', $s['paket'] ?? '')) ?>"></label>
   <label>Tanggal Mulai <input type="date" name="tgl_mulai" value="<?= esc(old('tgl_mulai', $s['tgl_mulai'] ?? '')) ?>"></label>
   <label>Tanggal Selesai <input type="date" name="tgl_selesai" value="<?= esc(old('tgl_selesai', $s['tgl_selesai'] ?? '')) ?>"></label>
-  <label>Status
-    <select data-select-cari name="status">
-      <?php foreach (['Aktif', 'Selesai', 'Batal'] as $st): ?>
-        <option<?= (old('status', $s['status'] ?? 'Aktif') === $st) ? ' selected' : '' ?>><?= $st ?></option>
-      <?php endforeach; ?>
-    </select>
-  </label>
+  <p class="kecil-teks" style="margin:0;align-self:end">Status SPK otomatis dari invoice-nya (Aktif → Menunggu Bayar → Selesai); pembatalan lewat tombol Batalkan SPK di Register/Detail.</p>
   <div class="aksi md:col-span-2">
     <button type="submit">Simpan</button>
     <a class="tombol abu" href="<?= base_url('spk') ?>">Batal</a>

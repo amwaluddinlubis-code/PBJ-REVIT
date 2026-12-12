@@ -17,7 +17,6 @@ foreach ($gedung_list ?? [] as $g) {
     'lebar' => 720,
     'kolom' => [
         ['nama' => 'nomor', 'label' => 'Nomor SPK', 'jenis' => 'angka', 'wajib' => true],
-        ['nama' => 'status', 'label' => 'Status', 'jenis' => 'pilihan', 'opsi' => ['Aktif' => 'Aktif', 'Selesai' => 'Selesai', 'Batal' => 'Batal']],
         ['nama' => 'paket', 'label' => 'Nama Paket', 'penuh' => true],
         ['nama' => 'penyedia_id', 'label' => 'Penyedia (dari daftar)', 'jenis' => 'pilihan', 'opsi' => $opsiPenyedia],
         ['nama' => 'penerima_manual', 'label' => 'Nama Penerima Manual (masyarakat)', 'petunjuk' => 'Diisi bila penyedianya perorangan/masyarakat, bukan penyedia terdaftar.'],

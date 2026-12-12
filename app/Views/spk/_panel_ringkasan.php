@@ -5,7 +5,7 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-2" style="margin-top:4px">
     <div><span class="kecil-teks">Tanggal SPK</span><br><strong><?= esc(tgl($s['tanggal'] ?? null)) ?></strong></div>
     <div><span class="kecil-teks">Periode Pelaksanaan</span><br><strong><?= esc(tgl($s['tgl_mulai'] ?? null)) ?> s.d. <?= esc(tgl($s['tgl_selesai'] ?? null)) ?></strong></div>
-    <div><span class="kecil-teks">Status</span><br><strong><?= esc($s['status']) ?></strong></div>
+    <div><span class="kecil-teks">Status</span><br><span class="lencana <?= kelasStatusSpk(statusSpk($s)) ?>"><?= esc(statusSpk($s)) ?></span> <span class="kecil-teks">(otomatis dari invoice)</span></div>
     <div><span class="kecil-teks">Penyedia</span><br><?php if (trim((string) ($s['penyedia'] ?? '')) !== ''): ?><strong><?= esc($s['penyedia']) ?></strong><?php if (! empty($s['penerima_manual'])): ?> <span class="lencana abu">penyedia Masyarakat</span><?php endif; ?><br><span class="kecil-teks">Tanda tangan: <?= esc($s['ttd_penyedia'] ?? '—') ?></span><?php else: ?><strong>— belum diisi</strong><br><span class="kecil-teks">Klik Ubah SPK untuk melengkapi penyedia.</span><?php endif; ?></div>
     <div><span class="kecil-teks">Gedung Tujuan</span><br><strong><?= ! empty($gabungan) ? 'Gabungan beberapa gedung' : esc(($gedung_spk ?? null) ?: '—') ?></strong></div>
     <div><span class="kecil-teks">Nilai Paket</span><br><strong><?= rp($nilai_paket) ?></strong> <span class="kecil-teks">(<?= count($detail) ?> rincian)</span></div>
@@ -16,10 +16,15 @@
         'penyedia_id' => $s['penyedia_id'] !== null ? (int) $s['penyedia_id'] : '', 'penerima_manual' => (string) ($s['penerima_manual'] ?? ''),
         'ttd_penyedia' => (string) ($s['ttd_asli'] ?? ''), 'tanggal' => (string) ($s['tanggal'] ?? ''),
         'tgl_mulai' => (string) ($s['tgl_mulai'] ?? ''), 'tgl_selesai' => (string) ($s['tgl_selesai'] ?? ''),
-        'gedung_id' => $s['gedung_id'] !== null ? (int) $s['gedung_id'] : '', 'status' => (string) ($s['status'] ?? 'Aktif'),
+        'gedung_id' => $s['gedung_id'] !== null ? (int) $s['gedung_id'] : '',
     ], JSON_UNESCAPED_UNICODE), 'attr') ?>)">Ubah SPK</button>
     <a class="tombol abu" href="<?= base_url('dokumen/cetak-spk/' . $s['id']) ?>" target="_blank" title="Halaman cetak untuk penyedia: baris bahan tergabung saja, tanpa informasi pekerja dan peruntukan">Cetak untuk Penyedia</a>
     <a class="tombol abu" href="<?= base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') ?>" target="_blank" title="Halaman cetak internal lengkap: baris bahan + peruntukan per pekerjaan/gedung + kebutuhan tenaga kerja">Cetak Pengingat (Internal)</a>
     <a class="tombol abu" href="<?= base_url('spk') ?>">Register SPK</a>
+    <?php if (statusSpk($s) === 'Batal'): ?>
+    <form class="inline" method="post" action="<?= base_url('spk/aktifkan/' . (int) $s['id']) ?>" data-konfirmasi="Aktifkan kembali SPK <?= fmtSpk($s['nomor']) ?>? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan"><?= csrf_field() ?><button type="submit" class="tombol abu">Aktifkan Kembali</button></form>
+    <?php elseif ((int) ($s['inv_lunas'] ?? 0) === 0): ?>
+    <form class="inline" method="post" action="<?= base_url('spk/batalkan/' . (int) $s['id']) ?>" data-konfirmasi="Batalkan SPK <?= fmtSpk($s['nomor']) ?>? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan"><?= csrf_field() ?><button type="submit" class="tombol bahaya">Batalkan SPK</button></form>
+    <?php endif; ?>
   </p>
 </details>

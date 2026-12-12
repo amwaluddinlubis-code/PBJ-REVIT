@@ -182,4 +182,14 @@ class TestableBaseController extends BaseController
     {
         return $this->sid();
     }
+
+    public function pubKolomStatusSpk(string $alias = 's'): string
+    {
+        return $this->kolomStatusSpk($alias);
+    }
+
+    public function pubPencadanganPagu(): array
+    {
+        return $this->pencadanganPagu();
+    }
 }

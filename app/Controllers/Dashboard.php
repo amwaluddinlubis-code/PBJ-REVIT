@@ -64,7 +64,7 @@ class Dashboard extends BaseController
 
         $perSpk = $db->query(
             'SELECT s.nomor, s.tanggal, s.paket, s.status, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia,
-                    COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai
+                    COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai, ' . $this->kolomStatusSpk() . '
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
              LEFT JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
              WHERE s.sekolah_id = ? AND s.is_deleted = 0

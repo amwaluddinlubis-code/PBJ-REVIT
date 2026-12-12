@@ -186,7 +186,7 @@ class TemplateLaporan extends BaseController
         $db = $this->db();
         $s = $db->query(
             'SELECT s.*, p.nama AS penyedia_nama, p.alamat AS penyedia_alamat, p.ttd_nama AS penyedia_ttd,
-                    g.nama AS gedung_nama
+                    g.nama AS gedung_nama, ' . $this->kolomStatusSpk() . '
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
              LEFT JOIN gedung g ON g.id = s.gedung_id
              WHERE s.id = ? AND s.sekolah_id = ? AND s.is_deleted = 0',
@@ -221,7 +221,7 @@ class TemplateLaporan extends BaseController
             'PAKET_SPK' => $kosong($s['paket'] ?? null),
             'TGL_MULAI' => ! empty($s['tgl_mulai']) ? tgl($s['tgl_mulai']) : '-',
             'TGL_SELESAI' => ! empty($s['tgl_selesai']) ? tgl($s['tgl_selesai']) : '-',
-            'STATUS_SPK' => $kosong($s['status'] ?? null),
+            'STATUS_SPK' => statusSpk($s),
             'GEDUNG_SPK' => $kosong($s['gedung_nama'] ?? null),
             'PENYEDIA_NAMA' => $kosong(trim((string) ($s['penerima_manual'] ?? '')) !== '' ? $s['penerima_manual'] : ($s['penyedia_nama'] ?? null)),
             'PENYEDIA_ALAMAT' => $kosong($s['penyedia_alamat'] ?? null),

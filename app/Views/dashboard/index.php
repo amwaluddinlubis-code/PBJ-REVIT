@@ -191,7 +191,7 @@
           (string) ($s['paket'] ?? '—'),
           ['teks' => (string) (int) $s['jumlah'], 'angka' => true],
           ['teks' => rp($s['nilai']), 'angka' => true],
-          (string) $s['status'],
+          ['html' => '<span class="lencana ' . kelasStatusSpk(statusSpk($s)) . '">' . esc(statusSpk($s)) . '</span>'],
       ]];
   }
   echo tabel_bantu([

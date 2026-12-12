@@ -41,6 +41,15 @@
 <?php
 $barisSpk = [];
 foreach ($spk as $s) {
+    $statusTurunan = statusSpk($s);
+    // Tombol khusus pembatalan (ketua/kepsek/admin di server): Batal ->
+    // Aktifkan Kembali; belum ada invoice lunas berjurnal -> Batalkan.
+    $aksiStatus = '';
+    if ($statusTurunan === 'Batal') {
+        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/aktifkan/' . (int) $s['id']) . '" data-konfirmasi="Aktifkan kembali SPK ' . fmtSpk($s['nomor']) . '? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil abu">Aktifkan Kembali</button></form>';
+    } elseif ((int) ($s['inv_lunas'] ?? 0) === 0) {
+        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/batalkan/' . (int) $s['id']) . '" data-konfirmasi="Batalkan SPK ' . fmtSpk($s['nomor']) . '? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil bahaya">Batalkan</button></form>';
+    }
     $barisSpk[] = ['sel' => [
         ['html' => '<input type="checkbox" data-pilih value="' . (int) $s['id'] . '" x-model="terpilih">'],
         ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . fmtSpk($s['nomor']) . '</a>'],
@@ -50,8 +59,8 @@ foreach ($spk as $s) {
         (string) (tgl($s['tgl_mulai'] ?? null) . ' s.d. ' . tgl($s['tgl_selesai'] ?? null)),
         ['teks' => (string) (int) $s['jumlah'], 'angka' => true],
         ['teks' => rp($s['nilai']), 'angka' => true],
-        (string) $s['status'],
-        ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaSpkUbah(' . (int) $s['id'] . ')">Ubah</button> <a class="tombol kecil" href="' . base_url('spk/detail/' . $s['id']) . '">Detail</a>'],
+        ['html' => '<span class="lencana ' . kelasStatusSpk($statusTurunan) . '">' . esc($statusTurunan) . '</span>'],
+        ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaSpkUbah(' . (int) $s['id'] . ')">Ubah</button> <a class="tombol kecil" href="' . base_url('spk/detail/' . $s['id']) . '">Detail</a>' . $aksiStatus],
     ]];
 }
 echo tabel_bantu([
