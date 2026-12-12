@@ -18,6 +18,12 @@ class Keuangan extends BaseController
              WHERE s.sekolah_id = ? AND i.is_deleted = 0",
             [$sid]
         )->getRowArray();
+        $invoiceBelumBayar = $db->query(
+            "SELECT i.id FROM invoice i JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
+             WHERE s.sekolah_id = ? AND i.is_deleted = 0 AND i.status <> 'Sudah Bayar'
+             ORDER BY i.tanggal, i.nomor_urut LIMIT 1",
+            [$sid]
+        )->getRowArray();
         $penerimaanRow = $db->table('kas_transaksi')->selectSum('jumlah')->where([
             'sekolah_id' => $sid, 'kategori' => 'penerimaan', 'jenis' => 'masuk', 'is_deleted' => 0,
         ])->get()->getRowArray();
@@ -41,6 +47,7 @@ class Keuangan extends BaseController
                 'terbayar' => (float) ($invoice['terbayar'] ?? 0),
                 'sisa' => (float) ($invoice['sisa'] ?? 0),
             ],
+            'invoice_terpilih' => (int) ($invoiceBelumBayar['id'] ?? 0),
             'penerimaan' => (float) ($penerimaanRow['jumlah'] ?? 0),
             'upah' => (float) ($upahRow['jumlah'] ?? 0),
             'pajak_belum_setor' => $pajakBelumSetor,

@@ -48,7 +48,7 @@ foreach ($inv as $i) {
         'class' => $beda ? 'negatif' : '',
         'sel' => [
             ['html' => '<input type="checkbox" data-pilih value="' . (int) $i['id'] . '" x-model="terpilih">'],
-            fmtInvoice($i['nomor_urut'], $i['tanggal'] ?? null),
+            fmtInvoice($i['nomor_urut']),
             (string) ($i['no_toko'] ?? '—'),
             (string) tgl($i['tanggal'] ?? null),
             ['html' => '<a href="' . base_url('spk/detail/' . $i['spk_id']) . '">' . fmtSpk($i['spk_nomor']) . '</a>'],

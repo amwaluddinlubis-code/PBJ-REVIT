@@ -1,5 +1,5 @@
 <?php /* Partial spk/detail: panel baris barang SPK (register detail + ubah/hapus). */ ?>
-<details class="panel panel-lipat" data-lipat-id="spk-detail-baris-barang-spk" open>
+<details class="panel panel-lipat" data-lipat-id="spk-detail-baris-barang-spk" id="panel-barang" open>
   <summary>Baris Barang SPK</summary>
 <?php if ($detail === []): ?>
   <p style="margin-top:0"><strong>SPK ini belum mempunyai rincian.</strong> Tambahkan lewat formulir Tambah Rincian di bawah halaman ini, atau buat SPK-nya dari <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a> / <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> agar rinciannya terisi otomatis. Tanpa rincian, BAP belum bisa dibuat dari halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>

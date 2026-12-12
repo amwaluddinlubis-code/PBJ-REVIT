@@ -160,7 +160,7 @@
   <?php endif; ?>
 </details>
 
-<details class="panel panel-lipat" data-lipat-id="bukukas-tutup-buku" open>
+<details class="panel panel-lipat" data-lipat-id="bukukas-tutup-buku" id="panel-tutup-buku" open>
   <summary>Tutup Buku Bulanan</summary>
 
   <?php if ($buku_terbuka !== null): ?>

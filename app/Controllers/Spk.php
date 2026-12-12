@@ -448,6 +448,32 @@ class Spk extends BaseController
             }
         }
         $jmlTerbap = $hitung('SELECT COUNT(*) AS j FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0 WHERE bp.spk_id = ? AND bd.is_deleted = 0');
+        $invoiceAlur = $db->table('invoice')
+            ->where(['spk_id' => (int) $id, 'is_deleted' => 0])
+            ->orderBy('nomor_urut')
+            ->get()->getResultArray();
+        $invoiceBelumBayar = array_values(array_filter(
+            $invoiceAlur,
+            static fn ($invoice) => ($invoice['status'] ?? '') !== 'Sudah Bayar'
+        ));
+        $bapBelumBast = count(array_filter(
+            $daftarBap,
+            static fn ($bap) => empty($bastPerBap[(int) $bap['id']])
+        ));
+        $alur = [
+            'rincian' => count($detail),
+            'bap' => ['jumlah' => count($daftarBap), 'terbap' => $jmlTerbap],
+            'bast' => [
+                'jumlah' => array_sum(array_map('count', $bastPerBap)) + count($bastUmum),
+                'bap_belum_bast' => $bapBelumBast,
+            ],
+            'invoice' => [
+                'jumlah' => count($invoiceAlur),
+                'belum_bayar' => count($invoiceBelumBayar),
+                'sudah_bayar' => count($invoiceAlur) - count($invoiceBelumBayar),
+                'invoice_belum_bayar_id' => (int) ($invoiceBelumBayar[0]['id'] ?? 0),
+            ],
+        ];
         $penyediaList = $db->table('penyedia')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray();
         $gedungList = $db->table('gedung')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('urutan')->orderBy('id')->get()->getResultArray();
         // Template Laporan aktif untuk konteks SPK (tombol render di panel).
@@ -471,6 +497,7 @@ class Spk extends BaseController
             'pemeriksa_opsi' => $this->daftarPemeriksa(),
             'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'items_per_bast' => $itemsPerBast,
             'jml_terbap' => $jmlTerbap,
+            'alur' => $alur,
             'penyedia_list' => $penyediaList, 'gedung_list' => $gedungList,
             'gedung_spk' => $s['gedung_id'] ? (array_column($gedungList, 'nama', 'id')[(int) $s['gedung_id']] ?? null) : null,
         ] + $this->dataModalInvoice($s, $daftarBap, $bastPerBap, $bastUmum, $nilaiPaket) + $this->batasBuku(), 'SPK ' . fmtSpk($s['nomor']));

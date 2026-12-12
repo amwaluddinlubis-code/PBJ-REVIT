@@ -1,3 +1,4 @@
+<?php $tautanJurnal = 'invoice/jurnal' . (! empty($invoice_terpilih) ? '?invoice=' . (int) $invoice_terpilih : ''); ?>
 <div class="dashboard-hero">
   <div>
     <span class="dashboard-kicker">Pusat kerja</span>
@@ -5,12 +6,12 @@
     <p>Ringkasan uang masuk, tagihan, pembayaran, pajak, dan upah. Pencatatan tetap dilakukan di modul pemiliknya.</p>
   </div>
   <div class="dashboard-aksi">
-    <?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="tombol" href="<?= base_url('invoice/jurnal') ?>">Catat Pembayaran</a><?php endif; ?>
+    <?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="tombol" href="<?= base_url($tautanJurnal) ?>">Catat Pembayaran</a><?php endif; ?>
     <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><a class="tombol abu" href="<?= base_url('buku-kas') ?>">Buka Buku Kas</a><?php endif; ?>
   </div>
 </div>
 <div class="kartu-kpi">
-  <div class="kpi"><div class="label">Invoice belum dibayar</div><div class="nilai"><?= rp($invoice['sisa']) ?></div><?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url('invoice') ?>"><?= (int) $invoice['belum'] ?> dari <?= (int) $invoice['jumlah'] ?> invoice</a><?php endif; ?></div>
+  <div class="kpi"><div class="label">Invoice belum dibayar</div><div class="nilai"><?= rp($invoice['sisa']) ?></div><?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url($tautanJurnal) ?>"><?= (int) $invoice['belum'] ?> dari <?= (int) $invoice['jumlah'] ?> invoice · buka jurnal</a><?php endif; ?></div>
   <div class="kpi"><div class="label">Invoice sudah dibayar</div><div class="nilai"><?= rp($invoice['terbayar']) ?></div><?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url('invoice/jurnal') ?>">Lihat jurnal pembayaran</a><?php endif; ?></div>
   <div class="kpi"><div class="label">Dana diterima</div><div class="nilai"><?= rp($penerimaan) ?></div><?php if (($aksesMenu['penerimaan-dana'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url('penerimaan-dana') ?>">Kelola penerimaan</a><?php endif; ?></div>
   <div class="kpi"><div class="label">Pajak belum disetor</div><div class="nilai"><?= rp($pajak_belum_setor) ?></div><?php if (($aksesMenu['bukti-setor'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url('bukti-setor') ?>">Kelola bukti setor</a><?php endif; ?></div>
@@ -32,4 +33,5 @@
     <p style="margin:0">Belum ada bulan terbuka. Buka Buku Kas untuk menyiapkan pembukuan.</p>
   <?php endif; ?>
   <p class="kecil-teks" style="margin-bottom:0">Total pembayaran upah tercatat: <strong><?= rp($upah) ?></strong>. Nilai ini sudah masuk Buku Kas sesuai sumbernya.</p>
+  <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><p style="margin-bottom:0"><a class="tombol kecil abu" href="<?= base_url('buku-kas#panel-tutup-buku') ?>">Tutup Buku Bulanan</a></p><?php endif; ?>
 </div>
