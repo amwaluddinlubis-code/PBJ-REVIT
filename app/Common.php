@@ -353,6 +353,36 @@ if (! function_exists('labelPemenuhanRencana')) {
     }
 }
 
+if (! function_exists('rincianPemenuhanRencana')) {
+    /**
+     * Bagi rincian bahan pemenuhan rencana (pemenuhanRencana()) menjadi
+     * dua tab modal Rincian Bahan: 'belum' (kekurangan/sisa > 0) dan
+     * 'sudah' (terpenuhi >= kebutuhan). Kekurangan dihitung ulang dari
+     * kebutuhan - terpenuhi agar konsisten; tiap tab terurut nama bahan.
+     *
+     * @return array{belum: array<int, array>, sudah: array<int, array>}
+     */
+    function rincianPemenuhanRencana(?array $pemenuhan): array
+    {
+        $belum = [];
+        $sudah = [];
+        foreach (($pemenuhan['bahan'] ?? []) as $b) {
+            $kebutuhan = (float) ($b['kebutuhan'] ?? 0);
+            $terpenuhi = (float) ($b['terpenuhi'] ?? 0);
+            $b['kekurangan'] = max(0.0, $kebutuhan - $terpenuhi);
+            if ($b['kekurangan'] > 0.001) {
+                $belum[] = $b;
+            } else {
+                $sudah[] = $b;
+            }
+        }
+        $urutNama = static fn ($a, $b) => strcasecmp((string) ($a['nama'] ?? ''), (string) ($b['nama'] ?? ''));
+        usort($belum, $urutNama);
+        usort($sudah, $urutNama);
+        return ['belum' => $belum, 'sudah' => $sudah];
+    }
+}
+
 if (! function_exists('sel_tabel_html')) {
     /**
      * Render satu sel untuk tabel_bantu(): string -> diescape; array

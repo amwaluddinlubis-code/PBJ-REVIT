@@ -88,6 +88,22 @@
 
   document.addEventListener('click', function (e) {
     var t = e.target;
+    // Tab di dalam modal baca-saja (mis. Rincian Bahan rencana mingguan:
+    // Belum Terpenuhi | Sudah Terpenuhi) — tombol [data-tab-tombol]
+    // mengaktifkan panel [data-tab-panel] senama di modal yang sama.
+    var tabBtn = t.closest ? t.closest('[data-tab-tombol]') : null;
+    if (tabBtn) {
+      var wadah = tabBtn.closest('[data-form-modal]') || document;
+      wadah.querySelectorAll('[data-tab-tombol]').forEach(function (b) {
+        var aktif = b === tabBtn;
+        b.classList.toggle('aktif', aktif);
+        b.setAttribute('aria-selected', aktif ? 'true' : 'false');
+      });
+      wadah.querySelectorAll('[data-tab-panel]').forEach(function (p) {
+        p.hidden = p.getAttribute('data-tab-panel') !== tabBtn.getAttribute('data-tab-tombol');
+      });
+      return;
+    }
     if (t.matches && t.matches('[data-form-modal]')) { t.hidden = true; return; }
     var tutup = t.closest ? t.closest('[data-fm-tutup]') : null;
     if (tutup) {

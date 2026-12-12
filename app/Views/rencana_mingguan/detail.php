@@ -36,6 +36,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
 </div>
 
 <?= $this->include('rencana_mingguan/_panel_pemenuhan') ?>
+<?= $this->include('rencana_mingguan/_modal_rincian_pemenuhan') ?>
 
 <?php if ($bahan !== []): ?>
 <div class="panel">

@@ -17,7 +17,8 @@
         <td><?= esc($r['keterangan'] ?? '-') ?></td>
         <td class="angka"><?= (int) $r['jml_target'] ?></td>
         <?php $label = labelPemenuhanRencana($r['pemenuhan'] ?? null); ?>
-        <td><span class="lencana <?= $label['kelas'] ?>"><?= esc($label['teks']) ?></span></td>
+        <td style="white-space:nowrap"><span class="lencana <?= $label['kelas'] ?>"><?= esc($label['teks']) ?></span>
+          <button type="button" class="tombol kecil abu" onclick="bukaInfoPanel(event,'modal-rincian-pemenuhan-<?= (int) $r['id'] ?>')">Rincian Bahan</button></td>
       </tr>
       <?php endforeach; ?>
     </table></div>
@@ -26,3 +27,4 @@
   </form>
   <?php endif; ?>
 </div>
+<?= $this->include('rencana_mingguan/_modal_rincian_pemenuhan') ?>

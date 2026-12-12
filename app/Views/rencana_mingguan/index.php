@@ -45,6 +45,7 @@
           ['teks' => (string) (int) $r['jml_target'], 'angka' => true],
           ['html' => '<span class="lencana ' . $label['kelas'] . '">' . esc($label['teks']) . '</span>'],
           ['html' => '<a class="tombol kecil" href="' . base_url('rencana-mingguan/' . $r['id']) . '">Buka</a>'
+              . ' <button type="button" class="tombol kecil abu" onclick="bukaInfoPanel(event,\'modal-rincian-pemenuhan-' . (int) $r['id'] . '\')">Rincian Bahan</button>'
               . ' <button type="submit" class="tombol kecil abu" form="hapus-rm-' . (int) $r['id'] . '">Hapus</button>', 'gaya' => 'white-space:nowrap'],
       ]];
   }
@@ -68,3 +69,4 @@
   <?php endforeach; ?>
   <?php endif; ?>
 </div>
+<?= $this->include('rencana_mingguan/_modal_rincian_pemenuhan') ?>

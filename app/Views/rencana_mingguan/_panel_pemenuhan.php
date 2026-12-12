@@ -7,7 +7,8 @@ $labelP = labelPemenuhanRencana($pemenuhan ?? null);
 ?>
 <?php if (! empty($pemenuhan['bahan'])): ?>
 <div class="panel">
-  <h2 style="margin-top:0">Pemenuhan Bahan dari Buku Material <span class="lencana <?= $labelP['kelas'] ?>"><?= esc($labelP['teks']) ?></span></h2>
+  <h2 style="margin-top:0">Pemenuhan Bahan dari Buku Material <span class="lencana <?= $labelP['kelas'] ?>"><?= esc($labelP['teks']) ?></span>
+    <button type="button" class="tombol kecil abu" onclick="bukaInfoPanel(event,'modal-rincian-pemenuhan-<?= (int) $r['id'] ?>')">Rincian Bahan</button></h2>
   <p class="kecil-teks" style="margin-top:0">Kebutuhan bahan rencana ini (target × koefisien analisa, upah tidak ikut) dibandingkan dengan bahan <strong>keluar</strong> Buku Material untuk gedung ini. Bahan keluar dialokasikan ke rencana minggu paling awal dulu, sisanya mengalir ke minggu berikutnya — rencana berstatus <strong>Selesai</strong> otomatis dan disembunyikan dari daftar bila semua bahannya terpenuhi 100%. Catatan keluar tanpa gedung tujuan tidak dialokasikan. Catat bahan keluar di <a href="<?= base_url('material') ?>">Buku Material</a>.</p>
   <div class="bungkus-tabel"><?php
   $barisP = [];

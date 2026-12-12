@@ -5067,6 +5067,34 @@ html.gelap .fm-kaki {
   background: rgba(255, 255, 255, .07);
 }
 
+/* Tab modal baca-saja (Rincian Bahan rencana mingguan: Belum
+   Terpenuhi | Sudah Terpenuhi) — rel pil token --ui-*, ikut tema
+   gelap lewat token, bukan selektor html.gelap khusus. */
+.tab-rincian {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.tab-rincian-tombol {
+  border: 1px solid var(--ui-border-strong);
+  background: var(--ui-surface-soft);
+  color: var(--ui-text-2);
+  font-size: var(--ui-text-sm);
+}
+
+.tab-rincian-tombol.aktif {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: #fff;
+}
+
+.tab-rincian-gulir {
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
 .fm-kotak-field {
   position: relative;
 }

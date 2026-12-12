@@ -248,4 +248,64 @@ class RencanaMingguanSelesaiTest extends PbjDatabaseTestCase
         $rC = $this->buatRencana($sid2, $gedungC, '2026-05-11', [$pekC => 10]);
         $this->assertCount(1, $c->pubRencanaDariIds([$rA, $rC]));
     }
+
+    /**
+     * Modal Rincian Bahan: rincianPemenuhanRencana() membagi bahan ke
+     * tab Belum Terpenuhi (kekurangan > 0) dan Sudah Terpenuhi
+     * (terpenuhi >= kebutuhan), kekurangan = kebutuhan - terpenuhi;
+     * rencana selesai semua bahannya di tab Sudah Terpenuhi; data
+     * sekolah lain tidak bocor ke rincian sekolah aktif.
+     */
+    public function testRincianModalDuaTab(): void
+    {
+        $sid = $this->buatSekolah();
+        session()->set('sekolah_id', $sid);
+        $gedung = $this->buatGedung($sid, 'Gedung Modal');
+        $semen  = $this->buatBahan($sid, 'B-MOD1', 'Semen Modal', 'sak', 60000);
+        $pasir  = $this->buatBahan($sid, 'B-MOD2', 'Pasir Modal', 'm3', 200000);
+        $analisa = $this->buatAnalisa($sid, 'A-MOD', [
+            ['bahan', 'Semen Modal', 'sak', 2, 60000, $semen, null],
+            ['bahan', 'Pasir Modal', 'm3', 1, 200000, $pasir, null],
+        ]);
+        $pekerjaan = $this->buatPekerjaan($gedung, ['analisa_id' => $analisa, 'volume' => 100]);
+        // Kebutuhan: semen 20 sak, pasir 10 m3.
+        $r = $this->buatRencana($sid, $gedung, '2026-05-11', [$pekerjaan => 10]);
+        // Semen keluar 8 (kurang 12), pasir keluar penuh 10.
+        $this->catatKeluar($semen, $gedung, 8);
+        $this->catatKeluar($pasir, $gedung, 10);
+        $c = new TestableRencanaMingguan();
+        $p = $c->pubPemenuhanRencana();
+        $rincian = rincianPemenuhanRencana($p[$r]);
+        $this->assertCount(1, $rincian['belum']);
+        $this->assertCount(1, $rincian['sudah']);
+        $this->assertSame('Semen Modal', $rincian['belum'][0]['nama']);
+        $this->assertEqualsWithDelta(20.0, (float) $rincian['belum'][0]['kebutuhan'], 0.001);
+        $this->assertEqualsWithDelta(8.0, (float) $rincian['belum'][0]['terpenuhi'], 0.001);
+        $this->assertEqualsWithDelta(12.0, (float) $rincian['belum'][0]['kekurangan'], 0.001);
+        $this->assertSame('Pasir Modal', $rincian['sudah'][0]['nama']);
+        $this->assertEqualsWithDelta(0.0, (float) $rincian['sudah'][0]['kekurangan'], 0.001);
+
+        // Kekurangan semen ditutup: rencana selesai, semua di tab Sudah.
+        $this->catatKeluar($semen, $gedung, 12);
+        $p = $c->pubPemenuhanRencana();
+        $this->assertTrue($p[$r]['selesai']);
+        $rincian = rincianPemenuhanRencana($p[$r]);
+        $this->assertCount(0, $rincian['belum']);
+        $this->assertCount(2, $rincian['sudah']);
+
+        // Isolasi sekolah: rincian sekolah aktif tidak memuat rencana
+        // sekolah lain, dan sebaliknya.
+        $sid2 = $this->buatSekolah();
+        [$gedungC, $pekC, $semenC] = $this->siapkanGedung($sid2, 'Gedung Lain');
+        $rC = $this->buatRencana($sid2, $gedungC, '2026-05-11', [$pekC => 10]);
+        $this->catatKeluar($semenC, $gedungC, 5);
+        $p = $c->pubPemenuhanRencana();
+        $this->assertArrayNotHasKey($rC, $p);
+        session()->set('sekolah_id', $sid2);
+        $p2 = $c->pubPemenuhanRencana();
+        $this->assertArrayNotHasKey($r, $p2);
+        $rincian2 = rincianPemenuhanRencana($p2[$rC]);
+        $this->assertCount(1, $rincian2['belum']);
+        $this->assertEqualsWithDelta(15.0, (float) $rincian2['belum'][0]['kekurangan'], 0.001);
+    }
 }
