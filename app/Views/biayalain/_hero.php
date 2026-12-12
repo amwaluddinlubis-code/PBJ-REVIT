@@ -9,7 +9,7 @@ $warnaSelisih = $selisih < 0 ? 'negatif' : ($selisih > 0 ? 'positif' : '');
   <div class="panel biaya-hero">
     <div class="kpi-grid">
       <div class="kpi-kartu">
-        <div class="kpi-label">Total Biaya Non-Gedung</div>
+        <div class="kpi-label">Total Biaya Non-Gedung (Rp)</div>
         <div class="kpi-nilai"><?= rp($total) ?></div>
       </div>
       <div class="kpi-kartu">
@@ -21,7 +21,7 @@ $warnaSelisih = $selisih < 0 ? 'negatif' : ($selisih > 0 ? 'positif' : '');
         <div class="kpi-nilai"><?= rp($pagu) ?></div>
       </div>
       <div class="kpi-kartu">
-        <div class="kpi-label">Selisih (Pagu − Total)</div>
+        <div class="kpi-label">Selisih Pagu − Total (Rp)</div>
         <div class="kpi-nilai <?= $warnaSelisih ?>"><?= rp($selisih) ?></div>
       </div>
     </div>
@@ -32,13 +32,13 @@ $warnaSelisih = $selisih < 0 ? 'negatif' : ($selisih > 0 ? 'positif' : '');
   <div class="biaya-aksi">
       <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-biaya')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Tambah Baris Biaya
+        <span title="Tambah Baris Biaya">Tambah Baris</span>
       </button>
       <form id="form-spk-biaya" method="post" action="<?= base_url('biaya-non-gedung/buat-spk') ?>" data-tanpa-peringatan data-konfirmasi-judul="Buat SPK dari Baris Biaya Terpilih" data-konfirmasi-tombol="Ya, Buat SPK" style="display:inline">
         <?= csrf_field() ?>
         <span id="ids-spk-biaya"></span>
         <button type="button" class="tombol kecil" :disabled="terpilih.length === 0" @click="kirim('Buat satu SPK (tanpa gedung) dari {n} baris biaya terpilih sesuai qty yang diisi di samping centang? Baris yang sisanya sudah habis akan dilewati.', 'form-spk-biaya', 'ids-spk-biaya')">
-          Buat SPK dari Terpilih (<span x-text="terpilih.length">0</span>)
+          Buat SPK (<span x-text="terpilih.length">0</span>)
         </button>
       </form>
       <form id="form-bulk-biaya" method="post" action="<?= base_url('biaya-non-gedung/hapus-massal') ?>" data-konfirmasi-judul="Hapus Baris Biaya Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">

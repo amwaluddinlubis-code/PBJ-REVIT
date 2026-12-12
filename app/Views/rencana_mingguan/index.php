@@ -46,11 +46,11 @@
           ['html' => '<span class="lencana ' . $label['kelas'] . '">' . esc($label['teks']) . '</span>'],
           ['html' => '<a class="tombol kecil" href="' . base_url('rencana-mingguan/' . $r['id']) . '">Buka</a>'
               . ' <button type="button" class="tombol kecil abu" title="Rincian Bahan" aria-label="Rincian Bahan" onclick="bukaInfoPanel(event,\'modal-rincian-pemenuhan-' . (int) $r['id'] . '\')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Rincian</button>'
-              . ' <button type="submit" class="tombol kecil abu" form="hapus-rm-' . (int) $r['id'] . '">Hapus</button>', 'gaya' => 'white-space:nowrap'],
+              . ' <button type="submit" class="tombol kecil bahaya" form="hapus-rm-' . (int) $r['id'] . '">Hapus</button>', 'gaya' => 'white-space:nowrap'],
       ]];
   }
   echo tabel_bantu([
-      'class' => 'satu-baris',
+      'class' => 'satu-baris rapat',
       'cari' => 'Cari rencana…',
       'paginasi' => 25,
       'kolom' => [

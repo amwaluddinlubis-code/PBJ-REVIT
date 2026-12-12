@@ -1,7 +1,7 @@
 <div class="kartu-kpi">
-  <div class="kpi"><div class="label">Total Anggaran (Pagu)</div><div class="nilai"><?= $anggaran > 0 ? rp($anggaran) : 'Belum diatur' ?></div></div>
-  <div class="kpi"><div class="label">Belanja Terbayar</div><div class="nilai"><?= rp($terbayar) ?></div></div>
-  <div class="kpi"><div class="label">Sisa Pagu</div><div class="nilai"><?= $sisa_pagu !== null ? rp($sisa_pagu) : '—' ?></div></div>
+  <div class="kpi"><div class="label">Total Anggaran / Pagu (Rp)</div><div class="nilai"><?= $anggaran > 0 ? rp($anggaran) : 'Belum diatur' ?></div></div>
+  <div class="kpi"><div class="label">Belanja Terbayar (Rp)</div><div class="nilai"><?= rp($terbayar) ?></div></div>
+  <div class="kpi"><div class="label">Sisa Pagu (Rp)</div><div class="nilai"><?= $sisa_pagu !== null ? rp($sisa_pagu) : '—' ?></div></div>
   <div class="kpi"><div class="label">Gedung Tercakup</div><div class="nilai"><?= count($semuaGedung ?? []) ?> gedung</div></div>
 </div>
 <div class="panel" aria-label="Alur rencana belanja">
@@ -33,11 +33,12 @@
       </select>
     </label>
     <?php /* Tabel Langkah 1 dipertahankan manual: centang + isian volume per baris adalah inti alur hitung (form GET). */ ?>
+    <?php $adaRealisasi = array_filter($daftar_pekerjaan, static fn ($x) => (float) ($x['realisasi'] ?? 0) > 0) !== []; ?>
     <table data-paginasi="25" data-cari="Cari pekerjaan…">
       <tr>
         <th style="width:34px"><input type="checkbox" id="centang-semua-pekerjaan" style="width:auto;margin:0" title="Centang semua pekerjaan"></th>
         <th>Gedung</th><th>Pekerjaan</th><th>Analisa</th>
-        <th class="angka">Volume Berjalan</th><th class="angka">Realisasi</th><th class="angka">Sisa Volume</th>
+        <th class="angka">Volume Berjalan</th><?php if ($adaRealisasi): ?><th class="angka">Realisasi</th><?php endif; ?><th class="angka">Sisa Volume</th>
         <th style="width:130px">Volume Rencana</th>
       </tr>
       <?php foreach ($daftar_pekerjaan as $p): $pid = (int) $p['id']; $terpilih = in_array($pid, $pilihan_ids ?? [], true); ?>
@@ -47,9 +48,9 @@
         <td><?= esc($p['nama']) ?><?php if (! empty($p['bab'])): ?><br><span class="kecil-teks"><?= esc($p['bab']) ?></span><?php endif; ?></td>
         <td><?= esc($p['kode_analisa'] ?? '') ?><?php if (! empty($p['nama_analisa'])): ?><br><span class="kecil-teks"><?= esc($p['nama_analisa']) ?></span><?php endif; ?></td>
         <td class="angka"><?= des2((float) $p['volume_berjalan']) ?> <?= esc($p['satuan'] ?? '') ?></td>
-        <td class="angka"><?= des2((float) $p['realisasi']) ?></td>
+        <?php if ($adaRealisasi): ?><td class="angka"><?= des2((float) $p['realisasi']) ?></td><?php endif; ?>
         <td class="angka"><b><?= des2((float) $p['sisa_volume']) ?></b></td>
-        <td><input type="text" name="vol[<?= $pid ?>]" value="<?= esc(polos($terpilih ? ($vol_rencana[$pid] ?? $p['sisa_volume']) : $p['sisa_volume'], 4)) ?>" style="margin:0"></td>
+        <td><input type="text" name="vol[<?= $pid ?>]" value="<?= esc(str_replace('.', ',', polos($terpilih ? ($vol_rencana[$pid] ?? $p['sisa_volume']) : $p['sisa_volume'], 4))) ?>" inputmode="decimal" style="margin:0" aria-label="Volume rencana <?= esc($p['nama'], 'attr') ?>"></td>
       </tr>
       <?php endforeach; ?>
     </table>
@@ -140,7 +141,7 @@
         <td class="angka"><b><?= des2((float) $b['sisa']) ?></b></td>
         <td class="angka"><?= rp((float) $b['harga']) ?></td>
         <td class="angka"><?= rp($nilaiSisa) ?></td>
-        <td><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc(polos($b['sisa'], 4)) ?>" style="margin:0"></td>
+        <td><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc(str_replace('.', ',', polos($b['sisa'], 4))) ?>" inputmode="decimal" style="margin:0" aria-label="Qty rencana <?= esc($b['nama'], 'attr') ?>"></td>
         <td>
           <?php if (($b['analisa_pertama'] ?? 0) > 0): ?><a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini">Analisa</a> <?php endif; ?>
           <button type="submit" class="tombol kecil bahaya" form="hapus-rencana-bahan-<?= (int) $b['bahan_id'] ?>">Hapus</button>

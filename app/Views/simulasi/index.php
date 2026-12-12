@@ -37,7 +37,7 @@ $pct = static function ($n) {
         <td><strong><?= $ke ?></strong></td>
         <td><?= esc(tgl($km['tanggal_mulai'])) ?> – <?= esc(tgl($km['tanggal_selesai'])) ?></td>
         <?php foreach ($gedung as $gid => $g): ?>
-        <td class="angka"><input type="number" step="0.01" min="0" max="100" name="realisasi[<?= $ke ?>][<?= (int) $gid ?>]" value="<?= isset($input[$ke][(int) $gid]) ? esc($pct($input[$ke][(int) $gid])) : '' ?>" style="width:90px;text-align:right" inputmode="decimal" aria-label="Realisasi minggu <?= $ke ?> <?= esc($g['nama']) ?>"></td>
+        <td class="angka"><span class="isian-persen"><input type="text" name="realisasi[<?= $ke ?>][<?= (int) $gid ?>]" value="<?= isset($input[$ke][(int) $gid]) ? esc($pct($input[$ke][(int) $gid])) : '' ?>" placeholder="0" inputmode="decimal" aria-label="Realisasi persen minggu <?= $ke ?> <?= esc($g['nama']) ?>"><span aria-hidden="true">%</span></span></td>
         <?php endforeach; ?>
       </tr>
       <?php endforeach; ?>
@@ -75,6 +75,10 @@ $pct = static function ($n) {
   ]);
   ?></div>
 </details>
+
+<?php $totalBobot = array_sum(array_column($ringkas, 'bobot_total')); if (abs($totalBobot - 100) > 0.05): ?>
+<div class="panel peringatan-kuning" role="alert"><strong>Bobot gedung total <?= $pct($totalBobot) ?>%, bukan 100%.</strong> Selisih <?= $pct(abs(100 - $totalBobot)) ?>% kemungkinan biaya non-BOQ (persiapan/manajemen/perabot) atau bobot Kurva S belum lengkap — periksa impor Kurva S sebelum memakai simulasi untuk keputusan belanja.</div>
+<?php endif; ?>
 
 <details class="panel panel-lipat" data-lipat-id="simulasi-3-ringkasan-mingguan">
   <summary>3. Ringkasan Mingguan</summary>
@@ -117,7 +121,7 @@ $pct = static function ($n) {
 
 <?php foreach ($hasil as $h): ?>
 <details class="panel" id="minggu-<?= (int) $h['ke'] ?>" <?= ((int) $h['ke'] === (int) $berjalan + 1) ? 'open' : '' ?>>
-  <summary><strong>Minggu <?= (int) $h['ke'] ?></strong> — <?= esc(tgl($h['mulai'])) ?> s.d. <?= esc(tgl($h['selesai'])) ?> · <?= $h['lewat'] ? 'sudah lewat (porsi dari realisasi yang dimasukkan)' : 'rencana sisa pekerjaan' ?> · belanja <?= rp(array_sum(array_column($h['bahan'], 'nilai'))) ?></summary>
+  <summary><strong>Minggu <?= (int) $h['ke'] ?></strong> — <?= esc(tgl($h['mulai'])) ?> s.d. <?= esc(tgl($h['selesai'])) ?> · <?= $h['lewat'] ? 'sudah lewat (porsi dari realisasi yang dimasukkan)' : 'rencana sisa pekerjaan' ?> · belanja <?= rp(array_sum(array_column($h['bahan'], 'nilai'))) ?><?= array_sum(array_column($h['bahan'], 'nilai')) <= 0 ? ' <span class="lencana abu">belum ada belanja</span>' : '' ?></summary>
 
   <h3>Jenis Pekerjaan <?= $h['lewat'] ? 'yang Terealisasi' : 'yang Berjalan' ?></h3>
   <?php if ($h['aktif'] === []): ?>
@@ -131,7 +135,7 @@ $pct = static function ($n) {
   ?>
   <ul>
     <?php foreach ($grupAktif as $kunci => $items): [$gidAktif, $babAktif] = explode('|', $kunci, 2); ?>
-    <li><strong><?= esc($gedung[(int) $gidAktif]['nama'] ?? '') ?> — <?= esc(ucwords(strtolower($babAktif))) ?></strong>: <?= implode('; ', array_map(static fn ($a) => esc($a['nama']) . ' (' . des2((float) $a['volume']) . ' ' . esc($a['satuan']) . ')', $items)) ?></li>
+    <li><strong><?= esc($gedung[(int) $gidAktif]['nama'] ?? '') ?> — <?= esc(ucwords(strtolower(str_ireplace('managemen', 'manajemen', $babAktif)))) ?></strong>: <?= implode('; ', array_map(static fn ($a) => esc($a['nama']) . ' (' . des2((float) $a['volume']) . ' ' . esc($a['satuan']) . ')', $items)) ?></li>
     <?php endforeach; ?>
   </ul>
   <?php endif; ?>
@@ -202,7 +206,7 @@ $pct = static function ($n) {
   <?php if ($h['non_boq'] !== []): ?>
   <h3>Biaya &amp; Belanja Non-BOQ Terjadwal (dari Kurva S)</h3>
   <ul>
-    <?php foreach ($h['non_boq'] as $x): ?><li><?= esc($x['label']) ?>: <?= rp($x['nilai']) ?></li><?php endforeach; ?>
+    <?php foreach ($h['non_boq'] as $x): ?><li><?= esc(str_ireplace('MANAGEMEN', 'MANAJEMEN', $x['label'])) ?>: <?= rp($x['nilai']) ?></li><?php endforeach; ?>
   </ul>
   <?php endif; ?>
 </details>

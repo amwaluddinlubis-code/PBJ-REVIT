@@ -1,7 +1,8 @@
 <div class="panel">
   <h2>Pembersihan Hasil Impor — Langkah 2 dari 3: Analisa yang Menjadi Tak Terpakai<?= tombol_info('modal-info-bersih-langkah2', 'Informasi langkah 2 pembersihan') ?></h2>
   <?= modal_info('modal-info-bersih-langkah2', 'Informasi Langkah 2 — Analisa Tak Terpakai', '<p style="margin-top:0;text-align:left">' . (int) $jumlahPekerjaan . ' pekerjaan ditandai tidak terpakai. Analisa di bawah ini hanya dirujuk oleh pekerjaan-pekerjaan itu — tidak ada pekerjaan aktif lain yang memakainya — sehingga analisanya ikut tidak terpakai. Centang analisa yang setuju dibuang; bahan yang hanya dipakai analisa terpilih akan ditawarkan untuk dihapus pada langkah berikutnya. Analisa yang tidak dicentang tetap tersimpan dan bahannya tetap terlindungi.</p>') ?>
-</div>
+  <ol class="langkah-progres" aria-label="Progres pembersihan"><li class="selesai">1. Pekerjaan</li><li class="aktif" aria-current="step">2. Analisa</li><li class="">3. Bahan & Eksekusi</li></ol>
+  </div>
 
 <form method="post" action="<?= base_url('bersih/langkah3') ?>">
   <?= csrf_field() ?>
@@ -28,4 +29,4 @@
     </div>
   </div>
 </form>
-<form method="post" action="<?= base_url('bersih/batal') ?>"><?= csrf_field() ?><button class="kecil bahaya" type="submit">Batalkan Pembersihan</button></form>
+<div class="panel zona-bahaya"><strong>Berhenti di sini?</strong> <span class="kecil-teks">Membatalkan tidak menghapus apa pun.</span> <form method="post" action="<?= base_url('bersih/batal') ?>" style="display:inline"><?= csrf_field() ?><button class="kecil bahaya" type="submit">Batalkan Pembersihan</button></form></div>

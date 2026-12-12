@@ -1,6 +1,7 @@
 <div class="panel">
   <h2>Pembersihan Hasil Impor — Langkah 3 dari 3: Bahan Yatim &amp; Eksekusi<?= tombol_info('modal-info-bersih-langkah3', 'Informasi langkah 3 pembersihan') ?></h2>
   <?= modal_info('modal-info-bersih-langkah3', 'Informasi Langkah 3 — Bahan Yatim & Eksekusi', '<p style="margin-top:0;text-align:left">Sesudah ' . (int) $jumlahPekerjaan . ' pekerjaan dan ' . (int) $jumlahAnalisa . ' analisa dibuang, bahan berikut kehilangan seluruh rujukannya. <strong>Kelompok A</strong> (tercentang bawaan) hanya dipakai analisa yang akan dibuang. <strong>Kelompok B</strong> tidak dirujuk apa pun sama sekali — tidak tercentang bawaan karena bisa saja daftar harga cadangan; periksa dulu. Bahan lain sejumlah <strong>' . (int) $terlindungi . ' bahan terlindungi</strong> (masih dirujuk analisa aktif, SPK, survei, negosiasi, atau buku material) dan tidak ditawarkan untuk dihapus.</p>') ?>
+  <ol class="langkah-progres" aria-label="Progres pembersihan"><li class="selesai">1. Pekerjaan</li><li class="selesai">2. Analisa</li><li class="aktif" aria-current="step">3. Bahan & Eksekusi</li></ol>
   <h3>Ringkasan dampak</h3>
   <table>
     <tr><th>Gedung</th><th class="angka">BOQ Sekarang</th><th class="angka">Pekerjaan Dibuang</th></tr>
@@ -46,4 +47,4 @@
     </div>
   </div>
 </form>
-<form method="post" action="<?= base_url('bersih/batal') ?>"><?= csrf_field() ?><button class="kecil bahaya" type="submit">Batalkan Pembersihan</button></form>
+<div class="panel zona-bahaya"><strong>Berhenti di sini?</strong> <span class="kecil-teks">Membatalkan tidak menghapus apa pun.</span> <form method="post" action="<?= base_url('bersih/batal') ?>" style="display:inline"><?= csrf_field() ?><button class="kecil bahaya" type="submit">Batalkan Pembersihan</button></form></div>

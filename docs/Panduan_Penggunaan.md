@@ -673,6 +673,8 @@ Pengujian browser menyeluruh terakhir: **22 November 2026**, terhadap halaman da
 
 **Belum diuji ulang secara menyeluruh** (fitur sesudah 22 November): Acuan AHSP Nasional, Validasi Harga Satuan, Simulasi Mingguan, SPK Gabungan dari Rencana Mingguan, panel BAP, BAST & Invoice di Detail SPK, dan Template Laporan. Langkah kerjanya sudah ditulis di panduan ini berdasarkan kode dan uji coba terbatas, tetapi belum melewati putaran QA browser penuh. Selain itu, uji otomatis (`composer test`) mencakup **12 tes unit** (9 tes fungsi dasar `BaseController` — terbilang, rupiah, pajak, ketentuan PBJ, faktor satuan — dan 3 tes konsistensi dokumentasi) serta **23 tes basis data** untuk mesin uang (harga berjalan, penomoran SPK, kunci invoice berjurnal, hitung kebutuhan Rencana Belanja) — bukan pengganti QA antarmuka.
 
+**Perapian tampilan menu Perencanaan (12 Des 2026):** kotak peringatan kuning Analisa/Simulasi terbaca di tema gelap; nama analisa membungkus tidak terpotong; tombol Banding Acuan hanya pada baris berpadanan; Pembersihan berindikator langkah 1–3 dan tombol Lanjut aktif sesudah ada centang; isian volume/qty/persen memakai koma desimal; kolom Realisasi Rencana Belanja tampil hanya bila ada realisasi; Simulasi memperingatkan bobot gedung total bukan 100%; tabel Biaya Non-Gedung menggulir di dalam panel dengan kolom Aksi tetap terlihat; tombol Hapus rencana mingguan merah.
+
 ---
 
 ## Lampiran — Glosarium

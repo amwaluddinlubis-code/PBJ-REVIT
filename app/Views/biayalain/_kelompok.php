@@ -43,7 +43,7 @@
         $barisTabel[] = ['sel' => [
             ['html' => '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">'
                 . '<input type="checkbox" data-pilih value="' . (int) $r['id'] . '" x-model="terpilih"' . ($sisaHabis ? ' disabled title="Sisa habis — seluruh qty sudah masuk SPK aktif"' : '') . '>'
-                . '<input type="text" inputmode="decimal" form="form-spk-biaya" name="qty_spk[' . (int) $r['id'] . ']" value="' . polos($r['sisa_qty'], 3) . '" style="width:84px" aria-label="Qty masuk SPK untuk ' . esc($r['uraian']) . '" title="Qty yang dimasukkan ke SPK berikutnya (bawaan = sisa)"' . ($sisaHabis ? ' disabled' : '') . '>'
+                . '<input type="text" inputmode="decimal" form="form-spk-biaya" name="qty_spk[' . (int) $r['id'] . ']" value="' . str_replace('.', ',', polos($r['sisa_qty'], 3)) . '" style="width:84px" aria-label="Qty masuk SPK untuk ' . esc($r['uraian']) . '" title="Qty yang dimasukkan ke SPK berikutnya (bawaan = sisa)"' . ($sisaHabis ? ' disabled' : '') . '>'
                 . '</div>'],
             ['html' => '<div class="baris-uraian"><b>' . esc($r['uraian']) . '</b>' . (! empty($r['keterangan']) ? '<br><span class="kecil-teks">' . esc($r['keterangan']) . '</span>' : '') . '</div>'],
             ['html' => $angka($r['volume']) . ' <span class="kecil-teks" style="color:var(--ta-teks-3)">' . esc($r['satuan'] ?? '') . '</span>', 'angka' => true],
@@ -85,7 +85,7 @@
         'baris' => $barisTabel,
         'cari' => 'Cari baris biaya…',
         'paginasi' => 25,
-        'class' => 'tabel-data',
+        'class' => 'tabel-data tabel-biaya rapat',
     ]);
     ?>
     </div>

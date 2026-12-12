@@ -1,5 +1,5 @@
 <div class="panel">
-  <h2 style="margin-top:0">Validasi Harga Satuan<?= tombol_info('modal-info-validasi-harga', 'Informasi validasi harga satuan') ?></h2>
+  <h2 style="margin-top:0">Ringkasan Pemeriksaan Harga<?= tombol_info('modal-info-validasi-harga', 'Informasi validasi harga satuan') ?></h2>
   <?= modal_info('modal-info-validasi-harga', 'Informasi Validasi Harga Satuan', '<p style="margin-top:0;text-align:left">Dua pemeriksaan atas harga satuan di tabel pekerjaan untuk <strong>kode analisa yang sama</strong> (sekolah aktif): (1) antar pekerjaan — kode yang sama seharusnya memakai harga yang sama; (2) pekerjaan vs <strong>kalkulasi analisa_komponen</strong> (jumlah koefisien × tarif efektif, sama dengan harga AHSP yang dipakai aplikasi). Perbaikan menyamakan <em>harga_satuan</em> pekerjaan dalam satu kode; harga berjalan dari BA Revisi yang disahkan tidak disentuh.</p>') ?>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <span class="lencana <?= $bedaAntar ? 'kuning' : 'hijau' ?>">Antar pekerjaan berbeda: <?= count($bedaAntar) ?> kode</span>
@@ -11,7 +11,7 @@
 <div class="panel">
   <h2 style="margin-top:0">1 · Harga Berbeda Antar Pekerjaan (Kode Sama)</h2>
   <?php if ($bedaAntar === []): ?>
-  <p class="kecil-teks" style="margin-bottom:0">Tidak ada kode analisa yang harga satuannya berbeda antar pekerjaan. Semua pekerjaan berkode sama sudah memakai harga yang sama.</p>
+  <p class="kecil-teks" style="margin-bottom:0">Tidak ada kode analisa yang harga satuannya berbeda antar pekerjaan. Semua pekerjaan berkode sama sudah memakai harga yang sama. Lanjut ke <a href="<?= base_url('analisa') ?>">Analisa Pekerjaan</a> atau <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a>.</p>
   <?php else: ?>
   <div class="bungkus-tabel">
     <?php
@@ -56,7 +56,7 @@
 <div class="panel">
   <h2 style="margin-top:0">2 · Harga Pekerjaan vs Kalkulasi Analisa Komponen</h2>
   <?php if ($bedaKalkulasi === []): ?>
-  <p class="kecil-teks" style="margin-bottom:0">Tidak ada perbedaan: harga satuan pekerjaan sudah sama dengan kalkulasi komponen untuk semua kode yang analisanya memiliki komponen.</p>
+  <p class="kecil-teks" style="margin-bottom:0">Tidak ada perbedaan: harga satuan pekerjaan sudah sama dengan kalkulasi komponen untuk semua kode yang analisanya memiliki komponen. Harga siap dipakai di <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a>.</p>
   <?php else: ?>
   <div class="aksi" style="justify-content:flex-start;margin-bottom:10px">
     <form method="post" action="<?= base_url('validasi-harga/samakan-kalkulasi-semua') ?>" data-konfirmasi="Samakan harga satuan pekerjaan pada <?= count($bedaKalkulasi) ?> kode ke kalkulasi komponennya masing-masing?" style="display:inline">
@@ -70,7 +70,7 @@
     foreach ($bedaKalkulasi as $v) {
         $hargaHtml = '';
         foreach ($v['harga'] as $h => $n) {
-            $gaya = abs((float) $h - $v['kalkulasi']) > 1 ? ' style="color:var(--ina-red-700,#a61e1e);font-weight:600"' : '';
+            $gaya = abs((float) $h - $v['kalkulasi']) > 1 ? ' class="teks-turun" style="font-weight:600"' : '';
             $hargaHtml .= '<div' . $gaya . '>' . rp($h) . ' <span class="kecil-teks" style="font-weight:400;color:inherit">× ' . (int) $n . '</span></div>';
         }
         $aksiHtml = '<form method="post" action="' . base_url('validasi-harga/samakan-kalkulasi') . '" data-konfirmasi="Samakan harga satuan semua pekerjaan berkode ' . esc($v['kode'], 'attr') . ' ke kalkulasi komponen ' . esc(rp($v['kalkulasi']), 'attr') . '?" style="display:inline">'

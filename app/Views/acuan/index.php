@@ -34,12 +34,12 @@ foreach ($daftar as $d) { if ($d['acuan']['tanpa_padanan']) { $tanpa++; } elseif
         $ac = $d['acuan']; $an = $d['analisa']; $rg = $d['ringkas'];
         $selisih = '—';
         if ($rg && $rg['selisih_harga'] !== null) {
-            $selisih = '<span style="color:' . ($rg['selisih_harga'] > 0 ? 'var(--ina-green-700,#1e6b2a)' : 'var(--ina-red-700,#a61e1e)') . '">'
+            $selisih = '<span class="' . ($rg['selisih_harga'] > 0 ? 'teks-naik' : 'teks-turun') . '">'
                 . ($rg['selisih_harga'] > 0 ? '+' : '−') . persen(abs($rg['selisih_harga'])) . '%</span>';
         }
         $barisAcuan[] = ['sel' => [
             (string) $ac['kode_kita'],
-            $an ? (string) $an['nama'] : ['html' => '<span class="kecil-teks">— belum ada di sekolah ini —</span>'],
+            $an ? ['teks' => (string) $an['nama'], 'class' => 'nama-bungkus', 'title' => (string) $an['nama']] : ['html' => '<span class="kecil-teks">— belum ada di sekolah ini —</span>'],
             $ac['tanpa_padanan']
                 ? ['html' => '<span class="kecil-teks">tidak ada padanan</span>']
                 : $ac['kode_nasional'] . ' — ' . $ac['nama'],
@@ -47,11 +47,11 @@ foreach ($daftar as $d) { if ($d['acuan']['tanpa_padanan']) { $tanpa++; } elseif
             ['teks' => $rg ? rp($rg['harga_acuan']) : '—', 'angka' => true],
             ['html' => $selisih, 'angka' => true],
             ['teks' => $rg ? (int) $rg['menyimpang'] . ' komponen' : '—', 'angka' => true],
-            ['html' => '<a class="tombol kecil" href="' . base_url('acuan/' . $ac['id']) . '">Banding</a>'],
+            ['html' => $ac['tanpa_padanan'] ? '<span class="kecil-teks" title="Tidak ada padanan nasional untuk dibandingkan">—</span>' : '<a class="tombol kecil" href="' . base_url('acuan/' . $ac['id']) . '">Banding</a>'],
         ]];
     }
     echo tabel_bantu([
-        'class' => 'satu-baris tabel-acuan',
+        'class' => 'tabel-acuan rapat',
         'cari' => '',
         'paginasi' => 25,
         'kolom' => [

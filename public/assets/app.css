@@ -5477,3 +5477,42 @@ html.gelap label{color:#c4d0e0}
 .samping select,.samping nav a,.samping nav .parent{border-radius:999px}
 .samping .nama-sekolah,.samping select{white-space:normal}
 .samping .ui-daisy-select button,.samping select{white-space:normal;text-align:left;line-height:1.3;min-height:36px;height:auto}
+
+/* ===== Audit GUI menu Perencanaan 12 Des 2026 ===== */
+/* Kotak peringatan kuning terbaca terang+dark (Analisa/Simulasi). */
+.peringatan-kuning{background:#fef3c7;border:1px solid #d97706;color:#713f12;border-radius:12px;padding:10px 14px}
+html.gelap .peringatan-kuning{background:rgba(217,119,6,.18);border-color:rgba(242,193,78,.55);color:#fde68a}
+.peringatan-judul{cursor:pointer;font-weight:600;color:#92400e}
+html.gelap .peringatan-judul{color:#f2cf8a}
+/* Nama panjang membungkus, tidak terpotong elipsis. */
+td.nama-bungkus{white-space:normal!important;word-break:break-word;min-width:220px;line-height:1.35}
+table.rapat td,table.rapat th{padding-top:5px;padding-bottom:5px;vertical-align:middle}
+/* Selisih naik/turun terbaca dark. */
+.teks-naik{color:#1e6b2a;font-weight:600}.teks-turun{color:#a61e1e}
+html.gelap .teks-naik{color:#7ee2a0}html.gelap .teks-turun{color:#ff9d9d}
+/* Checkbox wajar + panah urut kepala tabel. */
+body:not(.login) input[type="checkbox"]{width:18px;height:18px;accent-color:var(--ta-biru,#0968f6);vertical-align:middle;cursor:pointer}
+th[aria-sort="ascending"]::after{content:" ▲";font-size:9px}
+th[aria-sort="descending"]::after{content:" ▼";font-size:9px}
+th[data-urut],table[data-paginasi] th:not([data-tanpa-urut]){cursor:pointer}
+/* Tombol nonaktif tetap terbaca. */
+button[disabled],.tombol[disabled]{opacity:.62;cursor:not-allowed;filter:saturate(.55)}
+html.gelap button[disabled],html.gelap .tombol[disabled]{opacity:.7}
+/* Progres langkah pembersihan + zona destruktif terpisah. */
+.langkah-progres{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0 0 12px;padding:0}
+.langkah-progres li{padding:5px 14px;border-radius:999px;border:1px solid var(--ui-stroke-strong,#cbd5e1);color:var(--ui-text-2,#475569);font-size:var(--ui-text-xs);font-weight:600}
+.langkah-progres li.aktif{background:var(--ta-biru,#0968f6);border-color:var(--ta-biru,#0968f6);color:#fff}
+.langkah-progres li.selesai{background:rgba(18,183,106,.15);border-color:rgba(18,183,106,.5);color:#1e6b2a}
+html.gelap .langkah-progres li.selesai{color:#7ee2a0}
+.zona-bahaya{border:1px dashed rgba(166,30,30,.55);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+/* Isian persen Simulasi. */
+.isian-persen{display:inline-flex;align-items:center;gap:4px}
+.isian-persen input{width:76px;text-align:right;margin:0}
+.isian-persen span{color:var(--ui-text-2,#475569);font-weight:600}
+html.gelap .isian-persen span{color:#b8c4d6}
+/* Biaya Non-Gedung: gulir dalam panel, kolom Aksi tetap terlihat. */
+.biaya-data .tabel-envelop,.biaya-data .bungkus-tabel{overflow-x:auto;max-width:100%}
+table.tabel-biaya{min-width:1180px}
+table.tabel-biaya th:last-child,table.tabel-biaya td:last-child{position:sticky;right:0;background:var(--ui-surface,#fff);box-shadow:-6px 0 8px -6px rgba(15,23,42,.25);z-index:2}
+html.gelap table.tabel-biaya th:last-child,html.gelap table.tabel-biaya td:last-child{background:#16233a}
+table.tabel-biaya td:nth-child(2){min-width:220px;white-space:normal;word-break:break-word}

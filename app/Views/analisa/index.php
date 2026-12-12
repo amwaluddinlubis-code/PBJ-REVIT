@@ -1,12 +1,12 @@
 <div class="panel">
-  <h2 style="margin-top:0">Analisa Pekerjaan (AHSP)<?= tombol_info('modal-info-analisa-ahsp', 'Informasi analisa pekerjaan (AHSP)') ?></h2>
+  <h2 style="margin-top:0">Daftar Analisa (AHSP)<?= tombol_info('modal-info-analisa-ahsp', 'Informasi analisa pekerjaan (AHSP)') ?></h2>
   <?= modal_info('modal-info-analisa-ahsp', 'Informasi Analisa Pekerjaan (AHSP)', '<p style="margin-top:0;text-align:left">Analisa menentukan kebutuhan bahan &amp; upah dari volume BOQ. Klik <strong>Buka</strong> untuk mengubah koefisien atau tarif komponen tanpa impor ulang — harga satuan analisa dihitung ulang dari komponennya dan kebutuhan di semua gedung langsung mengikuti.</p>') ?>
   <?php if (($belum ?? 0) > 0): ?>
-  <p style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:8px 12px"><strong><?= (int) $belum ?> analisa</strong> harga satuannya <strong>belum terverifikasi</strong> — tidak terbaca dari sheet Harsat dokumen sumber (di dokumennya sendiri tertulis #REF!). Harga BOQ tetap yang dipakai untuk nilai pekerjaan; penanda ini hanya agar Bapak tahu analisa mana yang harga satuannya belum bisa dicek silang.</p>
+  <p class="peringatan-kuning"><strong><?= (int) $belum ?> analisa</strong> harga satuannya <strong>belum terverifikasi</strong> — tidak terbaca dari sheet Harsat dokumen sumber (di dokumennya sendiri tertulis #REF!). Harga BOQ tetap yang dipakai untuk nilai pekerjaan; penanda ini hanya agar Bapak tahu analisa mana yang harga satuannya belum bisa dicek silang.</p>
   <?php endif; ?>
   <?php if (! empty($komponen_nol)): ?>
   <details style="margin-bottom:12px">
-    <summary style="cursor:pointer;font-weight:600;color:#92400e">Komponen Bertarif 0 — <?= count($komponen_nol) ?> komponen belum punya tarif pada analisa <?= $tab === 'didanai' ? 'gedung didanai' : 'lainnya' ?> (klik untuk rincian)</summary>
+    <summary class="peringatan-judul">Komponen Bertarif 0 — <?= count($komponen_nol) ?> komponen belum punya tarif pada analisa <?= $tab === 'didanai' ? 'gedung didanai' : 'lainnya' ?> (klik untuk rincian)</summary>
     <div class="bungkus-tabel" style="margin-top:8px"><?php
     $barisNol = [];
     foreach ($komponen_nol as $k) {
@@ -29,7 +29,7 @@
   <?php endif; ?>
   <?php if (! empty($beda_satuan)): ?>
   <details style="margin-bottom:12px" id="panel-satuan">
-    <summary style="cursor:pointer;font-weight:600;color:#92400e">Satuan Bahan Berbeda — <?= count($beda_satuan) ?> pasangan satuan komponen ≠ satuan master pada analisa <?= $tab === 'didanai' ? 'gedung didanai' : 'lainnya' ?> (klik untuk memperbaiki)</summary>
+    <summary class="peringatan-judul">Satuan Bahan Berbeda — <?= count($beda_satuan) ?> pasangan satuan komponen ≠ satuan master pada analisa <?= $tab === 'didanai' ? 'gedung didanai' : 'lainnya' ?> (klik untuk memperbaiki)</summary>
     <div class="bungkus-tabel" style="margin-top:8px"><?php
     $barisBeda = [];
     foreach ($beda_satuan as $r) {
@@ -47,7 +47,7 @@
             ['html' => '<a href="' . base_url('bahan/ubah/' . (int) $r['bahan_id']) . '" title="Klik untuk memperbaiki satuan bahan ini di Master Bahan">' . esc($r['satuan_master']) . '</a>'],
             ['html' => ! empty($r['contoh_aid']) ? '<a href="' . base_url('analisa/' . (int) $r['contoh_aid']) . '#komponen-' . (int) $r['contoh_kid'] . '" title="Klik untuk memperbaiki satuan komponen ini di editor analisa">' . esc($r['satuan_komponen']) . '</a>' : esc($r['satuan_komponen'])],
             ['teks' => (string) (int) $r['jml'], 'angka' => true],
-            ['html' => $fmtFaktor($r['faktor_berlaku']) . ($r['faktor_manual'] !== null ? ' <span style="background:#dcfce7;color:#166534;padding:1px 7px;border-radius:99px;font-size:11px">manual</span>' : ''), 'angka' => true],
+            ['html' => $fmtFaktor($r['faktor_berlaku']) . ($r['faktor_manual'] !== null ? ' <span class="lencana hijau">manual</span>' : ''), 'angka' => true],
             ['html' => $aksi],
         ]];
     }
@@ -73,9 +73,9 @@
           'atribut' => ! empty($a['cari_teks']) ? 'data-cari-teks="' . esc($a['cari_teks'], 'attr') . '"' : '',
           'sel' => [
               ['html' => '<strong>' . esc($a['kode']) . '</strong>'],
-              ['teks' => $a['nama'] ?? '', 'class' => 'potong', 'title' => $a['nama'] ?? ''],
+              ['teks' => $a['nama'] ?? '', 'class' => 'nama-bungkus', 'title' => $a['nama'] ?? ''],
               ['teks' => $a['satuan'] ?? ''],
-              ['html' => rp($a['harga_satuan'] ?? 0) . ((float) ($a['harga_satuan'] ?? 0) <= 0 ? ' <span style="background:#fef3c7;color:#92400e;padding:1px 7px;border-radius:99px;font-size:11px">belum terverifikasi</span>' : ''), 'angka' => true],
+              ['html' => rp($a['harga_satuan'] ?? 0) . ((float) ($a['harga_satuan'] ?? 0) <= 0 ? ' <span class="lencana kuning">belum terverifikasi</span>' : ''), 'angka' => true],
               ['teks' => (string) (int) $a['jml_komponen'], 'angka' => true],
               ['html' => (int) $a['dipakai'] . ' pekerjaan<br><span class="kecil-teks">' . (int) ($a['dipakai_didanai'] ?? 0) . ' di gedung didanai' . ((int) ($a['dipakai_lain'] ?? 0) > 0 ? ' · ' . (int) $a['dipakai_lain'] . ' di gedung tidak didanai' : '') . '</span>', 'angka' => true],
               ['html' => '<a class="tombol kecil" href="' . base_url('analisa/' . $a['id']) . '">Buka</a>'],
