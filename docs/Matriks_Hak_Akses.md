@@ -54,7 +54,7 @@ seharusnya berhak, periksa pembagian peran di halaman Manajemen User.
 ## 4. Status akun
 
 - Akun memiliki status `aktif` (0/1) dan `harus_ganti_sandi` (0/1).
-- Akun bawaan awal (`admin/admin123`) dan akun yang baru dibuat admin memiliki
+- Akun bawaan awal (kata sandi awal diberikan terpisah, tidak dicantumkan di dokumen) dan akun yang baru dibuat admin memiliki
   `harus_ganti_sandi = 1`: sesudah masuk, aplikasi hanya mengizinkan membuka
   **Profil** sampai sandi diganti; menu lain ditolak (`AuthFilter`).
 - Akun nonaktif tidak dapat masuk.

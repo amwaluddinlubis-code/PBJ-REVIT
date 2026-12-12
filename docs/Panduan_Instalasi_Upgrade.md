@@ -21,7 +21,7 @@
 3. Jalankan dari folder proyek (`D:\xampp\php\php.exe spark ...` bila `php`
    tidak ada di PATH):
    - `php spark migrate`
-   - `php spark db:seed PenggunaAwalSeeder` → login awal **admin / admin123**
+   - `php spark db:seed PenggunaAwalSeeder` → login awal admin (kata sandi awal diberikan terpisah oleh pengelola, tidak dicantumkan di dokumen)
    - `php spark impor:json` → mengimpor `writable/impor.json` (ekstrak workbook v4)
 4. Buka `http://localhost:81/pbj-revit/public/` di browser.
    Alternatif tanpa Apache: `php spark serve --port 8080` lalu buka

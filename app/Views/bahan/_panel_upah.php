@@ -29,10 +29,6 @@
       <span id="ids-upah"></span>
       <button type="button" class="bahaya" :disabled="terpilihUpah.length === 0" @click="kirimBulkUpah()">Hapus Terpilih (<span x-text="terpilihUpah.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('bahan/upah-kosongkan') ?>" data-konfirmasi="Kosongkan Master Upah sekolah ini? Semua <?= (int) $totalUpah ?> jenis tenaga aktif akan dihapus (hapus lunak). Pembayaran upah yang sudah tercatat tidak berubah." data-konfirmasi-judul="Kosongkan Master Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Master Upah</button>
-    </form>
     <form method="post" action="<?= base_url('bahan/upah-rapikan') ?>" data-konfirmasi="Rapikan Master Upah menjadi 2 jenis saja? Semua varian Tukang (Batu, Kayu, Cat, Las, Listrik, Besi, dst.) digabung menjadi 'Tukang'; komponen Mandor & Kepala Tukang dihilangkan dari analisa dan semua Pekerja menjadi 'Pekerja' — nama & tautan komponen upah di semua analisa ikut diseragamkan, master lainnya dihapus lunak. Komponen bernama lain (mis. Peralatan) tidak diubah." data-konfirmasi-judul="Rapikan Master Upah — 2 Jenis" data-konfirmasi-tombol="Ya, Rapikan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit">Rapikan ke 2 Jenis (Pekerja &amp; Tukang)</button>
@@ -44,7 +40,7 @@
       $barisUpah[] = [
           'atribut' => 'data-jenis="' . esc(mb_strtolower($u['jenis']), 'attr') . '" x-show="kataUpah === \'\' || $el.dataset.jenis.includes(kataUpah.toLowerCase())"',
           'sel' => [
-              ['html' => '<input type="checkbox" data-pilih-upah value="' . (int) $u['id'] . '" x-model="terpilihUpah">'],
+              ['html' => '<input type="checkbox" data-pilih-upah value="' . (int) $u['id'] . '" x-model="terpilihUpah" aria-label="Pilih jenis tenaga ' . esc($u['jenis'], 'attr') . '">'],
               (string) $u['jenis'],
               (string) ($u['satuan'] ?? 'OH'),
               ['teks' => rp($u['tarif']), 'angka' => true],
@@ -80,6 +76,12 @@
 <?= $this->include('bahan/_upah_duplikat') ?>
 
 <?= $this->include('bahan/_upah_gabung') ?>
+  <div class="zona-bahaya"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('bahan/upah-kosongkan') ?>" data-konfirmasi="Kosongkan Master Upah sekolah ini? Semua <?= (int) $totalUpah ?> jenis tenaga aktif akan dihapus (hapus lunak). Pembayaran upah yang sudah tercatat tidak berubah." data-konfirmasi-judul="Kosongkan Master Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Master Upah</button>
+    </form>
+  </div>
 </details>
 <?= modal_info('modal-info-master-upah', 'Informasi Master Upah', '<p style="margin-top:0;text-align:left">Satu jenis tenaga = satu tarif acuan. Master ini dipakai modul Upah saat mencatat pembayaran dan menjadi acuan komponen upah pada analisa. Menambah jenis dengan nama yang sama akan ditolak.</p>') ?>
 <?= modal_info('modal-info-gabung-jenis-upah', 'Informasi Gabung Jenis Upah', '<p style="margin-top:0;text-align:left">Untuk jenis yang namanya berbeda tetapi pekerjaannya sama (mis. "Kepala Tukang batu" dan "Kepala Tukang cat" dilebur ke "Kepala Tukang"): pilih jenis tujuan, centang jenis yang dilebur, lalu gabungkan. Komponen analisa dan riwayat pembayaran berjenis sumber ikut berubah menjadi jenis tujuan, dan baris sumber dihapus dari master.</p>') ?>

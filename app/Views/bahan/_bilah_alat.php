@@ -8,10 +8,6 @@
       <span id="ids-bahan"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirimBulk()">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('bahan/kosongkan') ?>" data-konfirmasi="Kosongkan Master Bahan sekolah ini? Semua <?= (int) $totalBahan ?> bahan aktif akan dihapus (hapus lunak). Bahan yang sudah dipakai di SPK Detail dipertahankan dan akan dilaporkan." data-konfirmasi-judul="Kosongkan Master Bahan" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Master Bahan</button>
-    </form>
   </div>
   <div class="tab" style="margin-bottom:0">
     <a href="#" @click.prevent="tab = 'gedung'; terpilih = []; cari()" :class="tab === 'gedung' ? 'aktif' : ''">Dipakai Gedung (<?= (int) ($jmlTerpakai ?? 0) ?>)</a>
@@ -19,4 +15,10 @@
   </div>
   <div class="panel" id="wadah-tabel-bahan">
     <?= view('bahan/_tabel', ['bahan' => $bahan]) ?>
+  </div>
+  <div class="zona-bahaya"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('bahan/kosongkan') ?>" data-konfirmasi="Kosongkan Master Bahan sekolah ini? Semua <?= (int) $totalBahan ?> bahan aktif akan dihapus (hapus lunak). Bahan yang sudah dipakai di SPK Detail dipertahankan dan akan dilaporkan." data-konfirmasi-judul="Kosongkan Master Bahan" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Master Bahan</button>
+    </form>
   </div>

@@ -126,7 +126,7 @@ if ($segJejak !== []) {
     <main class="isi">
       <?php if (! empty($impersonate)): ?>
       <div class="strip-impersonate" role="status">
-        <span>Anda sedang masuk sebagai <b><?= esc($pengguna['nama'] ?? '') ?></b> (@<?= esc($pengguna['username'] ?? '') ?> · <?= esc(ucfirst($pengguna['peran'] ?? '')) ?>) — impersonate oleh <?= esc($impersonate['admin_nama'] ?? '') ?>.</span>
+        <span>Anda sedang masuk sebagai <b><?= esc($pengguna['nama'] ?? '') ?></b> (@<?= esc($pengguna['username'] ?? '') ?> · <?= esc(ucfirst($pengguna['peran'] ?? '')) ?>) — masuk sebagai oleh admin <?= esc($impersonate['admin_nama'] ?? '') ?>.</span>
         <form method="post" action="<?= base_url('pengguna/kembali-impersonate') ?>" style="display:inline">
           <?= csrf_field() ?>
           <button type="submit" class="kecil abu">Kembali ke akun saya</button>

@@ -31,6 +31,6 @@
   <?php endif; ?>
   <div class="aksi md:col-span-2"><button type="submit">Simpan BAST</button>
   <a class="tombol abu" href="<?= base_url('dokumen') ?>">Kembali</a>
-  <a class="tombol" href="<?= base_url('dokumen/cetak-bast/' . $bast['id']) ?>" target="_blank">Cetak</a></div>
+  <a class="tombol-cetak tc-bast" href="<?= base_url('dokumen/cetak-bast/' . $bast['id']) ?>" target="_blank" title="Cetak BAST">Cetak BAST</a></div>
 </form>
 </div>

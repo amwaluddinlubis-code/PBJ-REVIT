@@ -30,13 +30,6 @@
       <span id="ids-spk"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} SPK terpilih? Rincian barangnya menjadi belum bernomor.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <details class="aksi-lanjutan" style="margin-left:auto">
-      <summary class="tombol kecil abu">Aksi lanjutan</summary>
-      <form method="post" action="<?= base_url('spk/kosongkan') ?>" data-konfirmasi="Kosongkan register SPK sekolah ini? Semua <?= count($spk) ?> SPK aktif akan dihapus (hapus lunak) dan rincian barangnya menjadi belum bernomor." data-konfirmasi-judul="Kosongkan Register SPK" data-konfirmasi-tombol="Ya, Kosongkan" style="margin-top:8px">
-        <?= csrf_field() ?>
-        <button type="submit" class="bahaya kecil">Kosongkan Register SPK</button>
-      </form>
-    </details>
   </div>
 <?php
 $barisSpk = [];
@@ -59,12 +52,15 @@ foreach ($spk as $s) {
         (string) (tgl($s['tgl_mulai'] ?? null) . ' s.d. ' . tgl($s['tgl_selesai'] ?? null)),
         ['teks' => (string) (int) $s['jumlah'], 'angka' => true],
         ['teks' => rp($s['nilai']), 'angka' => true],
-        ['html' => '<span class="lencana ' . kelasStatusSpk($statusTurunan) . '">' . esc($statusTurunan) . '</span>'],
+        ['html' => '<span class="lencana ' . kelasStatusSpk($statusTurunan) . '" style="font-weight:700;border:1px solid currentColor">' . esc($statusTurunan) . '</span>'],
         ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaSpkUbah(' . (int) $s['id'] . ')">Ubah</button> <a class="tombol kecil" href="' . base_url('spk/detail/' . $s['id']) . '">Detail</a>' . $aksiStatus],
     ]];
 }
+if ($spk === []) {
+    $barisSpk[] = ['sel' => [['teks' => 'Belum ada SPK terdaftar — buat lewat SPK Manual atau salah satu sumber di panel Buat SPK di atas; hasilnya masuk ke register ini.', 'colspan' => 10]]];
+}
 echo tabel_bantu([
-    'cari' => 'Cari SPK (nomor, penyedia, paket)…',
+    'cari' => $spk === [] ? false : 'Cari SPK (nomor, penyedia, paket)…',
     'paginasi' => 10,
     'kolom' => [
         ['judul_html' => '<input type="checkbox" title="Pilih semua SPK" @change="pilihSemua($event)">', 'lebar' => '34px'],
@@ -81,5 +77,13 @@ echo tabel_bantu([
     'baris' => $barisSpk,
 ]);
 ?>
+<?php if ($spk !== []): ?>
+  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('spk/kosongkan') ?>" data-konfirmasi="Kosongkan register SPK sekolah ini? Semua <?= count($spk) ?> SPK aktif akan dihapus (hapus lunak) dan rincian barangnya menjadi belum bernomor." data-konfirmasi-judul="Kosongkan Register SPK" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya kecil">Kosongkan Register SPK</button>
+    </form>
+  </div>
+<?php endif; ?>
 </div>
 <?= $this->include('spk/_modal_form') ?>

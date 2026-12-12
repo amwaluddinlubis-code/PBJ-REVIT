@@ -8,6 +8,7 @@
       $sisa = (float) $b['qty_rab'] - (float) $b['masuk_spk'];
       $stok = (float) $b['gudang_masuk'] - (float) $b['gudang_keluar'];
       $status = $sisa < 0 ? 'Melebihi RAB' : (((float) $b['qty_rab'] == 0 && (float) $b['masuk_spk'] == 0) ? 'Tidak ada kebutuhan' : ($sisa == 0 ? 'Sudah penuh' : ($b['masuk_spk'] > 0 ? 'Sebagian' : 'Belum masuk SPK')));
+      $kelasStatus = ['Melebihi RAB' => 'merah', 'Sudah penuh' => 'hijau', 'Sebagian' => 'kuning', 'Belum masuk SPK' => 'biru', 'Tidak ada kebutuhan' => 'abu'][$status] ?? 'abu';
       $barisSisa[] = [
           'class' => $sisa < 0 ? 'negatif' : '',
           'sel' => [
@@ -16,7 +17,7 @@
               ['teks' => $fmt($b['qty_rab']), 'angka' => true],
               ['teks' => $fmt($b['masuk_spk']), 'angka' => true],
               ['teks' => $fmt($sisa), 'angka' => true],
-              $status,
+              ['html' => '<span class="lencana ' . $kelasStatus . '" style="font-weight:700;border:1px solid currentColor">' . esc($status) . '</span>'],
               ['teks' => $fmt($stok) . ' ' . ($b['satuan'] ?? ''), 'angka' => true],
           ],
       ];

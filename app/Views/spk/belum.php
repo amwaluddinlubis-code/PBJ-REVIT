@@ -1,5 +1,9 @@
 <?php $tot = 0; ?>
 <div class="panel">
+<?php if ($detail === []): ?>
+  <p style="margin:0"><strong>Tidak ada baris belum bernomor.</strong> Semua rincian barang sudah terhubung ke SPK, jadi tidak ada yang perlu dipasangkan di sini. Baris baru muncul di halaman ini bila rincian barang belum terhubung ke SPK mana pun — saat itu pasangkan ke nomor SPK yang benar sesuai dokumen fisiknya.</p>
+  <p class="kecil-teks" style="margin-bottom:0">Periksa daftarnya di <a href="<?= base_url('spk') ?>">Register SPK</a>, atau <a href="<?= base_url('spk/baru') ?>">buat SPK baru</a> bila memang belum ada.</p>
+<?php else: ?>
   <p>Baris-baris ini sudah punya barang, qty, dan harga, tetapi <strong>belum terhubung ke SPK mana pun</strong> sehingga tidak terbaca register dan dokumen. Pasangkan ke nomor SPK yang benar sesuai dokumen fisiknya. Bila nomornya belum ada, <a href="<?= base_url('spk/baru') ?>">buat SPK baru</a> dulu, atau periksa daftarnya di <a href="<?= base_url('spk') ?>">Register SPK</a>.</p>
 <?php
 $barisBelum = [];
@@ -46,4 +50,5 @@ echo tabel_bantu([
     'baris' => $barisBelum,
 ]);
 ?>
+<?php endif; ?>
 </div>

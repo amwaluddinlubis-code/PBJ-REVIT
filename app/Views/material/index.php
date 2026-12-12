@@ -31,31 +31,45 @@
   <?php endif; ?>
   <?php if (! empty($kebutuhan_gedung)): ?>
   <?php
+  // Sudah Keluar/Sisa Kebutuhan hanya tampil bila sudah ada catatan
+  // keluar; sebelum itu Sisa sama persis dengan Kebutuhan (duplikat).
+  $adaKeluar = false;
+  foreach ($kebutuhan_gedung as $kg) {
+      foreach ($kg['baris'] as $r) {
+          $adaKeluar = $adaKeluar || (float) $r['keluar'] != 0.0;
+      }
+  }
   $barisKebutuhan = [];
   foreach ($kebutuhan_gedung as $kg) {
       $judulGrup = '<strong>' . esc($kg['gedung']['nama']) . '</strong>'
           . (($kg['persen_sisa'] ?? -1) >= 0 ? ' <span class="kecil-teks">· sisa kebutuhan ' . persen((float) $kg['persen_sisa']) . '%</span>' : '');
       $barisKebutuhan[] = ['grup_html' => $judulGrup];
       foreach ($kg['baris'] as $r) {
+          $selKebutuhan = [
+              $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')',
+              ['teks' => $fmt($r['butuh']), 'angka' => true],
+          ];
+          if ($adaKeluar) {
+              $selKebutuhan[] = ['teks' => $fmt($r['keluar']), 'angka' => true];
+              $selKebutuhan[] = ['teks' => $fmt($r['sisa']), 'angka' => true];
+          }
           $barisKebutuhan[] = [
               'class' => $r['sisa'] < -0.0005 ? 'negatif' : '',
-              'sel' => [
-                  $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')',
-                  ['teks' => $fmt($r['butuh']), 'angka' => true],
-                  ['teks' => $fmt($r['keluar']), 'angka' => true],
-                  ['teks' => $fmt($r['sisa']), 'angka' => true],
-              ],
+              'sel' => $selKebutuhan,
           ];
       }
   }
+  $kolomKebutuhan = [
+      ['judul' => 'Bahan'],
+      ['judul' => 'Kebutuhan', 'angka' => true],
+  ];
+  if ($adaKeluar) {
+      $kolomKebutuhan[] = ['judul' => 'Sudah Keluar', 'angka' => true];
+      $kolomKebutuhan[] = ['judul' => 'Sisa Kebutuhan', 'angka' => true];
+  }
   echo tabel_bantu([
       'cari' => 'Cari gedung / bahan…',
-      'kolom' => [
-          ['judul' => 'Bahan'],
-          ['judul' => 'Kebutuhan', 'angka' => true],
-          ['judul' => 'Sudah Keluar', 'angka' => true],
-          ['judul' => 'Sisa Kebutuhan', 'angka' => true],
-      ],
+      'kolom' => $kolomKebutuhan,
       'baris' => $barisKebutuhan,
   ]);
   ?>
@@ -72,10 +86,6 @@
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} baris buku material terpilih? Sisa stok akan berubah.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <label class="kecil-teks" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" title="Pilih semua catatan keluar yang terlihat" @change="pilihSemua($event)"> Pilih semua</label>
-    <form method="post" action="<?= base_url('material/kosongkan') ?>" data-konfirmasi="Kosongkan buku material sekolah ini? Semua catatan KELUAR akan dihapus (hapus lunak); catatan masuk dari BAST tidak terpengaruh dan stok kembali sebesar penerimaan BAST." data-konfirmasi-judul="Kosongkan Buku Material" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Buku Material</button>
-    </form>
     <a class="tombol abu" href="<?= base_url('material/cetak') ?>" target="_blank" style="margin-left:auto">Cetak Buku Material</a>
   </div>
   <p class="kecil-teks" style="margin:0 0 10px">Tabel gabungan per bahan: <strong>Masuk</strong> = total penerimaan BAST, <strong>Keluar</strong> = total catatan keluar manual, <strong>Sisa Stok</strong> = selisihnya. Tombol <strong>Rincian</strong> membuka sumber masuk per BAST dan daftar keluar bahan itu — tombol Ubah/Hapus catatan keluar dan kotak centang Hapus Terpilih ada di sana. Baris masuk dari BAST tidak dapat diubah/dihapus dari sini. Catatan masuk manual lama tidak lagi ditampilkan dan tidak dihitung — stok murni penerimaan BAST dikurangi catatan keluar.</p>
@@ -162,7 +172,7 @@
       $barisGabungan[] = ['sel' => [['teks' => 'Belum ada catatan — catatan masuk muncul otomatis sesudah ada BAST, catatan keluar dicatat dari form di atas.', 'colspan' => 5]]];
   }
   echo tabel_bantu([
-      'cari' => 'Cari bahan / BAST / BPB…',
+      'cari' => empty($gabungan) ? false : 'Cari bahan / BAST / BPB…',
       'paginasi' => 10,
       'class' => 'satu-baris',
       'kolom' => [
@@ -175,6 +185,12 @@
       'baris' => $barisGabungan,
   ]);
   ?>
+  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('material/kosongkan') ?>" data-konfirmasi="Kosongkan buku material sekolah ini? Semua catatan KELUAR akan dihapus (hapus lunak); catatan masuk dari BAST tidak terpengaruh dan stok kembali sebesar penerimaan BAST." data-konfirmasi-judul="Kosongkan Buku Material" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Buku Material</button>
+    </form>
+  </div>
 </div>
 <?php if (! empty($rekap_gedung)): ?>
 <div class="panel">

@@ -48,6 +48,6 @@
   </table>
   <div class="aksi md:col-span-2"><button type="submit">Simpan BAP</button>
   <a class="tombol abu" href="<?= base_url('dokumen') ?>">Kembali</a>
-  <a class="tombol" href="<?= base_url('dokumen/cetak-bap/' . $bap['id']) ?>" target="_blank">Cetak</a></div>
+  <a class="tombol-cetak tc-bap" href="<?= base_url('dokumen/cetak-bap/' . $bap['id']) ?>" target="_blank" title="Cetak BAP">Cetak BAP</a></div>
 </form>
 </div>

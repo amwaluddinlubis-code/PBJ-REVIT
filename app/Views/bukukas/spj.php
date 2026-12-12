@@ -3,7 +3,7 @@
   <summary>SPJ Bulanan — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-spj-bulanan', 'Informasi SPJ bulanan') ?></summary>
 
   <form method="get" action="<?= base_url('spj-bulanan') ?>" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-    <select name="bulan" data-select-cari>
+    <select name="bulan" data-select-cari style="text-align:left">
       <?php foreach ($daftar_tutup as $b => $t): $ym = sprintf('%04d-%02d', (int) $t['tahun'], (int) $b); ?>
         <option value="<?= esc($ym) ?>"<?= $ym === $bulan ? ' selected' : '' ?>><?= esc($namaBulan($ym)) ?></option>
       <?php endforeach; ?>
@@ -16,9 +16,9 @@
 <?= modal_info('modal-info-spj-bulanan', 'Informasi SPJ Bulanan', '<p style="margin-top:0;text-align:left">Surat Pertanggungjawaban (SPJ) per bulan tertutup: daftar bukti dari snapshot beku Buku Kas Umum beserta rujukan dokumen asalnya. Bulan yang ditutup sebelum snapshot diterapkan ditandai belum lengkap — buka kembali &amp; tutup ulang bulan itu (admin) agar snapshotnya terbentuk.</p>') ?>
 
 <?php if ($tutup === null): ?>
-<div class="panel"><p style="margin:0">Bulan <?= esc($namaBulan($bulan)) ?> belum ditutup — SPJ tersedia sesudah buku bulan itu ditutup di menu <a href="<?= base_url('buku-kas') ?>">Buku Kas</a>.</p></div>
+<div class="panel"><p style="margin:0"><strong>Belum ada SPJ untuk bulan <?= esc($namaBulan($bulan)) ?>.</strong> SPJ terbentuk dari snapshot Buku Kas Umum saat buku bulan itu ditutup. Tutup dulu bukunya di menu <a href="<?= base_url('buku-kas') ?>">Buku Kas</a> (panel Tutup Buku Bulanan), lalu kembali ke halaman ini dan pilih bulan tersebut di atas.</p></div>
 <?php elseif (! $snapshot_ada): ?>
-<div class="panel"><p style="margin:0"><strong>SPJ <?= esc($namaBulan($bulan)) ?> belum lengkap:</strong> bulan ini ditutup sebelum snapshot diterapkan sehingga daftar buktinya belum beku. Buka kembali buku bulan ini (admin) lalu tutup ulang agar snapshot &amp; nomor buktinya terbentuk.</p></div>
+<div class="panel peringatan-kuning" role="alert"><p style="margin:0"><strong>SPJ <?= esc($namaBulan($bulan)) ?> belum lengkap:</strong> bulan ini ditutup sebelum snapshot diterapkan sehingga daftar buktinya belum beku. Buka kembali buku bulan ini (admin) lalu tutup ulang agar snapshot &amp; nomor buktinya terbentuk.</p></div>
 <?php else: ?>
 <details class="panel panel-lipat" data-lipat-id="spj-bulan" open>
   <summary>Daftar Bukti SPJ — <?= esc($namaBulan($bulan)) ?></summary>
@@ -43,10 +43,10 @@
       ]];
   }
   if ($baris === []) {
-      $barisSpj[] = ['sel' => [['teks' => 'Tidak ada transaksi pada bulan ini.', 'colspan' => 7]]];
+      $barisSpj[] = ['sel' => [['teks' => 'Tidak ada transaksi pada bulan ini — tidak ada bukti yang perlu dipertanggungjawabkan. Periksa bulan lain di pemilih di atas, atau isi bukunya di menu Buku Kas.', 'colspan' => 7]]];
   }
   echo tabel_bantu([
-      'cari' => 'Cari bukti…', 'paginasi' => 25,
+      'cari' => $baris === [] ? false : 'Cari bukti…', 'paginasi' => 25,
       'kolom' => [
           ['judul' => 'No. Bukti'],
           ['judul' => 'Tanggal'],

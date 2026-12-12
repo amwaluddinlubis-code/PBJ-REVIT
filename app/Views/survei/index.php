@@ -13,10 +13,6 @@
       <span id="ids-survei"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus harga survei {n} bahan terpilih (semua toko)?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('survei/kosongkan') ?>" data-konfirmasi="Kosongkan seluruh harga survei sekolah ini? Semua harga toko untuk semua bahan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Harga Survei" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Harga Survei</button>
-    </form>
     <span class="kecil-teks">Centang bahan pada tabel di bawah untuk menghapus harga surveinya.</span>
   </div>
 </div>
@@ -67,5 +63,11 @@
     </div>
     <div class="aksi md:col-span-2"><button type="submit">Simpan Harga Survei</button></div>
   </form>
+</div>
+<div class="panel zona-bahaya"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('survei/kosongkan') ?>" data-konfirmasi="Kosongkan seluruh harga survei sekolah ini? Semua harga toko untuk semua bahan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Harga Survei" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Harga Survei</button>
+    </form>
 </div>
 </div>

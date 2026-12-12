@@ -4,7 +4,7 @@
   <form method="post" action="<?= base_url('pengaturan/akses-menu') ?>">
     <?= csrf_field() ?>
     <div class="bungkus-tabel">
-      <table data-paginasi="25">
+      <table>
         <tr>
           <th>Menu</th>
           <th style="text-align:center">Admin</th>
@@ -13,8 +13,8 @@
           <?php endforeach; ?>
         </tr>
         <?php foreach ($katalog as $grup => $items): ?>
-        <tr>
-          <td colspan="<?= 2 + count($peranList) ?>" style="font-weight:600;background:var(--ina-surface)"><?= esc($grup) ?></td>
+        <tr class="baris-bab">
+          <td colspan="<?= 2 + count($peranList) ?>"><?= esc($grup) ?></td>
         </tr>
         <?php foreach ($items as $kunci => $label): ?>
         <tr>

@@ -7,7 +7,9 @@
 $barisSekolah = [];
 foreach ($daftar as $s) {
     $aktif = (int) ($sekolahAktif['id'] ?? 0) === (int) $s['id'];
-    $aksi = (! $aktif ? '<a href="' . base_url('sekolah/pilih/' . $s['id']) . '">Jadikan Aktif</a> · ' : '')
+    $aksi = $aktif
+        ? '<button class="kecil abu" type="button" disabled title="Sekolah aktif tidak dihapus dari sini">Hapus</button> <span class="kecil-teks">Sekolah aktif — jadikan sekolah lain aktif dulu untuk menghapus</span>'
+        : '<a href="' . base_url('sekolah/pilih/' . $s['id']) . '">Jadikan Aktif</a> · '
         . '<form class="inline" method="post" action="' . base_url('sekolah/hapus/' . $s['id']) . '" data-konfirmasi="Hapus sekolah kosong ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
     $barisSekolah[] = [
         'atribut' => $aktif ? 'style="font-weight:bold"' : '',
@@ -18,7 +20,7 @@ foreach ($daftar as $s) {
             (string) ($s['tahun_anggaran'] ?? '—'),
             ['teks' => (string) (int) $s['jumlah_bahan'], 'angka' => true],
             ['teks' => (string) (int) $s['jumlah_spk'], 'angka' => true],
-            $aktif ? 'Aktif sekarang' : '',
+            ['html' => $aktif ? '<span class="lencana hijau">Aktif sekarang</span>' : '<span class="lencana abu">Tidak aktif</span>'],
             ['html' => $aksi],
         ],
     ];

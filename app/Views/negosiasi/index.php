@@ -10,10 +10,6 @@
       <span id="ids-nego"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus hasil negosiasi {n} bahan terpilih?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('negosiasi/kosongkan') ?>" data-konfirmasi="Kosongkan seluruh hasil negosiasi sekolah ini? Semua baris penawaran & negosiasi akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Hasil Negosiasi" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Hasil Negosiasi</button>
-    </form>
     <span class="kecil-teks">Centang bahan pada tabel di bawah untuk menghapus hasil negosiasinya.</span>
   </div>
 </div>
@@ -24,6 +20,17 @@
     <?= csrf_field() ?>
     <div style="overflow-x:auto">
     <?php
+    // Kolom mati (seluruh baris kosong/nol) tidak ditampilkan: Qty RAB
+    // hanya bila ada qty > 0, Harga Terpilih/Total/Hemat hanya bila ada
+    // datanya. Kolom isian Penawaran/Negosiasi selalu tampil.
+    $adaQty = $adaTerpilih = $adaTotPen = $adaTotNeg = false;
+    foreach ($bahan as $b) {
+        $adaQty = $adaQty || (float) $b['qty_total'] > 0;
+        $adaTerpilih = $adaTerpilih || ($b['terpilih'] ?? null) !== null;
+        $adaTotPen = $adaTotPen || ($b['penawaran'] ?? null) !== null;
+        $adaTotNeg = $adaTotNeg || (($b['nego'] ?? $b['penawaran'] ?? null) !== null);
+    }
+    $adaHemat = $adaTotPen && $adaTotNeg;
     $tPen = 0; $tNeg = 0;
     $barisNego = [];
     foreach ($bahan as $b) {
@@ -33,45 +40,53 @@
         $totNeg = $neg !== null ? $qty * (float) $neg : null;
         if ($totPen !== null) $tPen += $totPen;
         if ($totNeg !== null) $tNeg += $totNeg;
-        $barisNego[] = ['sel' => [
+        $sel = [
             ['html' => '<input type="checkbox" data-pilih value="' . (int) $b['id'] . '" x-model="terpilih">'],
             (string) $b['kode'],
             (string) $b['nama'],
-            ['teks' => des2($qty), 'angka' => true],
-            ['teks' => $rp($b['terpilih']), 'angka' => true],
-            ['html' => '<input type="number" name="penawaran[' . (int) $b['id'] . ']" min="0" step="1" value="' . esc($pen ?? '', 'attr') . '" style="width:120px">', 'angka' => true],
-            ['html' => '<input type="number" name="nego[' . (int) $b['id'] . ']" min="0" step="1" value="' . esc($b['nego'] ?? '', 'attr') . '" style="width:120px">', 'angka' => true],
-            ['teks' => $rp($totPen), 'angka' => true],
-            ['teks' => $rp($totNeg), 'angka' => true],
-            ['teks' => ($totPen !== null && $totNeg !== null) ? $rp($totPen - $totNeg) : '—', 'angka' => true],
-        ]];
+        ];
+        if ($adaQty) $sel[] = ['teks' => des2($qty), 'angka' => true];
+        if ($adaTerpilih) $sel[] = ['teks' => $rp($b['terpilih']), 'angka' => true];
+        $sel[] = ['html' => '<input type="number" name="penawaran[' . (int) $b['id'] . ']" min="0" step="1" value="' . esc($pen ?? '', 'attr') . '" style="width:120px">', 'angka' => true];
+        $sel[] = ['html' => '<input type="number" name="nego[' . (int) $b['id'] . ']" min="0" step="1" value="' . esc($b['nego'] ?? '', 'attr') . '" style="width:120px">', 'angka' => true];
+        if ($adaTotPen) $sel[] = ['teks' => $rp($totPen), 'angka' => true];
+        if ($adaTotNeg) $sel[] = ['teks' => $rp($totNeg), 'angka' => true];
+        if ($adaHemat) $sel[] = ['teks' => ($totPen !== null && $totNeg !== null) ? $rp($totPen - $totNeg) : '—', 'angka' => true];
+        $barisNego[] = ['sel' => $sel];
     }
-    $barisNego[] = ['total' => [
-        ['teks' => 'TOTAL', 'colspan' => 7, 'gaya' => 'text-align:right'],
-        ['teks' => $rp($tPen), 'angka' => true],
-        ['teks' => $rp($tNeg), 'angka' => true],
-        ['teks' => $rp($tPen - $tNeg), 'angka' => true],
-    ]];
+    $kolomNego = [
+        ['judul_html' => '<input type="checkbox" title="Pilih semua bahan" @change="pilihSemua($event)">', 'lebar' => '34px'],
+        ['judul' => 'Kode'],
+        ['judul' => 'Nama Bahan'],
+    ];
+    if ($adaQty) $kolomNego[] = ['judul' => 'Qty RAB', 'angka' => true];
+    if ($adaTerpilih) $kolomNego[] = ['judul' => 'Harga Terpilih', 'angka' => true];
+    $kolomNego[] = ['judul' => 'Harga Penawaran', 'angka' => true];
+    $kolomNego[] = ['judul' => 'Harga Negosiasi', 'angka' => true];
+    $selTotal = [['teks' => 'TOTAL', 'colspan' => count($kolomNego), 'gaya' => 'text-align:right']];
+    if ($adaTotPen) { $kolomNego[] = ['judul' => 'Total Penawaran', 'angka' => true]; $selTotal[] = ['teks' => $rp($tPen), 'angka' => true]; }
+    if ($adaTotNeg) { $kolomNego[] = ['judul' => 'Total Negosiasi', 'angka' => true]; $selTotal[] = ['teks' => $rp($tNeg), 'angka' => true]; }
+    if ($adaHemat) { $kolomNego[] = ['judul' => 'Hemat', 'angka' => true]; $selTotal[] = ['teks' => $rp($tPen - $tNeg), 'angka' => true]; }
+    if ($bahan !== []) {
+        $barisNego[] = ['total' => $selTotal];
+    } else {
+        $barisNego[] = ['sel' => [['teks' => 'Belum ada bahan — bahan berasal dari Master Bahan/BOQ gedung; negosiasi tampil sesudah ada bahan dengan harga terpilih dari survei.', 'colspan' => count($kolomNego)]]];
+    }
     echo tabel_bantu([
-        'cari' => 'Cari bahan…',
+        'cari' => $bahan === [] ? false : 'Cari bahan…',
         'paginasi' => 25,
-        'kolom' => [
-            ['judul_html' => '<input type="checkbox" title="Pilih semua bahan" @change="pilihSemua($event)">', 'lebar' => '34px'],
-            ['judul' => 'Kode'],
-            ['judul' => 'Nama Bahan'],
-            ['judul' => 'Qty RAB', 'angka' => true],
-            ['judul' => 'Harga Terpilih', 'angka' => true],
-            ['judul' => 'Harga Penawaran', 'angka' => true],
-            ['judul' => 'Harga Negosiasi', 'angka' => true],
-            ['judul' => 'Total Penawaran', 'angka' => true],
-            ['judul' => 'Total Negosiasi', 'angka' => true],
-            ['judul' => 'Hemat', 'angka' => true],
-        ],
+        'kolom' => $kolomNego,
         'baris' => $barisNego,
     ]);
     ?>
     </div>
     <div class="aksi md:col-span-2"><button type="submit">Simpan Negosiasi</button></div>
   </form>
+  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('negosiasi/kosongkan') ?>" data-konfirmasi="Kosongkan seluruh hasil negosiasi sekolah ini? Semua baris penawaran & negosiasi akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Hasil Negosiasi" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Hasil Negosiasi</button>
+    </form>
+  </div>
 </div>
 </div>

@@ -26,10 +26,6 @@
       <span id="ids-upahbayar"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi pembayaran upah terpilih? Total bayar dan kontrol pagu akan berubah.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('upah/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat pembayaran upah sekolah ini? Semua <?= (int) ($total_baris ?? 0) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Riwayat Upah</button>
-    </form>
   </div>
   <?php
   // Satu transaksi pembayaran = satu baris (keputusan Wilda 30 Nov
@@ -96,6 +92,12 @@
       'baris' => $barisUpah,
   ]);
   ?>
+  <div class="zona-bahaya"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('upah/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat pembayaran upah sekolah ini? Semua <?= (int) ($total_baris ?? 0) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Riwayat Upah</button>
+    </form>
+  </div>
 </div>
 
 <details class="panel panel-lipat" data-lipat-id="upah-master-tarif-upah-per-oh">

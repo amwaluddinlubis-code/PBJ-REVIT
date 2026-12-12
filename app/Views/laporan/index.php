@@ -1,13 +1,16 @@
-<div class="kartu-grid">
-  <div class="kartu"><span>Total RAB</span><strong><?= rp($totalRab) ?></strong></div>
-  <div class="kartu"><span>Total SPK (bernomor)</span><strong><?= rp($totalSpk) ?></strong></div>
-  <div class="kartu"><span>Total Invoice</span><strong><?= rp($totalInvoice) ?></strong></div>
-  <div class="kartu"><span>Realisasi Bersih (stl. PPh 22)</span><strong><?= rp($realisasi) ?></strong></div>
-  <div class="kartu"><span>Sisa Anggaran</span><strong><?= rp($sisa) ?></strong></div>
+<div class="kartu-kpi">
+  <div class="kpi"><div class="label">Total RAB (Rp)</div><div class="nilai"><?= rp($totalRab) ?></div></div>
+  <div class="kpi"><div class="label">Total SPK (bernomor) (Rp)</div><div class="nilai"><?= rp($totalSpk) ?></div></div>
+  <div class="kpi"><div class="label">Total Invoice (Rp)</div><div class="nilai"><?= rp($totalInvoice) ?></div></div>
+  <div class="kpi"><div class="label">Realisasi Bersih (stl. PPh 22) (Rp)</div><div class="nilai"><?= rp($realisasi) ?></div></div>
+  <div class="kpi"><div class="label">Sisa Anggaran (Rp)</div><div class="nilai<?= $sisa < 0 ? ' teks-turun' : '' ?>"><?= rp($sisa) ?></div><?php if ($sisa < 0): ?><div class="kecil-teks teks-turun">Realisasi melebihi Total RAB.</div><?php endif; ?></div>
 </div>
 
 <div class="panel">
   <h2>Anggaran per Gedung (dari RAB)</h2>
+  <?php if ($totalRab <= 0): ?>
+  <p class="kecil-teks" style="margin-bottom:0">Anggaran RAB per gedung belum terisi (semua 0), sehingga tabelnya tidak ditampilkan. Angka ini berasal dari qty RAB warisan pada Master Bahan; nilai BOQ gedung yang berjalan dapat dilihat di Dashboard dan LPJ &amp; Realisasi.</p>
+  <?php else: ?>
   <?php
   $barisAnggaran = [];
   foreach ($gedung as $g) {
@@ -26,12 +29,13 @@
       'cari' => 'Cari gedung…',
       'kolom' => [
           ['judul' => 'Gedung'],
-          ['judul' => 'Anggaran RAB', 'angka' => true],
+          ['judul' => 'Anggaran RAB (Rp)', 'angka' => true],
           ['judul' => 'Porsi', 'angka' => true],
       ],
       'baris' => $barisAnggaran,
   ]);
   ?>
+  <?php endif; ?>
 </div>
 
 <div class="panel">
@@ -57,8 +61,8 @@
           ['judul' => 'Paket'],
           ['judul' => 'Penyedia'],
           ['judul' => 'Status'],
-          ['judul' => 'Nilai SPK', 'angka' => true],
-          ['judul' => 'Nilai Invoice', 'angka' => true],
+          ['judul' => 'Nilai SPK (Rp)', 'angka' => true],
+          ['judul' => 'Nilai Invoice (Rp)', 'angka' => true],
           ['judul' => 'Sudah Dibayar (kali)', 'angka' => true],
       ],
       'baris' => $barisPerSpk,

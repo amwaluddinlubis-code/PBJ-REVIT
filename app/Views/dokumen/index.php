@@ -8,7 +8,7 @@ $ikonCetak = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke
 $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span>';
 ?>
 <div class="panel">
-  <p>Aturan: BAP dibuat dari rincian SPK dan tombol Buat BAP hilang bila semua rincian sudah ter-BAP; <b>satu BAP hanya mempunyai satu BAST</b>. Form BAP &amp; BAST dibuka sebagai modal lewat tombol Ubah. Nomor surat mengikuti pola 422/&lt;JENIS&gt;/&lt;urut&gt;/&lt;tahun&gt;.</p>
+  <p>Aturan: BAP dibuat dari rincian SPK dan tombol Buat BAP hilang bila semua rincian sudah ter-BAP; <b>satu BAP hanya mempunyai satu BAST</b>. Form BAP &amp; BAST dibuka sebagai modal lewat tombol Ubah. Nomor surat contohnya <b>422/BAP/001/<?= esc($sekolahAktif['tahun_anggaran'] ?? date('Y')) ?></b> — 422, jenis dokumen (BAP/BAST), nomor urut 3 digit, lalu tahun anggaran.</p>
   <p><a class="tombol kecil abu" href="<?= base_url('dokumen/cetak-papan-nama') ?>" target="_blank">Cetak Papan Nama Kegiatan</a> <a class="tombol kecil abu" href="<?= base_url('invoice') ?>">Register Invoice →</a> <span class="kecil-teks">Papan nama kegiatan sesuai format Juknis, dicetak dari identitas sekolah. BAST Aset per gedung tersedia di halaman LPJ Gedung. Sesudah BAST, tagihan dicatat di Register Invoice.</span></p>
   <?php
   // Tabel utama dirender helper tabel_bantu; sel BAP & BAST yang kompleks

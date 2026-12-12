@@ -51,6 +51,12 @@
 
 <div class="panel">
   <h2>Catat Penerimaan Dana</h2>
+  <p class="kecil-teks" style="margin-top:0">Catat setiap pencairan yang benar-benar masuk (tahap 1, tahap 2, atau penerimaan lain) — tanggal, tahap, jumlah, dan kanal bank/tunai. Jumlah terisi otomatis sebesar kekurangan target tahap terpilih dan tetap boleh diubah; catatan yang tersimpan otomatis masuk Buku Kas.</p>
+  <div class="kartu-kpi ringkas" style="grid-template-columns:repeat(auto-fit,minmax(180px,260px));justify-content:start">
+    <div class="kpi"><div class="label">Total bantuan (pagu)</div><div class="nilai">Rp <?= rp($pagu) ?></div></div>
+    <div class="kpi"><div class="label">Sudah diterima</div><div class="nilai">Rp <?= rp($terima1 + $terima2 + $terimaLain) ?></div></div>
+    <div class="kpi"><div class="label">Kekurangan</div><div class="nilai">Rp <?= rp(max(0, $pagu - $terima1 - $terima2 - $terimaLain)) ?></div></div>
+  </div>
   <button type="button" class="tombol" onclick="bukaTerimaBaru()">+ Catat Penerimaan</button>
 </div>
 
@@ -62,10 +68,6 @@
       <?= csrf_field() ?>
       <span id="ids-terima"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan penerimaan terpilih? Catatan itu ikut hilang dari Buku Kas.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
-    </form>
-    <form method="post" action="<?= base_url('penerimaan-dana/kosongkan') ?>" data-konfirmasi="Kosongkan catatan penerimaan sekolah ini? Semua <?= count($daftar) ?> catatan penerimaan akan dihapus (hapus lunak) dan ikut hilang dari Buku Kas." data-konfirmasi-judul="Kosongkan Catatan Penerimaan" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Catatan Penerimaan</button>
     </form>
   </div>
   <?php
@@ -94,6 +96,17 @@
       'baris' => $barisTerima,
   ]);
   ?>
+  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('penerimaan-dana/kosongkan') ?>" data-konfirmasi="Kosongkan catatan penerimaan sekolah ini? Semua <?= count($daftar) ?> catatan penerimaan akan dihapus (hapus lunak) dan ikut hilang dari Buku Kas." data-konfirmasi-judul="Kosongkan Catatan Penerimaan" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Catatan Penerimaan</button>
+    </form>
+  </div>
+</div>
+<?php else: ?>
+<div class="panel">
+  <h2>Riwayat Penerimaan</h2>
+  <p style="margin:0">Belum ada penerimaan tercatat — riwayat tampil di sini sesudah pencairan pertama dicatat lewat tombol <strong>+ Catat Penerimaan</strong> di atas.</p>
 </div>
 <?php endif; ?>
 

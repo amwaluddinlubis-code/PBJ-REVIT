@@ -30,7 +30,7 @@
       ]];
   }
   echo tabel_bantu([
-      'cari' => 'Cari pajak / masa…',
+      'cari' => $baris === [] ? false : 'Cari pajak / masa…',
       'kolom' => [
           ['judul' => 'Jenis Pajak'],
           ['judul' => 'Masa'],
@@ -73,10 +73,6 @@
       <span id="ids-setor"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} bukti setor terpilih?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('bukti-setor/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat bukti setor sekolah ini? Semua <?= count($setor) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Bukti Setor" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Bukti Setor</button>
-    </form>
   </div>
   <?php
   $barisSetor = [];
@@ -108,6 +104,18 @@
       'baris' => $barisSetor,
   ]);
   ?>
+  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('bukti-setor/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat bukti setor sekolah ini? Semua <?= count($setor) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Bukti Setor" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Bukti Setor</button>
+    </form>
+  </div>
+</div>
+<?php else: ?>
+<div class="panel">
+  <h2>Riwayat Bukti Setor</h2>
+  <p style="margin:0">Belum ada bukti setor tercatat. Sesudah menyetor pajak atau sisa dana ke kas negara (e-billing/SIMPONI), catat buktinya di sini agar kewajiban pada Buku Pembantu Pajak di atas terkurangi dan NTPN-nya tersimpan.</p>
+  <p style="margin-bottom:0"><button type="button" class="tombol" onclick="bukaSetorBaru()">+ Catat Bukti Setor</button></p>
 </div>
 <?php endif; ?>
 

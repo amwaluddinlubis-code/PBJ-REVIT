@@ -32,7 +32,7 @@ foreach ($bahan as $b) {
     $barisBahan[] = [
         'class' => $sisa < 0 ? 'negatif' : '',
         'sel' => [
-            ['html' => '<input type="checkbox" data-pilih-bahan value="' . (int) $b['id'] . '" x-model="terpilih">'],
+            ['html' => '<input type="checkbox" data-pilih-bahan value="' . (int) $b['id'] . '" x-model="terpilih" aria-label="Pilih bahan ' . esc($b['nama'], 'attr') . '">'],
             (string) $b['kode'],
             (string) $b['nama'],
             (string) ($b['satuan'] ?? ''),

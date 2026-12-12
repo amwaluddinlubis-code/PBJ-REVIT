@@ -128,10 +128,6 @@ $anggaran = (float) ($idn['total_anggaran'] ?? 0);
       <span id="ids-penyedia"></span>
       <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} penyedia terpilih? Penyedia yang dipakai SPK akan dilewati.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <form method="post" action="<?= base_url('pengaturan/penyedia-kosongkan') ?>" data-konfirmasi="Kosongkan master penyedia sekolah ini? Semua penyedia aktif akan dihapus (hapus lunak), kecuali yang dipakai SPK." data-konfirmasi-judul="Kosongkan Master Penyedia" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Master Penyedia</button>
-    </form>
   </div>
 <?php
 $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span>';
@@ -160,6 +156,12 @@ echo tabel_bantu([
     'baris' => $barisPenyedia,
 ]);
 ?>
+  <div class="zona-bahaya"><strong>Zona bahaya</strong>
+    <form method="post" action="<?= base_url('pengaturan/penyedia-kosongkan') ?>" data-konfirmasi="Kosongkan master penyedia sekolah ini? Semua penyedia aktif akan dihapus (hapus lunak), kecuali yang dipakai SPK." data-konfirmasi-judul="Kosongkan Master Penyedia" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya">Kosongkan Master Penyedia</button>
+    </form>
+  </div>
 </div>
 <?= form_modal([
     'id' => 'modal-penyedia',

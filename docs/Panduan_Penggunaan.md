@@ -64,7 +64,7 @@ Prinsip-prinsip penting:
 
 ## 2. Memulai — masuk, tampilan, profil & sandi
 
-Buka alamat aplikasi (di komputer server, mis. `http://localhost:81/pbj-revit/`), lalu masuk dengan nama pengguna dan kata sandi yang diberikan admin. Akun bawaan awal adalah **admin / admin123**.
+Buka alamat aplikasi (di komputer server, mis. `http://localhost:81/pbj-revit/`), lalu masuk dengan nama pengguna dan kata sandi yang diberikan admin. Akun bawaan awal adalah akun **admin**; kata sandi awalnya diberikan terpisah oleh pengelola aplikasi dan tidak dicantumkan di panduan ini.
 
 - **Wajib ganti sandi.** Akun bawaan dan akun yang baru dibuat admin memiliki status *harus ganti sandi*: sesudah masuk, aplikasi langsung mengarahkan ke halaman **Profil** dan menolak membuka menu lain sampai sandi diganti. Ini pengaman, bukan gangguan.
 - **Akun nonaktif** tidak dapat masuk. Admin dapat menonaktifkan akun lewat **Pengaturan → Manajemen User**.
@@ -456,7 +456,7 @@ Pengisian BAP & BAST kini juga lengkap **langsung di halaman Detail SPK** (panel
 
 **Rantai tanggal dan penomoran dijaga server.** Tanggal BAP tidak boleh sebelum tanggal SPK, dan tanggal BAST tidak boleh sebelum tanggal BAP-nya. Tanggal bawaan formulir mengikuti rantai itu (BAP berawalan tanggal selesai SPK, BAST berawalan tanggal BAP) selama tanggal warisan itu berada di Bulan Terbuka; bila di luar bulan itu, bawaan mengarah ke Bulan Terbuka dan kalender hanya menawarkan tanggal di dalamnya. **Nomor urut BAP/BAST unik per sekolah** — nomor yang sudah dipakai ditolak. **BAP berikutnya hanya berisi rincian yang belum ter-BAP**, sehingga nilai BAP/BAST tidak tergandakan saat SPK diperiksa bertahap. SPK berstatus **Batal** tidak dapat dibuatkan BAP baru. **Nilai BAP/BAST hanya dihitung dari barang yang diterima baik** (kondisi **Baik/Cukup**); barang berkondisi **Kurang** atau **Tidak Sesuai** tidak ikut nilai BAP/BAST, tidak ikut sisa yang boleh di-invoice, dan tidak masuk stok Buku Material. SPK yang sudah mempunyai BAP/BAST/invoice **tidak bisa dihapus** — batalkan lewat tombol **Batalkan SPK** di Register/Detail SPK (pencadangan pagunya ikut bebas; lihat Bab 11). Register SPK dan Dashboard menampilkan **pencadangan pagu**: pagu tersedia = total anggaran − sudah terbayar − nilai SPK aktif yang belum terbayar; SPK yang membuat pencadangan melewati anggaran diberi **peringatan** saat disimpan. Dokumen yang dapat dicetak dari aplikasi (berkop sekolah, lengkap dengan terbilang dan blok tanda tangan):
 
-- **SPK**, **BAP**, **BAST** — dari halaman ini (nomor surat format `422/<JENIS>/<urut>/<tahun>`),
+- **SPK**, **BAP**, **BAST** — dari halaman ini (nomor surat, contohnya `422/BAP/001/2026`),
 - **Invoice** — dari halaman Invoice,
 - **SPJ Lengkap** (SPK + BAP + BAST + Invoice dalam satu berkas) — dari panel BAP, BAST & Invoice di rincian SPK,
 - **Papan Nama Proyek** — dari halaman Dokumen, untuk dipasang di lokasi pekerjaan,
@@ -598,11 +598,11 @@ Menu **Laporan → LPJ & Realisasi**: pertanggungjawaban per gedung (anggaran BO
 
 Menu **Pengaturan → Manajemen User** (khusus admin): tambah pengguna, ubah nama/peran/kata sandi, dan hapus pengguna. Peran yang tersedia: **admin, ketua, bendahara, pelaksana, kepsek, operator**. Perlindungan bawaan: akun Anda sendiri tidak dapat dihapus, dan admin terakhir tidak dapat dihapus/diturunkan perannya. Pengguna yang dinonaktifkan atau terhapus tidak dapat masuk lagi. Saat menambah pengguna, **username disarankan otomatis dari nama** yang diketik (huruf kecil bertitik) selama isian username belum diubah manual.
 
-**Akun baru wajib ganti sandi.** Setiap akun yang dibuat admin — dan akun bawaan `admin/admin123` — memiliki status *harus ganti sandi*. Sesudah masuk, pengguna hanya bisa membuka **Profil** sampai sandinya diganti; menu lain menolak akses. Admin dapat mengatur ulang sandi pengguna dari halaman ini, dan pengguna itu akan diminta menggantinya lagi saat masuk.
+**Akun baru wajib ganti sandi.** Setiap akun yang dibuat admin — dan akun bawaan admin — memiliki status *harus ganti sandi*. Sesudah masuk, pengguna hanya bisa membuka **Profil** sampai sandinya diganti; menu lain menolak akses. Admin dapat mengatur ulang sandi pengguna dari halaman ini, dan pengguna itu akan diminta menggantinya lagi saat masuk.
 
-### Impersonate (khusus admin)
+### Masuk Sebagai (khusus admin)
 
-Tombol **Impersonate** pada baris pengguna di halaman ini membuat admin masuk dan bertindak sebagai pengguna tersebut — berguna untuk membantu pengguna yang kesulitan atau menguji tampilan perannya. Sesudah konfirmasi, sesi beralih ke pengguna target: menu, gerbang peran, dan akses menu mengikuti **peran target**, bukan admin. Strip emas di bagian atas setiap halaman menyatakan *"Anda sedang masuk sebagai {nama} — impersonate oleh {admin}"* lengkap dengan tombol **Kembali ke akun saya** untuk memulihkan sesi admin tanpa masuk ulang. Impersonate tidak bisa dilakukan ke akun sendiri, ke akun nonaktif, atau berantai (impersonate di dalam impersonate); tombol **Keluar** saat impersonate mengakhiri sesi sepenuhnya. Mulai dan selesainya impersonate tercatat di **Jejak Audit** (`impersonate-mulai`/`impersonate-selesai`), dan tindakan selama impersonate tercatat atas nama pengguna target dengan penanda `[impersonate oleh {username admin}]` pada keterangannya.
+Tombol **Masuk Sebagai** pada baris pengguna di halaman ini membuat admin masuk dan bertindak sebagai pengguna tersebut — berguna untuk membantu pengguna yang kesulitan atau menguji tampilan perannya. Sesudah konfirmasi, sesi beralih ke pengguna target: menu, gerbang peran, dan akses menu mengikuti **peran target**, bukan admin. Strip emas di bagian atas setiap halaman menyatakan *"Anda sedang masuk sebagai {nama}"* lengkap dengan tombol **Kembali ke akun saya** untuk memulihkan sesi admin tanpa masuk ulang. Masuk Sebagai tidak bisa dilakukan ke akun sendiri, ke akun nonaktif, atau berantai (masuk sebagai di dalam masuk sebagai); tombol **Keluar** saat masuk sebagai mengakhiri sesi sepenuhnya. Mulai dan selesainya tercatat di **Jejak Audit** sebagai aksi *Masuk Sebagai (mulai)* dan *Masuk Sebagai (selesai)*, dan tindakan selama masuk sebagai tercatat atas nama pengguna target dengan penanda `[impersonate oleh {username admin}]` pada keterangannya.
 
 **Aksi sensitif dibatasi peran di server**, bukan hanya disembunyikan di tampilan:
 

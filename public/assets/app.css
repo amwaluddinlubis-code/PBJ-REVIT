@@ -5528,3 +5528,22 @@ table.tabel-boq th:last-child,table.tabel-boq td:last-child{position:sticky;righ
 html.gelap table.tabel-boq th:last-child,html.gelap table.tabel-boq td:last-child{background:#16233a}
 /* Select rata kiri seperti isian teks. */
 select,.ui-daisy-select button{text-align:left}
+
+/* ===== Audit GUI menu bawah Kelompok C 12 Des 2026 ===== */
+/* Pil sekolah header + tombol CSV hijau: tint gelap lebih tegas, teks terang. */
+html.gelap .cip-top{background:rgba(9,104,246,.28);border:1px solid rgba(143,193,255,.45);color:#e3efff}
+html.gelap body:not(.login) button.ekspor,html.gelap body:not(.login) .tombol.ekspor{background:rgba(18,183,106,.22);border-color:rgba(126,226,160,.55);color:#8ff0b3}
+/* Teks kecil gelap: token tersier dinaikkan agar keterangan/label terbaca. */
+html.gelap{--ui-text-3:#a9bcd2;--ta-teks-3:#a9bcd2}
+html.gelap .kpi .keterangan,html.gelap small{color:#b8c4d6}
+/* Checkbox gelap tidak menyilaukan: kotak native ikut skema gelap. */
+html.gelap input[type="checkbox"]{color-scheme:dark;accent-color:#5b9dff}
+/* Tombol nonaktif kontras jelas terang+gelap (bukan sekadar pudar). */
+body:not(.login) button[disabled],body:not(.login) .tombol[disabled]{opacity:1;filter:none;background:#e8edf3;color:#475569;border-color:#cbd5e1;box-shadow:none;cursor:not-allowed}
+body:not(.login) button[disabled]:hover,body:not(.login) .tombol[disabled]:hover{background:#e8edf3;box-shadow:none}
+html.gelap body:not(.login) button[disabled],html.gelap body:not(.login) .tombol[disabled]{opacity:1;background:#22334f;color:#b8c4d6;border-color:#3a4f6e}
+html.gelap body:not(.login) button[disabled]:hover,html.gelap body:not(.login) .tombol[disabled]:hover{background:#22334f}
+/* Zona bahaya destruktif di bawah tabel: bantalan + tint merah tipis. */
+.zona-bahaya:not(.panel){padding:10px 12px;border-radius:12px}
+.zona-bahaya{background:rgba(166,30,30,.04)}
+html.gelap .zona-bahaya{background:rgba(217,45,32,.08);border-color:rgba(255,157,157,.45)}
