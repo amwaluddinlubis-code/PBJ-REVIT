@@ -39,16 +39,23 @@ class Acuan extends BaseController
             return $d;
         }
         if (! $this->perSekolah()) {
-            return redirect()->to('acuan')->with('galat', 'Acuan per sekolah belum tersedia — jalankan php spark migrate lebih dulu.');
+            return redirect()->to('analisa?tab=acuan')->with('galat', 'Acuan per sekolah belum tersedia — jalankan php spark migrate lebih dulu.');
         }
         $n = \App\Libraries\PengimporAcuan::kloningKeSekolah($this->db(), $this->sid());
         $this->catatAudit('ahsp_acuan', null, 'siapkan_dari_nasional', $n . ' item acuan dikloning dari templat nasional ke sekolah aktif.');
-        return redirect()->to('acuan')->with('sukses', $n > 0
+        return redirect()->to('analisa?tab=acuan')->with('sukses', $n > 0
             ? 'Set acuan sekolah ini disiapkan dari acuan nasional: ' . $n . ' item terkloning.'
             : 'Set acuan sekolah ini sudah lengkap — tidak ada item baru dari templat nasional.');
     }
 
+    /** Rute lama Acuan AHSP: redirect ke tab di Analisa Pekerjaan. */
     public function index()
+    {
+        return redirect()->to('analisa?tab=acuan');
+    }
+
+    /** Tab Acuan AHSP di Analisa Pekerjaan. */
+    public function tabAcuan()
     {
         $db = $this->db();
         $daftar = [];
@@ -79,7 +86,7 @@ class Acuan extends BaseController
     public function detail($id)
     {
         if (! $this->acuanAda()) {
-            return redirect()->to('acuan')->with('galat', 'Master acuan belum dimuat.');
+            return redirect()->to('analisa?tab=acuan')->with('galat', 'Master acuan belum dimuat.');
         }
         $db = $this->db();
         $q = $db->table('ahsp_acuan')->where('id', (int) $id)->where('is_deleted', 0);
@@ -88,7 +95,7 @@ class Acuan extends BaseController
         }
         $ac = $q->get()->getRowArray();
         if (! $ac) {
-            return redirect()->to('acuan')->with('galat', 'Item acuan tidak ditemukan di set acuan sekolah aktif.');
+            return redirect()->to('analisa?tab=acuan')->with('galat', 'Item acuan tidak ditemukan di set acuan sekolah aktif.');
         }
         $analisa = $db->table('analisa')->where('sekolah_id', $this->sid())->where('kode', $ac['kode_kita'])
             ->where('is_deleted', 0)->get()->getRowArray();

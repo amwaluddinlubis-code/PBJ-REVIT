@@ -149,6 +149,13 @@ class Bahan extends BaseController
 
     public function index()
     {
+        // Validasi Harga kini tab di Master Bahan (penggabungan modul
+        // 12 Des 2026); rute lama /validasi-harga redirect ke sini.
+        if ($this->request->getGet('tab') === 'validasi') {
+            $c = new ValidasiHarga();
+            $c->initController($this->request, $this->response, \Config\Services::logger());
+            return $c->tabValidasi();
+        }
         $q = trim((string) ($this->request->getGet('q') ?? ''));
         $tab = (string) ($this->request->getGet('tab') ?? 'gedung') === 'luar' ? 'luar' : 'gedung';
         $bahan = $this->ambilBahan($q, $tab);

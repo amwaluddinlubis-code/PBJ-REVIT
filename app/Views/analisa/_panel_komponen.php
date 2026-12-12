@@ -8,7 +8,7 @@
   <p class="kecil-teks" id="ringkas-analisa" style="margin-top:0">Satuan analisa: <strong><?= esc($a['satuan'] ?? '-') ?></strong> · Harga satuan tersimpan: <strong><?= rp($a['harga_satuan'] ?? 0) ?></strong> · Jumlah komponen: <strong><?= rp($total) ?></strong> per satuan. Klik Ubah pada komponen untuk mengubah koefisien/tarif lewat modal — kebutuhan bahan &amp; upah di semua gedung yang memakai analisa ini langsung berubah.</p>
   <p style="margin:0 0 10px"><button type="button" class="tombol" id="btn-tambah-komp">+ Tambah Komponen</button></p>
   <?php if (! empty($acuanInfo)): ?>
-  <p class="kecil-teks" style="margin:0 0 10px">Padanan AHSP Nasional: <strong><?= esc($acuanInfo['kode_nasional']) ?> — <?= esc($acuanInfo['nama']) ?></strong>. Kolom <strong>Koef. Acuan</strong> &amp; <strong>Nilai Acuan</strong> (koefisien acuan × tarif komponen ini) tampil sebagai pembanding di samping setiap komponen — dokumen nasional hanya menetapkan koefisien, tarif tetap tarif sekolah. Ubah koefisien lewat tombol Ubah bila ingin menyamakannya. <a href="<?= base_url('acuan') ?>">Buka modul Acuan</a></p>
+  <p class="kecil-teks" style="margin:0 0 10px">Padanan AHSP Nasional: <strong><?= esc($acuanInfo['kode_nasional']) ?> — <?= esc($acuanInfo['nama']) ?></strong>. Kolom <strong>Koef. Acuan</strong> &amp; <strong>Nilai Acuan</strong> (koefisien acuan × tarif komponen ini) tampil sebagai pembanding di samping setiap komponen — dokumen nasional hanya menetapkan koefisien, tarif tetap tarif sekolah. Ubah koefisien lewat tombol Ubah bila ingin menyamakannya. <a href="<?= base_url('analisa?tab=acuan') ?>">Buka tab Acuan AHSP</a></p>
   <?php endif; ?>
 
   <div id="wadah-komponen">

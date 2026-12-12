@@ -71,9 +71,17 @@ class ValidasiHarga extends BaseController
         return ['semua' => $per, 'bedaAntar' => $bedaAntar, 'bedaKalkulasi' => $bedaKalkulasi];
     }
 
+    /** Rute lama Validasi Harga: redirect ke tab di Master Bahan. */
     public function index()
     {
+        return redirect()->to('bahan?tab=validasi');
+    }
+
+    /** Tab Validasi Harga di Master Bahan & Upah. */
+    public function tabValidasi()
+    {
         $data = $this->kumpulkan();
+        $data['tab_validasi'] = true;
         return $this->tampil('validasi_harga/index', $data, 'Validasi Harga Satuan — Aplikasi PBJ Sekolah');
     }
 
@@ -113,11 +121,11 @@ class ValidasiHarga extends BaseController
         $harga = (float) $this->request->getPost('harga');
         $data = $this->kumpulkan();
         if (! isset($data['semua'][$kode]) || ! isset($data['semua'][$kode]['harga'][(string) $harga])) {
-            return redirect()->to('validasi-harga')->with('galat', 'Kode atau harga tidak ditemukan pada data pekerjaan.');
+            return redirect()->to('bahan?tab=validasi')->with('galat', 'Kode atau harga tidak ditemukan pada data pekerjaan.');
         }
         $n = $this->terapkanHarga($kode, $harga);
         $this->catatAudit('pekerjaan', null, 'samakan_harga_pekerjaan', $kode . ': harga satuan disamakan ke ' . $this->rp($harga) . ' pada ' . $n . ' pekerjaan');
-        return redirect()->to('validasi-harga')->with('sukses', 'Harga satuan ' . $kode . ' disamakan ke ' . $this->rp($harga) . ' pada ' . $n . ' pekerjaan.');
+        return redirect()->to('bahan?tab=validasi')->with('sukses', 'Harga satuan ' . $kode . ' disamakan ke ' . $this->rp($harga) . ' pada ' . $n . ' pekerjaan.');
     }
 
     /** Samakan harga pekerjaan satu kode ke kalkulasi analisa_komponen. */
@@ -130,11 +138,11 @@ class ValidasiHarga extends BaseController
         $data = $this->kumpulkan();
         $v = $data['semua'][$kode] ?? null;
         if (! $v || $v['komponen'] === 0 || $v['kalkulasi'] <= 0) {
-            return redirect()->to('validasi-harga')->with('galat', 'Kalkulasi komponen untuk kode itu tidak tersedia.');
+            return redirect()->to('bahan?tab=validasi')->with('galat', 'Kalkulasi komponen untuk kode itu tidak tersedia.');
         }
         $n = $this->terapkanHarga($kode, round($v['kalkulasi'], 2));
         $this->catatAudit('pekerjaan', null, 'samakan_harga_kalkulasi', $kode . ': harga satuan disamakan ke kalkulasi komponen ' . $this->rp($v['kalkulasi']) . ' pada ' . $n . ' pekerjaan');
-        return redirect()->to('validasi-harga')->with('sukses', 'Harga satuan ' . $kode . ' disamakan ke kalkulasi komponen ' . $this->rp($v['kalkulasi']) . ' pada ' . $n . ' pekerjaan.');
+        return redirect()->to('bahan?tab=validasi')->with('sukses', 'Harga satuan ' . $kode . ' disamakan ke kalkulasi komponen ' . $this->rp($v['kalkulasi']) . ' pada ' . $n . ' pekerjaan.');
     }
 
     /** Samakan semua kode yang berbeda dari kalkulasi ke kalkulasi komponennya. */
@@ -154,6 +162,6 @@ class ValidasiHarga extends BaseController
         }
         $db->transComplete();
         $this->catatAudit('pekerjaan', null, 'samakan_harga_kalkulasi_semua', $kodeN . ' kode disamakan ke kalkulasi komponen (' . $baris . ' pekerjaan)');
-        return redirect()->to('validasi-harga')->with('sukses', $kodeN . ' kode analisa disamakan ke kalkulasi komponennya (' . $baris . ' pekerjaan diperbarui).');
+        return redirect()->to('bahan?tab=validasi')->with('sukses', $kodeN . ' kode analisa disamakan ke kalkulasi komponennya (' . $baris . ' pekerjaan diperbarui).');
     }
 }

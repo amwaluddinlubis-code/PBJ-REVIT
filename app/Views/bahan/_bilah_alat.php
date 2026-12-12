@@ -12,6 +12,7 @@
   <div class="tab" style="margin-bottom:0">
     <a href="#" @click.prevent="tab = 'gedung'; terpilih = []; cari()" :class="tab === 'gedung' ? 'aktif' : ''">Dipakai Gedung (<?= (int) ($jmlTerpakai ?? 0) ?>)</a>
     <a href="#" @click.prevent="tab = 'luar'; terpilih = []; cari()" :class="tab === 'luar' ? 'aktif' : ''">Tidak Dipakai Gedung (<?= (int) (($totalBahan ?? 0) - ($jmlTerpakai ?? 0)) ?>)</a>
+    <a href="<?= base_url('bahan?tab=validasi') ?>">Validasi Harga</a>
   </div>
   <div class="panel" id="wadah-tabel-bahan">
     <?= view('bahan/_tabel', ['bahan' => $bahan]) ?>

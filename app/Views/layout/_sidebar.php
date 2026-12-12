@@ -28,9 +28,9 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php
       $uriPenuh = uri_string();
       $indukAktif = [
-        'perencanaan' => in_array($seg, ['impor', 'analisa', 'acuan', 'validasi-harga', 'bersih', 'rencana-belanja', 'rencana-mingguan', 'simulasi', 'biaya-non-gedung'], true),
+        'perencanaan' => in_array($seg, ['impor', 'analisa', 'bersih', 'rencana-belanja', 'rencana-mingguan', 'simulasi', 'biaya-non-gedung'], true),
         'gedung'      => in_array($seg, ['gedung', 'foto-progres', 'kurva-s', 'laporan-kemajuan', 'revisi-pekerjaan'], true),
-        'belanja'     => in_array($seg, ['spk', 'survei', 'negosiasi', 'dokumen'], true),
+        'belanja'     => in_array($seg, ['spk', 'survei', 'dokumen'], true),
         'material'    => in_array($seg, ['bahan', 'material'], true),
         'keuangan'    => in_array($seg, ['keuangan', 'invoice', 'buku-kas', 'penerimaan-dana', 'bukti-setor', 'upah'], true),
         'laporan'     => in_array($seg, ['lpj', 'laporan', 'template-laporan'], true),
@@ -38,9 +38,9 @@ $svg = static fn (string $k): string => ikonSvg($k);
       ];
       $bolehMenu = static fn (string $k): bool => ($aksesMenu[$k] ?? true) !== false;
       $grupAda = [
-        'perencanaan' => $bolehMenu('impor') || $bolehMenu('analisa') || $bolehMenu('acuan') || $bolehMenu('validasi-harga') || $bolehMenu('bersih') || $bolehMenu('rencana-belanja') || $bolehMenu('rencana-mingguan') || $bolehMenu('simulasi') || $bolehMenu('biaya-non-gedung'),
+        'perencanaan' => $bolehMenu('impor') || $bolehMenu('analisa') || $bolehMenu('bersih') || $bolehMenu('rencana-belanja') || $bolehMenu('rencana-mingguan') || $bolehMenu('simulasi') || $bolehMenu('biaya-non-gedung'),
         'gedung'      => $bolehMenu('gedung') || $bolehMenu('foto-progres') || $bolehMenu('kurva-s') || $bolehMenu('laporan-kemajuan') || $bolehMenu('revisi-pekerjaan'),
-        'belanja'     => $bolehMenu('spk') || $bolehMenu('survei') || $bolehMenu('negosiasi') || $bolehMenu('dokumen'),
+        'belanja'     => $bolehMenu('spk') || $bolehMenu('survei') || $bolehMenu('dokumen'),
         'material'    => $bolehMenu('bahan') || $bolehMenu('material'),
         'keuangan'    => $bolehMenu('keuangan') || $bolehMenu('penerimaan-dana') || $bolehMenu('invoice') || $bolehMenu('buku-kas') || $bolehMenu('bukti-setor') || $bolehMenu('upah'),
         'laporan'     => $bolehMenu('lpj') || $bolehMenu('laporan') || $bolehMenu('template-laporan'),
@@ -58,8 +58,6 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php $induk('perencanaan', 'rencana', 'Perencanaan'); ?>
         <?php if ($bolehMenu('impor')): ?><a href="<?= base_url('impor') ?>"<?= $aktif('impor') ?>>Impor Dokumen Perencana</a><?php endif; ?>
         <?php if ($bolehMenu('analisa')): ?><a href="<?= base_url('analisa') ?>"<?= $aktif('analisa') ?>>Analisa Pekerjaan</a><?php endif; ?>
-        <?php if ($bolehMenu('acuan')): ?><a href="<?= base_url('acuan') ?>"<?= $aktif('acuan') ?>>Acuan AHSP</a><?php endif; ?>
-        <?php if ($bolehMenu('validasi-harga')): ?><a href="<?= base_url('validasi-harga') ?>"<?= $aktif('validasi-harga') ?>>Validasi Harga Satuan</a><?php endif; ?>
         <?php if ($bolehMenu('bersih')): ?><a href="<?= base_url('bersih') ?>"<?= $aktif('bersih') ?>>Pembersihan Hasil Impor</a><?php endif; ?>
         <?php if ($bolehMenu('rencana-belanja')): ?><a href="<?= base_url('rencana-belanja') ?>"<?= $aktif('rencana-belanja') ?>>Rencana Belanja</a><?php endif; ?>
         <?php if ($bolehMenu('rencana-mingguan')): ?><a href="<?= base_url('rencana-mingguan') ?>"<?= $aktif('rencana-mingguan') ?>>Rencana Mingguan</a><?php endif; ?>
@@ -84,8 +82,7 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php if ($grupAda['belanja']): ?>
       <?php $induk('belanja', 'spk', 'Belanja'); ?>
         <?php if ($bolehMenu('spk')): ?><a href="<?= base_url('spk') ?>"<?= $aktif('spk') ?>>Register SPK</a><?php endif; ?>
-        <?php if ($bolehMenu('survei')): ?><a href="<?= base_url('survei') ?>"<?= $aktif('survei') ?>>Survei Harga</a><?php endif; ?>
-        <?php if ($bolehMenu('negosiasi')): ?><a href="<?= base_url('negosiasi') ?>"<?= $aktif('negosiasi') ?>>Negosiasi</a><?php endif; ?>
+        <?php if ($bolehMenu('survei')): ?><a href="<?= base_url('survei') ?>"<?= $aktif('survei') ?>>Survei &amp; Negosiasi Harga</a><?php endif; ?>
         <?php if ($bolehMenu('dokumen')): ?><a href="<?= base_url('dokumen') ?>"<?= $aktif('dokumen') ?>>BAP &amp; BAST / Cetak</a><?php endif; ?>
       <?= $tutupInduk() ?>
       <?php endif; ?>

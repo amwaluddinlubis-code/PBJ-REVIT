@@ -1,6 +1,10 @@
 <?php /* Survei harga: tabel isian massal (grid 4 toko) memakai helper
    tabel_bantu(); form simpan tetap satu form halaman (bukan modal —
    seluruh tabel adalah permukaan isian). */ ?>
+<div class="tab" role="tablist" aria-label="Tab Survei dan Negosiasi Harga">
+  <a href="<?= base_url('survei') ?>" class="aktif" aria-current="page">Survei Harga</a>
+  <a href="<?= base_url('survei?tab=negosiasi') ?>">Negosiasi</a>
+</div>
 <div class="panel">
   <h2>Jumlah Calon Penyedia Menurut Juknis Revitalisasi<?= tombol_info('modal-info-jumlah-calon-penyedia', 'Informasi jumlah calon penyedia') ?></h2>
   <?= modal_info('modal-info-jumlah-calon-penyedia', 'Informasi Jumlah Calon Penyedia', '<p style="margin-top:0;text-align:left">Perbandingan harga wajib memenuhi jumlah minimum calon penyedia menurut nilai paket pengadaan: sampai dengan <strong>50 juta</strong> boleh pemilihan langsung atau negosiasi harga (1 penyedia); <strong>50–200 juta</strong> perbandingan dengan paling sedikit <strong>2 calon penyedia</strong>; di atas <strong>200 juta</strong> paling sedikit <strong>3 calon penyedia</strong>. Isi harga dari toko-toko pembanding di bawah ini sebagai bukti perbandingan — panel pada halaman detail SPK akan memperingatkan bila jumlah toko pembanding untuk bahan paket itu masih kurang dari minimum.</p>') ?>

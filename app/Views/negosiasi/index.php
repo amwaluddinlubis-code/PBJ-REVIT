@@ -1,6 +1,10 @@
 <?php /* Negosiasi: tabel isian massal (grid) memakai helper tabel_bantu();
    form simpan tetap satu form halaman (bukan modal — seluruh tabel
    adalah permukaan isian). */ ?>
+<div class="tab" role="tablist" aria-label="Tab Survei dan Negosiasi Harga">
+  <a href="<?= base_url('survei') ?>">Survei Harga</a>
+  <a href="<?= base_url('survei?tab=negosiasi') ?>" class="aktif" aria-current="page">Negosiasi</a>
+</div>
 <?php $rp = static fn ($n) => $n === null ? '—' : rp((float) $n); ?>
 <div data-bulk-akar x-data="komponenBulk('form-bulk-nego','ids-nego')">
 <div class="panel">

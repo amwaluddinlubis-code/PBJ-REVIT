@@ -11,6 +11,13 @@ class Analisa extends BaseController
 {
     public function index()
     {
+        // Acuan AHSP kini tab di Analisa Pekerjaan (penggabungan modul
+        // 12 Des 2026); rute lama /acuan redirect ke sini, detail tetap.
+        if ($this->request->getGet('tab') === 'acuan') {
+            $c = new Acuan();
+            $c->initController($this->request, $this->response, \Config\Services::logger());
+            return $c->tabAcuan();
+        }
         $db = $this->db();
         $semua = $db->query(
             'SELECT a.*, (SELECT COUNT(*) FROM analisa_komponen k WHERE k.analisa_id = a.id AND k.is_deleted = 0) AS jml_komponen,

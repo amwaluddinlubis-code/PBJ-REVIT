@@ -62,6 +62,7 @@
   <div class="aksi" style="justify-content:flex-start;margin-bottom:12px">
     <a class="tombol<?= ($tab ?? 'didanai') === 'didanai' ? '' : ' abu' ?>" href="<?= base_url('analisa?tab=didanai') ?>">Dipakai Gedung Didanai (<?= (int) ($jml_didanai ?? 0) ?>)</a>
     <a class="tombol<?= ($tab ?? 'didanai') === 'lainnya' ? '' : ' abu' ?>" href="<?= base_url('analisa?tab=lainnya') ?>">Lainnya — Tidak Didanai / Belum Dipakai (<?= (int) ($jml_lainnya ?? 0) ?>)</a>
+    <a class="tombol abu" href="<?= base_url('analisa?tab=acuan') ?>">Acuan AHSP</a>
   </div>
   <?php if ($daftar === []): ?>
   <p class="kecil-teks"><?= ($tab ?? 'didanai') === 'didanai' ? 'Tidak ada analisa yang dipakai oleh gedung yang didanai.' : 'Semua analisa dipakai oleh gedung yang didanai.' ?></p>

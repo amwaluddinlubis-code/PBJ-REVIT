@@ -6,6 +6,13 @@ class Survei extends BaseController
 {
     public function index()
     {
+        // Negosiasi kini tab kedua halaman ini (penggabungan modul
+        // 12 Des 2026); rute lama /negosiasi redirect ke sini.
+        if ($this->request->getGet('tab') === 'negosiasi') {
+            $c = new Negosiasi();
+            $c->initController($this->request, $this->response, \Config\Services::logger());
+            return $c->tabNegosiasi();
+        }
         $db = $this->db();
         $identitas = $this->sekolahAktif();
         $bahan = $db->table('bahan')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('kode')->get()->getResultArray();

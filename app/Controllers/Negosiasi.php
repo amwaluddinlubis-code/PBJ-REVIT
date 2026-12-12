@@ -14,7 +14,14 @@ class Negosiasi extends BaseController
         return $row && $row->m !== null ? (int) $row->m : null;
     }
 
+    /** Rute lama Negosiasi: redirect ke tab di Survei Harga. */
     public function index()
+    {
+        return redirect()->to('survei?tab=negosiasi');
+    }
+
+    /** Tab Negosiasi di halaman Survei & Negosiasi Harga. */
+    public function tabNegosiasi()
     {
         $db = $this->db();
         $identitas = $this->sekolahAktif();
@@ -52,7 +59,7 @@ class Negosiasi extends BaseController
             $tawar = ($nilai === '' || $nilai === null) ? $this->terpilih($bid) : (int) $nilai;
             if ($tawar !== null && $nego > $tawar) {
                 $nama = $db->table('bahan')->select('nama')->where('id', $bid)->get()->getRowArray()['nama'] ?? ('bahan #' . $bid);
-                return redirect()->to('negosiasi')->with('galat',
+                return redirect()->to('survei?tab=negosiasi')->with('galat',
                     'Harga nego ' . $nama . ' (' . rp($nego) . ') melebihi harga penawaran (' . rp($tawar) . ') — hasil negosiasi tidak boleh lebih mahal dari penawaran.');
             }
         }
@@ -72,7 +79,7 @@ class Negosiasi extends BaseController
             }
         }
         $db->transComplete();
-        return redirect()->to('negosiasi')->with('sukses', 'Hasil negosiasi disimpan. Harga ini menjadi acuan pertama saat mengisi SPK Detail.');
+        return redirect()->to('survei?tab=negosiasi')->with('sukses', 'Hasil negosiasi disimpan. Harga ini menjadi acuan pertama saat mengisi SPK Detail.');
     }
 
     /** Hapus hasil negosiasi bahan tercentang. */
@@ -90,7 +97,7 @@ class Negosiasi extends BaseController
                 $n++;
             }
         }
-        return redirect()->to('negosiasi')->with($n > 0 ? 'sukses' : 'galat',
+        return redirect()->to('survei?tab=negosiasi')->with($n > 0 ? 'sukses' : 'galat',
             $n > 0 ? 'Hasil negosiasi ' . $n . ' bahan terpilih dihapus.' : 'Tidak ada hasil negosiasi yang diproses.');
     }
 
@@ -107,6 +114,6 @@ class Negosiasi extends BaseController
         )->getRow()->j;
         $this->hapusLunak('negosiasi', fn ($b) => $b->whereIn('bahan_id',
             $this->db()->table('bahan')->select('id')->where('sekolah_id', $this->sid())));
-        return redirect()->to('negosiasi')->with('sukses', 'Hasil negosiasi dikosongkan: ' . $n . ' baris dihapus.');
+        return redirect()->to('survei?tab=negosiasi')->with('sukses', 'Hasil negosiasi dikosongkan: ' . $n . ' baris dihapus.');
     }
 }

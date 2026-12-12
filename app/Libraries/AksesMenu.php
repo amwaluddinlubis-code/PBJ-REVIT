@@ -25,9 +25,7 @@ class AksesMenu
         return [
             'Perencanaan' => [
                 'impor'           => 'Impor Dokumen Perencana',
-                'analisa'         => 'Analisa Pekerjaan',
-                'acuan'           => 'Acuan AHSP',
-                'validasi-harga'  => 'Validasi Harga Satuan',
+                'analisa'         => 'Analisa Pekerjaan (termasuk tab Acuan AHSP)',
                 'bersih'          => 'Pembersihan Hasil Impor',
                 'rencana-belanja' => 'Rencana Belanja',
                 'rencana-mingguan' => 'Rencana Mingguan',
@@ -43,12 +41,11 @@ class AksesMenu
             ],
             'Belanja' => [
                 'spk'            => 'Register SPK (termasuk tab Belum Bernomor)',
-                'survei'         => 'Survei Harga',
-                'negosiasi'      => 'Negosiasi',
+                'survei'         => 'Survei & Negosiasi Harga',
                 'dokumen'        => 'BAP & BAST / Cetak',
             ],
             'Material' => [
-                'bahan'      => 'Master Bahan & Upah',
+                'bahan'      => 'Master Bahan & Upah (termasuk tab Validasi Harga)',
                 'material'   => 'Buku Material (termasuk tab Sisa Bahan)',
             ],
             'Keuangan' => [
@@ -110,7 +107,7 @@ class AksesMenu
         // baris hak lama tetap dihormati — peran yang dulu boleh
         // membuka halaman lama tetap bisa membuka tabnya di halaman
         // induk (hak induk efektif = induk ATAU kunci lama).
-        $warisan = ['belum-bernomor' => 'spk', 'sisa-bahan' => 'material'];
+        $warisan = ['belum-bernomor' => 'spk', 'sisa-bahan' => 'material', 'validasi-harga' => 'bahan', 'negosiasi' => 'survei', 'acuan' => 'analisa'];
         foreach ($baris as $r) {
             $induk = $warisan[$r['menu']] ?? null;
             if ($induk !== null && (int) $r['boleh'] === 1) {
