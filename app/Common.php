@@ -328,6 +328,31 @@ if (! function_exists('kelasStatusSpk')) {
     }
 }
 
+if (! function_exists('labelPemenuhanRencana')) {
+    /**
+     * Lencana pemenuhan bahan Rencana Mingguan dari bahan keluar
+     * (RencanaMingguan::pemenuhanRencana()): selesai otomatis bila 100%,
+     * selain itu persen terpenuhi; rencana tanpa kebutuhan bahan
+     * berlabel 'Belum ada target'.
+     *
+     * @return array{teks: string, kelas: string}
+     */
+    function labelPemenuhanRencana(?array $pemenuhan): array
+    {
+        if ($pemenuhan === null || ($pemenuhan['persen'] ?? null) === null) {
+            return ['teks' => 'Belum ada target', 'kelas' => 'abu'];
+        }
+        if (! empty($pemenuhan['selesai'])) {
+            return ['teks' => 'Selesai', 'kelas' => 'hijau'];
+        }
+        $persen = (float) $pemenuhan['persen'];
+        if ($persen <= 0) {
+            return ['teks' => 'Belum terpenuhi', 'kelas' => 'abu'];
+        }
+        return ['teks' => 'Terpenuhi ' . persen($persen) . '%', 'kelas' => 'kuning'];
+    }
+}
+
 if (! function_exists('sel_tabel_html')) {
     /**
      * Render satu sel untuk tabel_bantu(): string -> diescape; array

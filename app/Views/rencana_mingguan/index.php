@@ -20,17 +20,30 @@
 <div class="panel">
   <h2 style="margin-top:0">Daftar Rencana Mingguan</h2>
   <p style="margin:0 0 10px"><a class="tombol kecil" href="<?= base_url('rencana-mingguan/gabung') ?>">Gabungkan Beberapa Rencana Jadi 1 SPK</a> <span class="kecil-teks">— belanja beberapa gedung disatukan dalam satu SPK, rincian tetap terpisah per gedung.</span></p>
-  <?php if ($daftar === []): ?>
+  <p style="margin:0 0 10px">
+    <?php if (! empty($tampil_selesai)): ?>
+    <a class="tombol kecil abu" href="<?= base_url('rencana-mingguan') ?>">Sembunyikan yang selesai</a>
+    <span class="kecil-teks">Menampilkan semua <?= (int) $total_rencana ?> rencana, termasuk <?= (int) $jml_selesai ?> yang sudah selesai otomatis (kebutuhan bahan terpenuhi bahan keluar).</span>
+    <?php else: ?>
+    <a class="tombol kecil abu" href="<?= base_url('rencana-mingguan?selesai=1') ?>">Tampilkan yang selesai (<?= (int) $jml_selesai ?>)</a>
+    <span class="kecil-teks"><?= (int) $jml_selesai ?> rencana selesai otomatis disembunyikan — kebutuhan bahannya sudah 100% terpenuhi bahan keluar Buku Material per gedung (dialokasikan ke minggu paling awal dulu).</span>
+    <?php endif; ?>
+  </p>
+  <?php if ((int) $total_rencana === 0): ?>
   <p class="kecil-teks">Belum ada rencana mingguan. Buat yang pertama lewat formulir di atas.</p>
+  <?php elseif ($daftar === []): ?>
+  <p class="kecil-teks">Semua rencana mingguan sudah selesai otomatis. Gunakan tombol "Tampilkan yang selesai" di atas untuk melihatnya lagi.</p>
   <?php else: ?>
   <div class="bungkus-tabel"><?php
   $barisRm = [];
   foreach ($daftar as $r) {
+      $label = labelPemenuhanRencana($r['pemenuhan'] ?? null);
       $barisRm[] = ['sel' => [
           ['html' => '<strong>' . esc($r['gedung_nama']) . '</strong>'],
           tgl($r['minggu_mulai']) . ' – ' . tgl($r['minggu_mulai'] . ' +6 days'),
           ['teks' => (string) ($r['keterangan'] ?? '-'), 'class' => 'potong', 'title' => (string) ($r['keterangan'] ?? '')],
           ['teks' => (string) (int) $r['jml_target'], 'angka' => true],
+          ['html' => '<span class="lencana ' . $label['kelas'] . '">' . esc($label['teks']) . '</span>'],
           ['html' => '<a class="tombol kecil" href="' . base_url('rencana-mingguan/' . $r['id']) . '">Buka</a>'
               . ' <button type="submit" class="tombol kecil abu" form="hapus-rm-' . (int) $r['id'] . '">Hapus</button>', 'gaya' => 'white-space:nowrap'],
       ]];
@@ -44,6 +57,7 @@
           ['judul' => 'Minggu'],
           ['judul' => 'Keterangan'],
           ['judul' => 'Pekerjaan Ditargetkan', 'angka' => true],
+          ['judul' => 'Pemenuhan Bahan'],
           ['judul' => 'Aksi', 'atribut' => 'data-tanpa-urut'],
       ],
       'baris' => $barisRm,

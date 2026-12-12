@@ -35,6 +35,8 @@ $qty = static fn ($n) => vol((float) $n, 2);
   </form>
 </div>
 
+<?= $this->include('rencana_mingguan/_panel_pemenuhan') ?>
+
 <?php if ($bahan !== []): ?>
 <div class="panel">
   <h2 style="margin-top:0">Daftar Belanja Bersih Minggu Ini<?= tombol_info('modal-info-daftar-belanja-bersih', 'Informasi daftar belanja bersih') ?></h2>

@@ -29,9 +29,30 @@ class RencanaMingguan extends BaseController
              ORDER BY r.minggu_mulai DESC, r.id DESC',
             [$this->sid()]
         )->getResultArray();
+        // Status selesai otomatis dari bahan keluar: rencana yang
+        // kebutuhannya sudah 100% terpenuhi disembunyikan dari daftar
+        // utama (tidak dihapus) agar yang tampil hanya yang masih perlu
+        // direncanakan/dibandingkan dengan SPK.
+        $pemenuhan = $this->pemenuhanRencana();
+        $tampilSelesai = $this->request->getGet('selesai') === '1';
+        $jmlSelesai = 0;
+        foreach ($daftar as &$r) {
+            $r['pemenuhan'] = $pemenuhan[(int) $r['id']] ?? ['persen' => null, 'selesai' => false, 'bahan' => []];
+            if ($r['pemenuhan']['selesai']) {
+                $jmlSelesai++;
+            }
+        }
+        unset($r);
+        $total = count($daftar);
+        if (! $tampilSelesai) {
+            $daftar = array_values(array_filter($daftar, static fn ($r) => ! $r['pemenuhan']['selesai']));
+        }
         return $this->tampil('rencana_mingguan/index', [
             'daftar' => $daftar,
             'gedung' => $this->semuaGedung(),
+            'tampil_selesai' => $tampilSelesai,
+            'jml_selesai' => $jmlSelesai,
+            'total_rencana' => $total,
         ], 'Rencana Mingguan — Aplikasi PBJ Sekolah');
     }
 
@@ -294,20 +315,19 @@ class RencanaMingguan extends BaseController
         return ['ok' => true, 'pesan' => '', 'ke' => $ke, 'jumlah' => count($map), 'total' => $totalTarget];
     }
 
-    /** Hitungan belanja & upah dari target tersimpan pada satu rencana. */
-    private function hitung(array $r): array
+    /**
+     * Kebutuhan kotor BAHAN satu rencana (upah tidak ikut): target volume
+     * pekerjaan × koefisien analisa, dikonversi ke satuan master bahan.
+     * Satu-satunya jalur hitung kebutuhan bahan rencana mingguan — dipakai
+     * daftar belanja bersih (hitung()) dan pemenuhan bahan keluar
+     * (pemenuhanRencana()).
+     *
+     * @return array<int, array> per bahan_id: baris bahan + 'kotor' +
+     *                            'per_pekerjaan' (kontribusi per pekerjaan)
+     */
+    protected function kebutuhanBahanRencana(array $r): array
     {
         $db = $this->db();
-        $target = [];
-        foreach ($db->table('rencana_mingguan_detail')->where(['rencana_id' => $r['id'], 'is_deleted' => 0])->get()->getResultArray() as $d) {
-            if ((float) $d['volume_target'] > 0) {
-                $target[(int) $d['pekerjaan_id']] = (float) $d['volume_target'];
-            }
-        }
-        if ($target === []) {
-            return ['bahan' => [], 'upah' => [], 'total_belanja_bersih' => 0.0, 'total_upah' => 0.0];
-        }
-        // Kebutuhan kotor bahan: target × koefisien, dikonversi ke satuan master.
         $mentah = $db->query(
             "SELECT b.id AS bahan_id, b.kode, b.nama, b.satuan, ak.satuan AS satuan_komponen,
                     ak.koefisien, d.volume_target, p.id AS pekerjaan_id, a.id AS analisa_id
@@ -332,6 +352,99 @@ class RencanaMingguan extends BaseController
             $pid = (int) $m['pekerjaan_id'];
             $bahan[$bid]['per_pekerjaan'][$pid] = ($bahan[$bid]['per_pekerjaan'][$pid] ?? 0.0) + $kontrib;
         }
+        // Bahan berkebutuhan nol (koefisien/target nol) tidak ikut dinilai.
+        return array_filter($bahan, static fn ($b) => $b['kotor'] > 0);
+    }
+
+    /**
+     * Pemenuhan kebutuhan bahan tiap rencana mingguan sekolah aktif oleh
+     * bahan KELUAR Buku Material, dialokasikan FIFO: bahan keluar per
+     * gedung mengisi rencana minggu paling awal gedung itu dulu, sisanya
+     * mengalir ke rencana minggu berikutnya. Catatan keluar tanpa gedung
+     * tujuan (gudang bersama) tidak dialokasikan karena gedungnya tidak
+     * diketahui. Upah tidak ikut dinilai.
+     *
+     * Rencana SELESAI bila punya kebutuhan bahan dan SEMUA bahannya
+     * terpenuhi 100% alokasi bahan keluar; persen tampil tertimbang nilai
+     * kebutuhan (kebutuhan × harga acuan) agar bahan mahal lebih berbobot.
+     * Rencana tanpa target/kebutuhan bahan tidak pernah selesai otomatis.
+     * Murni turunan — menghapus catatan keluar membuat rencana tampil lagi.
+     *
+     * @return array<int, array{persen: ?float, selesai: bool, bahan: array<int, array>}>
+     *         per rencana_id; 'bahan' per bahan_id berisi kebutuhan,
+     *         terpenuhi (alokasi keluar) dan sisa.
+     */
+    protected function pemenuhanRencana(): array
+    {
+        $db = $this->db();
+        $daftar = $db->query(
+            'SELECT r.* FROM rencana_mingguan r JOIN gedung g ON g.id = r.gedung_id
+             WHERE r.sekolah_id = ? AND r.is_deleted = 0 AND g.is_deleted = 0
+             ORDER BY r.gedung_id, r.minggu_mulai, r.id',
+            [$this->sid()]
+        )->getResultArray();
+        // Kolam bahan keluar aktif per (gedung, bahan) sekolah ini.
+        $kolam = [];
+        foreach ($db->query(
+            'SELECT m.gedung_id, m.bahan_id, SUM(m.keluar) AS keluar FROM buku_material m
+             JOIN bahan b ON b.id = m.bahan_id
+             WHERE b.sekolah_id = ? AND m.is_deleted = 0 AND b.is_deleted = 0
+               AND m.keluar > 0 AND m.gedung_id IS NOT NULL
+             GROUP BY m.gedung_id, m.bahan_id',
+            [$this->sid()]
+        )->getResultArray() as $k) {
+            $kolam[(int) $k['gedung_id']][(int) $k['bahan_id']] = (float) $k['keluar'];
+        }
+        $hasil = [];
+        foreach ($daftar as $r) {
+            $gid = (int) $r['gedung_id'];
+            $kebutuhan = $this->kebutuhanBahanRencana($r);
+            $bahanHasil = [];
+            $selesai = $kebutuhan !== [];
+            $bobotTotal = 0.0;
+            $bobotTerpenuhi = 0.0;
+            foreach ($kebutuhan as $bid => $b) {
+                $butuh = (float) $b['kotor'];
+                $tersedia = $kolam[$gid][$bid] ?? 0.0;
+                $terpenuhi = min($butuh, $tersedia);
+                $kolam[$gid][$bid] = $tersedia - $terpenuhi;
+                $sisa = $butuh - $terpenuhi;
+                if ($sisa > 0.001) {
+                    $selesai = false;
+                }
+                $harga = $this->hargaAcuan((int) $bid);
+                $bobot = $harga > 0 ? $butuh * $harga : $butuh;
+                $bobotTotal += $bobot;
+                $bobotTerpenuhi += $harga > 0 ? $terpenuhi * $harga : $terpenuhi;
+                $bahanHasil[(int) $bid] = [
+                    'bahan_id' => (int) $bid, 'kode' => $b['kode'], 'nama' => $b['nama'],
+                    'satuan' => $b['satuan'], 'kebutuhan' => $butuh,
+                    'terpenuhi' => $terpenuhi, 'sisa' => max(0.0, $sisa),
+                ];
+            }
+            $persen = null;
+            if ($kebutuhan !== [] && $bobotTotal > 0) {
+                $persen = $selesai ? 100.0 : min(99.9, $bobotTerpenuhi / $bobotTotal * 100);
+            }
+            $hasil[(int) $r['id']] = ['persen' => $persen, 'selesai' => $selesai, 'bahan' => $bahanHasil];
+        }
+        return $hasil;
+    }
+
+    /** Hitungan belanja & upah dari target tersimpan pada satu rencana. */
+    private function hitung(array $r): array
+    {
+        $db = $this->db();
+        $target = [];
+        foreach ($db->table('rencana_mingguan_detail')->where(['rencana_id' => $r['id'], 'is_deleted' => 0])->get()->getResultArray() as $d) {
+            if ((float) $d['volume_target'] > 0) {
+                $target[(int) $d['pekerjaan_id']] = (float) $d['volume_target'];
+            }
+        }
+        if ($target === []) {
+            return ['bahan' => [], 'upah' => [], 'total_belanja_bersih' => 0.0, 'total_upah' => 0.0];
+        }
+        $bahan = $this->kebutuhanBahanRencana($r);
 
         // Stok & pesanan berjalan per bahan (seluruh sekolah). Diterima =
         // rincian SPK yang tercakup BAST (lewat BAP-nya; BAST lama tanpa
@@ -413,8 +526,10 @@ class RencanaMingguan extends BaseController
         $adaKurva = $db->tableExists('kurva_rencana') && $db->table('kurva_rencana')
             ->where(['sekolah_id' => $this->sid(), 'gedung_id' => (int) $r['gedung_id'], 'is_deleted' => 0])
             ->countAllResults() > 0;
+        $pemenuhanSemua = $this->pemenuhanRencana();
         return $this->tampil('rencana_mingguan/detail', [
             'r' => $r, 'gedung' => $gedung, 'pekerjaan' => $pekerjaan,
+            'pemenuhan' => $pemenuhanSemua[(int) $r['id']] ?? ['persen' => null, 'selesai' => false, 'bahan' => []],
             'bahan' => $hitung['bahan'], 'upah' => $hitung['upah'],
             'total_bersih' => $hitung['total_belanja_bersih'], 'total_upah' => $hitung['total_upah'],
             'sisa_pagu' => max(0.0, (float) ($verif['pagu'] ?? 0) - (float) ($verif['total_semua'] ?? 0)),
@@ -528,7 +643,13 @@ class RencanaMingguan extends BaseController
 
     public function gabung()
     {
-        $daftar = array_values(array_filter($this->daftarBertarget(), static fn ($r) => (int) $r['jml_target'] > 0));
+        // Rencana yang sudah selesai otomatis (kebutuhan bahan terpenuhi
+        // bahan keluar) tidak ditawarkan untuk digabung jadi SPK lagi.
+        $pemenuhan = $this->pemenuhanRencana();
+        $daftar = array_values(array_filter(
+            $this->daftarBertarget(),
+            static fn ($r) => (int) $r['jml_target'] > 0 && ! ($pemenuhan[(int) $r['id']]['selesai'] ?? false)
+        ));
         return $this->tampil('rencana_mingguan/gabung', ['daftar' => $daftar], 'Gabungkan Rencana Mingguan — Aplikasi PBJ Sekolah');
     }
 
@@ -593,9 +714,11 @@ class RencanaMingguan extends BaseController
     /** Ambil baris rencana dari daftar id POST, terverifikasi milik sekolah. */
     private function rencanaDariIds(array $ids): array
     {
+        $pemenuhan = $this->pemenuhanRencana();
         $keluar = [];
         foreach ($this->daftarBertarget() as $r) {
-            if (in_array((int) $r['id'], $ids, true) && (int) $r['jml_target'] > 0) {
+            if (in_array((int) $r['id'], $ids, true) && (int) $r['jml_target'] > 0
+                && ! ($pemenuhan[(int) $r['id']]['selesai'] ?? false)) {
                 $keluar[] = $r;
             }
         }
