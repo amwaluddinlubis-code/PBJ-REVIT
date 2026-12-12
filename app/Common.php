@@ -331,7 +331,8 @@ if (! function_exists('kelasStatusSpk')) {
 if (! function_exists('labelPemenuhanRencana')) {
     /**
      * Lencana pemenuhan bahan Rencana Mingguan dari bahan keluar
-     * (RencanaMingguan::pemenuhanRencana()): selesai otomatis bila 100%,
+     * (RencanaMingguan::pemenuhanRencana()): selesai otomatis bila
+     * persen tertimbang >= 95% (lencana memuat persen sebenarnya),
      * selain itu persen terpenuhi; rencana tanpa kebutuhan bahan
      * berlabel 'Belum ada target'.
      *
@@ -343,7 +344,8 @@ if (! function_exists('labelPemenuhanRencana')) {
             return ['teks' => 'Belum ada target', 'kelas' => 'abu'];
         }
         if (! empty($pemenuhan['selesai'])) {
-            return ['teks' => 'Selesai', 'kelas' => 'hijau'];
+            $persenSelesai = (float) $pemenuhan['persen'];
+            return ['teks' => $persenSelesai >= 99.95 ? 'Selesai' : 'Selesai (' . persen($persenSelesai) . '%)', 'kelas' => 'hijau'];
         }
         $persen = (float) $pemenuhan['persen'];
         if ($persen <= 0) {

@@ -88,12 +88,15 @@
 
   document.addEventListener('click', function (e) {
     var t = e.target;
-    // Tab di dalam modal baca-saja (mis. Rincian Bahan rencana mingguan:
-    // Belum Terpenuhi | Sudah Terpenuhi) — tombol [data-tab-tombol]
-    // mengaktifkan panel [data-tab-panel] senama di modal yang sama.
+    // Tab Belum Terpenuhi | Sudah Terpenuhi — di dalam modal baca-saja
+    // (Rincian Bahan per bahan) maupun di halaman utama (Gabungkan
+    // Rencana Mingguan per rencana, wadah [data-tab-grup]). Tombol
+    // [data-tab-tombol] mengaktifkan panel [data-tab-panel] senama di
+    // wadah yang sama saja, agar tab halaman dan tab modal tidak
+    // saling mengganggu.
     var tabBtn = t.closest ? t.closest('[data-tab-tombol]') : null;
     if (tabBtn) {
-      var wadah = tabBtn.closest('[data-form-modal]') || document;
+      var wadah = tabBtn.closest('[data-form-modal], [data-tab-grup]') || document;
       wadah.querySelectorAll('[data-tab-tombol]').forEach(function (b) {
         var aktif = b === tabBtn;
         b.classList.toggle('aktif', aktif);

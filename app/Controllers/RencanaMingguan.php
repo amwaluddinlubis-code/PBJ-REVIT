@@ -30,7 +30,7 @@ class RencanaMingguan extends BaseController
             [$this->sid()]
         )->getResultArray();
         // Status selesai otomatis dari bahan keluar: rencana yang
-        // kebutuhannya sudah 100% terpenuhi disembunyikan dari daftar
+        // kebutuhannya sudah terpenuhi >= 95% disembunyikan dari daftar
         // utama (tidak dihapus) agar yang tampil hanya yang masih perlu
         // direncanakan/dibandingkan dengan SPK.
         $pemenuhan = $this->pemenuhanRencana();
@@ -364,9 +364,11 @@ class RencanaMingguan extends BaseController
      * tujuan (gudang bersama) tidak dialokasikan karena gedungnya tidak
      * diketahui. Upah tidak ikut dinilai.
      *
-     * Rencana SELESAI bila punya kebutuhan bahan dan SEMUA bahannya
-     * terpenuhi 100% alokasi bahan keluar; persen tampil tertimbang nilai
-     * kebutuhan (kebutuhan × harga acuan) agar bahan mahal lebih berbobot.
+     * Rencana SELESAI (sudah terpenuhi) bila punya kebutuhan bahan dan
+     * persen pemenuhannya >= 95% (keputusan AMWAL 12 Des 2026) — walau
+     * ada bahan kecil yang belum penuh. Persen tertimbang nilai
+     * kebutuhan (kebutuhan × harga acuan) agar bahan mahal lebih berbobot;
+     * persen tampil adalah persen sebenarnya (mis. 95,0%), bukan 100%.
      * Rencana tanpa target/kebutuhan bahan tidak pernah selesai otomatis.
      * Murni turunan — menghapus catatan keluar membuat rencana tampil lagi.
      *
@@ -400,7 +402,6 @@ class RencanaMingguan extends BaseController
             $gid = (int) $r['gedung_id'];
             $kebutuhan = $this->kebutuhanBahanRencana($r);
             $bahanHasil = [];
-            $selesai = $kebutuhan !== [];
             $bobotTotal = 0.0;
             $bobotTerpenuhi = 0.0;
             foreach ($kebutuhan as $bid => $b) {
@@ -409,9 +410,6 @@ class RencanaMingguan extends BaseController
                 $terpenuhi = min($butuh, $tersedia);
                 $kolam[$gid][$bid] = $tersedia - $terpenuhi;
                 $sisa = $butuh - $terpenuhi;
-                if ($sisa > 0.001) {
-                    $selesai = false;
-                }
                 $harga = $this->hargaAcuan((int) $bid);
                 $bobot = $harga > 0 ? $butuh * $harga : $butuh;
                 $bobotTotal += $bobot;
@@ -424,8 +422,11 @@ class RencanaMingguan extends BaseController
             }
             $persen = null;
             if ($kebutuhan !== [] && $bobotTotal > 0) {
-                $persen = $selesai ? 100.0 : min(99.9, $bobotTerpenuhi / $bobotTotal * 100);
+                $persen = min(100.0, $bobotTerpenuhi / $bobotTotal * 100);
             }
+            // Ambang selesai >= 95% persen tertimbang (epsilon float agar
+            // tepat 95,0% tidak gugur oleh galat biner).
+            $selesai = $persen !== null && $persen >= 95.0 - 1e-9;
             $hasil[(int) $r['id']] = ['persen' => $persen, 'selesai' => $selesai, 'bahan' => $bahanHasil];
         }
         return $hasil;
@@ -663,20 +664,48 @@ class RencanaMingguan extends BaseController
         )->getResultArray();
     }
 
+    /**
+     * Rencana bertarget untuk halaman gabung, dibagi dua tab:
+     * 'belum' = belum selesai (kandidat gabungan, ber-checkbox) dan
+     * 'sudah' = selesai/terpenuhi >= 95% (hanya dilihat, tanpa checkbox,
+     * tidak bisa jadi kandidat). Rencana tanpa target tetap tidak
+     * ditampilkan di halaman gabung (perilaku lama: isi target dulu
+     * dari halaman Rencana Mingguan). Tiap baris ber-'pemenuhan'.
+     *
+     * @return array{belum: array<int, array>, sudah: array<int, array>}
+     */
+    protected function daftarGabung(): array
+    {
+        $pemenuhan = $this->pemenuhanRencana();
+        $belum = [];
+        $sudah = [];
+        foreach ($this->daftarBertarget() as $r) {
+            if ((int) $r['jml_target'] <= 0) {
+                continue;
+            }
+            $r['pemenuhan'] = $pemenuhan[(int) $r['id']] ?? null;
+            if (! empty($r['pemenuhan']['selesai'])) {
+                $sudah[] = $r;
+            } else {
+                $belum[] = $r;
+            }
+        }
+        return ['belum' => $belum, 'sudah' => $sudah];
+    }
+
     public function gabung()
     {
-        // Rencana yang sudah selesai otomatis (kebutuhan bahan terpenuhi
-        // bahan keluar) tidak ditawarkan untuk digabung jadi SPK lagi.
-        $pemenuhan = $this->pemenuhanRencana();
-        $daftar = array_values(array_filter(
-            $this->daftarBertarget(),
-            static fn ($r) => (int) $r['jml_target'] > 0 && ! ($pemenuhan[(int) $r['id']]['selesai'] ?? false)
-        ));
-        foreach ($daftar as &$r) {
-            $r['pemenuhan'] = $pemenuhan[(int) $r['id']] ?? null;
-        }
-        unset($r);
-        return $this->tampil('rencana_mingguan/gabung', ['daftar' => $daftar], 'Gabungkan Rencana Mingguan — Aplikasi PBJ Sekolah');
+        // Halaman utama gabung ber-2 tab Belum Terpenuhi | Sudah
+        // Terpenuhi: rencana selesai hanya tampil di tab Sudah tanpa
+        // checkbox sehingga tidak jadi kandidat gabungan (server pun
+        // menolaknya di rencanaDariIds()). 'daftar' gabungan kedua tab
+        // untuk modal Rincian Bahan bersama.
+        $tab = $this->daftarGabung();
+        return $this->tampil('rencana_mingguan/gabung', [
+            'daftar'       => array_merge($tab['belum'], $tab['sudah']),
+            'daftarBelum'  => $tab['belum'],
+            'daftarSudah'  => $tab['sudah'],
+        ], 'Gabungkan Rencana Mingguan — Aplikasi PBJ Sekolah');
     }
 
     /**

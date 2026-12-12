@@ -29,4 +29,9 @@ class TestableRencanaMingguan extends RencanaMingguan
     {
         return $this->rencanaDariIds($ids);
     }
+
+    public function pubDaftarGabung(): array
+    {
+        return $this->daftarGabung();
+    }
 }

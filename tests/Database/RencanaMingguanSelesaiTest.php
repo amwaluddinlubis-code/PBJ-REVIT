@@ -308,4 +308,99 @@ class RencanaMingguanSelesaiTest extends PbjDatabaseTestCase
         $this->assertCount(1, $rincian2['belum']);
         $this->assertEqualsWithDelta(15.0, (float) $rincian2['belum'][0]['kekurangan'], 0.001);
     }
+
+    /**
+     * Halaman utama Gabungkan Rencana Mingguan ber-2 tab rencana:
+     * daftarGabung() menaruh rencana selesai 100% hanya di tab
+     * 'sudah' (tanpa checkbox di view, bukan kandidat), rencana
+     * belum/sebagian di tab 'belum', rencana tanpa target tidak
+     * tampil di kedua tab (perilaku lama), rencana sekolah lain
+     * tidak bocor, dan server tetap menolak rencana selesai.
+     */
+    public function testTabGabungBelumDanSudahTerpenuhi(): void
+    {
+        $sid = $this->buatSekolah();
+        session()->set('sekolah_id', $sid);
+        [$gedung, $pekerjaan, $semen] = $this->siapkanGedung($sid, 'Gedung Tab');
+        // Kebutuhan tiap rencana 20 sak; keluar 30 -> minggu pertama
+        // selesai 100%, minggu kedua baru 50%.
+        $rSelesai  = $this->buatRencana($sid, $gedung, '2026-05-11', [$pekerjaan => 10]);
+        $rSebagian = $this->buatRencana($sid, $gedung, '2026-05-18', [$pekerjaan => 10]);
+        $rKosong   = $this->buatRencana($sid, $gedung, '2026-05-25', []);
+        $this->catatKeluar($semen, $gedung, 30);
+        $c = new TestableRencanaMingguan();
+
+        $tab = $c->pubDaftarGabung();
+        $idsBelum = array_map(static fn ($r) => (int) $r['id'], $tab['belum']);
+        $idsSudah = array_map(static fn ($r) => (int) $r['id'], $tab['sudah']);
+        $this->assertSame([$rSebagian], $idsBelum);
+        $this->assertSame([$rSelesai], $idsSudah);
+        $this->assertNotContains($rKosong, $idsBelum);
+        $this->assertNotContains($rKosong, $idsSudah);
+        $this->assertTrue($tab['sudah'][0]['pemenuhan']['selesai']);
+        $this->assertFalse($tab['belum'][0]['pemenuhan']['selesai']);
+        $this->assertEqualsWithDelta(50.0, $tab['belum'][0]['pemenuhan']['persen'], 0.001);
+
+        // Server tetap menolak rencana selesai dari pratinjau/SPK.
+        $diterima = $c->pubRencanaDariIds([$rSebagian, $rSelesai]);
+        $this->assertCount(1, $diterima);
+        $this->assertSame($rSebagian, (int) $diterima[0]['id']);
+
+        // Isolasi sekolah: rencana sekolah lain tidak masuk tab mana pun.
+        $sid2 = $this->buatSekolah();
+        [$gedungC, $pekC, $semenC] = $this->siapkanGedung($sid2, 'Gedung Lain Tab');
+        $rC = $this->buatRencana($sid2, $gedungC, '2026-05-11', [$pekC => 10]);
+        $this->catatKeluar($semenC, $gedungC, 20);
+        $tab = $c->pubDaftarGabung();
+        $semua = array_merge(
+            array_map(static fn ($r) => (int) $r['id'], $tab['belum']),
+            array_map(static fn ($r) => (int) $r['id'], $tab['sudah'])
+        );
+        $this->assertNotContains($rC, $semua);
+        session()->set('sekolah_id', $sid2);
+        $tab2 = $c->pubDaftarGabung();
+        $this->assertSame([], $tab2['belum']);
+        $this->assertSame([$rC], array_map(static fn ($r) => (int) $r['id'], $tab2['sudah']));
+    }
+
+    /**
+     * Ambang selesai >= 95% persen tertimbang (keputusan AMWAL):
+     * 94,9% belum selesai (tab Belum, kandidat), tepat 95,0% selesai
+     * (tab Sudah, bukan kandidat, server menolak) walau masih ada
+     * kekurangan bahan kecil; lencana memuat persen sebenarnya.
+     */
+    public function testAmbangSelesai95Persen(): void
+    {
+        $sid = $this->buatSekolah();
+        session()->set('sekolah_id', $sid);
+        [$gedung, $pekerjaan, $semen] = $this->siapkanGedung($sid, 'Gedung Ambang');
+        // Kebutuhan 20 sak. Keluar 18,98 = 94,9%: belum selesai.
+        $r = $this->buatRencana($sid, $gedung, '2026-05-11', [$pekerjaan => 10]);
+        $this->catatKeluar($semen, $gedung, 18.98);
+        $c = new TestableRencanaMingguan();
+        $p = $c->pubPemenuhanRencana();
+        $this->assertEqualsWithDelta(94.9, $p[$r]['persen'], 0.001);
+        $this->assertFalse($p[$r]['selesai']);
+        $this->assertSame('Terpenuhi 94,9%', labelPemenuhanRencana($p[$r])['teks']);
+        $tab = $c->pubDaftarGabung();
+        $this->assertSame([$r], array_map(static fn ($x) => (int) $x['id'], $tab['belum']));
+        $this->assertSame([], $tab['sudah']);
+
+        // Tambah keluar 0,02 -> tepat 19/20 = 95,0%: selesai walau
+        // masih kurang 1 sak; lencana persen sebenarnya.
+        $this->catatKeluar($semen, $gedung, 0.02);
+        $p = $c->pubPemenuhanRencana();
+        $this->assertEqualsWithDelta(95.0, $p[$r]['persen'], 0.001);
+        $this->assertTrue($p[$r]['selesai']);
+        $this->assertSame('Selesai (95,0%)', labelPemenuhanRencana($p[$r])['teks']);
+        $tab = $c->pubDaftarGabung();
+        $this->assertSame([], $tab['belum']);
+        $this->assertSame([$r], array_map(static fn ($x) => (int) $x['id'], $tab['sudah']));
+        // Bukan kandidat: server menolak dari alur gabung.
+        $this->assertSame([], $c->pubRencanaDariIds([$r]));
+        // Modal rincian tetap jujur: semen kurang 1 di tab Belum.
+        $rincian = rincianPemenuhanRencana($p[$r]);
+        $this->assertCount(1, $rincian['belum']);
+        $this->assertEqualsWithDelta(1.0, (float) $rincian['belum'][0]['kekurangan'], 0.001);
+    }
 }

@@ -26,7 +26,7 @@
     <span class="kecil-teks">Menampilkan semua <?= (int) $total_rencana ?> rencana, termasuk <?= (int) $jml_selesai ?> yang sudah selesai otomatis (kebutuhan bahan terpenuhi bahan keluar).</span>
     <?php else: ?>
     <a class="tombol kecil abu" href="<?= base_url('rencana-mingguan?selesai=1') ?>">Tampilkan yang selesai (<?= (int) $jml_selesai ?>)</a>
-    <span class="kecil-teks"><?= (int) $jml_selesai ?> rencana selesai otomatis disembunyikan — kebutuhan bahannya sudah 100% terpenuhi bahan keluar Buku Material per gedung (dialokasikan ke minggu paling awal dulu).</span>
+    <span class="kecil-teks"><?= (int) $jml_selesai ?> rencana selesai otomatis disembunyikan — kebutuhan bahannya sudah terpenuhi 95% atau lebih dari bahan keluar Buku Material per gedung (dialokasikan ke minggu paling awal dulu).</span>
     <?php endif; ?>
   </p>
   <?php if ((int) $total_rencana === 0): ?>
