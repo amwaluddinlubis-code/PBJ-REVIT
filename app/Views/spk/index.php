@@ -7,7 +7,7 @@
       <h2 style="margin:0">Buat SPK</h2>
       <p class="kecil-teks" style="margin:2px 0 0">Pilih sumbernya. Semua hasil tetap masuk ke Register SPK dan Detail SPK yang sama.</p>
     </div>
-    <button type="button" class="tombol" onclick="bukaSpkBaru()">+ Buat SPK manual</button>
+    <button type="button" class="tombol" title="Buat SPK manual" aria-label="Buat SPK manual" onclick="bukaSpkBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> SPK Manual</button>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:12px">
     <?php if (($aksesMenu['rencana-belanja'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('rencana-belanja') ?>"><strong>Dari Rencana Belanja</strong><span class="kecil-teks" style="display:block;margin-top:3px">Bahan dari kebutuhan terhitung.</span></a><?php endif; ?>
@@ -46,9 +46,9 @@ foreach ($spk as $s) {
     // Aktifkan Kembali; belum ada invoice lunas berjurnal -> Batalkan.
     $aksiStatus = '';
     if ($statusTurunan === 'Batal') {
-        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/aktifkan/' . (int) $s['id']) . '" data-konfirmasi="Aktifkan kembali SPK ' . fmtSpk($s['nomor']) . '? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil abu">Aktifkan Kembali</button></form>';
+        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/aktifkan/' . (int) $s['id']) . '" data-konfirmasi="Aktifkan kembali SPK ' . fmtSpk($s['nomor']) . '? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil abu" title="Aktifkan Kembali" aria-label="Aktifkan Kembali"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Aktifkan</button></form>';
     } elseif ((int) ($s['inv_lunas'] ?? 0) === 0) {
-        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/batalkan/' . (int) $s['id']) . '" data-konfirmasi="Batalkan SPK ' . fmtSpk($s['nomor']) . '? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil bahaya">Batalkan</button></form>';
+        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/batalkan/' . (int) $s['id']) . '" data-konfirmasi="Batalkan SPK ' . fmtSpk($s['nomor']) . '? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil bahaya" title="Batalkan SPK" aria-label="Batalkan SPK"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('larang') . '</span> Batalkan</button></form>';
     }
     $barisSpk[] = ['sel' => [
         ['html' => '<input type="checkbox" data-pilih value="' . (int) $s['id'] . '" x-model="terpilih">'],

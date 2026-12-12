@@ -19,13 +19,13 @@
 
 <div class="panel">
   <h2 style="margin-top:0">Daftar Rencana Mingguan</h2>
-  <p style="margin:0 0 10px"><a class="tombol kecil" href="<?= base_url('rencana-mingguan/gabung') ?>">Gabungkan Beberapa Rencana Jadi 1 SPK</a> <span class="kecil-teks">— belanja beberapa gedung disatukan dalam satu SPK, rincian tetap terpisah per gedung.</span></p>
+  <p style="margin:0 0 10px"><a class="tombol kecil" title="Gabungkan Beberapa Rencana Jadi 1 SPK" aria-label="Gabungkan Beberapa Rencana Jadi 1 SPK" href="<?= base_url('rencana-mingguan/gabung') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Gabung SPK</a> <span class="kecil-teks">— belanja beberapa gedung disatukan dalam satu SPK, rincian tetap terpisah per gedung.</span></p>
   <p style="margin:0 0 10px">
     <?php if (! empty($tampil_selesai)): ?>
-    <a class="tombol kecil abu" href="<?= base_url('rencana-mingguan') ?>">Sembunyikan yang selesai</a>
+    <a class="tombol kecil abu" title="Sembunyikan yang selesai" aria-label="Sembunyikan yang selesai" href="<?= base_url('rencana-mingguan') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata-coret') ?></span> Sembunyikan</a>
     <span class="kecil-teks">Menampilkan semua <?= (int) $total_rencana ?> rencana, termasuk <?= (int) $jml_selesai ?> yang sudah selesai otomatis (kebutuhan bahan terpenuhi bahan keluar).</span>
     <?php else: ?>
-    <a class="tombol kecil abu" href="<?= base_url('rencana-mingguan?selesai=1') ?>">Tampilkan yang selesai (<?= (int) $jml_selesai ?>)</a>
+    <a class="tombol kecil abu" title="Tampilkan yang selesai" aria-label="Tampilkan yang selesai" href="<?= base_url('rencana-mingguan?selesai=1') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Selesai (<?= (int) $jml_selesai ?>)</a>
     <span class="kecil-teks"><?= (int) $jml_selesai ?> rencana selesai otomatis disembunyikan — kebutuhan bahannya sudah terpenuhi 95% atau lebih dari bahan keluar Buku Material per gedung (dialokasikan ke minggu paling awal dulu).</span>
     <?php endif; ?>
   </p>
@@ -45,7 +45,7 @@
           ['teks' => (string) (int) $r['jml_target'], 'angka' => true],
           ['html' => '<span class="lencana ' . $label['kelas'] . '">' . esc($label['teks']) . '</span>'],
           ['html' => '<a class="tombol kecil" href="' . base_url('rencana-mingguan/' . $r['id']) . '">Buka</a>'
-              . ' <button type="button" class="tombol kecil abu" onclick="bukaInfoPanel(event,\'modal-rincian-pemenuhan-' . (int) $r['id'] . '\')">Rincian Bahan</button>'
+              . ' <button type="button" class="tombol kecil abu" title="Rincian Bahan" aria-label="Rincian Bahan" onclick="bukaInfoPanel(event,\'modal-rincian-pemenuhan-' . (int) $r['id'] . '\')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Rincian</button>'
               . ' <button type="submit" class="tombol kecil abu" form="hapus-rm-' . (int) $r['id'] . '">Hapus</button>', 'gaya' => 'white-space:nowrap'],
       ]];
   }

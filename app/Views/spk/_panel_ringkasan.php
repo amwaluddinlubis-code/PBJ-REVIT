@@ -18,13 +18,13 @@
         'tgl_mulai' => (string) ($s['tgl_mulai'] ?? ''), 'tgl_selesai' => (string) ($s['tgl_selesai'] ?? ''),
         'gedung_id' => $s['gedung_id'] !== null ? (int) $s['gedung_id'] : '',
     ], JSON_UNESCAPED_UNICODE), 'attr') ?>)">Ubah SPK</button>
-    <a class="tombol abu" href="<?= base_url('dokumen/cetak-spk/' . $s['id']) ?>" target="_blank" title="Halaman cetak untuk penyedia: baris bahan tergabung saja, tanpa informasi pekerja dan peruntukan">Cetak untuk Penyedia</a>
-    <a class="tombol abu" href="<?= base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') ?>" target="_blank" title="Halaman cetak internal lengkap: baris bahan + peruntukan per pekerjaan/gedung + kebutuhan tenaga kerja">Cetak Pengingat (Internal)</a>
+    <a class="tombol abu" href="<?= base_url('dokumen/cetak-spk/' . $s['id']) ?>" target="_blank" title="Halaman cetak untuk penyedia: baris bahan tergabung saja, tanpa informasi pekerja dan peruntukan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Penyedia</a>
+    <a class="tombol abu" href="<?= base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') ?>" target="_blank" title="Halaman cetak internal lengkap: baris bahan + peruntukan per pekerjaan/gedung + kebutuhan tenaga kerja"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Pengingat</a>
     <a class="tombol abu" href="<?= base_url('spk') ?>">Register SPK</a>
     <?php if (statusSpk($s) === 'Batal'): ?>
-    <form class="inline" method="post" action="<?= base_url('spk/aktifkan/' . (int) $s['id']) ?>" data-konfirmasi="Aktifkan kembali SPK <?= fmtSpk($s['nomor']) ?>? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan"><?= csrf_field() ?><button type="submit" class="tombol abu">Aktifkan Kembali</button></form>
+    <form class="inline" method="post" action="<?= base_url('spk/aktifkan/' . (int) $s['id']) ?>" data-konfirmasi="Aktifkan kembali SPK <?= fmtSpk($s['nomor']) ?>? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan"><?= csrf_field() ?><button type="submit" class="tombol abu" title="Aktifkan Kembali SPK" aria-label="Aktifkan Kembali SPK"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Aktifkan</button></form>
     <?php elseif ((int) ($s['inv_lunas'] ?? 0) === 0): ?>
-    <form class="inline" method="post" action="<?= base_url('spk/batalkan/' . (int) $s['id']) ?>" data-konfirmasi="Batalkan SPK <?= fmtSpk($s['nomor']) ?>? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan"><?= csrf_field() ?><button type="submit" class="tombol bahaya">Batalkan SPK</button></form>
+    <form class="inline" method="post" action="<?= base_url('spk/batalkan/' . (int) $s['id']) ?>" data-konfirmasi="Batalkan SPK <?= fmtSpk($s['nomor']) ?>? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan"><?= csrf_field() ?><button type="submit" class="tombol bahaya" title="Batalkan SPK" aria-label="Batalkan SPK"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('larang') ?></span> Batalkan</button></form>
     <?php endif; ?>
   </p>
 </details>

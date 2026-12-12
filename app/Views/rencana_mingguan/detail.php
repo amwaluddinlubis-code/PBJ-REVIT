@@ -10,7 +10,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
   <?php if (! empty($adaKurva)): ?>
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/target-kurva') ?>" data-konfirmasi="Isi target otomatis dari rencana Kurva S resmi? Target per bab dihitung dari rencana kumulatif dokumen s.d. minggu kalender tanggal mulai rencana ini, dikurangi realisasi yang sudah tercatat (mengejar ketertinggalan), lalu dibagi ke pekerjaan menurut sisa nilainya. Target yang sudah terisi pada pekerjaan di bab terpetakan akan diganti; pekerjaan lain tidak diubah." data-konfirmasi-judul="Ambil Target dari Kurva S" data-konfirmasi-tombol="Ya, Isi Target" style="margin:0 0 12px">
     <?= csrf_field() ?>
-    <button type="submit" class="tombol">Ambil Target dari Kurva S</button>
+    <button type="submit" class="tombol" title="Ambil Target dari Kurva S" aria-label="Ambil Target dari Kurva S"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Ambil Kurva S</button>
     <span class="kecil-teks">Mengisi target dari jadwal resmi perencana untuk minggu kalender yang memuat tanggal mulai di atas.</span>
   </form>
   <?php endif; ?>
@@ -31,7 +31,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
       </tr>
       <?php endforeach; ?>
     </table></div>
-    <p style="margin-top:10px"><button type="submit" class="tombol">Simpan Target &amp; Hitung Belanja</button></p>
+    <p style="margin-top:10px"><button type="submit" class="tombol" title="Simpan Target &amp; Hitung Belanja" aria-label="Simpan Target &amp; Hitung Belanja"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Simpan Target</button></p>
   </form>
 </div>
 
@@ -78,7 +78,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
       <?php endforeach; ?>
       <tr class="baris-total"><td colspan="10"><strong>Total estimasi belanja bersih</strong></td><td class="angka"><strong><?= rp($total_bersih) ?></strong></td><td></td></tr>
     </table></div>
-    <p style="margin-top:10px"><button type="submit" class="tombol">Buat SPK dari Daftar Ini</button></p>
+    <p style="margin-top:10px"><button type="submit" class="tombol" title="Buat SPK dari Daftar Ini" aria-label="Buat SPK dari Daftar Ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat SPK</button></p>
   </form>
   <script>
   (function () {

@@ -88,14 +88,14 @@
       <p class="kecil-teks" style="margin:10px 0 0">Rantai SPK ini <strong>sudah selesai</strong>: BAP, BAST, Invoice, dan pembayaran tercatat. Tinggal cetak berkasnya.</p>
     <?php elseif (! empty($tuntas['invoice'])): ?>
       <p style="margin:10px 0 0">Invoice menunggu pembayaran.<?php if (! empty($tuntas['pajak'])): ?> DPP <?= rp($tuntas['pajak']['dpp']) ?> · PPN <?= rp($tuntas['pajak']['ppn']) ?> · PPh 22 <?= rp($tuntas['pajak']['pph22']) ?> · bersih diterima penyedia <strong><?= rp($tuntas['pajak']['dibayar']) ?></strong>.<?php endif; ?></p>
-      <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>">Catat Pembayaran di Jurnal</a></p>
+      <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('jurnal') ?></span> Catat Bayar</a></p>
       <p class="kecil-teks">Semua pembayaran invoice dicatat di satu tempat: Jurnal Pembayaran. Di sana tersedia pilihan kanal, pemeriksaan saldo, pajak, pagu, dan tarik tunai otomatis.</p>
     <?php elseif (($tuntas['jml_bap'] ?? 0) === 0 && $detail !== []): ?>
       <form method="post" action="<?= base_url('spk/tuntaskan/' . $s['id']) ?>" style="margin-top:10px">
         <?= csrf_field() ?>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
           <label>Tanggal terima barang (untuk BAP, BAST &amp; Invoice)<br><input type="date" name="tanggal_terima" value="<?= esc($tuntas['tgl_terima']) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>" required><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
-          <button class="tombol" type="submit">Buat BAP + BAST + Invoice Sekaligus</button>
+          <button class="tombol" type="submit" title="Buat BAP + BAST + Invoice Sekaligus" aria-label="Buat BAP + BAST + Invoice Sekaligus"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> BAP+BAST+Invoice</button>
         </div>
         <p class="kecil-teks">Satu klik membuat BAP (semua rincian, kondisi Cukup), BAST yang tertaut ke BAP itu, dan Invoice senilai total SPK <?= rp($nilai_paket) ?> — ketiganya bertanggal terima yang sama. Tanggal dan kondisi tetap bisa diubah belakangan dari halaman Dokumen.</p>
       </form>

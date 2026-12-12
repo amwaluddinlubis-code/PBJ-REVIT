@@ -134,7 +134,9 @@ window.inisiasiPaginasi = function (akar) {
       var btnCsv = document.createElement('button');
       btnCsv.type = 'button';
       btnCsv.className = 'tombol kecil ekspor';
-      btnCsv.textContent = 'Ekspor CSV';
+      btnCsv.title = 'Ekspor CSV';
+      btnCsv.setAttribute('aria-label', 'Ekspor CSV');
+      btnCsv.innerHTML = '<span class="ikon-tombol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg></span> CSV';
       btnCsv.title = 'Unduh baris yang sedang tersaring sebagai CSV';
       btnCsv.addEventListener('click', eksporCsv);
       kotak.appendChild(btnCsv);

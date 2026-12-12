@@ -162,7 +162,7 @@
           <?php endforeach; ?>
         </select>
       </label>
-      <div class="aksi"><button type="submit">Buat SPK dari Pilihan</button></div>
+      <div class="aksi"><button type="submit" title="Buat SPK dari Pilihan" aria-label="Buat SPK dari Pilihan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat SPK</button></div>
     </div>
     <p class="kecil-teks">SPK dibuat dengan nomor berikutnya (berurutan bila lebih dari satu), tanggal hari ini, dan harga acuan saat ini. Jumlah rencana bawaan = sisa kebutuhan; silakan sesuaikan (mis. dibeli bertahap).</p>
   </form>

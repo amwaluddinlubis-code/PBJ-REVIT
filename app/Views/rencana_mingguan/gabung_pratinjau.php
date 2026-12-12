@@ -32,8 +32,8 @@
       <?php endforeach; ?>
       <tr class="total"><td colspan="9"><strong>Total nilai SPK gabungan</strong></td><td class="angka"><strong id="total-gabung"><?= rp($total) ?></strong></td></tr>
     </table></div>
-    <p style="margin:10px 0 0"><button type="submit" class="tombol" id="buat-spk-gabung">Buat SPK dari Gabungan Ini</button>
-    <a class="tombol abu" href="<?= base_url('rencana-mingguan/gabung') ?>">Ubah Pilihan Rencana</a></p>
+    <p style="margin:10px 0 0"><button type="submit" class="tombol" id="buat-spk-gabung" title="Buat SPK dari Gabungan Ini" aria-label="Buat SPK dari Gabungan Ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat SPK</button>
+    <a class="tombol abu" href="<?= base_url('rencana-mingguan/gabung') ?>" title="Ubah Pilihan Rencana" aria-label="Ubah Pilihan Rencana"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah Pilihan</a></p>
   </form>
   <script>
   (function () {
