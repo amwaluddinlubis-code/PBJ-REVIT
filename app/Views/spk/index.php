@@ -1,5 +1,9 @@
 <?php /* Register SPK: tabel helper tabel_bantu + modal form_modal
    (partial spk/_modal_form). */ ?>
+<div class="tab" role="tablist" aria-label="Tab Register SPK">
+  <a href="<?= base_url('spk') ?>"<?= ! empty($tab_belum) ? '' : ' class="aktif" aria-current="page"' ?>>Register SPK</a>
+  <a href="<?= base_url('spk?tab=belum') ?>"<?= ! empty($tab_belum) ? ' class="aktif" aria-current="page"' : '' ?>>Belum Bernomor<?= isset($jml_belum) ? ' (' . (int) $jml_belum . ')' : (isset($detail) ? ' (' . count($detail) . ')' : '') ?></a>
+</div>
 <div class="panel" aria-label="Mulai pembuatan SPK" style="margin-bottom:12px">
   <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
     <div>

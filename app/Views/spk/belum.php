@@ -1,3 +1,8 @@
+<?php /* Tab Belum Bernomor di Register SPK. */ ?>
+<div class="tab" role="tablist" aria-label="Tab Register SPK">
+  <a href="<?= base_url('spk') ?>"<?= ! empty($tab_belum) ? '' : ' class="aktif" aria-current="page"' ?>>Register SPK</a>
+  <a href="<?= base_url('spk?tab=belum') ?>"<?= ! empty($tab_belum) ? ' class="aktif" aria-current="page"' : '' ?>>Belum Bernomor<?= isset($jml_belum) ? ' (' . (int) $jml_belum . ')' : (isset($detail) ? ' (' . count($detail) . ')' : '') ?></a>
+</div>
 <?php $tot = 0; ?>
 <div class="panel">
 <?php if ($detail === []): ?>

@@ -6,6 +6,11 @@ class Spk extends BaseController
 {
     public function index()
     {
+        // Belum Bernomor kini tab di Register SPK (penggabungan modul
+        // 12 Des 2026); rute lama /belum-bernomor redirect ke sini.
+        if ($this->request->getGet('tab') === 'belum') {
+            return $this->tabBelumBernomor();
+        }
         $spk = $this->db()->query(
             'SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai, ' . $this->kolomStatusSpk() . '
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
@@ -24,6 +29,7 @@ class Spk extends BaseController
             'cadangan'      => $this->pencadanganPagu(),
             // Tanggal SPK memakai Bulan Terbuka (keputusan Wilda 30 Nov 2026).
             'tgl_dok_default' => $this->tanggalBulanBekerja(),
+            'jml_belum' => (int) $this->db()->table('spk_detail')->where(['spk_id' => null, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->countAllResults(),
         ] + $this->batasBuku(), 'Register SPK — Aplikasi PBJ Sekolah');
     }
 
@@ -857,7 +863,7 @@ class Spk extends BaseController
         if (! $d) {
             return redirect()->to('spk')->with('galat', 'Baris tidak ditemukan.');
         }
-        $kembali = $d['spk_id'] ? 'spk/detail/' . $d['spk_id'] : 'belum-bernomor';
+        $kembali = $d['spk_id'] ? 'spk/detail/' . $d['spk_id'] : 'spk?tab=belum';
         if (! empty($d['spk_id']) && ($kunci = $this->rincianTerkunci((int) $d['spk_id']))) {
             return redirect()->to($kembali)->with('galat', $kunci);
         }
@@ -900,7 +906,7 @@ class Spk extends BaseController
     public function detailHapus($detailId)
     {
         $d = $this->db()->table('spk_detail')->where(['id' => (int) $detailId, 'is_deleted' => 0])->get()->getRowArray();
-        $kembali = ($d && $d['spk_id']) ? 'spk/detail/' . $d['spk_id'] : 'belum-bernomor';
+        $kembali = ($d && $d['spk_id']) ? 'spk/detail/' . $d['spk_id'] : 'spk?tab=belum';
         if ($d && ! empty($d['spk_id']) && ($kunci = $this->rincianTerkunci((int) $d['spk_id']))) {
             return redirect()->to($kembali)->with('galat', $kunci);
         }
@@ -915,7 +921,13 @@ class Spk extends BaseController
         return redirect()->to($kembali)->with('sukses', 'Baris dihapus.');
     }
 
+    /** Rute lama Belum Bernomor: redirect ke tab di Register SPK. */
     public function belumBernomor()
+    {
+        return redirect()->to('spk?tab=belum');
+    }
+
+    private function tabBelumBernomor()
     {
         $detail = $this->db()->query(
             'SELECT d.*, COALESCE(b.kode, "") AS kode, COALESCE(b.nama, d.nama_manual) AS nama,
@@ -925,17 +937,17 @@ class Spk extends BaseController
             [$this->sid()]
         )->getResultArray();
         $spk = $this->db()->table('spk')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nomor')->get()->getResultArray();
-        return $this->tampil('spk/belum', ['detail' => $detail, 'spk' => $spk], 'Detail Belum Bernomor SPK — Aplikasi PBJ Sekolah');
+        return $this->tampil('spk/belum', ['detail' => $detail, 'spk' => $spk, 'tab_belum' => true], 'Belum Bernomor SPK — Aplikasi PBJ Sekolah');
     }
 
     public function pasangNomor($detailId)
     {
         $spkId = (int) $this->request->getPost('spk_id');
         if ($spkId <= 0 || $this->db()->table('spk')->where(['id' => $spkId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->countAllResults() === 0) {
-            return redirect()->to('belum-bernomor')->with('galat', 'Pilih dulu nomor SPK dari sekolah aktif.');
+            return redirect()->to('spk?tab=belum')->with('galat', 'Pilih dulu nomor SPK dari sekolah aktif.');
         }
         $this->db()->table('spk_detail')->where('id', (int) $detailId)->update(['spk_id' => $spkId, 'updated_at' => waktuDb()]);
-        return redirect()->to('belum-bernomor')->with('sukses', 'Baris dipasangkan ke SPK.');
+        return redirect()->to('spk?tab=belum')->with('sukses', 'Baris dipasangkan ke SPK.');
     }
 
     private function ambilForm(): array

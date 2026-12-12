@@ -4,7 +4,7 @@
 
   <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">
     <div class="tab">
-      <?php foreach (['bku' => 'Buku Kas Umum', 'bank' => 'Buku Bank', 'tunai' => 'Buku Kas Tunai', 'pajak' => 'Buku Pajak'] as $k => $label): ?>
+      <?php foreach (['bku' => 'Buku Kas Umum', 'bank' => 'Buku Bank', 'tunai' => 'Buku Kas Tunai', 'pajak' => 'Buku Pajak', 'spj' => 'SPJ Bulanan'] as $k => $label): ?>
         <a href="<?= base_url('buku-kas?buku=' . $k . '&bulan=' . $bulan) ?>"<?= $buku === $k ? ' class="aktif"' : '' ?>><?= $label ?></a>
       <?php endforeach; ?>
     </div>
@@ -178,7 +178,7 @@
   <p class="kecil-teks">Periksa kewajiban pajak masa ini di menu Bukti Setor &amp; Pajak sebelum menutup buku.</p>
   <?php endif; ?>
   <?php if (! empty($spj_belum_lengkap)): ?>
-  <p class="kecil-teks">Perhatian: SPJ bulan <?= esc(implode(', ', array_map(static fn ($ym) => bulanTahun($ym), $spj_belum_lengkap))) ?> belum lengkap (belum ada snapshot bukti) — lihat menu <a href="<?= base_url('spj-bulanan') ?>">SPJ Bulanan</a>.</p>
+  <p class="kecil-teks">Perhatian: SPJ bulan <?= esc(implode(', ', array_map(static fn ($ym) => bulanTahun($ym), $spj_belum_lengkap))) ?> belum lengkap (belum ada snapshot bukti) — lihat menu <a href="<?= base_url('buku-kas?buku=spj') ?>">SPJ Bulanan</a>.</p>
   <?php endif; ?>
   <form method="post" action="<?= base_url('buku-kas/tutup') ?>" data-konfirmasi="Tutup buku <?= esc($buku_terbuka['label']) ?> dengan saldo akhir <?= rp($ringkas_terbuka['saldo_akhir']) ?>? Sesudah ditutup, transaksi bulan ini tidak bisa dicatat/diubah/dihapus lagi dan pencatatan berikutnya masuk bulan berikutnya." data-konfirmasi-judul="Tutup Buku <?= esc($buku_terbuka['label']) ?>" data-konfirmasi-tombol="Ya, Tutup Buku">
     <?= csrf_field() ?>

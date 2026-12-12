@@ -30,8 +30,8 @@ $svg = static fn (string $k): string => ikonSvg($k);
       $indukAktif = [
         'perencanaan' => in_array($seg, ['impor', 'analisa', 'acuan', 'validasi-harga', 'bersih', 'rencana-belanja', 'rencana-mingguan', 'simulasi', 'biaya-non-gedung'], true),
         'gedung'      => in_array($seg, ['gedung', 'foto-progres', 'kurva-s', 'laporan-kemajuan', 'revisi-pekerjaan'], true),
-        'belanja'     => in_array($seg, ['spk', 'belum-bernomor', 'survei', 'negosiasi', 'dokumen'], true),
-        'material'    => in_array($seg, ['bahan', 'material', 'sisa-bahan'], true),
+        'belanja'     => in_array($seg, ['spk', 'survei', 'negosiasi', 'dokumen'], true),
+        'material'    => in_array($seg, ['bahan', 'material'], true),
         'keuangan'    => in_array($seg, ['keuangan', 'invoice', 'buku-kas', 'penerimaan-dana', 'bukti-setor', 'upah'], true),
         'laporan'     => in_array($seg, ['lpj', 'laporan', 'template-laporan'], true),
         'pengaturan'  => in_array($seg, ['pengaturan', 'sekolah', 'pengguna', 'profil', 'pemeliharaan-db', 'audit'], true),
@@ -40,8 +40,8 @@ $svg = static fn (string $k): string => ikonSvg($k);
       $grupAda = [
         'perencanaan' => $bolehMenu('impor') || $bolehMenu('analisa') || $bolehMenu('acuan') || $bolehMenu('validasi-harga') || $bolehMenu('bersih') || $bolehMenu('rencana-belanja') || $bolehMenu('rencana-mingguan') || $bolehMenu('simulasi') || $bolehMenu('biaya-non-gedung'),
         'gedung'      => $bolehMenu('gedung') || $bolehMenu('foto-progres') || $bolehMenu('kurva-s') || $bolehMenu('laporan-kemajuan') || $bolehMenu('revisi-pekerjaan'),
-        'belanja'     => $bolehMenu('spk') || $bolehMenu('belum-bernomor') || $bolehMenu('survei') || $bolehMenu('negosiasi') || $bolehMenu('dokumen'),
-        'material'    => $bolehMenu('bahan') || $bolehMenu('material') || $bolehMenu('sisa-bahan'),
+        'belanja'     => $bolehMenu('spk') || $bolehMenu('survei') || $bolehMenu('negosiasi') || $bolehMenu('dokumen'),
+        'material'    => $bolehMenu('bahan') || $bolehMenu('material'),
         'keuangan'    => $bolehMenu('keuangan') || $bolehMenu('penerimaan-dana') || $bolehMenu('invoice') || $bolehMenu('buku-kas') || $bolehMenu('bukti-setor') || $bolehMenu('upah'),
         'laporan'     => $bolehMenu('lpj') || $bolehMenu('laporan') || $bolehMenu('template-laporan'),
         'pengaturan'  => $bolehMenu('pengaturan') || $bolehMenu('sekolah') || (($pengguna['peran'] ?? '') === 'admin'),
@@ -84,7 +84,6 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php if ($grupAda['belanja']): ?>
       <?php $induk('belanja', 'spk', 'Belanja'); ?>
         <?php if ($bolehMenu('spk')): ?><a href="<?= base_url('spk') ?>"<?= $aktif('spk') ?>>Register SPK</a><?php endif; ?>
-        <?php if ($bolehMenu('belum-bernomor')): ?><a href="<?= base_url('belum-bernomor') ?>"<?= $aktif('belum-bernomor') ?>>Belum Bernomor SPK</a><?php endif; ?>
         <?php if ($bolehMenu('survei')): ?><a href="<?= base_url('survei') ?>"<?= $aktif('survei') ?>>Survei Harga</a><?php endif; ?>
         <?php if ($bolehMenu('negosiasi')): ?><a href="<?= base_url('negosiasi') ?>"<?= $aktif('negosiasi') ?>>Negosiasi</a><?php endif; ?>
         <?php if ($bolehMenu('dokumen')): ?><a href="<?= base_url('dokumen') ?>"<?= $aktif('dokumen') ?>>BAP &amp; BAST / Cetak</a><?php endif; ?>
@@ -94,7 +93,6 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php $induk('material', 'kotak', 'Material'); ?>
         <?php if ($bolehMenu('bahan')): ?><a href="<?= base_url('bahan') ?>"<?= $aktif('bahan') ?>>Master Bahan &amp; Upah</a><?php endif; ?>
         <?php if ($bolehMenu('material')): ?><a href="<?= base_url('material') ?>"<?= $aktif('material') ?>>Buku Material</a><?php endif; ?>
-        <?php if ($bolehMenu('sisa-bahan')): ?><a href="<?= base_url('sisa-bahan') ?>"<?= $aktif('sisa-bahan') ?>>Sisa Bahan</a><?php endif; ?>
       <?= $tutupInduk() ?>
       <?php endif; ?>
       <?php if ($grupAda['keuangan']): ?>
@@ -103,7 +101,6 @@ $svg = static fn (string $k): string => ikonSvg($k);
         <?php if ($bolehMenu('penerimaan-dana')): ?><a href="<?= base_url('penerimaan-dana') ?>"<?= $aktif('penerimaan-dana') ?>>Penerimaan Dana</a><?php endif; ?>
         <?php if ($bolehMenu('invoice')): ?><a href="<?= base_url('invoice') ?>"<?= ($uriPenuh === 'invoice' || $uriPenuh === 'invoice/jurnal') ? ' class="aktif"' : '' ?>>Invoice &amp; Pembayaran</a><?php endif; ?>
         <?php if ($bolehMenu('buku-kas')): ?><a href="<?= base_url('buku-kas') ?>"<?= $aktif('buku-kas') ?>>Buku Kas (BKU)</a><?php endif; ?>
-        <?php if ($bolehMenu('buku-kas')): ?><a href="<?= base_url('spj-bulanan') ?>"<?= $aktif('spj-bulanan') ?>>SPJ Bulanan</a><?php endif; ?>
         <?php if ($bolehMenu('bukti-setor')): ?><a href="<?= base_url('bukti-setor') ?>"<?= $aktif('bukti-setor') ?>>Bukti Setor &amp; Pajak</a><?php endif; ?>
         <?php if ($bolehMenu('upah')): ?><a href="<?= base_url('upah') ?>"<?= $aktif('upah') ?>>Pembayaran Upah</a><?php endif; ?>
       <?= $tutupInduk() ?>

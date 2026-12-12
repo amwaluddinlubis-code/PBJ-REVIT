@@ -428,7 +428,7 @@ Panel **Kebutuhan Tenaga Kerja** pada halaman rincian SPK mencatat perkiraan ten
 
 ### Belum Bernomor
 
-Menu **Belanja → Belum Bernomor SPK** mengumpulkan baris rincian yang belum masuk SPK mana pun (mis. hasil impor data lama atau SPK yang dihapus). Pasangkan baris ke SPK tujuan dari halaman ini, atau **hapus** baris yang memang tidak terpakai lagi lewat tombol **Hapus** pada barisnya (sesudah dihapus, baris tidak bisa dipasangkan lagi).
+Tab **Belum Bernomor** di menu **Belanja → Register SPK** (tautan lama `belum-bernomor` dialihkan ke tab ini) mengumpulkan baris rincian yang belum masuk SPK mana pun (mis. hasil impor data lama atau SPK yang dihapus). Pasangkan baris ke SPK tujuan dari halaman ini, atau **hapus** baris yang memang tidak terpakai lagi lewat tombol **Hapus** pada barisnya (sesudah dihapus, baris tidak bisa dipasangkan lagi).
 
 ## 12. Survei Harga & Negosiasi
 
@@ -550,7 +550,7 @@ Setiap baris buku mempunyai **Nomor Bukti** urut per bulan. Saat buku ditutup, b
 
 ### SPJ Bulanan
 
-Menu **Keuangan → SPJ Bulanan** menampilkan **Surat Pertanggungjawaban per bulan tertutup**: daftar bukti dari snapshot beku Buku Kas Umum (nomor bukti, tanggal, uraian, kanal, penerimaan/pengeluaran) dengan tautan ke dokumen asalnya (Jurnal Pembayaran, Pembayaran Upah, Bukti Setor, atau Buku Kas). Bulan yang ditutup sebelum snapshot diterapkan ditandai **belum lengkap** — buka kembali lalu tutup ulang bulan itu agar snapshotnya terbentuk. SPJ yang belum lengkap diberi **peringatan** di panel Tutup Buku dan saat mencatat Penerimaan Dana Tahap 2 (peringatan saja, tidak memblokir).
+Tab **SPJ Bulanan** di menu **Keuangan → Buku Kas (BKU)** (tab kelima sesudah Buku Kas Umum/Bank/Tunai/Pajak; tautan lama `spj-bulanan` dialihkan ke tab ini) menampilkan **Surat Pertanggungjawaban per bulan tertutup**: daftar bukti dari snapshot beku Buku Kas Umum (nomor bukti, tanggal, uraian, kanal, penerimaan/pengeluaran) dengan tautan ke dokumen asalnya (Jurnal Pembayaran, Pembayaran Upah, Bukti Setor, atau Buku Kas). Bulan yang ditutup sebelum snapshot diterapkan ditandai **belum lengkap** — buka kembali lalu tutup ulang bulan itu agar snapshotnya terbentuk. SPJ yang belum lengkap diberi **peringatan** di panel Tutup Buku dan saat mencatat Penerimaan Dana Tahap 2 (peringatan saja, tidak memblokir).
 
 ### Bukti Setor & Pajak
 
@@ -568,7 +568,7 @@ Panel **Buku Pembantu Pajak** di halaman yang sama membandingkan kewajiban vs se
 - Pada form catat keluar, **pilihan bahan hanya menampilkan bahan yang masih berstok** (penerimaan BAST dikurangi yang sudah keluar) beserta sisa stoknya; sesudah gedung dan bahan dipilih, petunjuk di bawah form menampilkan stok tersedia serta kebutuhan, sudah keluar, dan sisa kebutuhan gedung itu untuk bahan tersebut. Jumlah **Keluar** yang melebihi stok tersedia **ditolak** aplikasi. Jumlah keluar **terisi otomatis** sebesar yang lebih kecil antara stok dan sisa kebutuhan gedung terpilih (tetap boleh diubah), **tanggal wajib diisi** (berawalan hari ini), dan **nomor BPB disarankan** nomor berikutnya. Form yang sama juga dibuka dari **tombol ikon** pada baris bahan di tabel gabungan (tooltip **Catat Material Keluar**) dengan bahan itu sudah terpilih — tombolnya nonaktif bila sisa stok bahan habis.
 - **Catatan keluar manual bisa diubah**: tombol **Ubah** pada daftar keluar di rincian bahan membuka form **Ubah Catatan Keluar** (tanggal, No. BPB, gedung tujuan, bahan, jumlah keluar, keterangan) yang sudah terisi nilai barisnya; baris masuk dari BAST tidak punya tombol ini. Pilihan bahan pada form ubah memuat semua bahan aktif, dan petunjuknya menampilkan stok yang tersedia untuk baris itu. Perubahan yang membuat sisa stok bahan **negatif pada tanggalnya** (mis. jumlah keluar diperbesar melewati stok, atau tanggal dimundurkan sebelum penerimaan BAST) **ditolak** aplikasi dengan penjelasan; perubahan yang tercatat di Jejak Audit. Sesudah diubah, sisa stok pada buku besar dan cetakan terhitung ulang otomatis.
 - **Cetak Buku Material**: tombol **Cetak Buku Material** pada panel buku besar mencetak buku besar yang sama dalam format resmi (NO | TANGGAL | NO URUT BPB | MATERIAL: MASUK/SAT/KELUAR/SAT/SISA/SAT | KETERANGAN), dikelompokkan per bahan dengan saldo sisa berjalan, lengkap dengan catatan BPB dan blok tanda tangan Ketua P2SP, Kepala Pelaksana, dan Sekretaris/Logistik.
-- **Sisa Bahan** (menu **Material → Sisa Bahan**): perbandingan kebutuhan RAB dengan realisasi pemakaian per bahan; sisa negatif ditandai (juga muncul di panel Perlu Perhatian dashboard). Bahan tanpa kebutuhan (Qty RAB 0 dan belum pernah masuk SPK) disembunyikan secara bawaan — tautan **Tampilkan semua** di atas tabel membukanya kembali.
+- **Sisa Bahan** (tab **Sisa Bahan** di menu **Material → Buku Material**; tautan lama `sisa-bahan` dialihkan ke tab ini): perbandingan kebutuhan RAB dengan realisasi pemakaian per bahan; sisa negatif ditandai (juga muncul di panel Perlu Perhatian dashboard). Bahan tanpa kebutuhan (Qty RAB 0 dan belum pernah masuk SPK) disembunyikan secara bawaan — tautan **Tampilkan semua** di atas tabel membukanya kembali.
 
 ## 16. Laporan & Ekspor Excel
 

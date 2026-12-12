@@ -1,8 +1,13 @@
 <?php $namaBulan = static fn ($ym) => bulanTahun($ym); ?>
+<div class="tab" role="tablist" aria-label="Tab Buku Kas">
+  <?php foreach (['bku' => 'Buku Kas Umum', 'bank' => 'Buku Bank', 'tunai' => 'Buku Kas Tunai', 'pajak' => 'Buku Pajak', 'spj' => 'SPJ Bulanan'] as $k => $label): ?>
+    <a href="<?= base_url('buku-kas?buku=' . $k . '&bulan=' . $bulan) ?>"<?= $k === 'spj' ? ' class="aktif" aria-current="page"' : '' ?>><?= $label ?></a>
+  <?php endforeach; ?>
+</div>
 <details class="panel panel-lipat" data-lipat-id="spj-panel" open>
   <summary>SPJ Bulanan — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-spj-bulanan', 'Informasi SPJ bulanan') ?></summary>
 
-  <form method="get" action="<?= base_url('spj-bulanan') ?>" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+  <form method="get" action="<?= base_url('buku-kas') ?>"><input type="hidden" name="buku" value="spj"> style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
     <select name="bulan" data-select-cari style="text-align:left">
       <?php foreach ($daftar_tutup as $b => $t): $ym = sprintf('%04d-%02d', (int) $t['tahun'], (int) $b); ?>
         <option value="<?= esc($ym) ?>"<?= $ym === $bulan ? ' selected' : '' ?>><?= esc($namaBulan($ym)) ?></option>

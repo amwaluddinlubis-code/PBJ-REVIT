@@ -64,13 +64,13 @@
     <?php endif; ?>
     <?php if ($tanpaSpk->j > 0): ?>
       <li><strong><?= (int) $tanpaSpk->j ?> baris detail</strong> senilai <strong><?= rp($tanpaSpk->t) ?></strong> belum bernomor SPK —
-        <a href="<?= base_url('belum-bernomor') ?>">pasangkan nomornya</a>.</li>
+        <a href="<?= base_url('spk?tab=belum') ?>">pasangkan nomornya</a>.</li>
     <?php endif; ?>
     <?php foreach ($invoiceCek as $c): ?>
       <li>Invoice No. <?= fmtInvoice($c['nomor_urut'], $c['tanggal'] ?? null) ?>: nilai <?= rp($c['nilai']) ?> tidak sama dengan total SPK <?= fmtSpk($c['spk_nomor']) ?> (<?= rp($c['total_spk']) ?>) — <a href="<?= base_url('invoice') ?>">periksa di Register Invoice</a>.</li>
     <?php endforeach; ?>
     <?php foreach ($sisaNegatif as $n): ?>
-      <li>Sisa bahan negatif: <strong><?= esc($n['kode']) ?> <?= esc($n['nama']) ?></strong> — terpakai <?= vol((float) $n['terpakai'], 2) ?> dari RAB <?= vol((float) $n['qty_rab'], 2) ?> — <a href="<?= base_url('sisa-bahan') ?>">lihat di Sisa Bahan</a>.</li>
+      <li>Sisa bahan negatif: <strong><?= esc($n['kode']) ?> <?= esc($n['nama']) ?></strong> — terpakai <?= vol((float) $n['terpakai'], 2) ?> dari RAB <?= vol((float) $n['qty_rab'], 2) ?> — <a href="<?= base_url('material?tab=sisa') ?>">lihat di Sisa Bahan</a>.</li>
     <?php endforeach; ?>
     <?php foreach ($pecahCek ?? [] as $p): ?>
       <li><?= esc($p) ?></li>

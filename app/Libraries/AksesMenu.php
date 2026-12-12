@@ -42,22 +42,20 @@ class AksesMenu
                 'revisi-pekerjaan' => 'BA Revisi Pekerjaan',
             ],
             'Belanja' => [
-                'spk'            => 'Register SPK',
-                'belum-bernomor' => 'Belum Bernomor SPK',
+                'spk'            => 'Register SPK (termasuk tab Belum Bernomor)',
                 'survei'         => 'Survei Harga',
                 'negosiasi'      => 'Negosiasi',
                 'dokumen'        => 'BAP & BAST / Cetak',
             ],
             'Material' => [
                 'bahan'      => 'Master Bahan & Upah',
-                'material'   => 'Buku Material',
-                'sisa-bahan' => 'Sisa Bahan',
+                'material'   => 'Buku Material (termasuk tab Sisa Bahan)',
             ],
             'Keuangan' => [
                 'keuangan'        => 'Workspace Keuangan',
                 'penerimaan-dana' => 'Penerimaan Dana',
                 'invoice'         => 'Invoice & Jurnal Pembayaran',
-                'buku-kas'        => 'Buku Kas (BKU)',
+                'buku-kas'        => 'Buku Kas (BKU, termasuk tab SPJ Bulanan)',
                 'bukti-setor'     => 'Bukti Setor & Pajak',
                 'upah'            => 'Pembayaran Upah',
             ],
@@ -105,6 +103,18 @@ class AksesMenu
         foreach ($baris as $r) {
             if (array_key_exists($r['menu'], $peta)) {
                 $peta[$r['menu']] = (int) $r['boleh'] === 1;
+            }
+        }
+        // Penggabungan modul jadi tab (12 Des 2026): kunci lama
+        // 'belum-bernomor'/'sisa-bahan' tidak lagi di katalog, tetapi
+        // baris hak lama tetap dihormati — peran yang dulu boleh
+        // membuka halaman lama tetap bisa membuka tabnya di halaman
+        // induk (hak induk efektif = induk ATAU kunci lama).
+        $warisan = ['belum-bernomor' => 'spk', 'sisa-bahan' => 'material'];
+        foreach ($baris as $r) {
+            $induk = $warisan[$r['menu']] ?? null;
+            if ($induk !== null && (int) $r['boleh'] === 1) {
+                $peta[$induk] = true;
             }
         }
         return $peta;

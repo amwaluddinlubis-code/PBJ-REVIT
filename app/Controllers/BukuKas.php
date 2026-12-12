@@ -176,6 +176,11 @@ class BukuKas extends BaseController
     public function index()
     {
         $buku = (string) ($this->request->getGet('buku') ?? 'bku');
+        // SPJ Bulanan kini tab kelima Buku Kas (penggabungan modul
+        // 12 Des 2026); rute lama /spj-bulanan redirect ke sini.
+        if ($buku === 'spj') {
+            return $this->tabSpj();
+        }
         if (! in_array($buku, ['bku', 'bank', 'tunai', 'pajak'], true)) {
             $buku = 'bku';
         }
@@ -824,13 +829,20 @@ class BukuKas extends BaseController
         return redirect()->to('/buku-kas')->with('sukses', 'Buku ' . $label . ' dibuka kembali; tutup ulang berurutan sesudah koreksi selesai.');
     }
 
+    /** Rute lama SPJ Bulanan: redirect ke tab SPJ di Buku Kas. */
+    public function spj()
+    {
+        $bulan = (string) ($this->request->getGet('bulan') ?? '');
+        return redirect()->to('buku-kas?buku=spj' . (preg_match('/^\d{4}-\d{2}$/', $bulan) ? '&bulan=' . $bulan : ''));
+    }
+
     /**
-     * SPJ Bulanan (tahap 3 rancang ulang keuangan): daftar bukti per
+     * Tab SPJ Bulanan (tahap 3 rancang ulang keuangan): daftar bukti per
      * bulan tertutup dari snapshot beku, dengan rujukan ke dokumen asal
      * tiap transaksi. Bulan tertutup tanpa snapshot (ditutup sebelum
      * snapshot diterapkan) ditandai belum lengkap.
      */
-    public function spj()
+    private function tabSpj()
     {
         $bulan = (string) ($this->request->getGet('bulan') ?? '');
         $tertutup = $this->petaTutupBuku();

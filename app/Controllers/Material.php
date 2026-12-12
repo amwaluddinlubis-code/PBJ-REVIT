@@ -55,6 +55,11 @@ class Material extends BaseController
 
     public function index()
     {
+        // Sisa Bahan kini tab di Buku Material (penggabungan modul
+        // 12 Des 2026); rute lama /sisa-bahan redirect ke sini.
+        if ($this->request->getGet('tab') === 'sisa') {
+            return $this->tabSisa();
+        }
         $db = $this->db();
         $baris = $this->bukuBesar();
         // Tabel utama gabungan per bahan (keputusan Wilda 1 Des 2026):
@@ -456,7 +461,14 @@ class Material extends BaseController
         ]);
     }
 
+    /** Rute lama Sisa Bahan: redirect ke tab Sisa Bahan di Buku Material. */
     public function sisa()
+    {
+        $tujuan = 'material?tab=sisa' . ($this->request->getGet('semua') === '1' ? '&semua=1' : '');
+        return redirect()->to($tujuan);
+    }
+
+    private function tabSisa()
     {
         $bahan = $this->db()->query(
             'SELECT b.id, b.kode, b.nama, b.satuan,
@@ -498,6 +510,6 @@ class Material extends BaseController
         if (! $tampilSemua && $jmlSembunyi > 0) {
             $bahan = array_values(array_filter($bahan, static fn ($b) => ! ((float) $b['qty_rab'] == 0.0 && (float) $b['masuk_spk'] == 0.0)));
         }
-        return $this->tampil('material/sisa', ['bahan' => $bahan, 'jmlSembunyi' => $jmlSembunyi, 'tampilSemua' => $tampilSemua], 'Sisa Bahan — Aplikasi PBJ Sekolah');
+        return $this->tampil('material/sisa', ['bahan' => $bahan, 'jmlSembunyi' => $jmlSembunyi, 'tampilSemua' => $tampilSemua, 'tab_sisa' => true], 'Sisa Bahan — Aplikasi PBJ Sekolah');
     }
 }
