@@ -40,7 +40,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
 <?php if ($bahan !== []): ?>
 <div class="panel">
   <h2 style="margin-top:0">Daftar Belanja Bersih Minggu Ini<?= tombol_info('modal-info-daftar-belanja-bersih', 'Informasi daftar belanja bersih') ?></h2>
-  <?= modal_info('modal-info-daftar-belanja-bersih', 'Informasi Daftar Belanja Bersih', '<p style="margin-top:0;text-align:left">Perlu Beli = kebutuhan dari target − stok tersedia (sudah di-BAST + saldo Buku Material) − pesanan berjalan (SPK yang belum di-BAST). Jumlah beli boleh diubah sebelum dibuatkan SPK. Estimasi total belanja bersih: <strong>' . rp($total_bersih) . '</strong> · sisa pagu sekolah saat ini: <strong>' . rp($sisa_pagu) . '</strong>.</p>') ?>
+  <?= modal_info('modal-info-daftar-belanja-bersih', 'Informasi Daftar Belanja Bersih', '<p style="margin-top:0;text-align:left">Perlu Beli = sisa kebutuhan (kebutuhan dari target − bahan keluar yang sudah dialokasikan ke rencana ini) − stok tersedia (sudah di-BAST dikurangi yang sudah keluar) − pesanan berjalan (SPK yang belum di-BAST), agar bahan yang sudah keluar tidak dipesan dobel. Jumlah beli boleh diubah sebelum dibuatkan SPK. Estimasi total belanja bersih: <strong>' . rp($total_bersih) . '</strong> · sisa pagu sekolah saat ini: <strong>' . rp($sisa_pagu) . '</strong>.</p>') ?>
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/buat-spk') ?>">
     <?= csrf_field() ?>
     <p class="kecil-teks" style="margin-top:0">Satu SPK dibuat per penyedia (bahan sejenis tergabung satu baris per SPK); peruntukan per pekerjaan tercatat otomatis di setiap SPK dan kebutuhan tenaga kerja di SPK pertama. Pilih penyedia per baris bahan; pilihan &quot;Penyedia untuk semua&quot; mengisi semua baris sekaligus.</p>
@@ -55,13 +55,15 @@ $qty = static fn ($n) => vol((float) $n, 2);
     </p>
     <?php /* Tabel belanja bersih dipertahankan manual: centang + isian jumlah beli per baris adalah inti simpan buat-spk. */ ?>
     <div class="bungkus-tabel"><table class="satu-baris" data-paginasi="25" data-cari="Cari bahan…">
-      <tr><th data-tanpa-urut>Beli</th><th>Bahan</th><th>Satuan</th><th class="angka">Kebutuhan</th><th class="angka">Stok Tersedia</th><th class="angka">Dalam Pesanan</th><th class="angka" data-tanpa-urut>Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th><th data-tanpa-urut>Penyedia</th></tr>
+      <tr><th data-tanpa-urut>Beli</th><th>Bahan</th><th>Satuan</th><th class="angka">Kebutuhan</th><th class="angka">Sudah Keluar</th><th class="angka">Sisa Kebutuhan</th><th class="angka">Stok Tersedia</th><th class="angka">Dalam Pesanan</th><th class="angka" data-tanpa-urut>Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th><th data-tanpa-urut>Penyedia</th></tr>
       <?php foreach ($bahan as $b): ?>
       <tr>
         <td><input type="checkbox" name="pilih[]" value="<?= (int) $b['bahan_id'] ?>"<?= $b['bersih'] > 0 ? ' checked' : '' ?>></td>
         <td class="potong" title="<?= esc($b['nama']) ?>"><strong><?= esc($b['kode']) ?></strong> <?= esc($b['nama']) ?><?php if (($b['analisa_pertama'] ?? 0) > 0): ?> <a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini">Analisa</a><?php endif; ?></td>
         <td><?= esc($b['satuan'] ?? '') ?></td>
         <td class="angka"><?= $qty($b['kotor']) ?></td>
+        <td class="angka"><?= $qty($b['terpenuhi'] ?? 0) ?></td>
+        <td class="angka"><?= $qty($b['sisa'] ?? $b['kotor']) ?></td>
         <td class="angka"><?= $qty($b['stok']) ?></td>
         <td class="angka"><?= $qty($b['berjalan']) ?></td>
         <td class="angka"><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc(polos($b['bersih'], 4)) ?>" style="width:100px;margin:0;text-align:right"></td>
@@ -73,7 +75,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
         </select></td>
       </tr>
       <?php endforeach; ?>
-      <tr class="baris-total"><td colspan="8"><strong>Total estimasi belanja bersih</strong></td><td class="angka"><strong><?= rp($total_bersih) ?></strong></td><td></td></tr>
+      <tr class="baris-total"><td colspan="10"><strong>Total estimasi belanja bersih</strong></td><td class="angka"><strong><?= rp($total_bersih) ?></strong></td><td></td></tr>
     </table></div>
     <p style="margin-top:10px"><button type="submit" class="tombol">Buat SPK dari Daftar Ini</button></p>
   </form>

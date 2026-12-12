@@ -431,8 +431,16 @@ class RencanaMingguan extends BaseController
         return $hasil;
     }
 
-    /** Hitungan belanja & upah dari target tersimpan pada satu rencana. */
-    private function hitung(array $r): array
+    /**
+     * Hitungan belanja & upah dari target tersimpan pada satu rencana.
+     * Daftar belanja bersih dihitung dari SISA kebutuhan (kebutuhan −
+     * alokasi bahan keluar FIFO pemenuhanRencana()), bukan kebutuhan
+     * utuh, agar bahan yang sudah keluar untuk rencana ini tidak
+     * dipesan dobel; stok tersedia & pesanan berjalan lalu dikurangkan
+     * dari sisa itu. $pemenuhan boleh dioper pemanggil yang sudah
+     * menghitungnya (gabungan) agar tidak dihitung ulang per rencana.
+     */
+    protected function hitung(array $r, ?array $pemenuhan = null): array
     {
         $db = $this->db();
         $target = [];
@@ -473,11 +481,25 @@ class RencanaMingguan extends BaseController
         )->getResultArray() as $s) {
             $bukuKeluar[(int) $s['bahan_id']] = (float) $s['keluar'];
         }
+        $pemenuhan ??= $this->pemenuhanRencana()[(int) $r['id']] ?? ['bahan' => []];
         $totalBersih = 0.0;
         foreach ($bahan as $bid => &$b) {
             $b['stok'] = ($diterima[$bid] ?? 0) - ($bukuKeluar[$bid] ?? 0);
             $b['berjalan'] = $dalamPesanan[$bid] ?? 0;
-            $b['bersih'] = max(0.0, $b['kotor'] - $b['stok'] - $b['berjalan']);
+            // Sisa kebutuhan sesudah alokasi bahan keluar FIFO; bahan
+            // yang sisanya nol tidak perlu dibeli lagi. Stok tersedia
+            // tidak pernah negatif (keluar melebihi penerimaan tidak
+            // menambah jumlah beli).
+            $b['terpenuhi'] = (float) ($pemenuhan['bahan'][$bid]['terpenuhi'] ?? 0);
+            $b['sisa'] = max(0.0, $b['kotor'] - $b['terpenuhi']);
+            $b['bersih'] = max(0.0, $b['sisa'] - max(0.0, $b['stok']) - $b['berjalan']);
+            // Kontribusi per pekerjaan diskalakan ke sisa kebutuhan agar
+            // peruntukan SPK hanya menanggung bagian yang belum keluar.
+            $rasioSisa = $b['kotor'] > 0 ? $b['sisa'] / $b['kotor'] : 0.0;
+            $b['per_pekerjaan_sisa'] = [];
+            foreach (($b['per_pekerjaan'] ?? []) as $pidPek => $kotor) {
+                $b['per_pekerjaan_sisa'][(int) $pidPek] = (float) $kotor * $rasioSisa;
+            }
             $b['harga'] = $this->hargaAcuan($bid);
             $b['nilai'] = $b['bersih'] * $b['harga'];
             $totalBersih += $b['nilai'];
@@ -585,7 +607,7 @@ class RencanaMingguan extends BaseController
         $hitung = $this->hitung($r);
         $kontribusi = [];
         foreach ($hitung['bahan'] as $hb) {
-            foreach (($hb['per_pekerjaan'] ?? []) as $pidPek => $kotor) {
+            foreach (($hb['per_pekerjaan_sisa'] ?? []) as $pidPek => $kotor) {
                 $kontribusi[(int) $hb['bahan_id']][(int) $pidPek] = ['gedung_id' => (int) $r['gedung_id'], 'kotor' => (float) $kotor];
             }
         }
@@ -650,20 +672,27 @@ class RencanaMingguan extends BaseController
             $this->daftarBertarget(),
             static fn ($r) => (int) $r['jml_target'] > 0 && ! ($pemenuhan[(int) $r['id']]['selesai'] ?? false)
         ));
+        foreach ($daftar as &$r) {
+            $r['pemenuhan'] = $pemenuhan[(int) $r['id']] ?? null;
+        }
+        unset($r);
         return $this->tampil('rencana_mingguan/gabung', ['daftar' => $daftar], 'Gabungkan Rencana Mingguan — Aplikasi PBJ Sekolah');
     }
 
     /**
-     * Hitungan gabungan beberapa rencana: kebutuhan kotor per bahan per
-     * gedung dijumlahkan, lalu stok tersedia & pesanan berjalan (yang
-     * sifatnya se-sekolah) dikurangkan SATU KALI dari gabungan dan
-     * sisanya dialokasikan ke gedung menurut porsi kebutuhan kotornya.
+     * Hitungan gabungan beberapa rencana: SISA kebutuhan per bahan per
+     * gedung (kebutuhan − alokasi bahan keluar FIFO) dijumlahkan, lalu
+     * stok tersedia & pesanan berjalan (yang sifatnya se-sekolah)
+     * dikurangkan SATU KALI dari gabungan dan jumlah belinya
+     * dialokasikan ke gedung menurut porsi sisa kebutuhannya. Bahan
+     * yang sisa kebutuhannya nol tidak masuk daftar belanja gabungan.
      */
-    private function hitungGabungan(array $rencanaList): array
+    protected function hitungGabungan(array $rencanaList): array
     {
+        $pemenuhan = $this->pemenuhanRencana();
         $perBahan = [];
         foreach ($rencanaList as $r) {
-            $h = $this->hitung($r);
+            $h = $this->hitung($r, $pemenuhan[(int) $r['id']] ?? ['bahan' => []]);
             foreach ($h['bahan'] as $b) {
                 $bid = (int) $b['bahan_id'];
                 if (! isset($perBahan[$bid])) {
@@ -673,14 +702,17 @@ class RencanaMingguan extends BaseController
                         'per_gedung' => [],
                     ];
                 }
-                $perBahan[$bid]['per_gedung'][(int) $r['gedung_id']] = ($perBahan[$bid]['per_gedung'][(int) $r['gedung_id']] ?? 0.0) + (float) $b['kotor'];
+                $gid = (int) $r['gedung_id'];
+                $perBahan[$bid]['per_gedung'][$gid] = ($perBahan[$bid]['per_gedung'][$gid] ?? 0.0) + (float) $b['sisa'];
+                $perBahan[$bid]['kotor_gedung'][$gid] = ($perBahan[$bid]['kotor_gedung'][$gid] ?? 0.0) + (float) $b['kotor'];
+                $perBahan[$bid]['terpenuhi_gedung'][$gid] = ($perBahan[$bid]['terpenuhi_gedung'][$gid] ?? 0.0) + (float) $b['terpenuhi'];
             }
         }
         $baris = [];
         $total = 0.0;
         foreach ($perBahan as $pb) {
-            $totalKotor = array_sum($pb['per_gedung']);
-            $totalBersih = max(0.0, $totalKotor - $pb['stok'] - $pb['berjalan']);
+            $totalKotor = array_sum($pb['per_gedung']); // total SISA kebutuhan
+            $totalBersih = max(0.0, $totalKotor - max(0.0, $pb['stok']) - $pb['berjalan']);
             $alokasi = [];
             $teralokasi = 0.0;
             $gedungTerbesar = null;
@@ -699,7 +731,8 @@ class RencanaMingguan extends BaseController
                 if ($a > 0) {
                     $baris[] = [
                         'bahan_id' => $pb['id'], 'kode' => $pb['kode'], 'nama' => $pb['nama'], 'satuan' => $pb['satuan'],
-                        'gedung_id' => $gid, 'kotor' => $pb['per_gedung'][$gid], 'qty' => $a,
+                        'gedung_id' => $gid, 'kotor' => $pb['kotor_gedung'][$gid] ?? 0.0,
+                        'terpenuhi' => $pb['terpenuhi_gedung'][$gid] ?? 0.0, 'sisa' => $pb['per_gedung'][$gid], 'qty' => $a,
                         'harga' => $pb['harga'], 'nilai' => $a * $pb['harga'],
                         'stok' => $pb['stok'], 'berjalan' => $pb['berjalan'],
                     ];
@@ -712,13 +745,14 @@ class RencanaMingguan extends BaseController
     }
 
     /** Ambil baris rencana dari daftar id POST, terverifikasi milik sekolah. */
-    private function rencanaDariIds(array $ids): array
+    protected function rencanaDariIds(array $ids): array
     {
         $pemenuhan = $this->pemenuhanRencana();
         $keluar = [];
         foreach ($this->daftarBertarget() as $r) {
             if (in_array((int) $r['id'], $ids, true) && (int) $r['jml_target'] > 0
                 && ! ($pemenuhan[(int) $r['id']]['selesai'] ?? false)) {
+                $r['pemenuhan'] = $pemenuhan[(int) $r['id']] ?? null;
                 $keluar[] = $r;
             }
         }
@@ -734,7 +768,7 @@ class RencanaMingguan extends BaseController
         }
         $gab = $this->hitungGabungan($rencanaList);
         if ($gab['baris'] === []) {
-            return redirect()->to('rencana-mingguan/gabung')->with('galat', 'Tidak ada kebutuhan bersih dari rencana terpilih — semua kebutuhan tertutup stok tersedia atau pesanan berjalan.');
+            return redirect()->to('rencana-mingguan/gabung')->with('galat', 'Tidak ada sisa kebutuhan bersih dari rencana terpilih — semua kebutuhan sudah terpenuhi bahan keluar, stok tersedia, atau pesanan berjalan.');
         }
         $gedungNama = [];
         foreach ($rencanaList as $r) {
@@ -812,10 +846,11 @@ class RencanaMingguan extends BaseController
         // Kontribusi per pekerjaan + upah dari hitungan tiap rencana.
         $kontribusi = [];
         $upahGabungan = [];
+        $pemenuhan = $this->pemenuhanRencana();
         foreach ($rencanaList as $r) {
-            $h = $this->hitung($r);
+            $h = $this->hitung($r, $pemenuhan[(int) $r['id']] ?? ['bahan' => []]);
             foreach ($h['bahan'] as $hb) {
-                foreach (($hb['per_pekerjaan'] ?? []) as $pidPek => $kotor) {
+                foreach (($hb['per_pekerjaan_sisa'] ?? []) as $pidPek => $kotor) {
                     $bid = (int) $hb['bahan_id'];
                     $kontribusi[$bid][(int) $pidPek] = ['gedung_id' => (int) $r['gedung_id'], 'kotor' => ($kontribusi[$bid][(int) $pidPek]['kotor'] ?? 0.0) + (float) $kotor];
                 }

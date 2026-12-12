@@ -2,8 +2,8 @@
 <div class="panel">
   <h2 style="margin-top:0">Pratinjau SPK Gabungan<?= tombol_info('modal-info-pratinjau-spk-gabungan', 'Informasi pratinjau SPK gabungan') ?></h2>
   <p class="kecil-teks">Dari <?= count($rencana) ?> rencana mingguan:
-    <?= implode('; ', array_map(static fn ($r) => '<strong>' . esc($r['gedung_nama']) . '</strong> (' . esc(tgl($r['minggu_mulai'])) . ')', $rencana)) ?>.
-    Jumlah beli boleh disesuaikan per baris. Baris dengan jumlah 0 tidak ikut dibuatkan SPK.</p>
+    <?= implode('; ', array_map(static function ($r) { $label = labelPemenuhanRencana($r['pemenuhan'] ?? null); return '<strong>' . esc($r['gedung_nama']) . '</strong> (' . esc(tgl($r['minggu_mulai'])) . ') <span class="lencana ' . $label['kelas'] . '">' . esc($label['teks']) . '</span>'; }, $rencana)) ?>.
+    Jumlah beli dihitung dari <strong>sisa kebutuhan</strong> (kebutuhan − bahan keluar yang sudah dialokasikan), jadi bahan yang sudah keluar tidak dipesan dobel. Jumlah beli boleh disesuaikan per baris. Baris dengan jumlah 0 tidak ikut dibuatkan SPK.</p>
   <?= modal_info('modal-info-pratinjau-spk-gabungan', 'Informasi Pratinjau SPK Gabungan', '<p style="margin-top:0;text-align:left">Centang bahan yang akan dibuatkan SPK (satu centang berlaku untuk semua gedung bahan itu). Terbentuk <strong>satu SPK</strong> berisi bahan tercentang (bahan yang sama tergabung lintas gedung menjadi satu baris), <strong>tanpa penyedia</strong> — penyedia bisa berbeda-beda, jadi dilengkapi belakangan di rincian SPK. Peruntukan per pekerjaan dan kebutuhan tenaga gabungan tercatat otomatis di SPK itu.</p>') ?>
   <form method="post" action="<?= base_url('rencana-mingguan/gabung-buat') ?>">
     <?= csrf_field() ?>
@@ -13,7 +13,7 @@
     </p>
     <?php /* Tabel pratinjau dipertahankan manual: isian jumlah beli per baris (bahan x gedung) adalah inti simpan gabung-buat. */ ?>
     <div class="bungkus-tabel"><table class="satu-baris" data-paginasi="25" data-cari="Cari bahan…">
-      <tr><th data-tanpa-urut>Pilih</th><th>Bahan</th><th>Gedung Tujuan</th><th class="angka">Kebutuhan Gedung Ini</th><th class="angka">Stok + Berjalan (se-sekolah)</th><th class="angka">Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th></tr>
+      <tr><th data-tanpa-urut>Pilih</th><th>Bahan</th><th>Gedung Tujuan</th><th class="angka">Kebutuhan Gedung Ini</th><th class="angka">Sudah Keluar</th><th class="angka">Sisa Kebutuhan</th><th class="angka">Stok + Berjalan (se-sekolah)</th><th class="angka">Jumlah Beli</th><th class="angka">Harga Acuan</th><th class="angka">Nilai</th></tr>
       <?php $sudahPilih = []; foreach ($baris as $b): ?>
       <tr data-bahan="<?= (int) $b['bahan_id'] ?>" data-harga="<?= esc(number_format((float) $b['harga'], 2, '.', '')) ?>">
         <td><?php if (! isset($sudahPilih[(int) $b['bahan_id']])): $sudahPilih[(int) $b['bahan_id']] = true; ?>
@@ -22,13 +22,15 @@
         <td><strong><?= esc($b['kode']) ?></strong> — <?= esc($b['nama']) ?> (<?= esc($b['satuan'] ?? '') ?>)</td>
         <td><?= esc($gedung_nama[$b['gedung_id']] ?? '') ?></td>
         <td class="angka"><?= $num($b['kotor']) ?></td>
+        <td class="angka"><?= $num($b['terpenuhi'] ?? 0) ?></td>
+        <td class="angka"><?= $num($b['sisa'] ?? $b['kotor']) ?></td>
         <td class="angka"><?= $num($b['stok'] + $b['berjalan']) ?></td>
         <td class="angka"><input type="text" class="qty-baris-gabung" name="qty[<?= (int) $b['bahan_id'] ?>][<?= (int) $b['gedung_id'] ?>]" value="<?= esc(number_format((float) $b['qty'], 2, '.', '')) ?>" style="width:100px;text-align:right" inputmode="decimal" aria-label="Jumlah beli <?= esc($b['nama']) ?> untuk <?= esc($gedung_nama[$b['gedung_id']] ?? '') ?>"></td>
         <td class="angka"><?= rp($b['harga']) ?></td>
         <td class="angka nilai-baris-gabung"><?= rp($b['nilai']) ?></td>
       </tr>
       <?php endforeach; ?>
-      <tr class="total"><td colspan="7"><strong>Total nilai SPK gabungan</strong></td><td class="angka"><strong id="total-gabung"><?= rp($total) ?></strong></td></tr>
+      <tr class="total"><td colspan="9"><strong>Total nilai SPK gabungan</strong></td><td class="angka"><strong id="total-gabung"><?= rp($total) ?></strong></td></tr>
     </table></div>
     <p style="margin:10px 0 0"><button type="submit" class="tombol" id="buat-spk-gabung">Buat SPK dari Gabungan Ini</button>
     <a class="tombol abu" href="<?= base_url('rencana-mingguan/gabung') ?>">Ubah Pilihan Rencana</a></p>

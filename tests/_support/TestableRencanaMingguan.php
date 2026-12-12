@@ -14,4 +14,19 @@ class TestableRencanaMingguan extends RencanaMingguan
     {
         return $this->pemenuhanRencana();
     }
+
+    public function pubHitung(array $r): array
+    {
+        return $this->hitung($r);
+    }
+
+    public function pubHitungGabungan(array $rencanaList): array
+    {
+        return $this->hitungGabungan($rencanaList);
+    }
+
+    public function pubRencanaDariIds(array $ids): array
+    {
+        return $this->rencanaDariIds($ids);
+    }
 }

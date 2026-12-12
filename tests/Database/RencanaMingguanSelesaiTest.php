@@ -170,4 +170,82 @@ class RencanaMingguanSelesaiTest extends PbjDatabaseTestCase
         $this->assertTrue($p[$r]['selesai']);
         $this->assertSame('Selesai', labelPemenuhanRencana($p[$r])['teks']);
     }
+
+    /**
+     * Pratinjau/SPK gabungan hanya menghitung SISA kebutuhan
+     * (kebutuhan - alokasi bahan keluar FIFO): rencana terpenuhi 50%
+     * hanya menyumbang separuh, rencana 0% utuh, bahan yang sisanya
+     * nol tidak masuk, rencana selesai ditolak rencanaDariIds, dan
+     * bahan keluar gedung/sekolah lain tidak mengurangi sisa.
+     */
+    public function testGabunganHanyaSisaKebutuhan(): void
+    {
+        $sid = $this->buatSekolah();
+        session()->set('sekolah_id', $sid);
+        $gedungA = $this->buatGedung($sid, 'Gedung A');
+        $gedungB = $this->buatGedung($sid, 'Gedung B');
+        $semen = $this->buatBahan($sid, 'B-GAB1', 'Semen Gabung', 'sak', 60000);
+        $analisa = $this->buatAnalisa($sid, 'A-GAB', [
+            ['bahan', 'Semen Gabung', 'sak', 2, 60000, $semen, null],
+        ]);
+        $pekA = $this->buatPekerjaan($gedungA, ['analisa_id' => $analisa, 'volume' => 100]);
+        $pekB = $this->buatPekerjaan($gedungB, ['analisa_id' => $analisa, 'volume' => 100]);
+        // Kebutuhan tiap rencana 20 sak.
+        $rA = $this->buatRencana($sid, $gedungA, '2026-05-11', [$pekA => 10]);
+        $rB = $this->buatRencana($sid, $gedungB, '2026-05-11', [$pekB => 10]);
+        $c = new TestableRencanaMingguan();
+        $daftar = $c->pubRencanaDariIds([$rA, $rB]);
+        $this->assertCount(2, $daftar);
+
+        // 0% terpenuhi: gabungan utuh 20 + 20.
+        $gab = $c->pubHitungGabungan($daftar);
+        $qty = [];
+        foreach ($gab['baris'] as $b) {
+            $qty[(int) $b['gedung_id']] = (float) $b['qty'];
+        }
+        $this->assertEqualsWithDelta(20.0, $qty[$gedungA], 0.001);
+        $this->assertEqualsWithDelta(20.0, $qty[$gedungB], 0.001);
+
+        // Keluar 10 sak untuk gedung A (50%): pratinjau A hanya sisa 10,
+        // B tetap utuh 20; hitung tunggal A pun bersihnya 10.
+        $this->catatKeluar($semen, $gedungA, 10);
+        $gab = $c->pubHitungGabungan($c->pubRencanaDariIds([$rA, $rB]));
+        $barisA = null;
+        $qty = [];
+        foreach ($gab['baris'] as $b) {
+            $qty[(int) $b['gedung_id']] = (float) $b['qty'];
+            if ((int) $b['gedung_id'] === $gedungA) {
+                $barisA = $b;
+            }
+        }
+        $this->assertEqualsWithDelta(10.0, $qty[$gedungA], 0.001);
+        $this->assertEqualsWithDelta(20.0, $qty[$gedungB], 0.001);
+        $this->assertEqualsWithDelta(20.0, (float) $barisA['kotor'], 0.001);
+        $this->assertEqualsWithDelta(10.0, (float) $barisA['terpenuhi'], 0.001);
+        $this->assertEqualsWithDelta(10.0, (float) $barisA['sisa'], 0.001);
+        $hitungA = $c->pubHitung(['id' => $rA, 'gedung_id' => $gedungA]);
+        $this->assertEqualsWithDelta(10.0, (float) $hitungA['bahan'][0]['bersih'], 0.001);
+
+        // Keluar gedung lain (B) tidak mengurangi sisa A, dan sebaliknya
+        // alokasi FIFO B mengisi rencananya sendiri.
+        $this->catatKeluar($semen, $gedungB, 20);
+        $p = $c->pubPemenuhanRencana();
+        $this->assertFalse($p[$rA]['selesai']);
+        $this->assertTrue($p[$rB]['selesai']);
+        // Rencana selesai ditolak server dari alur gabung.
+        $sisa = $c->pubRencanaDariIds([$rA, $rB]);
+        $this->assertCount(1, $sisa);
+        $this->assertSame($rA, (int) $sisa[0]['id']);
+        // Bahan yang sisanya nol (gedung B) tidak masuk daftar gabungan.
+        $gab = $c->pubHitungGabungan($sisa);
+        $this->assertCount(1, $gab['baris']);
+        $this->assertSame($gedungA, (int) $gab['baris'][0]['gedung_id']);
+        $this->assertEqualsWithDelta(10.0, (float) $gab['baris'][0]['qty'], 0.001);
+
+        // Isolasi sekolah: id rencana sekolah lain tidak diterima.
+        $sid2 = $this->buatSekolah();
+        [$gedungC, $pekC] = $this->siapkanGedung($sid2, 'Gedung C');
+        $rC = $this->buatRencana($sid2, $gedungC, '2026-05-11', [$pekC => 10]);
+        $this->assertCount(1, $c->pubRencanaDariIds([$rA, $rC]));
+    }
 }
