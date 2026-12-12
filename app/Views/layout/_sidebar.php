@@ -72,7 +72,7 @@ $svg = static fn (string $k): string => ikonSvg($k);
         <?php if ($bolehMenu('gedung')): ?><a href="<?= base_url('gedung') ?>"<?= $aktif('gedung') ?>>Kelola Gedung</a><?php endif; ?>
         <?php if ($bolehMenu('gedung')): ?>
         <?php foreach ($semuaGedung ?? [] as $g): ?>
-          <a href="<?= base_url('gedung/' . $g['id']) ?>"<?= ($seg === 'gedung' && (explode('/', $uriPenuh)[1] ?? '') === (string) $g['id']) ? ' class="aktif"' : '' ?>><?= esc($g['nama']) ?><?php if (isset($g['persen_fisik'])): ?><span class="hitung"><?= (int) round((float) $g['persen_fisik']) ?>%</span><?php endif; ?></a>
+          <a href="<?= base_url('gedung/' . $g['id']) ?>"<?= ($seg === 'gedung' && (explode('/', $uriPenuh)[1] ?? '') === (string) $g['id']) ? ' class="aktif"' : '' ?>><?= esc($g['nama']) ?><?php if (isset($g['persen_fisik'])): ?><span class="hitung"><?= persen((float) $g['persen_fisik']) ?>%</span><?php endif; ?></a>
         <?php endforeach; ?>
         <?php endif; ?>
         <?php if ($bolehMenu('foto-progres')): ?><a href="<?= base_url('foto-progres') ?>"<?= $aktif('foto-progres') ?>>Foto Progres</a><?php endif; ?>

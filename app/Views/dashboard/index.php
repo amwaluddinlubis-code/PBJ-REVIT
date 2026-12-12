@@ -5,8 +5,8 @@
     <p><?= esc($identitas['paket_pekerjaan'] ?? 'Belum ada paket pekerjaan') ?> · Tahun Anggaran <?= esc($identitas['tahun_anggaran'] ?? '') ?> · NPSN <?= esc($identitas['npsn'] ?? '') ?></p>
   </div>
   <div class="dashboard-aksi">
-    <a class="tombol abu" href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a>
-    <a class="tombol" href="<?= base_url('impor') ?>">+ Impor Dokumen</a>
+    <a class="tombol abu hero-sekunder" href="<?= base_url('rencana-belanja') ?>" title="Rencana Belanja" aria-label="Rencana Belanja"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('rencana') ?></span>Rencana</a>
+    <a class="tombol hero-utama" href="<?= base_url('impor') ?>" title="Impor Dokumen" aria-label="Impor Dokumen"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('impor') ?></span>Impor</a>
   </div>
 </section>
 <div class="kartu-kpi">
@@ -16,41 +16,37 @@
   <div class="kpi"><div class="label">Sisa Anggaran</div><div class="nilai"><?= rp($sisa) ?></div></div>
 </div>
 <?php if (! empty($cadangan)): ?>
-<div class="kartu-kpi ringkas">
-  <div class="kpi"><div class="label">Pencadangan SPK Aktif (belum terbayar)</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div></div>
-  <div class="kpi"><div class="label">Pagu Tersedia (anggaran − terbayar − pencadangan)</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div></div>
+<div class="kartu-kpi ringkas dash-cadangan">
+  <div class="kpi"><div class="label">Pencadangan SPK Aktif</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div><div class="keterangan">Nilai SPK aktif yang belum terbayar — mengurangi pagu yang boleh dipakai SPK baru.</div></div>
+  <div class="kpi"><div class="label">Pagu Tersedia untuk SPK Baru</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div><div class="keterangan">Pagu anggaran − sudah terbayar − pencadangan. Berbeda dari Sisa Anggaran di atas, yang dihitung dari Total RAB gedung, bukan pagu.</div></div>
 </div>
 <?php endif; ?>
 
 <?php if (! empty($tindakLanjut)): ?>
-<?php $tugasUtama = $tindakLanjut[0]; ?>
-<div class="panel" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid var(--ui-primary,#0049b8)">
-  <div>
-    <span class="dashboard-kicker">Langkah berikutnya</span>
-    <strong style="display:block;font-size:var(--ui-text-lg)"><?= esc($tugasUtama['jenis']) ?></strong>
-    <span class="kecil-teks"><?= esc($tugasUtama['uraian']) ?></span>
-  </div>
-  <a class="tombol" href="<?= base_url($tugasUtama['tautan']) ?>">Buka dan selesaikan</a>
-</div>
+<?php /* Satu tempat saja: panel "Langkah berikutnya" yang mengulang baris
+   pertama tabel ini dihapus (audit Dashboard 12 Des 2026) — daftar
+   Perlu Tindak Lanjut di bawah adalah satu-satunya penampilnya. */ ?>
 <details class="panel panel-lipat" data-lipat-id="dash-tindak-lanjut" open>
   <summary>Perlu Tindak Lanjut (<?= count($tindakLanjut) ?>)</summary>
   <?php
   $barisTl = [];
   foreach ($tindakLanjut as $t) {
+      $umurTl = (int) $t['umur'];
+      $kelasUmur = $umurTl >= 90 ? 'merah' : ($umurTl >= 30 ? 'kuning' : 'abu');
       $barisTl[] = ['sel' => [
           (string) $t['jenis'],
           (string) $t['uraian'],
-          ['teks' => (int) $t['umur'] . ' hari', 'angka' => true],
+          ['html' => '<span class="lencana ' . $kelasUmur . '">' . $umurTl . ' hari</span>', 'angka' => true],
           ['html' => '<a class="tombol kecil abu" href="' . base_url($t['tautan']) . '">Buka Modul</a>'],
       ]];
   }
   echo tabel_bantu([
       'cari' => false, 'paginasi' => false,
       'kolom' => [
-          ['judul' => 'Jenis'],
+          ['judul' => 'Jenis', 'lebar' => '220px'],
           ['judul' => 'Uraian'],
-          ['judul' => 'Umur', 'angka' => true],
-          ['judul' => ''],
+          ['judul' => 'Umur', 'angka' => true, 'lebar' => '130px'],
+          ['judul' => '', 'lebar' => '150px'],
       ],
       'baris' => $barisTl,
   ]);
@@ -104,7 +100,7 @@
       }
       $h = '<span class="' . ($nilai > 0 ? 'perubahan-buruk' : 'perubahan-baik') . '">' . ($nilai > 0 ? '+' : '−') . rp(abs($nilai)) . '</span>';
       if ($dasar !== null && $dasar > 0) {
-          $h .= ' <span class="kecil-teks">(' . persen(abs($nilai) / $dasar * 100) . '%)</span>';
+          $h .= ' <span class="kecil-teks">(' . persenPerubahan($nilai, $dasar) . '%)</span>';
       }
       return $h;
   };

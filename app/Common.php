@@ -177,6 +177,31 @@ if (! function_exists('persen')) {
     }
 }
 
+if (! function_exists('persenPerubahan')) {
+    /**
+     * Persen perubahan nilai terhadap dasarnya, TANPA tanda '%'.
+     * Perubahan kecil yang membulat jadi '0,0' pada satu desimal
+     * ditampilkan dua desimal ('0,01'), dan yang lebih kecil lagi
+     * sebagai '<0,01' — supaya nilai bukan nol tidak terbaca
+     * seolah tidak ada perubahan (audit Dashboard 12 Des 2026).
+     */
+    function persenPerubahan($nilai, $dasar): string
+    {
+        $dasar = (float) $dasar;
+        if ($dasar <= 0) {
+            return '0,0';
+        }
+        $p = abs((float) $nilai) / $dasar * 100;
+        if ($p >= 0.05) {
+            return persen($p);
+        }
+        if ($p >= 0.005) {
+            return number_format($p, 2, ',', '.');
+        }
+        return $p > 0 ? '<0,01' : '0,0';
+    }
+}
+
 if (! function_exists('des2')) {
     /**
      * Format kuantitas untuk DITAMPILKAN dengan TEPAT dua desimal,
