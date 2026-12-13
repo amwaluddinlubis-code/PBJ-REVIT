@@ -4,7 +4,8 @@
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <button type="button" class="tombol" onclick="bukaSetorBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Catat Bukti Setor</button>
-    <span class="kecil-teks">Tombol <strong>Setor</strong> per baris membuka modal terisi jenis, masa, dan jumlah kekurangannya — tinggal isi Kode Billing/NTPN. Setoran keluar dari Buku Bank.</span>
+    <button type="button" class="tombol" onclick="bukaSetorMulti()" title="Setor beberapa jenis/masa sekaligus dalam satu form"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Setor Multi-Jenis</button>
+    <span class="kecil-teks">Tombol <strong>Setor</strong> per baris membuka modal terisi jenis, masa, dan jumlah kekurangannya — tinggal isi Kode Billing/NTPN. <strong>Setor Multi-Jenis</strong> menyetor beberapa jenis/masa sekaligus satu tanggal (NTPN per baris, boleh sama); satu baris gagal = semua batal. Setoran keluar dari Buku Bank.</span>
   </div>
   <?php
   // Paket 1 Keuangan: satu tabel kewajiban (pajak per masa + sisa dana)
@@ -288,4 +289,157 @@ $catatanSetor = '<div id="pratinjau-setor" class="pratinjau-uang" hidden></div>'
     segarkanPratinjau();
   });
 })();
+</script>
+
+<?php
+// Modal Setor Multi-Jenis (Paket 3 Keuangan): satu tanggal setor,
+// beberapa baris kewajiban (jenis+masa terwarisi daftar kewajiban,
+// jumlah terisi kekurangan) + Kode Billing/NTPN per baris (NTPN
+// sama antarbaris boleh). Simpan transaksional ke
+// bukti-setor/simpan-multi — semua baris atau tidak sama sekali.
+$opsiMulti = [];
+foreach ($baris as $b) {
+    if ((float) $b['kurang'] > 0) {
+        $opsiMulti[$b['jenis'] . '|' . $b['masa']] = [
+            'label' => ($label[$b['jenis']] ?? $b['jenis']) . ' — ' . bulanTahun($b['masa']) . ' · kurang ' . rp($b['kurang']),
+            'kurang' => (int) round((float) $b['kurang']),
+        ];
+    }
+}
+if ($kurangSisa > 0) {
+    $opsiMulti['sisa_dana|'] = ['label' => $label['sisa_dana'] . ' · kurang ' . rp($kurangSisa), 'kurang' => (int) round($kurangSisa)];
+}
+?>
+<div id="modal-setor-multi" class="mk-lapik" hidden data-form-modal>
+  <div class="mk-kartu fm-kartu" role="dialog" aria-modal="true" aria-labelledby="modal-setor-multi-judul" style="max-width:880px;width:96vw;max-height:92vh;overflow-y:auto;text-align:left">
+    <div class="fm-kepala"><h3 id="modal-setor-multi-judul" data-fm-judul>Setor Pajak Multi-Jenis</h3></div>
+    <form method="post" novalidate data-fm-form action="<?= base_url('bukti-setor/simpan-multi') ?>">
+      <?= csrf_field() ?>
+      <div class="fm-isi">
+        <div class="galat" data-fm-galat hidden style="margin-bottom:12px"></div>
+        <p class="kecil-teks" style="margin:0 0 12px">Tanggal setor diisi <strong>sekali</strong> untuk semua baris; tiap baris satu jenis+masa dengan Kode Billing/NTPN sendiri (NTPN yang sama antarbaris boleh). Satu baris gagal berarti <strong>semua baris batal</strong> — tidak ada yang tersimpan sebagian. Setoran keluar dari Buku Bank.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+          <label class="kecil-teks">Tanggal Setor<br><input type="date" name="tanggal_setor" required min="<?= esc($buku_min ?? '', 'attr') ?>" max="<?= esc($buku_max ?? '', 'attr') ?>"></label>
+          <span class="kecil-teks">Bawaan: <?= esc($tgl_bayar_asal ?? '') ?> · Buku terbuka: <?= esc($buku_label ?? '') ?></span>
+        </div>
+        <div id="baris-setor-multi"></div>
+        <?php if ($opsiMulti === []): ?><p class="kecil-teks">Tidak ada kewajiban berkekurangan saat ini — setoran di luar daftar memakai tombol Catat Bukti Setor (Lanjutan).</p><?php endif; ?>
+        <button type="button" class="tombol kecil abu" id="tambah-baris-setor" title="Tambah baris jenis/masa"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris</button>
+        <div style="margin-top:12px"><label class="kecil-teks">Keterangan (semua baris)<br><input type="text" name="keterangan" placeholder="opsional" style="max-width:420px"></label></div>
+        <div id="pratinjau-setor-multi" class="pratinjau-uang" hidden></div>
+      </div>
+      <div class="fm-kaki">
+        <button type="button" class="tombol abu" data-fm-tutup><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
+        <button type="submit" class="tombol" data-fm-simpan><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> <span data-fm-simpan-teks>Setor Semua</span></button>
+      </div>
+    </form>
+    <template id="templat-baris-setor">
+      <div class="baris-setor-multi" style="border:1px solid var(--ui-border, #d9dee6);border-radius:12px;padding:10px 12px;margin:0 0 10px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end">
+          <label class="kecil-teks" style="grid-column:span 2">Kewajiban (jenis + masa)<br>
+            <select name="kewajiban[]" class="multi-kewajiban" style="width:100%">
+              <?php foreach ($opsiMulti as $nilaiMulti => $opsiBaris): ?>
+              <option value="<?= esc($nilaiMulti, 'attr') ?>" data-kurang="<?= (int) $opsiBaris['kurang'] ?>"><?= esc($opsiBaris['label']) ?></option>
+              <?php endforeach; ?>
+            </select></label>
+          <label class="kecil-teks">Jumlah (Rp)<br><input type="text" inputmode="numeric" data-uang name="jumlah[]" class="multi-jumlah" required style="width:100%"></label>
+          <label class="kecil-teks">Kode Billing<br><input type="text" name="kode_billing[]" placeholder="e-billing / SIMPONI" style="width:100%"></label>
+          <label class="kecil-teks">NTPN<br><input type="text" name="ntpn[]" placeholder="boleh sama antarbaris" style="width:100%"></label>
+        </div>
+        <div style="margin-top:8px;text-align:right">
+          <button type="button" class="tombol kecil bahaya-garis multi-hapus-baris" title="Hapus baris ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Baris</button>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>
+<script>
+// Jembatan modal Setor Multi-Jenis: baris terisi awal dari kewajiban
+// berkekurangan, tambah/hapus baris, pratinjau total + saldo bank
+// sesudah setor semua. Klik latar tidak menutup modal (perilaku
+// bersama data-form-modal); server memvalidasi ulang transaksional.
+(function () {
+  var saldoBankMulti = <?= json_encode($saldo_bank_per_tanggal ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  var kunciAwal = <?= json_encode(array_keys($opsiMulti), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  function saldoDariMulti(iso) { var s = 0; for (var i = 0; i < saldoBankMulti.length; i++) { if (saldoBankMulti[i].tanggal <= iso) s = saldoBankMulti[i].saldo; else break; } return s; }
+  function rpMulti(n) { return Math.round(n).toLocaleString('id-ID'); }
+  function wadah() { return document.getElementById('baris-setor-multi'); }
+  function segarkanPratinjauMulti() {
+    var m = document.getElementById('modal-setor-multi');
+    var kotak = document.getElementById('pratinjau-setor-multi');
+    if (!m || !kotak) return;
+    var total = 0;
+    m.querySelectorAll('.multi-jumlah').forEach(function (inp) {
+      total += parseFloat(String(inp.value || '').replace(/[^\d]/g, '')) || 0;
+    });
+    if (total <= 0) { kotak.hidden = true; kotak.innerHTML = ''; return; }
+    var inpTgl = m.querySelector('input[name="tanggal_setor"]');
+    var awal = inpTgl && inpTgl.value ? saldoDariMulti(inpTgl.value) : 0;
+    var sesudah = awal - total;
+    function baris(label, nilai, kelas) { return '<div class="baris-uang' + (kelas ? ' ' + kelas : '') + '"><span>' + label + '</span><strong>' + rpMulti(nilai) + '</strong></div>'; }
+    kotak.innerHTML = baris('Total disetor semua baris (keluar Buku Bank)', total)
+      + baris('Saldo bank pada tanggal setor', awal)
+      + baris('Saldo bank sesudah setor semua', sesudah, 'neto' + (sesudah < 0 ? ' minus' : ''))
+      + (sesudah < 0 ? '<p class="peringatan-pratinjau">Saldo bank menjadi minus — server akan menolak seluruh setoran ini pada tanggal tersebut.</p>' : '');
+    kotak.hidden = false;
+  }
+  function tambahBaris(kunci) {
+    var templat = document.getElementById('templat-baris-setor');
+    var w = wadah();
+    if (!templat || !w) return;
+    var frag = templat.content.cloneNode(true);
+    var barisEl = frag.querySelector('.baris-setor-multi');
+    var sel = frag.querySelector('.multi-kewajiban');
+    var inp = frag.querySelector('.multi-jumlah');
+    if (sel && kunci) sel.value = kunci;
+    if (sel && inp) {
+      var opt = sel.options[sel.selectedIndex];
+      var kurang = opt ? parseInt(opt.getAttribute('data-kurang') || '0', 10) : 0;
+      if (kurang > 0) inp.value = kurang;
+    }
+    w.appendChild(frag);
+    if (window.inisiasiUang) window.inisiasiUang(barisEl);
+    segarkanPratinjauMulti();
+  }
+  window.bukaSetorMulti = function () {
+    window.bukaFormModal('modal-setor-multi', { tanggal_setor: <?= json_encode($tgl_bayar_default ?? '') ?> });
+    var w = wadah();
+    if (w) w.innerHTML = '';
+    if (kunciAwal.length) kunciAwal.forEach(function (k) { tambahBaris(k); });
+    else tambahBaris('');
+    segarkanPratinjauMulti();
+  };
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('#tambah-baris-setor')) { tambahBaris(''); return; }
+    var hapus = e.target.closest('.multi-hapus-baris');
+    if (hapus) {
+      var barisEl = hapus.closest('.baris-setor-multi');
+      if (barisEl) barisEl.remove();
+      segarkanPratinjauMulti();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (!e.target.closest || !e.target.closest('#modal-setor-multi')) return;
+    if (e.target.classList && e.target.classList.contains('multi-kewajiban')) {
+      var barisEl = e.target.closest('.baris-setor-multi');
+      var inp = barisEl ? barisEl.querySelector('.multi-jumlah') : null;
+      var opt = e.target.options[e.target.selectedIndex];
+      var kurang = opt ? parseInt(opt.getAttribute('data-kurang') || '0', 10) : 0;
+      if (inp && kurang > 0) { inp.value = kurang; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+    segarkanPratinjauMulti();
+  });
+  document.addEventListener('input', function (e) {
+    if (!e.target.closest || !e.target.closest('#modal-setor-multi')) return;
+    segarkanPratinjauMulti();
+  });
+})();
+<?php if (! empty($setor_buka)): ?>
+// Pintu terwarisi ?setor=jenis|masa (Workspace Keuangan/Buku Pajak).
+document.addEventListener('DOMContentLoaded', function () {
+  var bagian = <?= json_encode($setor_buka) ?>.split('|');
+  window.bukaSetorKewajiban(bagian[0] || '', bagian[1] || '');
+});
+<?php endif; ?>
 </script>

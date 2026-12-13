@@ -202,3 +202,10 @@
   });
 })();
 </script>
+<?php if (! empty($tahap_buka)): ?>
+<script>
+// Pintu terwarisi ?tahap= (Workspace Keuangan): modal Catat
+// Penerimaan tahap itu terbuka terisi kekurangannya.
+document.addEventListener('DOMContentLoaded', function () { window.bukaTerimaTahap(<?= (int) $tahap_buka ?>); });
+</script>
+<?php endif; ?>

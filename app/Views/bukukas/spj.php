@@ -24,12 +24,28 @@
 </details>
 <?= modal_info('modal-info-spj-bulanan', 'Informasi SPJ Bulanan', '<p style="margin-top:0;text-align:left">Surat Pertanggungjawaban (SPJ) per bulan tertutup: daftar bukti dari snapshot beku Buku Kas Umum beserta rujukan dokumen asalnya. Bulan yang ditutup sebelum snapshot diterapkan ditandai belum lengkap — buka kembali &amp; tutup ulang bulan itu (admin) agar snapshotnya terbentuk.</p>') ?>
 
+<?php if (empty($kpi_spj)): ?>
+<div class="kartu-kpi ringkas" aria-label="KPI SPJ Bulanan">
+  <div class="kpi"><div class="label">Saldo Awal SPJ</div><div class="nilai">—</div></div>
+  <div class="kpi"><div class="label">Masuk (bruto penerimaan)</div><div class="nilai">—</div></div>
+  <div class="kpi"><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai">—</div></div>
+  <div class="kpi"><div class="label">Saldo Akhir (neto)</div><div class="nilai">—</div><div class="keterangan">Belum ada bulan tertutup — KPI terisi dari snapshot beku sesudah Tutup Buku pertama.</div></div>
+</div>
+<?php endif; ?>
 <?php if ($daftar_tutup === []): ?>
 <?php elseif ($tutup === null): ?>
 <div class="panel"><p style="margin:0"><strong>Belum ada SPJ untuk bulan <?= esc($namaBulan($bulan)) ?>.</strong> SPJ terbentuk dari snapshot Buku Kas Umum saat buku bulan itu ditutup. Tutup dulu bukunya di menu <a href="<?= base_url('buku-kas') ?>">Buku Kas</a> (panel Tutup Buku Bulanan), lalu kembali ke halaman ini dan pilih bulan tersebut di atas.</p></div>
 <?php elseif (! $snapshot_ada): ?>
 <div class="panel peringatan-kuning" role="alert"><p style="margin:0"><strong>SPJ <?= esc($namaBulan($bulan)) ?> belum lengkap:</strong> bulan ini ditutup sebelum snapshot diterapkan sehingga daftar buktinya belum beku. Buka kembali buku bulan ini (admin) lalu tutup ulang agar snapshot &amp; nomor buktinya terbentuk.</p></div>
 <?php else: ?>
+<?php if (! empty($kpi_spj)): ?>
+<div class="kartu-kpi ringkas" aria-label="KPI SPJ <?= esc($namaBulan($bulan), 'attr') ?>">
+  <div class="kpi"><div class="label">Saldo Awal <?= esc($namaBulan($bulan)) ?></div><div class="nilai"><?= rp($kpi_spj['saldo_awal']) ?></div></div>
+  <div class="kpi"><div class="label">Masuk (bruto penerimaan)</div><div class="nilai"><?= rp($kpi_spj['masuk']) ?></div></div>
+  <div class="kpi"><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai"><?= rp($kpi_spj['keluar']) ?></div></div>
+  <div class="kpi"><div class="label">Saldo Akhir (neto)</div><div class="nilai"><?= rp($kpi_spj['saldo_akhir']) ?></div><div class="keterangan"><?= (int) $kpi_spj['jumlah_bukti'] ?> bukti snapshot beku.</div></div>
+</div>
+<?php endif; ?>
 <details class="panel panel-lipat" data-lipat-id="spj-bulan" open>
   <summary>Daftar Bukti SPJ — <?= esc($namaBulan($bulan)) ?></summary>
   <?php

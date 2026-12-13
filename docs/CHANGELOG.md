@@ -2,6 +2,25 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyederhanaan Keuangan Paket 3
+
+- **Workspace Keuangan**: strip saldo Bank/Tunai/Total berlabel
+  **neto kas** + Belum Bergerak **bruto** dan keterangan bruto vs
+  neto (upah bruto − PPh 21 = bersih keluar kas); panel **Perlu
+  Tindak Lanjut** beraksi langsung terwarisi — Catat Bayar invoice
+  tertua, Setor per kewajiban, Catat Penerimaan per tahap kurang,
+  Tutup Buku bila Bulan Terbuka sudah lewat; kosong = Semua beres.
+- **Buku Kas KPI ringkas per tab** BKU/Bank/Tunai/Pajak/SPJ
+  (saldo awal, masuk/keluar bruto, saldo akhir neto) + aksi
+  kontekstual tab Bank/Tunai/Pajak; **kronologi baris tanggal lalu
+  urutan pencatatan** dengan saldo berjalan mengikuti tampilan
+  (snapshot bulan tertutup tidak diurut ulang).
+- **Setor pajak multi-jenis sekali jalan**: satu form beberapa
+  baris jenis/masa/jumlah, Kode Billing/NTPN per baris (NTPN sama
+  boleh), transaksional semua/batal, kewajiban terhitung ulang;
+  penjaga Bulan Terbuka, lantai kronologi (juga setor tunggal),
+  saldo bank tidak minus, snapshot SPJ utuh.
+
 ## 13 Desember 2026 — Penyederhanaan Material Paket 1+2
 
 - **Penjaga Buku Material satu kotak ringkas** Sumber/Peruntukan/

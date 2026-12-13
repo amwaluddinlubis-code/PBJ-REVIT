@@ -1996,8 +1996,8 @@ abstract class BaseController extends Controller
      * $kanal: null = semua (BKU), 'bank' = Buku Bank, 'tunai' = BPKT.
      * Setiap entri membawa 'dibuat' (created_at baris sumber) +
      * 'urut_id'/'urut_sub' agar tampilan Buku Kas dapat mengurutkan
-     * baris menurut waktu pencatatan (keputusan Wilda 30 Nov 2026)
-     * tanpa mengubah urutan tanggal yang dipakai penjaga saldo.
+     * baris menurut tanggal lalu urutan pencatatan (Paket 3
+     * Keuangan) tanpa mengubah urutan tanggal penjaga saldo.
      */
     protected function gabungBukuKas(?string $kanal = null): array
     {
@@ -2153,6 +2153,90 @@ abstract class BaseController extends Controller
         };
         usort($entri, static fn ($a, $b) => $kunci($a) <=> $kunci($b));
         return $entri;
+    }
+
+    /**
+     * Urutkan entri buku menurut KRONOLOGI TANGGAL transaksi, seri
+     * pada tanggal yang sama diputus urutan pencatatan (created_at
+     * baris sumber 'dibuat', lalu id sumber 'urut_id', lalu
+     * 'urut_sub' agar baris pungut mengikuti baris pembayarannya).
+     * Paket 3 Keuangan (13 Des 2026): menggantikan urutan waktu-catat
+     * murni di tampilan/cetakan Buku Kas bulan terbuka — tanggal
+     * tampil tidak lagi naik-turun dan saldo berjalan mengikuti
+     * urutan tampil ini. Snapshot bulan tertutup TIDAK diurut ulang
+     * (beku apa adanya). Entri tanpa 'dibuat' memakai tanggalnya
+     * pukul 00:00:00. Fungsi murni agar dapat diuji tanpa database.
+     */
+    protected function urutkanEntriBuku(array $entri): array
+    {
+        $kunci = static function ($e): array {
+            $dibuat = (string) ($e['dibuat'] ?? '');
+            if ($dibuat === '') {
+                $dibuat = ((string) ($e['tanggal'] ?? '9999-12-31')) . ' 00:00:00';
+            }
+            return [
+                (string) ($e['tanggal'] ?? '9999-12-31'),
+                $dibuat,
+                (int) ($e['urut_id'] ?? 0),
+                (int) ($e['urut_sub'] ?? 0),
+            ];
+        };
+        usort($entri, static fn ($a, $b) => $kunci($a) <=> $kunci($b));
+        return $entri;
+    }
+
+    /**
+     * Validasi baris setor pajak multi-jenis (Paket 3 Keuangan):
+     * satu form beberapa baris jenis/masa/jumlah (+ Kode Billing &
+     * NTPN per baris — NTPN yang sama antarbaris BOLEH, e-billing
+     * gabungan memang satu NTPN). Mengembalikan [galat, barisBersih];
+     * galat menyebut nomor barisnya dan pemanggil wajib membatalkan
+     * SELURUH simpan (transaksional semua/batal). Jenis+masa yang
+     * sama dua kali dalam satu form ditolak agar digabung jadi satu
+     * baris (tidak dobel mengurangi kewajiban yang sama). Masa wajib
+     * berformat YYYY-MM untuk jenis pajak; sisa dana tanpa masa.
+     * Fungsi murni agar dapat diuji tanpa database.
+     */
+    protected function galatBarisSetorMultiDari(array $baris): array
+    {
+        $jenisSah = ['pph22', 'ppn', 'pph21', 'pph23', 'pph42', 'sisa_dana'];
+        $bersih = [];
+        $terlihat = [];
+        foreach (array_values($baris) as $i => $b) {
+            $no = $i + 1;
+            $jenis = (string) ($b['jenis'] ?? '');
+            $masa = trim((string) ($b['masa'] ?? ''));
+            $jumlah = (float) ($b['jumlah'] ?? 0);
+            if (! in_array($jenis, $jenisSah, true)) {
+                return ['Baris ' . $no . ': jenis setoran tidak dikenal — pilih kewajiban pada baris itu atau hapus barisnya.', []];
+            }
+            if ($jumlah <= 0) {
+                return ['Baris ' . $no . ' (' . $this->labelSetor($jenis) . '): jumlah wajib lebih dari 0 — isi jumlahnya atau hapus barisnya.', []];
+            }
+            if ($masa !== '' && ! preg_match('/^\d{4}-\d{2}$/', $masa)) {
+                return ['Baris ' . $no . ': masa pajak harus berformat YYYY-MM (cth. 2026-05).', []];
+            }
+            if ($jenis !== 'sisa_dana' && $masa === '') {
+                return ['Baris ' . $no . ' (' . $this->labelSetor($jenis) . '): masa pajak wajib diisi — tanpa masa, setoran tidak mengurangi kewajiban masa mana pun.', []];
+            }
+            $kunci = $jenis . '|' . $masa;
+            if (isset($terlihat[$kunci])) {
+                return ['Baris ' . $no . ': ' . $this->labelSetor($jenis) . ($masa !== '' ? ' masa ' . $masa : '')
+                    . ' sudah ada di baris ' . $terlihat[$kunci] . ' — gabungkan jumlahnya jadi satu baris agar tidak dobel.', []];
+            }
+            $terlihat[$kunci] = $no;
+            $bersih[] = [
+                'jenis' => $jenis,
+                'masa' => $masa !== '' ? $masa : null,
+                'jumlah' => $jumlah,
+                'kode_billing' => trim((string) ($b['kode_billing'] ?? '')) ?: null,
+                'ntpn' => trim((string) ($b['ntpn'] ?? '')) ?: null,
+            ];
+        }
+        if ($bersih === []) {
+            return ['Belum ada baris setoran — tambah minimal satu baris jenis/masa/jumlah.', []];
+        }
+        return [null, $bersih];
     }
 
     /**

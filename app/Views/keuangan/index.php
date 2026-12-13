@@ -1,50 +1,103 @@
-<?php $tautanJurnal = 'invoice/jurnal' . (! empty($invoice_terpilih) ? '?invoice=' . (int) $invoice_terpilih : ''); ?>
-<div class="dashboard-hero">
-  <div>
-    <span class="dashboard-kicker">Pusat kerja</span>
-    <h1>Keuangan</h1>
-    <p>Ringkasan uang masuk, tagihan, pembayaran, pajak, dan upah. Pencatatan tetap dilakukan di modul pemiliknya.</p>
+<?php
+// Workspace Keuangan Paket 3: strip saldo (neto kas) + bruto yang
+// belum bergerak, daftar Perlu Tindak Lanjut beraksi langsung
+// terwarisi, KPI, kartu pekerjaan berstatus. Pencatatan tetap di
+// modul pemiliknya — tombol di sini pintu masuk terisi awal.
+$tautanJurnal = 'invoice/jurnal' . (! empty($invoice_terpilih) ? '?invoice=' . (int) $invoice_terpilih : '');
+$boleh = static fn (string $kunci): bool => ($aksesMenu[$kunci] ?? true) !== false;
+$tindak = [];
+if (! empty($invoice_belum) && $boleh('invoice')) {
+    $tindak[] = [
+        'jenis' => 'Invoice belum dibayar',
+        'uraian' => (int) $invoice['belum'] . ' invoice belum dibayar senilai bruto ' . rp($invoice['sisa'])
+            . ' — tertua Invoice ' . fmtInvoice($invoice_belum['nomor_urut'], $invoice_belum['tanggal'] ?? null)
+            . ' (SPK ' . fmtSpk($invoice_belum['spk_nomor']) . (! empty($invoice_belum['penyedia']) ? ' — ' . $invoice_belum['penyedia'] : '')
+            . ') bruto ' . rp($invoice_belum['nilai']) . '; neto ke penyedia sesudah pungut PPN/PPh 22 tampil di modal bayar.',
+        'aksi' => '<a class="tombol kecil" href="' . base_url($tautanJurnal) . '" title="Catat Bayar invoice tertua yang belum dibayar"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('uang') . '</span> Catat Bayar</a>',
+    ];
+}
+if ($boleh('bukti-setor')) {
+    foreach ($kewajiban_kurang ?? [] as $k) {
+        $tindak[] = [
+            'jenis' => 'Pajak belum disetor',
+            'uraian' => $k['label'] . ' masa ' . bulanTahun($k['masa']) . ' belum disetor ' . rp($k['kurang'])
+                . ' (pungutan yang masih di kas — keluar dari Buku Bank saat disetor).',
+            'aksi' => '<a class="tombol kecil" href="' . base_url('bukti-setor?setor=' . urlencode($k['jenis'] . '|' . $k['masa'])) . '" title="Setor ' . esc($k['label'], 'attr') . ' masa ' . esc(bulanTahun($k['masa']), 'attr') . ' sebesar kekurangan ' . rp($k['kurang']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('uang') . '</span> Setor</a>',
+        ];
+    }
+}
+if (! empty($tahap_kurang) && $boleh('penerimaan-dana')) {
+    $tindak[] = [
+        'jenis' => 'Dana tahap ' . (int) $tahap_kurang['tahap'] . ' kurang',
+        'uraian' => 'Penerimaan Tahap ' . (int) $tahap_kurang['tahap'] . ' baru ' . rp($tahap_kurang['terima'])
+            . ' dari target ' . rp($tahap_kurang['target']) . ' — kurang ' . rp($tahap_kurang['kurang'])
+            . ($tahap_kurang['tahap'] === 2 ? ' (syarat Juknis: kemajuan fisik minimal 50%)' : '') . '.',
+        'aksi' => '<a class="tombol kecil" href="' . base_url('penerimaan-dana?tahap=' . (int) $tahap_kurang['tahap']) . '" title="Catat Penerimaan Tahap ' . (int) $tahap_kurang['tahap'] . ' sebesar kekurangan ' . rp($tahap_kurang['kurang']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('tambah') . '</span> Catat Penerimaan</a>',
+    ];
+}
+if (! empty($tutup_terlambat) && $boleh('buku-kas')) {
+    $tindak[] = [
+        'jenis' => 'Buku belum ditutup',
+        'uraian' => 'Bulan Terbuka ' . ($bulan_terbuka['label'] ?? '') . ' sudah lewat bulan kalender berjalan tetapi bukunya belum ditutup — pencatatan masih masuk bulan itu sampai ditutup berurutan.',
+        'aksi' => '<a class="tombol kecil abu" href="' . base_url('buku-kas#panel-tutup-buku') . '" title="Tutup Buku ' . esc($bulan_terbuka['label'] ?? '', 'attr') . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('kunci') . '</span> Tutup Buku</a>',
+    ];
+}
+?>
+<div class="panel" aria-label="Strip saldo keuangan">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+    <strong>Keuangan<?= ! empty($bulan_terbuka) ? ' · Bulan Terbuka ' . esc($bulan_terbuka['label']) : ' · semua bulan sudah ditutup' ?></strong>
+    <?php if ($boleh('buku-kas')): ?><a class="tombol kecil abu" href="<?= base_url('buku-kas') ?>" title="Buka Buku Kas"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('buku') ?></span> Buku Kas</a><?php endif; ?>
   </div>
-  <div class="dashboard-aksi">
-    <?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="tombol" href="<?= base_url($tautanJurnal) ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</a><?php endif; ?>
-    <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><a class="tombol abu" href="<?= base_url('buku-kas') ?>" title="Buka Buku Kas"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('buku') ?></span> Buku Kas</a><?php endif; ?>
+  <div class="kartu-kpi ringkas" style="margin-top:10px">
+    <div class="kpi"><div class="label">Saldo Bank (neto kas)</div><div class="nilai"><?= rp($saldo_bank) ?></div><div class="keterangan">Uang nyata di bank sesudah pungut/setor tercatat.</div></div>
+    <div class="kpi"><div class="label">Kas Tunai (neto kas)</div><div class="nilai"><?= rp($saldo_tunai) ?></div><div class="keterangan">Uang nyata di kas tunai bendahara.</div></div>
+    <div class="kpi"><div class="label">Total Kas (neto)</div><div class="nilai"><?= rp($saldo_total) ?></div><div class="keterangan">Bank + tunai — bukan pagu, bukan bruto tagihan.</div></div>
+    <div class="kpi"><div class="label">Belum Bergerak (bruto)</div><div class="nilai"><?= rp($invoice['sisa'] + $pajak_belum_setor) ?></div><div class="keterangan">Invoice belum dibayar bruto <?= rp($invoice['sisa']) ?> + pajak dipungut belum disetor <?= rp($pajak_belum_setor) ?>.</div></div>
   </div>
+  <p class="kecil-teks" style="margin-bottom:0">Bruto vs neto: tagihan invoice dan upah tercatat <strong>bruto</strong>; pajak yang dipungut (PPN/PPh 22/PPh 21) baris tersendiri, jadi yang keluar kas ke penyedia/pekerja adalah <strong>neto/bersih</strong> (bruto − pungut). Upah tercatat bruto <?= rp($upah) ?> · PPh 21 dipungut <?= rp($upah_pph21) ?> · bersih keluar kas tunai <?= rp($upah_bersih) ?>. Saldo di atas neto kas dari Buku Kas yang sama.</p>
 </div>
-<?php /* Ikon KPI keuangan sesuai labelnya: invoice belum dibayar =
-   kuitansi, sudah dibayar = centang, dana diterima = panah masuk,
-   pajak belum disetor = persen. Menimpa ikon generik .kpi::before. */ ?>
-<style>
-body:not(.login) .keuangan-kpi .kpi:nth-child(1)::before{background-color:#fdf3e0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b96f00' stroke-width='1.8'%3E%3Cpath d='M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E")}
-body:not(.login) .keuangan-kpi .kpi:nth-child(2)::before{background-color:var(--ina-green-50,#eefbf0);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23288034' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
-body:not(.login) .keuangan-kpi .kpi:nth-child(3)::before{background-color:var(--ta-biru-50,#e8f1fe);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230049b8' stroke-width='1.8'%3E%3Cpath d='M12 4v10m0 0 4-4m-4 4-4-4'/%3E%3Cpath d='M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E")}
-body:not(.login) .keuangan-kpi .kpi:nth-child(4)::before{background-color:#f1efff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b3df0' stroke-width='1.8'%3E%3Cpath d='M19 5 5 19'/%3E%3Ccircle cx='7' cy='7' r='2.6'/%3E%3Ccircle cx='17' cy='17' r='2.6'/%3E%3C/svg%3E")}
-html.gelap body:not(.login) .keuangan-kpi .kpi:nth-child(1)::before{background-color:rgba(238,160,4,.18);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2c14e' stroke-width='1.8'%3E%3Cpath d='M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E")}
-html.gelap body:not(.login) .keuangan-kpi .kpi:nth-child(2)::before{background-color:rgba(18,183,106,.18);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237ee2a0' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
-html.gelap body:not(.login) .keuangan-kpi .kpi:nth-child(3)::before{background-color:rgba(9,104,246,.20);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fc1ff' stroke-width='1.8'%3E%3Cpath d='M12 4v10m0 0 4-4m-4 4-4-4'/%3E%3Cpath d='M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E")}
-html.gelap body:not(.login) .keuangan-kpi .kpi:nth-child(4)::before{background-color:rgba(91,61,240,.22);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b7a6ff' stroke-width='1.8'%3E%3Cpath d='M19 5 5 19'/%3E%3Ccircle cx='7' cy='7' r='2.6'/%3E%3Ccircle cx='17' cy='17' r='2.6'/%3E%3C/svg%3E")}
-</style>
-<div class="kartu-kpi keuangan-kpi">
-  <div class="kpi"><div class="label">Invoice belum dibayar</div><div class="nilai">Rp <?= rp($invoice['sisa']) ?></div><?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url($tautanJurnal) ?>"><?= (int) $invoice['belum'] ?> dari <?= (int) $invoice['jumlah'] ?> invoice · buka jurnal</a><?php endif; ?></div>
-  <div class="kpi"><div class="label">Invoice sudah dibayar</div><div class="nilai">Rp <?= rp($invoice['terbayar']) ?></div><?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url('invoice/jurnal') ?>">Lihat jurnal pembayaran</a><?php endif; ?></div>
-  <div class="kpi"><div class="label">Dana diterima</div><div class="nilai">Rp <?= rp($penerimaan) ?></div><?php if (($aksesMenu['penerimaan-dana'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url('penerimaan-dana') ?>">Kelola penerimaan</a><?php endif; ?></div>
-  <div class="kpi"><div class="label">Pajak belum disetor</div><div class="nilai">Rp <?= rp($pajak_belum_setor) ?></div><?php if (($aksesMenu['bukti-setor'] ?? true) !== false): ?><a class="kecil-teks" href="<?= base_url('bukti-setor') ?>">Kelola bukti setor</a><?php endif; ?></div>
+
+<details class="panel panel-lipat" data-lipat-id="keuangan-tindak-lanjut" open>
+  <summary>Perlu Tindak Lanjut (<?= count($tindak) ?>)</summary>
+  <?php if ($tindak === []): ?>
+  <p style="margin:0">Semua beres — tidak ada invoice belum dibayar, kewajiban pajak belum disetor, kekurangan tahap dana, atau buku bulan lalu yang belum ditutup.</p>
+  <?php else: ?>
+  <?php
+  $barisTl = [];
+  foreach ($tindak as $t) {
+      $barisTl[] = ['sel' => [
+          (string) $t['jenis'],
+          (string) $t['uraian'],
+          ['html' => $t['aksi']],
+      ]];
+  }
+  echo tabel_bantu([
+      'cari' => false, 'paginasi' => false,
+      'kolom' => [
+          ['judul' => 'Jenis', 'lebar' => '210px'],
+          ['judul' => 'Uraian'],
+          ['judul' => 'Aksi', 'lebar' => '190px'],
+      ],
+      'baris' => $barisTl,
+  ]);
+  ?>
+  <?php endif; ?>
+</details>
+
+<div class="kartu-kpi ringkas">
+  <div class="kpi"><div class="label">Invoice Belum Dibayar (bruto)</div><div class="nilai"><?= rp($invoice['sisa']) ?></div><div class="keterangan"><?= (int) $invoice['belum'] ?> dari <?= (int) $invoice['jumlah'] ?> invoice · sudah dibayar bruto <?= rp($invoice['terbayar']) ?>.</div></div>
+  <div class="kpi"><div class="label">Dana Diterima</div><div class="nilai"><?= rp($penerimaan) ?></div><div class="keterangan"><?= $pagu > 0 ? 'dari pagu ' . rp($pagu) . ' (' . persen($pagu > 0 ? $penerimaan / $pagu * 100 : 0) . '%)' : 'pagu belum diisi di Pengaturan' ?>.</div></div>
+  <div class="kpi"><div class="label">Pajak Belum Disetor (pungut)</div><div class="nilai"><?= rp($pajak_belum_setor) ?></div><div class="keterangan"><?= count($kewajiban_kurang ?? []) ?> kewajiban jenis+masa berkekurangan.</div></div>
+  <div class="kpi"><div class="label">Upah Bersih Keluar Kas</div><div class="nilai"><?= rp($upah_bersih) ?></div><div class="keterangan">Bruto <?= rp($upah) ?> − PPh 21 <?= rp($upah_pph21) ?>.</div></div>
 </div>
+
 <div class="panel" aria-label="Jalur pencatatan keuangan">
   <h2 style="margin-top:0">Pilih pekerjaan</h2>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px">
-    <?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('invoice') ?>"><strong>Invoice &amp; Pembayaran</strong><span class="kecil-teks" style="display:block;margin-top:4px">Catat tagihan, lalu bayar melalui satu Jurnal Pembayaran.</span></a><?php endif; ?>
-    <?php if (($aksesMenu['penerimaan-dana'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('penerimaan-dana') ?>"><strong>Penerimaan Dana</strong><span class="kecil-teks" style="display:block;margin-top:4px">Catat pencairan tahap 1 atau tahap 2.</span></a><?php endif; ?>
-    <?php if (($aksesMenu['upah'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('upah') ?>"><strong>Pembayaran Upah</strong><span class="kecil-teks" style="display:block;margin-top:4px">Catat Pekerja dan Tukang dalam satu transaksi.</span></a><?php endif; ?>
-    <?php if (($aksesMenu['bukti-setor'] ?? true) !== false): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('bukti-setor') ?>"><strong>Bukti Setor &amp; Pajak</strong><span class="kecil-teks" style="display:block;margin-top:4px">Setor pajak dan sisa dana dengan jejak audit.</span></a><?php endif; ?>
+    <?php if ($boleh('invoice')): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('invoice') ?>"><strong>Invoice &amp; Pembayaran</strong><span class="kecil-teks" style="display:block;margin-top:4px"><?= (int) $invoice['belum'] ?> belum dibayar (bruto <?= rp($invoice['sisa']) ?>) — catat tagihan, lalu bayar melalui satu Jurnal Pembayaran.</span></a><?php endif; ?>
+    <?php if ($boleh('penerimaan-dana')): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('penerimaan-dana') ?>"><strong>Penerimaan Dana</strong><span class="kecil-teks" style="display:block;margin-top:4px"><?= ! empty($tahap_kurang) ? 'Tahap ' . (int) $tahap_kurang['tahap'] . ' kurang ' . rp($tahap_kurang['kurang']) . '.' : 'Kedua tahap lengkap diterima.' ?> Catat pencairan tahap 1 atau tahap 2.</span></a><?php endif; ?>
+    <?php if ($boleh('upah')): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('upah') ?>"><strong>Pembayaran Upah</strong><span class="kecil-teks" style="display:block;margin-top:4px">Bruto <?= rp($upah) ?> · bersih <?= rp($upah_bersih) ?> — catat Pekerja dan Tukang dalam satu transaksi.</span></a><?php endif; ?>
+    <?php if ($boleh('bukti-setor')): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('bukti-setor') ?>"><strong>Bukti Setor &amp; Pajak</strong><span class="kecil-teks" style="display:block;margin-top:4px"><?= count($kewajiban_kurang ?? []) ?> kewajiban belum disetor <?= rp($pajak_belum_setor) ?> — setor per kewajiban atau multi-jenis sekali jalan.</span></a><?php endif; ?>
+    <?php if ($boleh('buku-kas')): ?><a class="panel" style="margin:0;text-decoration:none" href="<?= base_url('buku-kas') ?>"><strong>Buku Kas &amp; Tutup Buku</strong><span class="kecil-teks" style="display:block;margin-top:4px">Total kas neto <?= rp($saldo_total) ?><?= ! empty($bulan_terbuka) ? ' · Bulan Terbuka ' . esc($bulan_terbuka['label']) : ' · semua bulan tertutup' ?>.</span></a><?php endif; ?>
   </div>
-</div>
-<div class="panel">
-  <h2 style="margin-top:0">Buku yang sedang berjalan</h2>
-  <?php if (! empty($bulan_terbuka)): ?>
-    <p style="margin:0">Bulan terbuka: <strong><?= esc($bulan_terbuka['label'] ?? $bulan_terbuka['ym'] ?? '') ?></strong>. Semua pencatatan uang mengikuti bulan ini dan urutan pencatatan terakhir.</p>
-  <?php else: ?>
-    <p style="margin:0">Belum ada bulan terbuka. Buka Buku Kas untuk menyiapkan pembukuan.</p>
-  <?php endif; ?>
-  <p class="kecil-teks" style="margin-bottom:0">Total pembayaran upah tercatat: <strong><?= rp($upah) ?></strong>. Nilai ini sudah masuk Buku Kas sesuai sumbernya.</p>
-  <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><p style="margin-bottom:0"><a class="tombol kecil abu" href="<?= base_url('buku-kas#panel-tutup-buku') ?>" title="Tutup Buku Bulanan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kunci') ?></span> Tutup Buku</a></p><?php endif; ?>
 </div>

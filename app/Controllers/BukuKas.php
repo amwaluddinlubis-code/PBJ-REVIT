@@ -151,9 +151,11 @@ class BukuKas extends BaseController
         $akhirBulan = date('Y-m-t', strtotime($awalBulan));
         // Saldo awal = akumulasi seluruh entri sebelum bulan ini
         // (jumlah, tidak bergantung urutan). Baris bulan ini diurutkan
-        // menurut waktu pencatatan (created_at) dan saldo berjalan
-        // mengikuti urutan tampilan itu (keputusan Wilda 30 Nov 2026);
-        // bulan tertutup di atas tetap memakai urutan snapshot beku.
+        // KRONOLOGI tanggal transaksi, seri diputus urutan pencatatan
+        // (Paket 3 Keuangan — memperbaiki urutan waktu-catat murni
+        // yang membuat tanggal naik-turun); saldo berjalan mengikuti
+        // urutan tampil itu. Bulan tertutup di atas tetap memakai
+        // urutan snapshot beku apa adanya (tidak diurut ulang).
         $saldo = 0.0;
         $bulanIni = [];
         foreach ($semua as $e) {
@@ -166,7 +168,7 @@ class BukuKas extends BaseController
         }
         $saldoAwal = $saldo;
         $baris = [];
-        foreach ($this->urutkanEntriDibuat($bulanIni) as $e) {
+        foreach ($this->urutkanEntriBuku($bulanIni) as $e) {
             $saldo += $e['masuk'] - $e['keluar'];
             $baris[] = $e + ['saldo' => $saldo, 'nomor' => count($baris) + 1];
         }
@@ -312,7 +314,50 @@ class BukuKas extends BaseController
             $opsiPekerjaanUpah[(int) $p['id']] = $p['nama_gedung'] . ' — ' . $p['nama'];
         }
         [$tglBawaanKas, $tglAsalKas] = $this->tanggalBawaanKeuangan();
+        // Paket 3 Keuangan: KPI ringkas per tab untuk bulan yang
+        // dilihat (dari susunBulan yang sama dengan tabelnya) +
+        // rincian kontekstual tab: BKU memecah saldo akhir bank/
+        // tunai, Pajak menyebut kewajiban belum disetor tertua
+        // untuk tombol Setor terwarisi. Aksi kontekstual tab lain
+        // (Tarik Tunai/Catat kanal tunai) membuka modalnya di tab
+        // BKU lewat ?aksi= — satu fitur satu rumah tetap berlaku.
+        $kpiBuku = [
+            'saldo_awal' => $saldoAwal,
+            'masuk' => array_sum(array_column($baris, 'masuk')),
+            'keluar' => array_sum(array_column($baris, 'keluar')),
+            'saldo_akhir' => $saldoAkhir,
+            'jumlah_baris' => count($baris),
+            'bank_akhir' => null, 'tunai_akhir' => null,
+            'pajak_kurang' => null, 'pajak_tertua' => null,
+        ];
+        if ($buku === 'bku') {
+            [, , $kpiBuku['bank_akhir']] = $this->susunBulan('bank', $bulan);
+            [, , $kpiBuku['tunai_akhir']] = $this->susunBulan('tunai', $bulan);
+        }
+        if ($buku === 'pajak') {
+            $setorPeta = [];
+            foreach ($this->db()->table('bukti_setor')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $rowSetor) {
+                $kunciSetor = (string) $rowSetor['jenis'] . '|' . (string) ($rowSetor['masa'] ?? '');
+                $setorPeta[$kunciSetor] = ($setorPeta[$kunciSetor] ?? 0) + (float) $rowSetor['jumlah'];
+            }
+            $kurangTotal = 0.0;
+            foreach ($this->kewajibanPajak() as $kunciWajib => $jumlahWajib) {
+                $kurangWajib = (float) $jumlahWajib - (float) ($setorPeta[$kunciWajib] ?? 0);
+                if ($kurangWajib > 0.005) {
+                    $kurangTotal += $kurangWajib;
+                    if ($kpiBuku['pajak_tertua'] === null) {
+                        [$jenisTertua, $masaTertua] = explode('|', $kunciWajib);
+                        $kpiBuku['pajak_tertua'] = ['jenis' => $jenisTertua, 'masa' => $masaTertua, 'kurang' => $kurangWajib, 'label' => $this->labelSetor($jenisTertua)];
+                    }
+                }
+            }
+            $kpiBuku['pajak_kurang'] = $kurangTotal;
+        }
+        $aksiBuka = (string) ($this->request->getGet('aksi') ?? '');
         return $this->tampil('bukukas/index', [
+            'kpi_buku' => $kpiBuku,
+            'aksi_buka' => in_array($aksiBuka, ['tarik', 'kas'], true) ? $aksiBuka : '',
+            'kanal_buka' => (string) ($this->request->getGet('kanal') ?? '') === 'tunai' ? 'tunai' : 'bank',
             'buku' => $buku, 'nama_buku' => $this->namaBuku($buku), 'bulan' => $bulan,
             'label_saldo_awal' => $this->labelSaldoAwal($buku, $bulan), 'tgl_saldo_awal' => $bulan . '-01',
             'boleh_ubah' => $bt !== null && $bulan === $bt['ym'],
@@ -887,6 +932,16 @@ class BukuKas extends BaseController
             'bulan' => $bulan, 'daftar_tutup' => $tertutup,
             'tutup' => $tutup, 'baris' => $snap['baris'] ?? [],
             'snapshot_ada' => $snap !== null,
+            // KPI ringkas tab SPJ dari catatan tutup + snapshot beku
+            // yang sama dengan daftar buktinya (tidak dihitung ulang
+            // dari data hidup).
+            'kpi_spj' => $tutup === null ? null : [
+                'saldo_awal' => (float) $tutup['saldo_awal'],
+                'masuk' => (float) $tutup['total_masuk'],
+                'keluar' => (float) $tutup['total_keluar'],
+                'saldo_akhir' => (float) $tutup['saldo_akhir'],
+                'jumlah_bukti' => count($snap['baris'] ?? []),
+            ],
         ], 'SPJ Bulanan — Aplikasi PBJ Sekolah');
     }
 

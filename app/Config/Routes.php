@@ -264,6 +264,7 @@ $routes->post('revisi-pekerjaan/kosongkan', 'Revisi::kosongkan', ['filter' => 'a
 $routes->get('revisi-pekerjaan/cetak/(:num)', 'Revisi::cetak/$1', ['filter' => 'auth']);
 $routes->get('bukti-setor', 'Setor::index', ['filter' => 'auth']);
 $routes->post('bukti-setor/simpan', 'Setor::simpan', ['filter' => 'auth']);
+$routes->post('bukti-setor/simpan-multi', 'Setor::simpanMulti', ['filter' => 'auth']);
 $routes->post('bukti-setor/hapus/(:num)', 'Setor::hapus/$1', ['filter' => 'auth']);
 $routes->post('bukti-setor/hapus-massal', 'Setor::hapusMassal', ['filter' => 'auth']);
 $routes->post('bukti-setor/kosongkan', 'Setor::kosongkan', ['filter' => 'auth']);

@@ -43,7 +43,11 @@ class Penerimaan extends BaseController
         $tahapTersisa = $per[1] < $target1 ? 1 : 2;
         $kanalTerakhir = $daftar !== [] ? (string) (end($daftar)['kanal'] ?? 'bank') : 'bank';
 
+        // Pintu masuk terwarisi Workspace Keuangan: ?tahap=1|2
+        // membuka modal Catat Penerimaan tahap itu.
+        $tahapBuka = (int) $this->request->getGet('tahap');
         return $this->tampil('penerimaan/index', [
+            'tahap_buka' => in_array($tahapBuka, [1, 2], true) ? $tahapBuka : 0,
             'pagu' => $pagu,
             'target1' => $target1, 'target2' => $target2,
             'terima1' => $per[1], 'terima2' => $per[2], 'terimaLain' => $per['lain'],

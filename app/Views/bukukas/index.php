@@ -24,9 +24,30 @@
      (perilaku tutup bersama form-modal.js lewat data-form-modal). -->
 <?= modal_info('modal-info-bukukas', 'Informasi Pembukuan', '<p style="margin-top:0;text-align:left">Pembukuan menurut Juknis Revitalisasi SMP 2026. Isi buku tergabung otomatis dari pembayaran invoice (sesuai kanal pembayarannya — tunai atau bank), pembayaran upah (tunai), bukti setor ke kas negara, dan transaksi manual (dicatat di tab Buku Kas Umum). Baris pembayaran dan baris pungut/setor pajak dicatat terpisah — pungutan pajak tampil sebagai baris penerimaan tersendiri dan dirangkum di Buku Pajak (saldo = pajak belum disetor). Buku ditutup setiap akhir bulan. Baris pada bulan terbuka dapat diubah lewat tombol <strong>Ubah</strong> (transaksi manual, jurnal pembayaran, pembayaran upah); baris pungut pajak adalah turunan pembayaran dan mengikuti perubahan pembayarannya.</p>') ?>
 
+<?php // KPI ringkas per tab (Paket 3 Keuangan): angka bulan yang
+// dilihat dari susunBulan yang sama dengan tabel di bawahnya;
+// label bruto masuk/keluar vs neto saldo akhir dinyatakan eksplisit. ?>
+<div class="kartu-kpi ringkas" aria-label="KPI <?= esc($nama_buku, 'attr') ?> <?= esc($namaBulan($bulan), 'attr') ?>">
+  <div class="kpi"><div class="label">Saldo Awal <?= esc($namaBulan($bulan)) ?></div><div class="nilai"><?= rp($kpi_buku['saldo_awal']) ?></div></div>
+  <div class="kpi"><div class="label">Masuk (bruto penerimaan)</div><div class="nilai"><?= rp($kpi_buku['masuk']) ?></div></div>
+  <div class="kpi"><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai"><?= rp($kpi_buku['keluar']) ?></div></div>
+  <div class="kpi"><div class="label">Saldo Akhir (neto)</div><div class="nilai"><?= rp($kpi_buku['saldo_akhir']) ?></div>
+    <div class="keterangan"><?= (int) $kpi_buku['jumlah_baris'] ?> baris<?php if ($buku === 'bku'): ?> · Bank <?= rp($kpi_buku['bank_akhir']) ?> + Tunai <?= rp($kpi_buku['tunai_akhir']) ?><?php elseif ($buku === 'pajak'): ?> · kewajiban belum disetor <?= rp($kpi_buku['pajak_kurang'] ?? 0) ?><?php endif; ?></div></div>
+</div>
+<?php if ($buku === 'bank'): ?>
+<p style="margin:0 0 10px"><a class="tombol kecil" href="<?= base_url('buku-kas?buku=bku&bulan=' . $bulan . '&aksi=tarik') ?>" title="Tarik Tunai dari Bank (modal di tab Buku Kas Umum)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Tarik Tunai</a>
+<span class="kecil-teks">Saldo bank akhir <?= esc($namaBulan($bulan)) ?> (neto) <?= rp($kpi_buku['saldo_akhir']) ?>.</span></p>
+<?php elseif ($buku === 'tunai'): ?>
+<p style="margin:0 0 10px"><a class="tombol kecil" href="<?= base_url('buku-kas?buku=bku&bulan=' . $bulan . '&aksi=kas&kanal=tunai') ?>" title="Catat Transaksi kas tunai (modal di tab Buku Kas Umum, kanal terisi tunai)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Catat Transaksi</a>
+<span class="kecil-teks">Saldo kas tunai akhir <?= esc($namaBulan($bulan)) ?> (neto) <?= rp($kpi_buku['saldo_akhir']) ?>.</span></p>
+<?php elseif ($buku === 'pajak'): ?>
+<p style="margin:0 0 10px"><?php if (! empty($kpi_buku['pajak_tertua'])): ?><a class="tombol kecil" href="<?= base_url('bukti-setor?setor=' . urlencode($kpi_buku['pajak_tertua']['jenis'] . '|' . $kpi_buku['pajak_tertua']['masa'])) ?>" title="Setor <?= esc($kpi_buku['pajak_tertua']['label'], 'attr') ?> masa <?= esc($namaBulan($kpi_buku['pajak_tertua']['masa']), 'attr') ?> sebesar kekurangan <?= rp($kpi_buku['pajak_tertua']['kurang']) ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Setor</a>
+<span class="kecil-teks">Kewajiban tertua: <?= esc($kpi_buku['pajak_tertua']['label']) ?> masa <?= esc($namaBulan($kpi_buku['pajak_tertua']['masa'])) ?> kurang <?= rp($kpi_buku['pajak_tertua']['kurang']) ?> · total belum disetor <?= rp($kpi_buku['pajak_kurang']) ?>.</span><?php else: ?><span class="kecil-teks">Tidak ada kewajiban pajak yang belum disetor.</span><?php endif; ?></p>
+<?php endif; ?>
+
 <details class="panel panel-lipat" data-lipat-id="bukukas-bulan-v2" open>
   <summary><?= esc($nama_buku) ?> — Bulan <?= esc($namaBulan($bulan)) ?><?= ! empty($nomor_sementara) ? ' <span class="lencana kuning">No. Bukti sementara</span>' : '' ?></summary>
-  <?php if (! empty($nomor_sementara)): ?><p class="kecil-teks" style="margin-top:0">Nomor bukti bulan ini masih <strong>sementara</strong> (urut pencatatan) dan baru beku sesudah Tutup Buku — jangan dirujuk sebagai nomor resmi.</p><?php endif; ?>
+  <?php if (! empty($nomor_sementara)): ?><p class="kecil-teks" style="margin-top:0">Nomor bukti bulan ini masih <strong>sementara</strong> (urut tanggal, seri urutan pencatatan) dan baru beku sesudah Tutup Buku — jangan dirujuk sebagai nomor resmi.</p><?php endif; ?>
 
   <?php
   // Tabel buku bulan ini: saldo awal, mutasi dengan saldo berjalan, saldo akhir.
@@ -305,7 +326,7 @@
   <?php endif; ?>
 </details>
 <?php else: ?>
-<p class="kecil-teks">Tab ini hanya menampilkan <?= esc($nama_buku) ?>. Pencatatan transaksi manual, Tarik Tunai dari Bank, dan Tutup Buku ada di tab <a href="<?= base_url('buku-kas?buku=bku&bulan=' . $bulan) ?>">Buku Kas Umum</a>.</p>
+<p class="kecil-teks">Tab ini menampilkan <?= esc($nama_buku) ?>; tombol aksi di atas membuka modal pencatatannya terisi awal. Pencatatan transaksi manual, Tarik Tunai dari Bank, dan Tutup Buku tetap satu rumah di tab <a href="<?= base_url('buku-kas?buku=bku&bulan=' . $bulan) ?>">Buku Kas Umum</a>.</p>
 <?php endif; ?>
 
 <?php if ($buku === 'bku'): ?>
@@ -349,8 +370,8 @@
 <?php if ($buku === 'bku'): ?>
 // Jembatan modal kas: tanggal bawaan mengikuti Bulan Terbuka, lalu
 // sinkronkan widget select-cari sesudah modal dibuka.
-function bukaKasBaru() {
-  window.bukaFormModal('modal-kas', { tanggal: <?= json_encode($tgl_bayar_default ?? '') ?> });
+function bukaKasBaru(kanal) {
+  window.bukaFormModal('modal-kas', { tanggal: <?= json_encode($tgl_bayar_default ?? '') ?>, kanal: kanal || 'bank' });
   var m = document.getElementById('modal-kas');
   if (m && window.perbaruiSelectCari) {
     m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
@@ -447,6 +468,13 @@ document.addEventListener('change', function (ev) {
     if (jenis && opt.dataset.jenisAsal) { jenis.value = opt.dataset.jenisAsal === 'masuk' ? 'keluar' : 'masuk'; jenis.dispatchEvent(new Event('change', { bubbles: true })); }
   }
 });
+<?php if ($buku === 'bku' && ! empty($aksi_buka)): ?>
+// Aksi kontekstual dari tab Bank/Tunai (?aksi=tarik|kas): modal
+// pencatatan yang sama dibuka terisi awal (kanal tunai bila diminta).
+document.addEventListener('DOMContentLoaded', function () {
+  <?php if ($aksi_buka === 'tarik'): ?>bukaTarikTunai();<?php else: ?>bukaKasBaru(<?= json_encode($kanal_buka ?? 'bank') ?>);<?php endif; ?>
+});
+<?php endif; ?>
 </script>
 
 <?= form_modal([
