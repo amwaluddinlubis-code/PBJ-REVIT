@@ -10,79 +10,41 @@
   <a href="<?= base_url('material') ?>"<?= ! empty($tab_sisa) ? '' : ' class="aktif" aria-current="page"' ?>>Buku Material</a>
   <a href="<?= base_url('material?tab=sisa') ?>"<?= ! empty($tab_sisa) ? ' class="aktif" aria-current="page"' : '' ?>>Sisa Bahan</a>
 </div>
+<?php
+// Bilah ringkasan + aksi (Paket Material 2): pekerjaan harian di
+// atas, tabel utama langsung terlihat; Kebutuhan/Rekap panel lipat
+// di bawah tabel.
+$jmlMenipis = 0;
+foreach ($gabungan ?? [] as $gRingkas) {
+    if (! empty($gRingkas['stok_menipis'])) {
+        $jmlMenipis++;
+    }
+}
+$jmlGedungSisa = 0;
+foreach ($kebutuhan_gedung ?? [] as $kgRingkas) {
+    if (($kgRingkas['persen_sisa'] ?? -1) > 0.0005) {
+        $jmlGedungSisa++;
+    }
+}
+?>
 <div class="panel">
-  <h2>Catat Barang Keluar<?= tombol_info('modal-info-catat-keluar', 'Informasi catat barang keluar') ?></h2>
-  <?= modal_info('modal-info-catat-keluar', 'Informasi Catat Barang Keluar', '<p style="margin-top:0;text-align:left">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih gedung tujuan dan bahan; petunjuk di bawah form menunjukkan kebutuhan gedung itu dan stok tersedia bahan ini, agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>') ?>
-  <?php if (! empty($bahan_pilih)): ?>
-  <button type="button" class="tombol" onclick="bukaCatatKeluar()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Catat Barang Keluar</button>
-  <button type="button" class="tombol abu" onclick="bukaKeluarMassal()" title="Catat keluar banyak bahan sekaligus — gedung tujuan dan tanggal diisi sekali"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Keluar Massal</button>
-  <?php else: ?>
-  <p class="kecil-teks" style="margin:0">Belum ada bahan yang berstok. Pilihan bahan tampil sesudah ada SPK yang di-BAST — periksa di <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
-  <?php endif; ?>
+  <div class="bilah-material">
+    <span class="ringkas-material">
+      <span class="lencana biru"><?= count($bahan_pilih ?? []) ?> bahan berstok</span>
+      <?php if ($jmlMenipis > 0): ?><span class="lencana kuning"><?= $jmlMenipis ?> stok menipis/habis</span><?php endif; ?>
+      <?php if ($jmlGedungSisa > 0): ?><span class="lencana abu"><?= $jmlGedungSisa ?> gedung masih bersisa kebutuhan</span><?php endif; ?>
+      <?= tombol_info('modal-info-catat-keluar', 'Informasi catat barang keluar') ?>
+    </span>
+    <?php if (! empty($bahan_pilih)): ?>
+    <button type="button" class="tombol" onclick="bukaCatatKeluar()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Catat Barang Keluar</button>
+    <button type="button" class="tombol abu" onclick="bukaKeluarMassal()" title="Catat keluar banyak bahan sekaligus — gedung tujuan dan tanggal diisi sekali"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Keluar Massal</button>
+    <?php else: ?>
+    <span class="kecil-teks">Belum ada bahan yang berstok — periksa di <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</span>
+    <?php endif; ?>
+    <a class="tombol abu" href="<?= base_url('material/cetak') ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Buku Material</a>
+  </div>
+  <?= modal_info('modal-info-catat-keluar', 'Informasi Catat Barang Keluar', '<p style="margin-top:0;text-align:left">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih bahan lalu gedung tujuan; kotak penjaga di bawah isian menunjukkan sumber (BAST/SPK), peruntukan gedung, dan stok bahan ini agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>') ?>
 </div>
-<details class="panel panel-lipat" data-lipat-id="material-kebutuhan-bahan-per-gedung" open>
-  <summary>Kebutuhan Bahan per Gedung<?= tombol_info('modal-info-kebutuhan-per-gedung', 'Informasi kebutuhan bahan per gedung') ?></summary>
-  <?php if (! empty($semua_kebutuhan_gedung)): ?>
-  <form method="get" action="<?= base_url('material') ?>" style="margin:0 0 10px">
-    <label>Saring gedung
-      <select name="f_gedung" onchange="this.form.submit()">
-        <option value="0"<?= ($f_gedung ?? 0) === 0 ? ' selected' : '' ?>>— semua gedung —</option>
-        <?php foreach ($semua_kebutuhan_gedung as $kg): ?>
-        <option value="<?= (int) $kg['gedung']['id'] ?>"<?= ($f_gedung ?? 0) === (int) $kg['gedung']['id'] ? ' selected' : '' ?>><?= esc($kg['gedung']['nama']) ?></option>
-        <?php endforeach; ?>
-      </select>
-    </label>
-  </form>
-  <?php endif; ?>
-  <?php if (! empty($kebutuhan_gedung)): ?>
-  <?php
-  // Sudah Keluar/Sisa Kebutuhan hanya tampil bila sudah ada catatan
-  // keluar; sebelum itu Sisa sama persis dengan Kebutuhan (duplikat).
-  $adaKeluar = false;
-  foreach ($kebutuhan_gedung as $kg) {
-      foreach ($kg['baris'] as $r) {
-          $adaKeluar = $adaKeluar || (float) $r['keluar'] != 0.0;
-      }
-  }
-  $barisKebutuhan = [];
-  foreach ($kebutuhan_gedung as $kg) {
-      $judulGrup = '<strong>' . esc($kg['gedung']['nama']) . '</strong>'
-          . (($kg['persen_sisa'] ?? -1) >= 0 ? ' <span class="kecil-teks">· sisa kebutuhan ' . persen((float) $kg['persen_sisa']) . '%</span>' : '');
-      $barisKebutuhan[] = ['grup_html' => $judulGrup];
-      foreach ($kg['baris'] as $r) {
-          $selKebutuhan = [
-              $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')',
-              ['teks' => $fmt($r['butuh']), 'angka' => true],
-          ];
-          if ($adaKeluar) {
-              $selKebutuhan[] = ['teks' => $fmt($r['keluar']), 'angka' => true];
-              $selKebutuhan[] = ['teks' => $fmt($r['sisa']), 'angka' => true];
-          }
-          $barisKebutuhan[] = [
-              'class' => $r['sisa'] < -0.0005 ? 'negatif' : '',
-              'sel' => $selKebutuhan,
-          ];
-      }
-  }
-  $kolomKebutuhan = [
-      ['judul' => 'Bahan'],
-      ['judul' => 'Kebutuhan', 'angka' => true],
-  ];
-  if ($adaKeluar) {
-      $kolomKebutuhan[] = ['judul' => 'Sudah Keluar', 'angka' => true];
-      $kolomKebutuhan[] = ['judul' => 'Sisa Kebutuhan', 'angka' => true];
-  }
-  echo tabel_bantu([
-      'cari' => 'Cari gedung / bahan…',
-      'kolom' => $kolomKebutuhan,
-      'baris' => $barisKebutuhan,
-  ]);
-  ?>
-  <?php else: ?>
-  <p class="kecil-teks" style="margin:0">Belum ada kebutuhan bahan terhitung — kebutuhan berasal dari BOQ pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a>.</p>
-  <?php endif; ?>
-</details>
-<?= modal_info('modal-info-kebutuhan-per-gedung', 'Informasi Kebutuhan Bahan per Gedung', '<p style="margin-top:0;text-align:left">Kebutuhan dihitung dari BOQ tiap gedung (volume × koefisien analisa). Bandingkan dengan yang sudah keluar ke gedung itu sebelum mencatat. Baris merah = keluar ke gedung itu sudah melebihi kebutuhannya (atau bahan itu bukan kebutuhan gedung tersebut). Gedung diurutkan dari persentase sisa kebutuhan terbesar — yang paling belum terpenuhi tampil lebih dulu.</p>') ?>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-material','ids-material')">
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <form id="form-bulk-material" method="post" action="<?= base_url('material/hapus-massal') ?>" data-konfirmasi-judul="Hapus Baris Buku Material Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
@@ -91,9 +53,8 @@
       <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} baris buku material terpilih? Sisa stok akan berubah.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <label class="kecil-teks" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" title="Pilih semua catatan keluar yang terlihat" @change="pilihSemua($event)"> Pilih semua</label>
-    <a class="tombol abu" href="<?= base_url('material/cetak') ?>" target="_blank" style="margin-left:auto"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Buku Material</a>
   </div>
-  <p class="kecil-teks" style="margin:0 0 10px">Tabel gabungan per bahan: <strong>Masuk</strong> = total penerimaan BAST, <strong>Keluar</strong> = total catatan keluar manual, <strong>Sisa Stok</strong> = selisihnya. Tombol <strong>Rincian</strong> membuka sumber masuk per BAST dan daftar keluar bahan itu — tombol Ubah/Hapus catatan keluar dan kotak centang Hapus Terpilih ada di sana. Baris masuk dari BAST tidak dapat diubah/dihapus dari sini. Catatan masuk manual lama tidak lagi ditampilkan dan tidak dihitung — stok murni penerimaan BAST dikurangi catatan keluar.</p>
+  <p class="kecil-teks" style="margin:0 0 10px"><strong>Masuk</strong> = penerimaan BAST · <strong>Keluar</strong> = catatan keluar manual · <strong>Sisa Stok</strong> = selisihnya. <strong>Rincian</strong> membuka sumber per BAST + daftar keluar (Ubah/Hapus/centang di sana).</p>
   <?php
   // Tabel utama gabungan per bahan (keputusan Wilda 1 Des 2026) +
   // baris rincian per bahan (pola baris-detail Tabel Standar, sama
@@ -108,7 +69,7 @@
       // bila bahan tidak berstok (tidak ada di pilihan form catat).
       $bisaCatat = ! empty($bahan_pilih) && (float) $g['sisa'] > 0.0005;
       $aksi = '<button type="button" class="tombol kecil abu" data-buka-detail="bahan-' . $bid . '" aria-expanded="false" title="Lihat rincian masuk per BAST dan daftar keluar bahan ini">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Rincian</button> '
-          . '<button type="button" class="kecil" title="Catat Material Keluar" aria-label="Catat Material Keluar" onclick="bukaCatatKeluar(' . $bid . ')"' . ($bisaCatat ? '' : ' disabled') . '>' . $ikonKeluar . '</button>';
+          . '<button type="button" class="tombol kecil abu" title="Catat Material Keluar" aria-label="Catat Material Keluar" onclick="bukaCatatKeluar(' . $bid . ')"' . ($bisaCatat ? '' : ' disabled') . '>' . $ikonKeluar . ' Keluar</button>';
       // Indeks cari backend: pencarian menemukan baris bahan dari isi
       // rinciannya (nomor BAST/BPB, gedung, keterangan) tanpa
       // mencemari pengurutan & ekspor CSV (pola data-cari-teks).
@@ -156,7 +117,7 @@
               $selBast = ! empty($rm['bast_id'])
                   ? '<a href="' . base_url('dokumen/cetak-bast/' . (int) $rm['bast_id']) . '" target="_blank" rel="noopener" title="Cetak BAST ini (tab baru)">' . $teksBast . '</a>'
                   : $teksBast;
-              $teksSpk = 'SPK ' . esc(fmtSpk($rm['spk_nomor'] ?? 0));
+              $teksSpk = 'SPK ' . esc(fmtSpk($rm['spk_nomor'] ?? 0)) . ' · kebutuhan';
               $selSpk = '<button type="button" class="tautan-pekerjaan" onclick="bukaInfoPanel(event,\'modal-kebutuhan-gedung-' . $bid . '\')" title="Lihat kebutuhan gedung untuk bahan ini" aria-label="Lihat kebutuhan gedung untuk ' . esc($labelBahan, 'attr') . '">' . $teksSpk . '</button>';
               $detail .= '<tr><td>' . $selBast . '</td>'
                   . '<td>' . esc(tgl($rm['tanggal'] ?? null)) . '</td>'
@@ -215,17 +176,83 @@
       'baris' => $barisGabungan,
   ]);
   ?>
-  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
-    <form method="post" action="<?= base_url('material/kosongkan') ?>" data-konfirmasi="Kosongkan buku material sekolah ini? Semua catatan KELUAR akan dihapus (hapus lunak); catatan masuk dari BAST tidak terpengaruh dan stok kembali sebesar penerimaan BAST." data-konfirmasi-judul="Kosongkan Buku Material" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
-      <?= csrf_field() ?>
-      <button type="submit" class="tombol bahaya-garis" title="Kosongkan Buku Material"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
-    </form>
-  </div>
 </div>
 <?= $this->include('material/_modal_kebutuhan_gedung') ?>
+<details class="panel panel-lipat" data-lipat-id="material-kebutuhan-bahan-per-gedung-v2">
+  <summary>Kebutuhan Bahan per Gedung <span class="kecil-teks">(<?= count($kebutuhan_gedung ?? []) ?> gedung)</span><?= tombol_info('modal-info-kebutuhan-per-gedung', 'Informasi kebutuhan bahan per gedung') ?></summary>
+  <?php if (! empty($semua_kebutuhan_gedung)): ?>
+  <form method="get" action="<?= base_url('material') ?>" style="margin:0 0 10px">
+    <label>Saring gedung
+      <select name="f_gedung" onchange="this.form.submit()">
+        <option value="0"<?= ($f_gedung ?? 0) === 0 ? ' selected' : '' ?>>— semua gedung —</option>
+        <?php foreach ($semua_kebutuhan_gedung as $kg): ?>
+        <option value="<?= (int) $kg['gedung']['id'] ?>"<?= ($f_gedung ?? 0) === (int) $kg['gedung']['id'] ? ' selected' : '' ?>><?= esc($kg['gedung']['nama']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+  </form>
+  <?php endif; ?>
+  <?php if (! empty($kebutuhan_gedung)): ?>
+  <?php
+  // Sudah Keluar/Sisa Kebutuhan hanya tampil bila sudah ada catatan
+  // keluar; sebelum itu Sisa sama persis dengan Kebutuhan (duplikat).
+  $adaKeluar = false;
+  foreach ($kebutuhan_gedung as $kg) {
+      foreach ($kg['baris'] as $r) {
+          $adaKeluar = $adaKeluar || (float) $r['keluar'] != 0.0;
+      }
+  }
+  $barisKebutuhan = [];
+  foreach ($kebutuhan_gedung as $kg) {
+      $judulGrup = '<strong>' . esc($kg['gedung']['nama']) . '</strong>'
+          . (($kg['persen_sisa'] ?? -1) >= 0 ? ' <span class="kecil-teks">· sisa kebutuhan ' . persen((float) $kg['persen_sisa']) . '%</span>' : '');
+      $barisKebutuhan[] = ['grup_html' => $judulGrup];
+      foreach ($kg['baris'] as $r) {
+          $selKebutuhan = [
+              $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')',
+              ['teks' => $fmt($r['butuh']), 'angka' => true],
+          ];
+          if ($adaKeluar) {
+              $selKebutuhan[] = ['teks' => $fmt($r['keluar']), 'angka' => true];
+              $selKebutuhan[] = ['teks' => $fmt($r['sisa']), 'angka' => true];
+          }
+          if (! empty($bahan_pilih)) {
+              $stokBaris = (float) ($stok_bahan[(int) $r['bahan_id']] ?? 0);
+              $selKebutuhan[] = ['html' => ((float) $r['sisa'] > 0.0005 && $stokBaris > 0.0005)
+                  ? '<button type="button" class="tombol kecil abu" title="Keluar sesuai sisa kebutuhan ' . esc($kg['gedung']['nama'], 'attr') . ' (' . esc($fmt(min((float) $r['sisa'], $stokBaris)), 'attr') . ')" onclick="bukaCatatKeluar(' . (int) $r['bahan_id'] . ',' . (int) $kg['gedung']['id'] . ',' . polos(min((float) $r['sisa'], $stokBaris), 3) . ')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('keluar') . '</span> Keluar Sisa</button>'
+                  : ''];
+          }
+          $barisKebutuhan[] = [
+              'class' => $r['sisa'] < -0.0005 ? 'negatif' : '',
+              'sel' => $selKebutuhan,
+          ];
+      }
+  }
+  $kolomKebutuhan = [
+      ['judul' => 'Bahan'],
+      ['judul' => 'Kebutuhan', 'angka' => true],
+  ];
+  if ($adaKeluar) {
+      $kolomKebutuhan[] = ['judul' => 'Sudah Keluar', 'angka' => true];
+      $kolomKebutuhan[] = ['judul' => 'Sisa Kebutuhan', 'angka' => true];
+  }
+  if (! empty($bahan_pilih)) {
+      $kolomKebutuhan[] = ['judul' => 'Aksi'];
+  }
+  echo tabel_bantu([
+      'cari' => 'Cari gedung / bahan…',
+      'kolom' => $kolomKebutuhan,
+      'baris' => $barisKebutuhan,
+  ]);
+  ?>
+  <?php else: ?>
+  <p class="kecil-teks" style="margin:0">Belum ada kebutuhan bahan terhitung — kebutuhan berasal dari BOQ pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a>.</p>
+  <?php endif; ?>
+</details>
+<?= modal_info('modal-info-kebutuhan-per-gedung', 'Informasi Kebutuhan Bahan per Gedung', '<p style="margin-top:0;text-align:left">Kebutuhan dihitung dari BOQ tiap gedung (volume × koefisien analisa). Bandingkan dengan yang sudah keluar ke gedung itu sebelum mencatat. Baris merah = keluar ke gedung itu sudah melebihi kebutuhannya (atau bahan itu bukan kebutuhan gedung tersebut). Gedung diurutkan dari persentase sisa kebutuhan terbesar — yang paling belum terpenuhi tampil lebih dulu.</p>') ?>
 <?php if (! empty($rekap_gedung)): ?>
-<div class="panel">
-  <h2>Rekap Keluar per Gedung<?= tombol_info('modal-info-rekap-keluar-gedung', 'Informasi rekap keluar per gedung') ?></h2>
+<details class="panel panel-lipat" data-lipat-id="material-rekap-gedung-v2">
+  <summary>Rekap Keluar per Gedung <span class="kecil-teks">(<?= count($rekap_gedung) ?> baris)</span><?= tombol_info('modal-info-rekap-keluar-gedung', 'Informasi rekap keluar per gedung') ?></summary>
   <?= modal_info('modal-info-rekap-keluar-gedung', 'Informasi Rekap Keluar per Gedung', '<p style="margin-top:0;text-align:left">Hanya dari catatan keluar yang gedung tujuannya diisi — menunjukkan pemakaian tiap gedung, mis. bahan dari satu SPK gabungan yang dipakai masing-masing gedung. Stok utama tetap gabungan se-sekolah (penerimaan BAST dikurangi total keluar).</p>') ?>
   <?php
   $barisRekap = [];
@@ -246,12 +273,12 @@
       'baris' => $barisRekap,
   ]);
   ?>
-</div>
+</details>
 <?php endif; ?>
 
 <?php if (! empty($rekap_non_gedung)): ?>
-<div class="panel">
-  <h2>Rekap Pemakaian Non-Gedung<?= tombol_info('modal-info-rekap-non-gedung', 'Informasi rekap pemakaian non-gedung') ?></h2>
+<details class="panel panel-lipat" data-lipat-id="material-rekap-non-gedung-v2">
+  <summary>Rekap Pemakaian Non-Gedung <span class="kecil-teks">(<?= count($rekap_non_gedung) ?> bahan)</span><?= tombol_info('modal-info-rekap-non-gedung', 'Informasi rekap pemakaian non-gedung') ?></summary>
   <?= modal_info('modal-info-rekap-non-gedung', 'Informasi Rekap Pemakaian Non-Gedung', '<p style="margin-top:0;text-align:left">Catatan keluar yang gedung tujuannya dikosongkan (gudang bersama / pemakaian umum, termasuk bahan dari SPK non-gedung). Pemakaian ini tidak punya acuan kebutuhan BOQ — dibatasi stok tersedia. Stok utama tetap gabungan se-sekolah (penerimaan BAST dikurangi total keluar).</p>') ?>
   <?php
   $barisNonGedung = [];
@@ -283,9 +310,16 @@
       'baris' => $barisNonGedung,
   ]);
   ?>
-</div>
+</details>
 <?= $this->include('material/_modal_non_gedung') ?>
 <?php endif; ?>
+
+<details class="zona-bahaya-lipat"><summary>Pengelolaan data — Zona bahaya</summary><div style="margin-top:10px">
+    <form method="post" action="<?= base_url('material/kosongkan') ?>" data-konfirmasi="Kosongkan buku material sekolah ini? Semua catatan KELUAR akan dihapus (hapus lunak); catatan masuk dari BAST tidak terpengaruh dan stok kembali sebesar penerimaan BAST." data-konfirmasi-judul="Kosongkan Buku Material" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+      <?= csrf_field() ?>
+      <button type="submit" class="tombol bahaya-garis" title="Kosongkan Buku Material"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
+    </form>
+</div></details>
 
 <?php if (! empty($bahan_pilih)): ?>
 <?php
@@ -305,20 +339,25 @@ foreach ($bahan_pilih as $b) {
     'id' => 'modal-material',
     'judul' => 'Catat Barang Keluar',
     'aksi' => base_url('material/simpan'),
+    // Urutan keputusan inti dulu (Paket Material 2):
+    // Bahan -> Gedung Tujuan -> Jumlah, administratif menyusul.
     'kolom' => [
+        ['nama' => 'bahan_id', 'label' => 'Bahan', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiBahan],
+        ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedung, 'petunjuk' => 'Kosong = gudang bersama / non-gedung.'],
+        ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka', 'wajib' => true],
         ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal'],
         ['nama' => 'no_bpb', 'label' => 'No. BPB', 'jenis' => 'teks'],
-        ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedung],
-        ['nama' => 'bahan_id', 'label' => 'Bahan', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiBahan],
-        ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
     'tersembunyi' => ['konfirmasi_penjaga'],
-    'catatan_html' => '<div class="penjaga-baris" id="penjaga-catatan" hidden style="margin:12px 0 0"></div>'
-        . '<p class="kecil-teks" id="info-catatan" hidden style="margin:12px 0 0"></p>'
-        . '<div id="rek-catatan" hidden style="margin:8px 0 0"><span class="kecil-teks" id="rek-catatan-teks"></span> '
+    // Satu kotak penjaga ringkas + label asal tanggal + tombol isi
+    // sisa kebutuhan (Paket Material 1+2) — tidak ada lagi baris
+    // info/rekomendasi terpisah yang mengulang peringatan sama.
+    'catatan_html' => '<div id="rek-catatan" style="margin:12px 0 0"><span class="kecil-teks" id="rek-catatan-teks"></span> '
         . '<button type="button" class="kecil" id="rek-catatan-pakai" hidden>' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Pakai Rekomendasi</button>'
-        . '<p class="peringatan-kuning" id="rek-catatan-awas" hidden style="margin:8px 0 0">Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.</p></div>',
+        . '<p class="peringatan-kuning" id="rek-catatan-awas" hidden style="margin:8px 0 0">Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.</p></div>'
+        . '<div style="margin:10px 0 0"><button type="button" class="tombol kecil abu" id="isi-sisa-kebutuhan" hidden></button></div>'
+        . '<div class="penjaga-baris" id="penjaga-catatan" hidden style="margin:10px 0 0"></div>',
     'tombol' => ['simpan_teks' => 'Catat', 'hapus' => false],
 ]) ?>
 <?= $this->include('material/_modal_keluar_massal') ?>
@@ -346,11 +385,11 @@ foreach ($bahan ?? [] as $b) {
     'judul' => 'Ubah Catatan Keluar',
     'aksi' => base_url('material/perbarui'),
     'kolom' => [
+        ['nama' => 'bahan_id', 'label' => 'Bahan', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiBahanUbah],
+        ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedungUbah, 'petunjuk' => 'Kosong = gudang bersama / non-gedung.'],
+        ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka', 'wajib' => true],
         ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal'],
         ['nama' => 'no_bpb', 'label' => 'No. BPB', 'jenis' => 'teks'],
-        ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedungUbah],
-        ['nama' => 'bahan_id', 'label' => 'Bahan', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiBahanUbah],
-        ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
     'catatan_html' => '<p class="kecil-teks" id="info-ubah" hidden style="margin:12px 0 0"></p>'
@@ -476,19 +515,54 @@ window.peringatanKeluarJS = function (bahanId, qty, gedungId, gedungNama, stok, 
   }
   return hasil;
 };
-// Render kotak penjaga satu baris; mengembalikan daftar peringatan.
-window.renderPenjagaBahan = function (el, bahanId, qty, gedungId, gedungNama, stok, satuan) {
+// Render SATU kotak penjaga ringkas (Paket Material 1):
+// Sumber / Peruntukan / Stok dalam 3 baris, daftar peruntukan
+// penuh di lipatan satu klik, peringatan merah + konfirmasi
+// eksplisit + audit server tidak berubah. Mengembalikan peringatan.
+window.ringkasanPenjagaTeks = function (bahanId) {
+  var peruntukan = window.petaPenjagaMaterial.peruntukan[bahanId] || [];
+  return window.teksSumberBahan(bahanId) + ' Peruntukan gedung: '
+    + (peruntukan.length ? peruntukan.join(', ') : 'tidak ada gedung yang membutuhkan bahan ini menurut BOQ (pemakaian non-gedung)') + '.';
+};
+window.renderPenjagaBahan = function (el, bahanId, qty, gedungId, gedungNama, stok, satuan, teksKebutuhan) {
   if (!el) return [];
   if (!bahanId) { el.hidden = true; el.innerHTML = ''; return []; }
   var peruntukan = window.petaPenjagaMaterial.peruntukan[bahanId] || [];
-  var teks = window.teksSumberBahan(bahanId) + ' Peruntukan gedung: '
-    + (peruntukan.length ? peruntukan.join(', ') : 'tidak ada gedung yang membutuhkan bahan ini menurut BOQ (pemakaian non-gedung)') + '.';
   var peringatan = window.peringatanKeluarJS(bahanId, qty, gedungId, gedungNama, stok, satuan);
   el.innerHTML = '';
-  var pSumber = document.createElement('p');
-  pSumber.className = 'kecil-teks sumber-peruntukan';
-  pSumber.textContent = teks;
-  el.appendChild(pSumber);
+  el.classList.add('penjaga-ringkas');
+  var baris = function (isiHtml) {
+    var p = document.createElement('p');
+    p.innerHTML = isiHtml;
+    el.appendChild(p);
+    return p;
+  };
+  var escT = function (s) { var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
+  baris('<strong>Sumber:</strong> ' + escT(window.teksSumberBahan(bahanId).replace(/^Sumber \(FIFO tertua tersisa\): /, '').replace(/\.$/, ''))
+    + ' <span class="kecil-teks">(FIFO tertua tersisa)</span>');
+  if (gedungId && peruntukan.indexOf(gedungNama) >= 0) {
+    baris('<strong>Peruntukan:</strong> ' + escT(gedungNama) + ' \u2713 termasuk peruntukan bahan ini (' + peruntukan.length + ' gedung).');
+  } else if (gedungId) {
+    baris('<strong>Peruntukan:</strong> <span class="lencana merah">Bukan peruntukan ' + escT(gedungNama) + '</span>'
+      + (peruntukan.length ? ' Peruntukan bahan ini: ' + peruntukan.length + ' gedung.' : ' Tidak ada gedung yang membutuhkan bahan ini menurut BOQ.'));
+  } else if (peruntukan.length) {
+    baris('<strong>Peruntukan:</strong> ' + peruntukan.length + ' gedung — tujuan kosong = gudang bersama/non-gedung.');
+  } else {
+    baris('<strong>Peruntukan:</strong> tidak ada gedung yang membutuhkan bahan ini menurut BOQ (pemakaian non-gedung).');
+  }
+  baris('<strong>Stok tersedia:</strong> ' + escT(window.fmtQtyMaterial(Math.max(0, stok)) + (satuan ? ' ' + satuan : ''))
+    + (teksKebutuhan ? ' · ' + escT(teksKebutuhan) : ''));
+  if (peruntukan.length) {
+    var lipat = document.createElement('details');
+    var ringkas = document.createElement('summary');
+    ringkas.textContent = 'daftar peruntukan lengkap (' + peruntukan.length + ' gedung)';
+    var isi = document.createElement('p');
+    isi.className = 'kecil-teks';
+    isi.textContent = peruntukan.join(', ') + '.';
+    lipat.appendChild(ringkas);
+    lipat.appendChild(isi);
+    el.appendChild(lipat);
+  }
   peringatan.forEach(function (w) {
     var pAwas = document.createElement('p');
     pAwas.className = 'peringatan-merah';
@@ -522,62 +596,151 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
   btnBatal.addEventListener('click', batal);
 };
 
-// Jembatan modal Catat Barang Keluar: membuka form_modal dan mengisi
-// petunjuk stok/kebutuhan dari peta JSON halaman.
+// Jembatan modal Catat Barang Keluar: urutan Bahan -> Gedung ->
+// Jumlah, satu kotak penjaga ringkas, tombol isi sisa kebutuhan,
+// dan SATU aturan tanggal bawaan (sama dengan Keluar Massal):
+// awal hari ini berlabel asal; begitu bahan dipilih tanggal
+// mengikuti rekomendasi bulan masuk bahan itu berlabel asal;
+// ubahan manual pengguna tidak ditimpa lagi.
 (function () {
   var peta = <?= json_encode($peta_info ?? [], JSON_NUMERIC_CHECK) ?>;
   var modal = document.getElementById('modal-material');
   if (!modal) return;
   var selG = modal.querySelector('select[name="gedung_id"]');
   var selB = modal.querySelector('select[name="bahan_id"]');
-  var info = document.getElementById('info-catatan');
-  if (!selB || !info) return;
-  var rekKeluar = window.pasangRekomendasiKeluar(modal, 'rek-catatan', <?= json_encode($peta_rekomendasi ?? [], JSON_NUMERIC_CHECK) ?>);
-  var fmt = function (n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 }); };
-  function segarkan() {
-    if (!selB.value) { info.hidden = true; return; }
+  var inpTgl = modal.querySelector('[name="tanggal"]');
+  var inpKeluar = modal.querySelector('[name="keluar"]');
+  var kotakPenjaga = document.getElementById('penjaga-catatan');
+  var btnSisa = document.getElementById('isi-sisa-kebutuhan');
+  var asalTeks = document.getElementById('rek-catatan-teks');
+  var asalPakai = document.getElementById('rek-catatan-pakai');
+  var asalAwas = document.getElementById('rek-catatan-awas');
+  if (!selB || !kotakPenjaga) return;
+  var fmt = window.fmtQtyMaterial;
+  var fmtTgl = function (iso) { var b = String(iso || '').split('-'); return b.length === 3 ? b[2] + '/' + b[1] + '/' + b[0] : iso; };
+  var tanggalManual = false;
+  var nilaiProgram = '';
+  var peringatanCatatan = [];
+  var qtySisaKebutuhan = 0;
+
+  function rekBahan() {
+    return selB.value ? (window.petaPenjagaMaterial.rekomendasi[selB.value] || null) : null;
+  }
+  function tulisTanggal(iso) {
+    nilaiProgram = iso;
+    inpTgl.value = iso;
+    inpTgl.dispatchEvent(new Event('input', { bubbles: true }));
+    inpTgl.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function segarkanAsalTanggal() {
+    if (!asalTeks) return;
+    var rek = rekBahan();
+    if (!selB.value) {
+      asalTeks.textContent = 'Tanggal: hari ini — pilih bahan, tanggal mengikuti rekomendasi bulan masuknya.';
+      asalPakai.hidden = true; asalAwas.hidden = true;
+      return;
+    }
+    if (!rek) {
+      asalTeks.textContent = 'Tanggal: hari ini (belum ada penerimaan BAST untuk rekomendasi bulan masuk).';
+      asalPakai.hidden = true; asalAwas.hidden = true;
+      return;
+    }
+    var iso = String(inpTgl.value || '');
+    if (rek.rekomendasi && iso === rek.rekomendasi) {
+      asalTeks.textContent = 'Tanggal: rekomendasi bulan masuk BAST ' + rek.bast_urut + ' (' + fmtTgl(rek.tanggal_masuk) + ') — ubah bila kejadiannya lain.';
+    } else if (rek.rekomendasi) {
+      asalTeks.textContent = 'Tanggal: diubah manual — rekomendasi bulan masuk BAST ' + rek.bast_urut + ': ' + fmtTgl(rek.rekomendasi) + '.';
+    } else {
+      asalTeks.textContent = 'Tanggal: hari ini — keluar terakhir sudah melewati bulan masuk BAST ' + rek.bast_urut + ', tidak ada rekomendasi yang tidak mendahuluinya.';
+    }
+    asalPakai.hidden = !(rek.rekomendasi && iso !== rek.rekomendasi);
+    asalAwas.hidden = !(/^\d{4}-\d{2}-\d{2}$/.test(iso) && iso.slice(0, 7) !== rek.bulan_masuk);
+  }
+  if (asalPakai) asalPakai.addEventListener('click', function () {
+    var rek = rekBahan();
+    if (rek && rek.rekomendasi) { tanggalManual = false; tulisTanggal(rek.rekomendasi); segarkanAsalTanggal(); }
+  });
+  if (inpTgl) {
+    var tandaiManual = function () {
+      var iso = String(inpTgl.value || '');
+      if (iso && iso !== nilaiProgram) {
+        var rek = rekBahan();
+        tanggalManual = !(rek && iso === rek.rekomendasi);
+      }
+      segarkanAsalTanggal();
+    };
+    inpTgl.addEventListener('input', tandaiManual);
+    inpTgl.addEventListener('change', tandaiManual);
+  }
+
+  function segarkanPenjagaCatatan() {
+    if (!selB.value) {
+      kotakPenjaga.hidden = true; peringatanCatatan = [];
+      if (btnSisa) btnSisa.hidden = true;
+      return;
+    }
     var op = selB.options[selB.selectedIndex];
     var stok = parseFloat(op.dataset.stok || '0');
-    var teks = 'Stok tersedia bahan ini: ' + fmt(stok) + ' ' + (op.dataset.satuan || '') + ' (penerimaan BAST dikurangi yang sudah keluar).';
-    var saran = stok;
-    if (selG && selG.value) {
-      var namaG = selG.options[selG.selectedIndex].textContent;
-      var e = (peta[selG.value] || {})[selB.value];
+    var satuan = op.dataset.satuan || '';
+    var gedungId = selG && selG.value ? selG.value : '';
+    var gedungNama = gedungId ? selG.options[selG.selectedIndex].textContent : '';
+    var qty = parseFloat(String(inpKeluar ? inpKeluar.value : '').replace(',', '.')) || 0;
+    var teksKebutuhan = '';
+    var sisaTarget = 0;
+    if (gedungId) {
+      var e = (peta[gedungId] || {})[selB.value];
       if (e) {
-        teks += ' Kebutuhan ' + namaG + ': ' + fmt(e.butuh) + ' ' + e.satuan + ' · sudah keluar ke gedung ini: ' + fmt(e.keluar) + ' · sisa kebutuhan: ' + fmt(e.sisa) + '.';
-        saran = Math.min(stok, Math.max(0, parseFloat(e.sisa || 0)));
-      } else {
-        teks += ' Bahan ini TIDAK termasuk kebutuhan ' + namaG + ' — periksa lagi gedung tujuannya.';
+        teksKebutuhan = 'kebutuhan ' + gedungNama + ' ' + fmt(e.butuh) + ' ' + satuan
+          + ' · sudah keluar ' + fmt(e.keluar) + ' · sisa kebutuhan ' + fmt(Math.max(0, parseFloat(e.sisa || 0))) + ' ' + satuan;
+        sisaTarget = Math.max(0, parseFloat(e.sisa || 0));
+      }
+    } else {
+      sisaTarget = Math.max(0, parseFloat(window.petaPenjagaMaterial.sisaKebutuhan[selB.value] || 0));
+      if (sisaTarget > 0.0005) {
+        teksKebutuhan = 'sisa kebutuhan total semua gedung ' + fmt(sisaTarget) + ' ' + satuan;
       }
     }
-    info.textContent = teks;
-    info.hidden = false;
-    // Jumlah keluar diisi otomatis = yang lebih kecil antara stok dan
-    // sisa kebutuhan gedung terpilih (tetap bisa diubah).
-    var inpKeluar = modal.querySelector('[name="keluar"]');
+    peringatanCatatan = window.renderPenjagaBahan(kotakPenjaga, selB.value, qty, gedungId, gedungNama, stok, satuan, teksKebutuhan);
+    // Keluar Sisa mudah dijangkau dari form ini sendiri (bukan
+    // hanya tombol modal Kebutuhan): isi min(sisa kebutuhan, stok).
+    qtySisaKebutuhan = Math.min(sisaTarget, Math.max(0, stok));
+    if (btnSisa) {
+      btnSisa.hidden = !(qtySisaKebutuhan > 0.0005);
+      btnSisa.textContent = 'Isi sisa kebutuhan (' + fmt(qtySisaKebutuhan) + (satuan ? ' ' + satuan : '') + ')';
+    }
+  }
+  if (btnSisa) btnSisa.addEventListener('click', function () {
+    if (inpKeluar && qtySisaKebutuhan > 0) {
+      inpKeluar.value = String(Math.round(qtySisaKebutuhan * 1000) / 1000);
+      inpKeluar.dispatchEvent(new Event('input', { bubbles: true }));
+      segarkanPenjagaCatatan();
+    }
+  });
+  if (inpKeluar) inpKeluar.addEventListener('input', segarkanPenjagaCatatan);
+
+  function segarkan() {
+    if (!selB.value) { segarkanPenjagaCatatan(); segarkanAsalTanggal(); return; }
+    var op = selB.options[selB.selectedIndex];
+    var stok = parseFloat(op.dataset.stok || '0');
+    var saran = stok;
+    if (selG && selG.value) {
+      var e = (peta[selG.value] || {})[selB.value];
+      if (e) saran = Math.min(stok, Math.max(0, parseFloat(e.sisa || 0)));
+    }
     if (inpKeluar && saran > 0) {
       inpKeluar.value = String(Math.round(saran * 1000) / 1000);
       inpKeluar.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    // Satu aturan tanggal: rekomendasi bulan masuk bahan terpilih,
+    // kecuali pengguna sudah mengubah tanggal manual.
+    var rek = rekBahan();
+    if (rek && rek.rekomendasi && !tanggalManual) tulisTanggal(rek.rekomendasi);
     segarkanPenjagaCatatan();
+    segarkanAsalTanggal();
   }
-  // Penjaga sumber/peruntukan form tunggal: tampil selalu sesudah
-  // bahan dipilih; peringatan merah wajib konfirmasi #mk-ya.
-  var kotakPenjaga = document.getElementById('penjaga-catatan');
-  var peringatanCatatan = [];
-  function segarkanPenjagaCatatan() {
-    if (!kotakPenjaga) return;
-    if (!selB.value) { kotakPenjaga.hidden = true; peringatanCatatan = []; return; }
-    var op = selB.options[selB.selectedIndex];
-    var inpKeluar = modal.querySelector('[name="keluar"]');
-    var qty = parseFloat(String(inpKeluar ? inpKeluar.value : '').replace(',', '.')) || 0;
-    var gedungId = selG && selG.value ? selG.value : '';
-    var gedungNama = gedungId ? selG.options[selG.selectedIndex].textContent : '';
-    peringatanCatatan = window.renderPenjagaBahan(kotakPenjaga, selB.value, qty, gedungId, gedungNama,
-      parseFloat(op.dataset.stok || '0'), op.dataset.satuan || '');
-  }
-  var inpKeluarCatatan = modal.querySelector('[name="keluar"]');
-  if (inpKeluarCatatan) inpKeluarCatatan.addEventListener('input', segarkanPenjagaCatatan);
+  selB.addEventListener('change', segarkan);
+  if (selG) selG.addEventListener('change', segarkan);
+
   var formCatatan = modal.querySelector('form[data-fm-form]');
   var penjagaDikonfirmasi = false;
   if (formCatatan) {
@@ -586,7 +749,7 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
       if (peringatanCatatan.length && !penjagaDikonfirmasi) {
         e.preventDefault();
         e.stopPropagation();
-        window.konfirmasiPenjaga(peringatanCatatan.join(' ')
+        window.konfirmasiPenjaga(window.ringkasanPenjagaTeks(selB.value) + ' ' + peringatanCatatan.join(' ')
           + ' Tetap simpan catatan keluar ini? Keputusan ini tercatat di Jejak Audit.', function () {
           penjagaDikonfirmasi = true;
           var tersembunyi = formCatatan.querySelector('[name="konfirmasi_penjaga"]');
@@ -596,43 +759,25 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
       }
     }, true);
   }
-  selB.addEventListener('change', segarkan);
-  selB.addEventListener('change', function () {
-    if (rekKeluar) rekKeluar.segarkan(selB.value, null, true);
-  });
-  if (selG) selG.addEventListener('change', segarkan);
-  // Tombol ikon per baris bahan pada tabel gabungan memanggil ini
-  // dengan id bahan — modal Catat yang sama terbuka dengan bahan
-  // itu terpilih (peristiwa change memicu petunjuk stok/kebutuhan).
-  // Tombol Keluar per baris gedung pada modal Kebutuhan Gedung
-  // ikut mengoper id gedung agar Gedung Tujuan terpilih juga.
+
   window.bukaCatatKeluar = function (bahanId, gedungId, qtySisa) {
     penjagaDikonfirmasi = false;
+    tanggalManual = false;
+    nilaiProgram = <?= json_encode(date('Y-m-d')) ?>;
     var tersembunyiAwal = formCatatan ? formCatatan.querySelector('[name="konfirmasi_penjaga"]') : null;
     if (tersembunyiAwal) tersembunyiAwal.value = '';
-    var data = { keluar: 0, tanggal: <?= json_encode(date('Y-m-d')) ?>, no_bpb: <?= json_encode($no_bpb_baru ?? '1') ?> };
+    var data = { keluar: 0, tanggal: nilaiProgram, no_bpb: <?= json_encode($no_bpb_baru ?? '1') ?> };
     if (bahanId) data.bahan_id = String(bahanId);
     if (gedungId) data.gedung_id = String(gedungId);
     window.bukaFormModal('modal-material', data);
     if (window.perbaruiSelectCari) {
       modal.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
-    // Petunjuk stok/kebutuhan + saran jumlah langsung tampil sesuai
-    // bahan (dan gedung) yang terpilih saat modal dibuka.
-    if (bahanId) segarkan(); else { info.hidden = true; segarkanPenjagaCatatan(); }
-    // Tombol Keluar Sisa modal Kebutuhan Gedung: jumlah terisi
-    // min(sisa kebutuhan gedung itu, stok tersedia).
-    if (qtySisa > 0) {
-      var inpSisa = modal.querySelector('[name="keluar"]');
-      if (inpSisa) {
-        inpSisa.value = String(qtySisa);
-        inpSisa.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+    if (bahanId) segarkan(); else { segarkanPenjagaCatatan(); segarkanAsalTanggal(); }
+    if (qtySisa > 0 && inpKeluar) {
+      inpKeluar.value = String(qtySisa);
+      inpKeluar.dispatchEvent(new Event('input', { bubbles: true }));
       segarkanPenjagaCatatan();
-    }
-    if (rekKeluar) {
-      if (bahanId) rekKeluar.segarkan(String(bahanId), null, true);
-      else rekKeluar.sembunyi();
     }
   };
 })();
@@ -667,17 +812,10 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
     var gedungNama = gedungId ? selG.options[selG.selectedIndex].textContent : '';
     var peringatan = window.renderPenjagaBahan(kotak, selB.value, qtyBaris(baris), gedungId, gedungNama,
       parseFloat(op.dataset.stok || '0'), op.dataset.satuan || '');
-    // Rekomendasi tanggal sebulan dengan masuk bahan ini.
+    // Peringatan kuning saja di kotak baris; rekomendasi tanggal
+    // melebur ke label asal tanggal modal (satu aturan Catat/Massal).
     var rek = window.petaPenjagaMaterial.rekomendasi[selB.value];
     if (rek) {
-      var b = String(rek.tanggal_masuk || '').split('-');
-      var tglMasuk = b.length === 3 ? b[2] + '/' + b[1] + '/' + b[0] : rek.tanggal_masuk;
-      var pRek = document.createElement('p');
-      pRek.className = 'kecil-teks sumber-peruntukan';
-      pRek.textContent = 'Rekomendasi tanggal keluar di bulan yang sama dengan masuk (BAST '
-        + rek.bast_urut + ', ' + tglMasuk + ')'
-        + (rek.rekomendasi ? ' — tanggal rekomendasi ' + rek.rekomendasi.split('-').reverse().join('/') + '.' : '.');
-      kotak.appendChild(pRek);
       var iso = String(inpTgl ? inpTgl.value : '');
       if (/^\d{4}-\d{2}-\d{2}$/.test(iso) && iso.slice(0, 7) !== rek.bulan_masuk) {
         var pAwas = document.createElement('p');
@@ -689,15 +827,74 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
     }
     return peringatan;
   }
+  // Satu aturan tanggal bawaan (sama dengan Catat tunggal): awal
+  // hari ini berlabel asal; bahan pertama yang dipilih mengarahkan
+  // tanggal ke rekomendasi bulan masuknya; ubahan manual tidak
+  // ditimpa lagi.
+  var tanggalManualMassal = false;
+  var nilaiProgramMassal = '';
+  var asalTeksMassal = document.getElementById('rek-massal-teks');
+  var asalPakaiMassal = document.getElementById('rek-massal-pakai');
+  var fmtTglMassal = function (iso) { var b = String(iso || '').split('-'); return b.length === 3 ? b[2] + '/' + b[1] + '/' + b[0] : iso; };
+  function rekPertamaMassal() {
+    var hasil = null;
+    wadah.querySelectorAll('.massal-bahan').forEach(function (selB) {
+      if (!hasil && selB.value) hasil = window.petaPenjagaMaterial.rekomendasi[selB.value] || null;
+    });
+    return hasil;
+  }
+  function tulisTanggalMassal(iso) {
+    nilaiProgramMassal = iso;
+    if (!inpTgl) return;
+    inpTgl.value = iso;
+    inpTgl.dispatchEvent(new Event('input', { bubbles: true }));
+    inpTgl.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function segarkanAsalMassal() {
+    if (!asalTeksMassal) return;
+    var rek = rekPertamaMassal();
+    var adaBahan = false;
+    wadah.querySelectorAll('.massal-bahan').forEach(function (selB) { if (selB.value) adaBahan = true; });
+    if (!adaBahan) {
+      asalTeksMassal.textContent = 'Tanggal: hari ini — pilih bahan pertama, tanggal mengikuti rekomendasi bulan masuknya.';
+      if (asalPakaiMassal) asalPakaiMassal.hidden = true;
+      return;
+    }
+    if (!rek) {
+      asalTeksMassal.textContent = 'Tanggal: hari ini (bahan pertama belum ada penerimaan BAST untuk rekomendasi).';
+      if (asalPakaiMassal) asalPakaiMassal.hidden = true;
+      return;
+    }
+    var iso = String(inpTgl ? inpTgl.value : '');
+    if (rek.rekomendasi && iso === rek.rekomendasi) {
+      asalTeksMassal.textContent = 'Tanggal: rekomendasi bulan masuk BAST ' + rek.bast_urut + ' (' + fmtTglMassal(rek.tanggal_masuk) + ') bahan pertama — ubah bila kejadiannya lain.';
+    } else if (rek.rekomendasi) {
+      asalTeksMassal.textContent = 'Tanggal: diubah manual — rekomendasi bulan masuk BAST ' + rek.bast_urut + ': ' + fmtTglMassal(rek.rekomendasi) + '.';
+    } else {
+      asalTeksMassal.textContent = 'Tanggal: hari ini — tidak ada rekomendasi bulan masuk untuk bahan pertama.';
+    }
+    if (asalPakaiMassal) asalPakaiMassal.hidden = !(rek.rekomendasi && iso !== rek.rekomendasi);
+  }
+  if (asalPakaiMassal) asalPakaiMassal.addEventListener('click', function () {
+    var rek = rekPertamaMassal();
+    if (rek && rek.rekomendasi) { tanggalManualMassal = false; tulisTanggalMassal(rek.rekomendasi); segarkanSemua(); }
+  });
   function segarkanSemua() {
+    var rekAwal = rekPertamaMassal();
+    if (rekAwal && rekAwal.rekomendasi && !tanggalManualMassal
+        && String(inpTgl ? inpTgl.value : '') !== rekAwal.rekomendasi) {
+      tulisTanggalMassal(rekAwal.rekomendasi);
+    }
     var semua = [];
     wadah.querySelectorAll('.baris-massal').forEach(function (baris, i) {
       segarkanBaris(baris).forEach(function (w) {
         var selB = baris.querySelector('.massal-bahan');
         var label = selB && selB.value ? selB.options[selB.selectedIndex].textContent : '';
-        semua.push('Baris ' + (i + 1) + (label ? ' (' + label + ')' : '') + ': ' + w);
+        semua.push('Baris ' + (i + 1) + (label ? ' (' + label + ')' : '') + ': ' + w
+          + (selB && selB.value ? ' ' + window.ringkasanPenjagaTeks(selB.value) : ''));
       });
     });
+    segarkanAsalMassal();
     return semua;
   }
   function tambahBaris() {
@@ -705,7 +902,7 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
     wadah.appendChild(frag);
     var baris = wadah.querySelectorAll('.baris-massal');
     var baru = baris[baris.length - 1];
-    baru.querySelector('.massal-bahan').addEventListener('change', function () { segarkanBaris(baru); });
+    baru.querySelector('.massal-bahan').addEventListener('change', function () { segarkanSemua(); });
     baru.querySelector('.massal-qty').addEventListener('input', function () { segarkanBaris(baru); });
     baru.querySelector('.massal-hapus-baris').addEventListener('click', function () {
       if (wadah.querySelectorAll('.baris-massal').length > 1) baru.remove();
@@ -713,7 +910,7 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
         baru.querySelector('.massal-bahan').value = '';
         baru.querySelector('.massal-qty').value = '';
         baru.querySelector('.massal-keterangan').value = '';
-        segarkanBaris(baru);
+        segarkanSemua();
       }
     });
     return baru;
@@ -724,10 +921,23 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
   });
   if (selG) selG.addEventListener('change', segarkanSemua);
   if (inpTgl) {
-    inpTgl.addEventListener('input', segarkanSemua);
-    inpTgl.addEventListener('change', segarkanSemua);
+    var tandaiManualMassal = function () {
+      var iso = String(inpTgl.value || '');
+      if (iso && iso !== nilaiProgramMassal) {
+        var rek = rekPertamaMassal();
+        tanggalManualMassal = !(rek && iso === rek.rekomendasi);
+      }
+      segarkanSemua();
+    };
+    inpTgl.addEventListener('input', tandaiManualMassal);
+    inpTgl.addEventListener('change', tandaiManualMassal);
   }
   window.bukaKeluarMassal = function () {
+    tanggalManualMassal = false;
+    var kini = new Date();
+    var isoKini = kini.getFullYear() + '-' + String(kini.getMonth() + 1).padStart(2, '0') + '-' + String(kini.getDate()).padStart(2, '0');
+    nilaiProgramMassal = isoKini;
+    if (inpTgl) inpTgl.value = isoKini;
     wadah.innerHTML = '';
     tambahBaris();
     tambahBaris();

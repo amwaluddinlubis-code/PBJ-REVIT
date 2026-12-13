@@ -2,6 +2,39 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyederhanaan Material Paket 1+2
+
+- **Penjaga Buku Material satu kotak ringkas** Sumber/Peruntukan/
+  Stok (+ sisa kebutuhan) dengan daftar peruntukan penuh di
+  lipatan, di form Catat tunggal dan Keluar Massal; peringatan
+  merah, konfirmasi eksplisit (mengulang ringkasan sumber/
+  peruntukan), dan audit server tetap. Pengulangan baris info/
+  rekomendasi dihapus; pengantar Massal satu baris + info.
+- **Satu aturan tanggal bawaan Material + label asal**: Catat dan
+  Massal mulai hari ini, bahan (pertama) dipilih → rekomendasi
+  bulan masuk, ubahan manual tidak ditimpa; kuning di luar bulan
+  masuk tetap tidak memblokir.
+- **Master Bahan**: kode otomatis jadi label chip (server
+  menetapkan bila kosong), tarif analisa ringkas per kelompok
+  tarif+satuan dengan rincian per gedung di lipatan, tombol Ubah
+  lengket kanan, satu pencarian (global topbar disembunyikan di
+  halaman ini; panel Kelengkapan/Upah tanpa cari sendiri).
+- **Sisa Bahan dua blok** Pengadaan (Qty RAB/Masuk SPK/**Belum
+  Masuk SPK**, juga di ekspor Laporan) vs Gudang (Stok), ringkasan
+  status bisa-klik-saring, nama bahan membuka Master Bahan
+  tersaring kodenya, sakelar bahan tanpa kebutuhan berhitungan.
+- **Kosongkan** Master Bahan/Upah dan Buku Material pindah ke
+  panel lipat **Pengelolaan data — Zona bahaya**; modal Kebutuhan
+  Gedung terbaca tema gelap (zebra/Total/Mengerti) + stok di
+  kepala + tombol Keluar Sisa berjumlah.
+- **Buku Material**: bilah ringkasan+aksi di atas, tabel utama
+  langsung terlihat, panel Kebutuhan/Rekap lipat di bawah
+  (Keluar Sisa juga dari panel Kebutuhan, label "SPK … ·
+  kebutuhan" jujur, tombol Keluar berlabel), urutan isian
+  Bahan→Gedung→Jumlah, tombol **Isi sisa kebutuhan** di form
+  Catat. Validasi Harga gabungan/massal (Paket 3) belum
+  dikerjakan; angka/logika stok/FIFO/isolasi/peran tidak berubah.
+
 ## 13 Desember 2026 — Penyederhanaan Keuangan Paket 1+2
 
 - **Satu aturan tanggal bawaan form Keuangan** (Penerimaan, Kas/

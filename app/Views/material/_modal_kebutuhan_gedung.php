@@ -53,7 +53,8 @@ foreach ($kebutuhan_per_bahan ?? [] as $bidModal => $infoModal):
       <?php if ($infoModal['baris'] === []): ?>
       <p class="kecil-teks" style="margin:0">Belum ada gedung yang membutuhkan bahan ini menurut BOQ — kebutuhan berasal dari BOQ pada halaman <a href="<?= base_url('gedung') ?>">Gedung</a>. Bahan ini mungkin untuk pemakaian non-gedung/gudang bersama.</p>
       <?php else: ?>
-      <div class="bungkus-tabel"><table class="satu-baris">
+      <?php if ($bisaCatatModal): ?><p class="kecil-teks" style="margin:0 0 8px">Stok tersedia: <strong><?= esc($qtyModal($stokModal)) ?><?= trim((string) ($infoModal['satuan'] ?? '')) !== '' ? ' ' . esc($infoModal['satuan']) : '' ?></strong> — tombol Keluar Sisa mengisi jumlah sebesar yang lebih kecil antara sisa kebutuhan gedung itu dan stok ini.</p><?php endif; ?>
+      <div class="bungkus-tabel"><table class="satu-baris tabel-kebutuhan">
         <tr><th>Gedung</th><th class="angka">Kebutuhan</th><th class="angka">Distribusi</th><th class="angka">Sisa</th><?php if ($adaKolomAksi): ?><th>Aksi</th><?php endif; ?></tr>
         <?php foreach ($infoModal['baris'] as $rModal): ?>
         <tr<?= (float) $rModal['sisa'] < -0.0005 ? ' class="negatif"' : '' ?>>
@@ -61,7 +62,7 @@ foreach ($kebutuhan_per_bahan ?? [] as $bidModal => $infoModal):
           <td class="angka"><?= esc($qtyModal($rModal['butuh'])) ?></td>
           <td class="angka"><?= esc($qtyModal($rModal['distribusi'])) ?></td>
           <td class="angka"><?php if ((float) $rModal['sisa'] < -0.0005): ?><span class="sisa-negatif"><?= esc($qtyModal($rModal['sisa'])) ?></span> <span class="kecil-teks">(kelebihan <?= esc($qtyModal(abs((float) $rModal['sisa']))) ?>)</span><?php else: ?><?= esc($qtyModal($rModal['sisa'])) ?><?php endif; ?></td>
-          <?php if ($adaKolomAksi): ?><td><?php if ($bolehKeluarModal($rModal)): ?><button type="button" class="kecil" title="Keluar sesuai sisa kebutuhan <?= esc($rModal['gedung'], 'attr') ?> (<?= esc($qtyModal(min((float) $rModal['sisa'], $stokModal)), 'attr') ?>)" aria-label="Keluar sesuai sisa kebutuhan <?= esc($rModal['gedung'], 'attr') ?>" onclick="tutupFormModal('<?= $idModal ?>');bukaCatatKeluar(<?= (int) $bidModal ?>,<?= (int) $rModal['gedung_id'] ?>,<?= esc($qtyKeluarSisa($rModal), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Keluar Sisa</button><?php endif; ?></td><?php endif; ?>
+          <?php if ($adaKolomAksi): ?><td><?php if ($bolehKeluarModal($rModal)): ?><button type="button" class="kecil" title="Keluar sesuai sisa kebutuhan <?= esc($rModal['gedung'], 'attr') ?> (<?= esc($qtyModal(min((float) $rModal['sisa'], $stokModal)), 'attr') ?>)" aria-label="Keluar sesuai sisa kebutuhan <?= esc($rModal['gedung'], 'attr') ?>" onclick="tutupFormModal('<?= $idModal ?>');bukaCatatKeluar(<?= (int) $bidModal ?>,<?= (int) $rModal['gedung_id'] ?>,<?= esc($qtyKeluarSisa($rModal), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Keluar Sisa · <?= esc($qtyModal(min((float) $rModal['sisa'], $stokModal))) ?></button><?php endif; ?></td><?php endif; ?>
         </tr>
         <?php endforeach; ?>
         <tr class="total">

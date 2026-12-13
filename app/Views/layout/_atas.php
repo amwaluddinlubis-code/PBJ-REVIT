@@ -84,10 +84,10 @@ if ($segJejak !== []) {
       <button type="button" class="tombol-samping" id="tombol-samping" aria-controls="samping" aria-label="Tampilkan / sembunyikan menu samping" aria-expanded="false" title="Menu samping">
         <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <form class="cari" method="get" action="<?= base_url('bahan') ?>">
+      <?php if (empty($sembunyi_cari_global)): ?><form class="cari" method="get" action="<?= base_url('bahan') ?>">
         <span aria-hidden="true">⌕</span>
         <input type="text" name="q" aria-label="Cari bahan" placeholder="Cari bahan di master…" value="<?= esc($q ?? '') ?>">
-      </form>
+      </form><?php endif; ?>
       <div class="topbar-kanan">
         <span class="cip-top"><?= esc($sekolahAktif['nama_sekolah'] ?? '') ?></span>
         <div class="grup-font" role="group" aria-label="Ukuran huruf">

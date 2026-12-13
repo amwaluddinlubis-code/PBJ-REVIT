@@ -48,13 +48,14 @@
       const d = await r.json();
       kode = d.kode || '';
     } catch (e) { /* kode bisa diisi manual */ }
-    window.bukaFormModal('modal-bahan', { kode: kode });
+    window.bukaFormModal('modal-bahan', { kode: kode, kode_chip: kode ? ('Kode ' + kode + ' · otomatis') : 'Kode otomatis dari server' });
     setTimeout(() => { const f = document.querySelector('#modal-bahan [name=nama]'); if (f) f.focus(); }, 30);
   },
   bukaUbah(ds) {
     window.bukaFormModal('modal-bahan', {
       id: parseInt(ds.id || '0', 10),
       kode: ds.kode || '',
+      kode_chip: ds.kode ? ('Kode ' + ds.kode) : '',
       nama: ds.nama || '',
       satuan: ds.satuan || '',
       harga_rab: ds.harga || ''

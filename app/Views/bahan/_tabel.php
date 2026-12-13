@@ -20,6 +20,27 @@ foreach ($bahan as $b) {
             $n = $b['tarif_seragam']['nilai'];
             $selTarif .= '<div style="font-size:.92em;white-space:nowrap">Semua Gedung (' . (int) $b['tarif_seragam']['jumlah'] . '): <span' . ($n['sama'] ? '' : ' style="font-weight:700"') . '>' . rp($n['tarif']) . ($n['satuan'] !== '' && $n['satuan'] !== ($b['satuan'] ?? '') ? '/' . esc($n['satuan']) : '') . '</span></div>';
         } else {
+            // Tarif ringkas (Paket Material 1): kelompokkan nilai
+            // sama (tarif+satuan) jadi satu baris "N gedung X/satuan"
+            // — satuan selalu disebut agar 337/kg tidak tertukar
+            // 420.000/m³; daftar penuh per gedung tetap satu klik
+            // di lipatan rincian, isinya sama persis.
+            $kelompokTarif = [];
+            foreach ($b['tarif_gedung'] as $tg) {
+                foreach ($tg['nilai'] as $n) {
+                    $kunciTarif = $n['tarif'] . '|' . $n['satuan'] . '|' . ($n['sama'] ? '1' : '0');
+                    $kelompokTarif[$kunciTarif]['nilai'] = $n;
+                    $kelompokTarif[$kunciTarif]['gedung'][$tg['gedung']] = true;
+                }
+            }
+            $ringkasTarif = [];
+            foreach ($kelompokTarif as $kt) {
+                $n = $kt['nilai'];
+                $ringkasTarif[] = count($kt['gedung']) . ' gedung <span' . ($n['sama'] ? '' : ' style="font-weight:700"') . '>'
+                    . rp($n['tarif']) . ($n['satuan'] !== '' ? '/' . esc($n['satuan']) : '') . '</span>';
+            }
+            $selTarif .= '<div style="font-size:.92em">' . implode(' · ', $ringkasTarif) . '</div>'
+                . '<details class="tarif-rincian"><summary>rincian per gedung (' . count($b['tarif_gedung']) . ')</summary>';
             foreach ($b['tarif_gedung'] as $tg) {
                 $selTarif .= '<div style="font-size:.92em;white-space:nowrap">' . esc($tg['gedung']) . ': ';
                 foreach ($tg['nilai'] as $i => $n) {
@@ -27,6 +48,7 @@ foreach ($bahan as $b) {
                 }
                 $selTarif .= '</div>';
             }
+            $selTarif .= '</details>';
         }
     }
     $barisBahan[] = [
@@ -54,6 +76,7 @@ if ($bahan === []) {
 }
 echo tabel_bantu([
     'paginasi' => 10,
+    'class' => 'tabel-bahan',
     'kolom' => [
         ['judul_html' => '<input type="checkbox" title="Pilih semua bahan pada tabel ini" @change="pilihSemua($event)">', 'lebar' => '34px'],
         ['judul' => 'Kode'],

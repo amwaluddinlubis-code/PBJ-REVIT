@@ -30,7 +30,7 @@ foreach ($bahan_pilih ?? [] as $bMassal) {
       <input type="hidden" name="konfirmasi_penjaga" value="">
       <div class="fm-isi">
         <div class="galat" id="galat-keluar-massal" hidden style="margin-bottom:12px"></div>
-        <p class="kecil-teks" style="margin:0 0 12px">Gedung tujuan dan tanggal diisi <strong>sekali</strong> untuk semua baris. Tiap baris menampilkan <strong>sumber</strong> bahan (BAST/SPK masuk tertua yang stoknya tersisa) dan <strong>peruntukan gedungnya</strong> — baris yang gedung tujuannya bukan peruntukan bahan itu atau jumlahnya melebihi sisa kebutuhan gedung itu diberi <strong>peringatan merah</strong> dan hanya tersimpan sesudah Bapak/Ibu mengonfirmasikannya. Satu baris gagal berarti <strong>semua baris batal</strong>.</p>
+        <p class="kecil-teks" style="margin:0 0 12px">Gedung tujuan dan tanggal diisi <strong>sekali</strong> untuk semua baris; satu baris gagal berarti <strong>semua baris batal</strong>.<?= tombol_info('modal-info-keluar-massal', 'Informasi keluar massal') ?></p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-4">
           <div class="fm-field"><div class="fm-kotak-field">
             <label for="massal-tanggal">Tanggal</label>
@@ -49,6 +49,7 @@ foreach ($bahan_pilih ?? [] as $bMassal) {
             </select>
           </div></div>
         </div>
+        <div id="rek-massal" style="margin:10px 0 0"><span class="kecil-teks" id="rek-massal-teks"></span> <button type="button" class="kecil" id="rek-massal-pakai" hidden><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('centang') ?></span> Pakai Rekomendasi</button></div>
         <div id="baris-keluar-massal" style="margin-top:14px"></div>
         <button type="button" class="tombol kecil abu" id="tambah-baris-massal" title="Tambah baris bahan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris</button>
       </div>
@@ -89,3 +90,4 @@ foreach ($bahan_pilih ?? [] as $bMassal) {
     </template>
   </div>
 </div>
+<?= modal_info('modal-info-keluar-massal', 'Informasi Keluar Massal', '<p style="margin-top:0;text-align:left">Tiap baris menampilkan kotak penjaga ringkas: <strong>sumber</strong> bahan (BAST/SPK masuk tertua yang stoknya tersisa), <strong>peruntukan gedungnya</strong> (daftar lengkap di lipatan), dan stok. Baris yang gedung tujuannya bukan peruntukan bahan itu atau jumlahnya melebihi sisa kebutuhan gedung itu diberi <strong>peringatan merah</strong> dan hanya tersimpan sesudah Bapak/Ibu mengonfirmasikannya — keputusan tercatat di Jejak Audit. Tanggal mengikuti rekomendasi bulan masuk bahan pertama yang dipilih (label asal di bawah isian tanggal); ubahan manual tidak ditimpa.</p>') ?>

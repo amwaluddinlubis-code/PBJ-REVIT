@@ -1,7 +1,7 @@
 <div class="panel">
 <form class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3" method="post" action="<?= base_url($aksi) ?>">
   <?= csrf_field() ?>
-  <label>Kode <input name="kode" value="<?= esc(old('kode', $b['kode'] ?? '')) ?>" required></label>
+  <div><span class="chip-nomor">Kode <?= esc(old('kode', $b['kode'] ?? '')) ?> · otomatis</span><input type="hidden" name="kode" value="<?= esc(old('kode', $b['kode'] ?? '')) ?>"></div>
   <label>Nama Bahan <input name="nama" value="<?= esc(old('nama', $b['nama'] ?? '')) ?>" required></label>
   <label>Satuan <input name="satuan" value="<?= esc(old('satuan', $b['satuan'] ?? '')) ?>"></label>
   <label>Harga RAB (Rp) <input type="text" inputmode="numeric" data-uang name="harga_rab" value="<?= esc(old('harga_rab', $b['harga_rab'] ?? '')) ?>" required></label>

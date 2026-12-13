@@ -5815,3 +5815,40 @@ html.gelap .pratinjau-uang{background:rgba(255,255,255,.05)}
 .pratinjau-uang .baris-uang.neto{border-top:1px solid var(--ui-border-strong);margin-top:6px;padding-top:8px;font-weight:700}
 .pratinjau-uang .baris-uang.minus{color:var(--ui-danger);font-weight:700}
 .pratinjau-uang .peringatan-pratinjau{margin:6px 0 0;color:var(--ui-danger);font-weight:600}
+
+/* ===== Penyederhanaan Material Paket 1+2 (13 Des 2026) ===== */
+/* Bilah ringkasan + aksi Buku Material: satu baris di atas tabel utama. */
+.bilah-material{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bilah-material .ringkas-material{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-right:auto}
+/* Kotak penjaga ringkas satu tempat (Sumber/Peruntukan/Stok +
+   daftar peruntukan penuh di lipatan + peringatan merah). */
+.penjaga-ringkas{border:1px solid var(--ui-border-strong);border-radius:12px;padding:10px 14px;background:var(--ui-surface-soft);font-size:var(--ui-text-sm)}
+.penjaga-ringkas p{margin:2px 0}
+.penjaga-ringkas .peringatan-merah{margin:8px 0 0}
+.penjaga-ringkas details{margin-top:4px}
+.penjaga-ringkas summary{cursor:pointer;font-size:var(--ui-text-xs);font-weight:600;color:var(--ui-accent)}
+html.gelap .penjaga-ringkas{background:rgba(255,255,255,.05);border-color:#344a68;color:#e7edf5}
+html.gelap .penjaga-ringkas summary{color:#7db8ff}
+/* Tarif analisa ringkas Master Bahan + rincian per gedung di lipatan;
+   kolom Aksi lengket kanan agar Ubah tidak terpotong scroll-X. */
+details.tarif-rincian{margin-top:3px}
+details.tarif-rincian>summary{cursor:pointer;font-size:var(--ui-text-xs);font-weight:600;color:var(--ui-accent)}
+html.gelap details.tarif-rincian>summary{color:#7db8ff}
+table.tabel-bahan td:nth-child(3){min-width:180px;white-space:normal}
+table.tabel-bahan td:nth-child(6){max-width:360px;white-space:normal}
+table.tabel-bahan th:last-child,table.tabel-bahan td:last-child{position:sticky;right:0;background:var(--ui-surface);box-shadow:-6px 0 8px -6px rgba(15,35,70,.25)}
+html.gelap table.tabel-bahan th:last-child,html.gelap table.tabel-bahan td:last-child{background:#101c30}
+/* Sisa Bahan dua blok: Pengadaan (Qty RAB/Masuk SPK/Belum Masuk SPK)
+   vs Gudang (Stok) — tint kepala + garis pemisah blok. */
+table.tabel-sisa th:nth-child(3),table.tabel-sisa th:nth-child(4),table.tabel-sisa th:nth-child(5){background:var(--ui-accent-soft)}
+table.tabel-sisa th:nth-child(7){background:var(--ui-gold-soft)}
+table.tabel-sisa th:nth-child(3),table.tabel-sisa td:nth-child(3),table.tabel-sisa th:nth-child(7),table.tabel-sisa td:nth-child(7){border-left:2px solid var(--ui-border-strong)}
+html.gelap table.tabel-sisa th:nth-child(3),html.gelap table.tabel-sisa th:nth-child(4),html.gelap table.tabel-sisa th:nth-child(5){background:rgba(9,104,246,.22)}
+html.gelap table.tabel-sisa th:nth-child(7){background:rgba(238,187,4,.20)}
+/* Dark modal Kebutuhan Gedung: zebra, baris Total, tombol Mengerti
+   terbaca (sebelumnya putih-di-atas-putih). */
+html.gelap .mk-kartu table.tabel-kebutuhan td{background:#101c30;color:#e7edf5}
+html.gelap .mk-kartu table.tabel-kebutuhan tr:nth-child(even) td{background:#16263f}
+html.gelap .mk-kartu table.tabel-kebutuhan tr.total td{background:#1d3355;color:#fff}
+html.gelap .mk-kartu table.tabel-kebutuhan tr.negatif td{background:rgba(217,45,32,.18)}
+html.gelap .fm-kaki .tombol.abu,html.gelap .mk-kartu .tombol.abu{background:#22334f;color:#e7edf5;border-color:#3d5578}

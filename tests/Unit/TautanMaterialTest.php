@@ -66,7 +66,8 @@ class TautanMaterialTest extends CIUnitTestCase
         $this->assertStringContainsString('if ($adaKolomAksi)', $modal);
         $this->assertStringContainsString('<th>Aksi</th>', $modal);
         $this->assertStringContainsString('Keluar sesuai sisa kebutuhan ', $modal);
-        $this->assertStringContainsString('</span> Keluar Sisa</button>', $modal);
+        // Label tombol menyebut jumlah yang akan keluar (Paket Material 1+2).
+        $this->assertStringContainsString('</span> Keluar Sisa · <?= esc($qtyModal(min((float) $rModal[\'sisa\'], $stokModal))) ?></button>', $modal);
         $this->assertStringContainsString("tutupFormModal('<?= \$idModal ?>');bukaCatatKeluar(<?= (int) \$bidModal ?>,<?= (int) \$rModal['gedung_id'] ?>,<?= esc(\$qtyKeluarSisa(\$rModal), 'attr') ?>)", $modal);
     }
 

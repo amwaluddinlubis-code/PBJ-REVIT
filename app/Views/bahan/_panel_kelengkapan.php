@@ -18,7 +18,7 @@
         ]];
     }
     echo tabel_bantu([
-        'cari' => 'Cari bahan…',
+        'cari' => false,
         'class' => 'satu-baris',
         'kolom' => [
             ['judul' => 'Kode'],
@@ -41,7 +41,7 @@
         ]];
     }
     echo tabel_bantu([
-        'cari' => 'Cari jenis tenaga…',
+        'cari' => false,
         'class' => 'satu-baris',
         'kolom' => [
             ['judul' => 'Jenis Tenaga'],

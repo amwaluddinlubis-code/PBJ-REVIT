@@ -17,9 +17,9 @@
   <div class="panel" id="wadah-tabel-bahan">
     <?= view('bahan/_tabel', ['bahan' => $bahan]) ?>
   </div>
-  <div class="zona-bahaya"><strong>Zona bahaya</strong>
+  <details class="zona-bahaya-lipat"><summary>Pengelolaan data — Zona bahaya</summary><div style="margin-top:10px">
     <form method="post" action="<?= base_url('bahan/kosongkan') ?>" data-konfirmasi="Kosongkan Master Bahan sekolah ini? Semua <?= (int) $totalBahan ?> bahan aktif akan dihapus (hapus lunak). Bahan yang sudah dipakai di SPK Detail dipertahankan dan akan dilaporkan." data-konfirmasi-judul="Kosongkan Master Bahan" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Master Bahan</button>
     </form>
-  </div>
+  </div></details>

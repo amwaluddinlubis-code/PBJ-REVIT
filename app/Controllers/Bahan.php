@@ -167,6 +167,10 @@ class Bahan extends BaseController
                 "SELECT DISTINCT satuan FROM bahan WHERE sekolah_id = ? AND is_deleted = 0 AND satuan IS NOT NULL AND TRIM(satuan) <> '' ORDER BY satuan",
                 [$this->sid()]
             )->getResultArray(), 'satuan'),
+            // Satu pencarian di halaman ini: bilah halaman menyaring
+            // langsung, kotak global topbar disembunyikan (Paket
+            // Material 1) — tab Validasi tetap memakai global.
+            'sembunyi_cari_global' => true,
             'tab' => $tab, 'jmlTerpakai' => count($setTerpakai),
             'totalBahan' => $this->db()->table('bahan')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->countAllResults(),
             'totalUpah' => count($upah),
@@ -616,6 +620,11 @@ class Bahan extends BaseController
             return $this->perbarui($id);
         }
         $data = $this->ambilForm();
+        // Kode kini chip otomatis (bukan isian): bila kosong (fetch
+        // kode-baru gagal), server menetapkan kode berikutnya.
+        if ($data['kode'] === '') {
+            $data['kode'] = $this->kodeBerikutnya();
+        }
         if ($this->db()->table('bahan')->where(['kode' => $data['kode'], 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->countAllResults() > 0) {
             return $this->balasForm(false, 'Kode ' . $data['kode'] . ' sudah dipakai.');
         }
@@ -654,6 +663,9 @@ class Bahan extends BaseController
             return $this->balasForm(false, 'Bahan tidak ditemukan.');
         }
         $data = $this->ambilForm();
+        if ($data['kode'] === '') {
+            unset($data['kode']); // chip kode kosong: kode lama dipertahankan
+        }
         // Kolom qty warisan (qty_rkb/adm/toilet) tidak lagi tampil di form
         // (audit relasi 22 Nov 2026): bila tidak terkirim, nilai lama
         // dipertahankan agar data impor Excel v4 tidak terhapus.
@@ -665,7 +677,7 @@ class Bahan extends BaseController
         }
         $data['updated_at'] = waktuDb();
         $this->db()->table('bahan')->where(['id' => (int) $id, 'sekolah_id' => $this->sid()])->update($data);
-        return $this->balasForm(true, 'Bahan ' . $data['kode'] . ' diperbarui.');
+        return $this->balasForm(true, 'Bahan ' . ($data['kode'] ?? '') . ' diperbarui.');
     }
 
     public function hapus($id)

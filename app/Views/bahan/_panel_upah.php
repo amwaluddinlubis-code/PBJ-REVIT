@@ -53,7 +53,7 @@
       $barisUpah[] = ['sel' => [['teks' => 'Master upah masih kosong.', 'colspan' => 6]]];
   }
   echo tabel_bantu([
-      'cari' => 'Cari jenis tenaga…',
+      'cari' => false,
       'kolom' => [
           ['judul_html' => '<input type="checkbox" title="Pilih semua jenis tenaga" @change="pilihSemuaUpah($event)">', 'lebar' => '34px'],
           ['judul' => 'Jenis Tenaga'],
@@ -76,12 +76,12 @@
 <?= $this->include('bahan/_upah_duplikat') ?>
 
 <?= $this->include('bahan/_upah_gabung') ?>
-  <div class="zona-bahaya"><strong>Zona bahaya</strong>
+  <details class="zona-bahaya-lipat"><summary>Pengelolaan data — Zona bahaya</summary><div style="margin-top:10px">
     <form method="post" action="<?= base_url('bahan/upah-kosongkan') ?>" data-konfirmasi="Kosongkan Master Upah sekolah ini? Semua <?= (int) $totalUpah ?> jenis tenaga aktif akan dihapus (hapus lunak). Pembayaran upah yang sudah tercatat tidak berubah." data-konfirmasi-judul="Kosongkan Master Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Master Upah</button>
     </form>
-  </div>
+  </div></details>
 </details>
 <?= modal_info('modal-info-master-upah', 'Informasi Master Upah', '<p style="margin-top:0;text-align:left">Satu jenis tenaga = satu tarif acuan. Master ini dipakai modul Upah saat mencatat pembayaran dan menjadi acuan komponen upah pada analisa. Menambah jenis dengan nama yang sama akan ditolak.</p>') ?>
 <?= modal_info('modal-info-gabung-jenis-upah', 'Informasi Gabung Jenis Upah', '<p style="margin-top:0;text-align:left">Untuk jenis yang namanya berbeda tetapi pekerjaannya sama (mis. "Kepala Tukang batu" dan "Kepala Tukang cat" dilebur ke "Kepala Tukang"): pilih jenis tujuan, centang jenis yang dilebur, lalu gabungkan. Komponen analisa dan riwayat pembayaran berjenis sumber ikut berubah menjadi jenis tujuan, dan baris sumber dihapus dari master.</p>') ?>

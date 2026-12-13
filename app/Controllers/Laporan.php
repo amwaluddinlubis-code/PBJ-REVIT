@@ -176,7 +176,7 @@ class Laporan extends BaseController
         $ss = new Spreadsheet();
         $sh = $ss->getActiveSheet();
         $sh->setTitle('Sisa Bahan');
-        $this->gayaJudul($sh, ['Kode', 'Nama Bahan', 'Satuan', 'Qty RAB', 'Masuk SPK', 'Sisa vs RAB', 'Status', 'Stok Gudang'], [10, 34, 10, 12, 12, 12, 16, 12]);
+        $this->gayaJudul($sh, ['Kode', 'Nama Bahan', 'Satuan', 'Qty RAB', 'Masuk SPK', 'Belum Masuk SPK', 'Status', 'Stok Gudang'], [10, 34, 10, 12, 12, 12, 16, 12]);
         $r = 2;
         foreach ($baris as $b) {
             $sisa = (float) $b['qty_rab'] - (float) $b['masuk_spk'];
