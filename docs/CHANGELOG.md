@@ -2,6 +2,24 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Daftar foreign key + ON UPDATE CASCADE (migrasi 000041)
+
+- **Seluruh foreign key aplikasi menjadi `ON UPDATE CASCADE`**
+  (permintaan Wilda): inventaris FK dari migrasi 000001–000040
+  menemukan 21 FK pada 14 tabel — 16 sudah `ON UPDATE CASCADE`,
+  lima masih `ON UPDATE SET NULL` (`spk.penyedia_id`,
+  `spk_detail.spk_id`, `spk_detail.bahan_id`, `invoice.bap_id`,
+  `invoice.bast_id`) dan diubah migrasi 000041. `ON DELETE` tidak
+  diubah (seluruhnya `CASCADE` seperti sekarang; aplikasi memakai
+  hapus lunak). Nama constraint dicari lewat `information_schema`
+  (nama otomatis Forge tidak diasumsikan), FK yang tidak
+  ditemukan/sudah `CASCADE` dilewati, `down()` mengembalikan
+  aturan semula. Daftar lengkap beserta keterangan tiap relasi —
+  termasuk 57 kolom relasi tanpa FK yang hanya dicatat, tidak
+  ditambah constraint-nya — ada di `docs/Daftar_Foreign_Key.md`.
+  Dijaga tes Unit baru `ForeignKeyCascadeTest`. Di mesin pengguna:
+  `php spark migrate` lalu `composer test`.
+
 ## 13 Desember 2026 — Tombol Keluar per baris gedung di modal Kebutuhan Gedung
 
 - **Modal Kebutuhan Gedung Buku Material mendapat tombol Keluar**
