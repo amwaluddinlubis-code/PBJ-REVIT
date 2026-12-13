@@ -376,6 +376,9 @@ window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
   });
   inpTgl.addEventListener('input', periksa);
   inpTgl.addEventListener('change', periksa);
+  // Sama seperti peringatan tanggal terima SPK: periksa ulang
+  // sesudah halaman dipulihkan dari cache browser (bfcache).
+  window.addEventListener('pageshow', periksa);
   return {
     segarkan: function (bahanId, rekOverride, paksaIsi) {
       rek = rekOverride || (peta || {})[bahanId] || null;

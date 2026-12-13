@@ -256,6 +256,10 @@ $tabelBast .= '</table></div><p class="kecil-teks" style="margin:8px 0 0">Jumlah
   function periksa() { awas.hidden = !(tglSpk && inp.value && inp.value < tglSpk); }
   inp.addEventListener('input', periksa);
   inp.addEventListener('change', periksa);
+  // Halaman yang dipulihkan browser dari cache (bfcache) tidak
+  // menjalankan skrip ini lagi, tetapi nilai input bisa sudah
+  // berubah — periksa ulang agar peringatan tidak tersisa keliru.
+  window.addEventListener('pageshow', periksa);
   periksa();
 })();
 // Jembatan modal BAP/BAST: sesudah form_modal membuka (form.reset

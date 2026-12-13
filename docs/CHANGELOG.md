@@ -2,6 +2,14 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penjaga sisa peringatan tanggal (pageshow)
+
+- Peringatan kuning tanggal terima barang (detail SPK) dan
+  rekomendasi tanggal keluar (Buku Material) kini diperiksa ulang
+  pada peristiwa `pageshow`, sehingga halaman yang dipulihkan
+  browser dari cache (bfcache) dengan nilai input yang sudah
+  berubah tidak lagi menyisakan peringatan yang keliru.
+
 ## 13 Desember 2026 — Analisis GUI detail SPK: kerapian, kemudahan, efisiensi, fungsi (semua temuan)
 
 - **Stepper Progres**: label tahap kini di bawah bulatan dan garis
