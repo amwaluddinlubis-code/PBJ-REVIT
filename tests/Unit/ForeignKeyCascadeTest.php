@@ -35,6 +35,9 @@ class ForeignKeyCascadeTest extends CIUnitTestCase
         $this->assertStringContainsString('information_schema.KEY_COLUMN_USAGE', $migrasi);
         $this->assertStringContainsString('DROP FOREIGN KEY {$nama}', $migrasi);
         $this->assertStringContainsString('ADD CONSTRAINT {$nama} FOREIGN KEY', $migrasi);
+        // DROP + ADD constraint bernama sama dalam satu ALTER ditolak
+        // InnoDB/MariaDB errno 121 — wajib dua ALTER terpisah.
+        $this->assertStringNotContainsString('DROP FOREIGN KEY {$nama},', $migrasi);
 
         // Seluruh tabel ber-FK dari inventaris disebut di daftar migrasi.
         foreach ([

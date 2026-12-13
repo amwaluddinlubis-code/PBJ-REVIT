@@ -126,9 +126,15 @@ class ForeignKeyOnUpdateCascade extends Migration
         $aturanDelete = strtoupper((string) $baris['aturan_delete']);
         $tulisDelete  = $aturanDelete === 'NO ACTION' ? 'RESTRICT' : $aturanDelete;
 
+        // DROP dan ADD wajib dua ALTER terpisah: satu ALTER yang
+        // membuang lalu membuat ulang constraint bernama sama
+        // ditolak InnoDB/MariaDB dengan errno 121 "Duplicate key
+        // on write or update" (terbukti di instalasi Wilda,
+        // 13 Des 2026, pada spk.penyedia_id).
+        $this->db->query("ALTER TABLE {$tabel} DROP FOREIGN KEY {$nama}");
         $this->db->query(
-            "ALTER TABLE {$tabel} DROP FOREIGN KEY {$nama}, "
-            . "ADD CONSTRAINT {$nama} FOREIGN KEY ({$kolom}) REFERENCES {$rujuk} ({$rujukKol}) "
+            "ALTER TABLE {$tabel} ADD CONSTRAINT {$nama} FOREIGN KEY ({$kolom}) "
+            . "REFERENCES {$rujuk} ({$rujukKol}) "
             . "ON UPDATE {$tulisUpdate} ON DELETE {$tulisDelete}"
         );
     }

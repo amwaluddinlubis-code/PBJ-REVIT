@@ -2,6 +2,18 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Perbaikan migrasi 000041: errno 121
+
+- Migrasi 000041 gagal di MariaDB dengan errno 121 "Duplicate key
+  on write or update" pada tabel `spk`: membuang lalu membuat
+  ulang constraint FK bernama sama dalam satu `ALTER TABLE`
+  ditolak InnoDB. Perbaikan: `DROP FOREIGN KEY` dan
+  `ADD CONSTRAINT` menjadi dua `ALTER` terpisah; migrasi 000042
+  sekalian memeriksa nama constraint se-skema sebelum memakai
+  nama `{tabel}_{kolom}_fk`. Kegagalan terjadi pada FK pertama
+  yang diubah (`spk.penyedia_id`), jadi database belum berubah —
+  cukup pull lalu jalankan `php spark migrate` lagi.
+
 ## 13 Desember 2026 — Foreign key untuk semua kolom relasi (migrasi 000042)
 
 - **54 kolom relasi yang sebelumnya tanpa FK kini ber-foreign key**

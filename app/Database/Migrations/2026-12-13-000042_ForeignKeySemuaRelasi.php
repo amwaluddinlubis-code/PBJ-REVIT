@@ -227,18 +227,26 @@ class ForeignKeySemuaRelasi extends Migration
     /**
      * Nama constraint yang diinginkan, atau varian bersufiks bila
      * nama itu sudah dipakai indeks lain pada tabel yang sama
-     * (ADD CONSTRAINT akan membuat indeks bernama sama).
+     * (ADD CONSTRAINT akan membuat indeks bernama sama) atau
+     * constraint FK lain di skema yang sama (nama constraint FK
+     * wajib unik se-skema di InnoDB; tabrakan = errno 121).
      */
     private function namaConstraintBebas(string $nama, string $tabel): string
     {
         $calon = $nama;
         for ($i = 2; $i <= 9; $i++) {
-            $baris = $this->db->query(
+            $indeks = $this->db->query(
                 'SELECT COUNT(*) AS c FROM information_schema.STATISTICS '
                 . 'WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?',
                 [$tabel, $calon]
             )->getRowArray();
-            if ($baris === null || (int) $baris['c'] === 0) {
+            $constraint = $this->db->query(
+                'SELECT COUNT(*) AS c FROM information_schema.REFERENTIAL_CONSTRAINTS '
+                . 'WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = ?',
+                [$calon]
+            )->getRowArray();
+            if (($indeks === null || (int) $indeks['c'] === 0)
+                && ($constraint === null || (int) $constraint['c'] === 0)) {
                 return $calon;
             }
             $calon = $nama . '_' . $i;
