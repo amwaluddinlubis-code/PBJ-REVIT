@@ -30,15 +30,15 @@
           </select>
         </td>
         <td><input type="text" name="nama_gedung[<?= $i ?>]" value="<?= esc($l['nama']) ?>" data-nama="<?= $i ?>" <?= $l['saran'] === 'gedung' ? '' : 'disabled' ?>></td>
-        <td><button type="button" class="btn-hapus-baris" data-hapus="<?= $i ?>" title="Hapus baris ini — sheet akan dilewati">Hapus</button></td>
+        <td><button type="button" class="btn-hapus-baris" data-hapus="<?= $i ?>" title="Hapus baris ini — sheet akan dilewati"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus</button></td>
       </tr>
       <?php endforeach; ?>
     </table>
     <div id="penanda-lewati"></div>
     <p class="kecil-teks" style="margin:10px 0 0">Tombol <b>Hapus</b> membuang baris dari daftar — sheet-nya dianggap <b>Dilewati</b> (tidak diimpor, data lama yang sudah ada tidak berubah). Baris yang terhapus berpindah ke <b>bagian bawah daftar</b> dan masih bisa dikembalikan sebelum impor dijalankan.</p>
     <div class="aksi" style="justify-content:flex-start;gap:10px;margin-top:14px">
-      <button type="submit">Impor Sekarang</button>
-      <button type="submit" class="tombol abu" formaction="<?= base_url('impor/batal') ?>">Batal — Jangan Impor</button>
+      <button type="submit" class="tombol abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('impor') ?></span> Impor Sekarang</button>
+      <button type="submit" class="tombol abu" formaction="<?= base_url('impor/batal') ?>" title="Batal — Jangan Impor"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
     </div>
     <p class="kecil-teks" style="margin-bottom:0">Sheet bertujuan Gedung menggantikan pekerjaan gedung dengan nama/sumber yang sama dari impor sebelumnya; sheet bertujuan Biaya Non-Gedung menggantikan baris impor sebelumnya (baris manual Anda tidak terhapus).</p>
   </div>
@@ -77,7 +77,7 @@ document.querySelectorAll('select[data-baris]').forEach(function (sel) {
       var ph = document.createElement('tr');
       ph.className = 'baris-terhapus';
       ph.dataset.placeholder = i;
-      ph.innerHTML = '<td colspan="6">Sheet <b></b> dihapus dari daftar — akan dilewati. <button type="button" class="btn-kembalikan" data-kembalikan="' + i + '">Kembalikan</button></td>';
+      ph.innerHTML = '<td colspan="6">Sheet <b></b> dihapus dari daftar — akan dilewati. <button type="button" class="btn-kembalikan" data-kembalikan="' + i + '"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Kembalikan</button></td>';
       ph.querySelector('b').textContent = nama;
       tr.parentNode.appendChild(ph); // baris terhapus berkumpul di bagian bawah tabel
       var mk = document.createElement('span');

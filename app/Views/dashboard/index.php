@@ -37,7 +37,7 @@
           (string) $t['jenis'],
           (string) $t['uraian'],
           ['html' => '<span class="lencana ' . $kelasUmur . '">' . $umurTl . ' hari</span>', 'angka' => true],
-          ['html' => '<a class="tombol kecil abu" href="' . base_url($t['tautan']) . '">Buka Modul</a>'],
+          ['html' => '<a class="tombol kecil abu" href="' . base_url($t['tautan']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Buka Modul</a>'],
       ]];
   }
   echo tabel_bantu([
@@ -112,7 +112,7 @@
           ['teks' => rp($gd['nilai_analisa']), 'angka' => true],
           ['html' => $selPerubahan($gd['perubahan'], $gd['boq_asli']), 'angka' => true],
           ['html' => '<div class="bar' . ($gd['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . min(100, $gd['persen_fisik']) . '%"></div></div><span class="kecil-teks">' . persen($gd['persen_fisik']) . '%</span>'],
-          ['html' => '<a class="tombol kecil" href="' . base_url('gedung/' . $gd['id']) . '">Buka</a>'],
+          ['html' => '<a class="tombol kecil abu" href="' . base_url('gedung/' . $gd['id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Buka</a>'],
       ]];
   }
   $barisPanelGedung[] = ['total' => [

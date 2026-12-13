@@ -14,8 +14,8 @@
       <?php endforeach; ?>
       <?php if ($daftar_tutup === []): ?><option value="<?= esc($bulan) ?>"><?= esc($namaBulan($bulan)) ?></option><?php endif; ?>
     </select>
-    <button type="submit" class="kecil">Tampilkan</button>
-    <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=bku&bulan=' . $bulan) ?>" target="_blank">Cetak BKU Bulan Ini</a>
+    <button type="submit" class="kecil abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Tampilkan</button>
+    <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=bku&bulan=' . $bulan) ?>" target="_blank" title="Cetak BKU Bulan Ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BKU</a>
   </form>
 </details>
 <?= modal_info('modal-info-spj-bulanan', 'Informasi SPJ Bulanan', '<p style="margin-top:0;text-align:left">Surat Pertanggungjawaban (SPJ) per bulan tertutup: daftar bukti dari snapshot beku Buku Kas Umum beserta rujukan dokumen asalnya. Bulan yang ditutup sebelum snapshot diterapkan ditandai belum lengkap — buka kembali &amp; tutup ulang bulan itu (admin) agar snapshotnya terbentuk.</p>') ?>
@@ -44,7 +44,7 @@
           (string) ($e['kanal'] === 'tunai' ? 'Tunai' : 'Bank'),
           ['teks' => $e['masuk'] > 0 ? rp($e['masuk']) : '—', 'angka' => true],
           ['teks' => $e['keluar'] > 0 ? rp($e['keluar']) : '—', 'angka' => true],
-          ['html' => '<a class="tombol kecil abu" href="' . base_url($ts['url']) . '">' . $ts['label'] . '</a>'],
+          ['html' => '<a class="tombol kecil abu" href="' . base_url($ts['url']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('jurnal') . '</span> ' . $ts['label'] . '</a>'],
       ]];
   }
   if ($baris === []) {

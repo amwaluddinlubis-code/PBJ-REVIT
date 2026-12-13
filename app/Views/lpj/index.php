@@ -11,7 +11,7 @@
 </div>
 <?php endif; ?>
 <div class="panel">
-  <h2>Rekap LPJ per Gedung <a class="tombol kecil" style="float:right" href="<?= base_url('lpj/cetak') ?>" target="_blank">Cetak LPJ Sekolah</a></h2>
+  <h2>Rekap LPJ per Gedung <a class="tombol kecil abu" style="float:right" href="<?= base_url('lpj/cetak') ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak LPJ Sekolah</a></h2>
   <?php
   $fmtAngka = static fn ($n) => rp((float) $n);
   $barisRekap = [];
@@ -24,7 +24,7 @@
           ['teks' => $fmtAngka($g['nilai_spk']), 'angka' => true],
           ['teks' => $fmtAngka($g['invoice_terbayar']), 'angka' => true],
           ['teks' => $fmtAngka($g['upah_dibayar']), 'angka' => true],
-          ['html' => '<a class="tombol kecil" href="' . base_url('lpj/gedung/' . $g['id']) . '">LPJ</a>'],
+          ['html' => '<a class="tombol kecil abu" href="' . base_url('lpj/gedung/' . $g['id']) . '" title="Lihat LPJ gedung ini">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('lpj') . '</span> LPJ</a>'],
       ]];
   }
   $barisRekap[] = ['total' => [

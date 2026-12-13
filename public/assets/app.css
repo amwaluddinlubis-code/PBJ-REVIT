@@ -4920,56 +4920,6 @@ table.tabel-acuan td.angka {
   white-space: nowrap;
 }
 
-/* Tombol cetak gaya Apple per jenis dokumen di halaman BAP & BAST:
-   pil penuh + bayangan halus + efek tekan, sama seperti keluarga
-   button/.tombol — warna tetap membedakan jenis dokumen. */
-.tombol-cetak {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 26px;
-  padding: 3px 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: #fff;
-  font-size: var(--ui-text-sm);
-  font-weight: 600;
-  letter-spacing: .01em;
-  text-decoration: none;
-  vertical-align: middle;
-  margin-left: 4px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, .08), 0 1px 3px rgba(16, 24, 40, .06);
-  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease, filter .18s ease;
-}
-
-.tombol-cetak:hover {
-  filter: brightness(1.12);
-  color: #fff;
-  text-decoration: none;
-  box-shadow: 0 2px 6px rgba(16, 24, 40, .12), 0 1px 3px rgba(16, 24, 40, .08);
-}
-
-.tombol-cetak:active {
-  transform: scale(.97);
-  box-shadow: 0 0 0 rgba(16, 24, 40, 0);
-}
-
-.tc-bap {
-  background: #2563eb;
-  border-color: #2563eb;
-}
-
-.tc-bast {
-  background: #059669;
-  border-color: #059669;
-}
-
-.tc-spk {
-  background: #7c3aed;
-  border-color: #7c3aed;
-}
-
 /* Ikon di dalam tombol (mis. pensil pada tombol Ubah). */
 .ikon-tombol {
   display: inline-flex;
@@ -5020,6 +4970,11 @@ html.gelap .fm-kepala {
   row-gap: 23px;
 }
 
+/* Pemilih tanggal dd/mm/yyyy (tanggal.js): input asli type=date
+   tetap di DOM bernilai ISO (tersembunyi visual), tampilan adalah
+   input teks pendamping + tombol kalender; popup kalender portal
+   fixed di body, z-index di atas modal form (300) dan select-cari
+   (500). Semua warna token --ui-* agar tema gelap ikut tertukar. */
 .tanggal-bungkus {
   display: inline-flex;
   gap: 4px;
@@ -5028,15 +4983,20 @@ html.gelap .fm-kepala {
   position: relative;
 }
 
-.tanggal-bungkus .isian-tanggal {
+.tanggal-bungkus .tanggal-tampil {
   flex: 1 1 auto;
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.tanggal-bungkus .tanggal-pilih {
+.tanggal-bungkus .tanggal-tampil.tanggal-salah {
+  border-color: var(--ui-danger);
+  box-shadow: 0 0 0 3px var(--ui-accent-ring);
+}
+
+.tanggal-bungkus .tanggal-asli {
   position: absolute;
-  right: 40px;
-  bottom: 0;
+  inset: 0 auto auto 0;
   width: 1px;
   height: 1px;
   opacity: 0;
@@ -5050,6 +5010,144 @@ html.gelap .fm-kepala {
   justify-content: center;
   padding: 0 9px;
   cursor: pointer;
+  color: var(--ui-text-2);
+}
+
+.tmbl-kalender:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.kalender-pop {
+  box-sizing: border-box;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 600;
+  width: 284px;
+  max-width: calc(100vw - 16px);
+  padding: 10px;
+  background: var(--ui-surface-raised);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  box-shadow: var(--ui-shadow-overlay);
+  font-size: var(--ui-text-sm);
+}
+
+.kalender-pop[hidden] {
+  display: none;
+}
+
+.kalender-kepala {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.kalender-judul {
+  flex: 1 1 auto;
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--ui-text-base);
+}
+
+.kalender-nav {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--ui-text-2);
+  box-shadow: none;
+  font-size: var(--ui-text-lg);
+  line-height: 1;
+}
+
+.kalender-nav:hover:not(:disabled) {
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+}
+
+.kalender-nav:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.kalender-hari,
+.kalender-minggu {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.kalender-hari span {
+  text-align: center;
+  padding: 3px 0;
+  font-size: var(--ui-text-xs);
+  font-weight: 600;
+  color: var(--ui-text-3);
+}
+
+.kalender-tanggal {
+  height: 34px;
+  padding: 0;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--ui-text);
+  box-shadow: none;
+  font-size: var(--ui-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.kalender-tanggal:hover:not(:disabled) {
+  background: var(--ui-accent-soft);
+}
+
+.kalender-tanggal.luar-bulan {
+  color: var(--ui-text-3);
+}
+
+.kalender-tanggal.hari-ini {
+  box-shadow: inset 0 0 0 1.5px var(--ui-accent-500);
+  font-weight: 700;
+}
+
+.kalender-tanggal.terpilih {
+  background: var(--ui-accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.kalender-tanggal:disabled {
+  opacity: .32;
+  cursor: not-allowed;
+}
+
+.kalender-kaki {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.kalender-hari-ini {
+  background: transparent;
+  color: var(--ui-accent);
+  box-shadow: none;
+  padding: 4px 12px;
+}
+
+.kalender-hari-ini:hover:not(:disabled) {
+  background: var(--ui-accent-soft);
+}
+
+.kalender-hari-ini:disabled {
+  opacity: .4;
+  cursor: not-allowed;
 }
 
 .fm-kaki {
@@ -5630,4 +5728,4 @@ body:not(.login) .samping .sc-label{white-space:normal;overflow:visible;text-ove
    kotak inputnya (tinggi sama), menumpuk rapi di layar sempit. */
 .baris-tanggal-aksi{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .baris-tanggal-aksi label{display:flex;flex-direction:column;gap:4px}
-.baris-tanggal-aksi input[type="date"],.baris-tanggal-aksi .tombol{min-height:38px}
+.baris-tanggal-aksi input[type="date"],.baris-tanggal-aksi .tanggal-tampil,.baris-tanggal-aksi .tmbl-kalender,.baris-tanggal-aksi .tombol{min-height:38px}

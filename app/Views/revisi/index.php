@@ -40,7 +40,7 @@
       </label>
     </div>
     <p class="kecil-teks" style="margin:8px 0 0">Revisi terstruktur tersimpan sebagai <b>draft</b> dan baru mengubah RAB berjalan setelah disahkan dari daftar di bawah. RAB awal tidak pernah berubah.</p>
-    <div class="aksi" style="justify-content:flex-start"><button type="submit">Catat Revisi</button></div>
+    <div class="aksi" style="justify-content:flex-start"><button type="submit" class="tombol"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Catat Revisi</button></div>
   </form>
 </div>
 <script>
@@ -123,12 +123,12 @@
           : '<span class="lencana" style="background:var(--ina-yellow-100, #fef9c3);color:var(--ina-yellow-700, #854d0e)">Draft</span>';
       $aksi = '';
       if (($r['status'] ?? 'draft') !== 'disahkan' && ($r['jenis'] ?? 'catatan') !== 'catatan') {
-          $aksi .= '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/sahkan/' . $r['id']) . '" data-konfirmasi="Sahkan revisi ini? RAB berjalan akan diperbarui dan totalnya diperiksa terhadap pagu.">' . csrf_field() . '<button class="kecil" type="submit">Sahkan</button></form>';
+          $aksi .= '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/sahkan/' . $r['id']) . '" data-konfirmasi="Sahkan revisi ini? RAB berjalan akan diperbarui dan totalnya diperiksa terhadap pagu.">' . csrf_field() . '<button class="tombol kecil" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Sahkan</button></form>';
       } elseif (($r['status'] ?? 'draft') === 'disahkan') {
-          $aksi .= '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/batal-sah/' . $r['id']) . '" data-konfirmasi="Batalkan pengesahan? RAB berjalan kembali seperti sebelum revisi ini.">' . csrf_field() . '<button class="kecil abu" type="submit">Batalkan Sah</button></form>';
+          $aksi .= '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/batal-sah/' . $r['id']) . '" data-konfirmasi="Batalkan pengesahan? RAB berjalan kembali seperti sebelum revisi ini.">' . csrf_field() . '<button class="tombol kecil abu" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Batalkan Sah</button></form>';
       }
-      $aksi .= '<a class="tombol kecil abu" href="' . base_url('revisi-pekerjaan/cetak/' . $r['id']) . '" target="_blank">Cetak BA</a>'
-          . '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/hapus/' . $r['id']) . '" data-konfirmasi="Hapus catatan revisi ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
+      $aksi .= '<a class="tombol kecil abu" href="' . base_url('revisi-pekerjaan/cetak/' . $r['id']) . '" target="_blank"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('cetak') . '</span> Cetak BA</a>'
+          . '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/hapus/' . $r['id']) . '" data-konfirmasi="Hapus catatan revisi ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
       $barisRevisi[] = ['sel' => [
           ['html' => '<input type="checkbox" data-pilih value="' . (int) $r['id'] . '" x-model="terpilih">'],
           tgl($r['tanggal']),
@@ -160,11 +160,11 @@
     <form id="form-bulk-revisi" method="post" action="<?= base_url('revisi-pekerjaan/hapus-massal') ?>" data-konfirmasi-judul="Hapus Catatan Revisi Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-revisi"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan revisi terpilih?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan revisi terpilih?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <form method="post" action="<?= base_url('revisi-pekerjaan/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat revisi sekolah ini? Semua <?= count($revisi) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Revisi" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Riwayat Revisi</button>
+      <button type="submit" class="tombol bahaya-garis" title="Kosongkan Riwayat Revisi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Riwayat</button>
     </form>
     </div>
 </div>

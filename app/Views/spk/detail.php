@@ -14,7 +14,7 @@
 <?php if (statusSpk($s) !== 'Batal' && (int) ($s['inv_lunas'] ?? 0) === 0): ?>
 <div class="zona-bahaya"><strong>Zona bahaya</strong>
   <span class="kecil-teks">Membatalkan SPK membebaskan pencadangan pagu (plafon anggaran) dan BAP/invoice baru tidak bisa dibuat; SPK bisa diaktifkan kembali.</span>
-  <form class="inline" method="post" action="<?= base_url('spk/batalkan/' . (int) $s['id']) ?>" data-konfirmasi="Batalkan SPK <?= fmtSpk($s['nomor']) ?>? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan"><?= csrf_field() ?><button type="submit" class="tombol bahaya" title="Batalkan SPK" aria-label="Batalkan SPK"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('larang') ?></span> Batalkan SPK</button></form>
+  <form class="inline" method="post" action="<?= base_url('spk/batalkan/' . (int) $s['id']) ?>" data-konfirmasi="Batalkan SPK <?= fmtSpk($s['nomor']) ?>? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan"><?= csrf_field() ?><button type="submit" class="tombol bahaya-garis" title="Batalkan SPK" aria-label="Batalkan SPK"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('larang') ?></span> Batalkan SPK</button></form>
 </div>
 <?php endif; ?>
 <?php if (empty($rincian_terkunci)): ?>

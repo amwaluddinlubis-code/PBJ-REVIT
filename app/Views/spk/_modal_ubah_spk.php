@@ -27,7 +27,7 @@ foreach ($gedung_list ?? [] as $g) {
         ['nama' => 'tgl_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal'],
         ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedung],
     ],
-    'tombol' => ['simpan_teks' => 'Simpan Perubahan', 'hapus' => false],
+    'tombol' => ['simpan_teks' => 'Simpan', 'hapus' => false],
 ]) ?>
 <script>
 // Warisan modal Ubah SPK: penyedia → penandatangan master; tanggal SPK →

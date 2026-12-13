@@ -10,7 +10,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
   <?php if (! empty($adaKurva)): ?>
   <form method="post" action="<?= base_url('rencana-mingguan/' . $r['id'] . '/target-kurva') ?>" data-konfirmasi="Isi target otomatis dari rencana Kurva S resmi? Target per bab dihitung dari rencana kumulatif dokumen s.d. minggu kalender tanggal mulai rencana ini, dikurangi realisasi yang sudah tercatat (mengejar ketertinggalan), lalu dibagi ke pekerjaan menurut sisa nilainya. Target yang sudah terisi pada pekerjaan di bab terpetakan akan diganti; pekerjaan lain tidak diubah." data-konfirmasi-judul="Ambil Target dari Kurva S" data-konfirmasi-tombol="Ya, Isi Target" style="margin:0 0 12px">
     <?= csrf_field() ?>
-    <button type="submit" class="tombol" title="Ambil Target dari Kurva S" aria-label="Ambil Target dari Kurva S"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Ambil Kurva S</button>
+    <button type="submit" class="tombol abu" title="Ambil Target dari Kurva S" aria-label="Ambil Target dari Kurva S"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Ambil Kurva S</button>
     <span class="kecil-teks">Mengisi target dari jadwal resmi perencana untuk minggu kalender yang memuat tanggal mulai di atas.</span>
   </form>
   <?php endif; ?>
@@ -31,7 +31,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
       </tr>
       <?php endforeach; ?>
     </table></div>
-    <p style="margin-top:10px"><button type="submit" class="tombol" title="Simpan Target &amp; Hitung Belanja" aria-label="Simpan Target &amp; Hitung Belanja"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Simpan Target</button></p>
+    <p style="margin-top:10px"><button type="submit" class="tombol" title="Simpan Target &amp; Hitung Belanja" aria-label="Simpan Target &amp; Hitung Belanja"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan Target</button></p>
   </form>
 </div>
 
@@ -60,7 +60,7 @@ $qty = static fn ($n) => vol((float) $n, 2);
       <?php foreach ($bahan as $b): ?>
       <tr>
         <td><input type="checkbox" name="pilih[]" value="<?= (int) $b['bahan_id'] ?>"<?= $b['bersih'] > 0 ? ' checked' : '' ?>></td>
-        <td class="potong" title="<?= esc($b['nama']) ?>"><strong><?= esc($b['kode']) ?></strong> <?= esc($b['nama']) ?><?php if (($b['analisa_pertama'] ?? 0) > 0): ?> <a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini">Analisa</a><?php endif; ?></td>
+        <td class="potong" title="<?= esc($b['nama']) ?>"><strong><?= esc($b['kode']) ?></strong> <?= esc($b['nama']) ?><?php if (($b['analisa_pertama'] ?? 0) > 0): ?> <a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Analisa</a><?php endif; ?></td>
         <td><?= esc($b['satuan'] ?? '') ?></td>
         <td class="angka"><?= $qty($b['kotor']) ?></td>
         <td class="angka"><?= $qty($b['terpenuhi'] ?? 0) ?></td>

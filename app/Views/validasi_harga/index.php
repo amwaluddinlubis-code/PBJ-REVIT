@@ -31,7 +31,7 @@
                 . csrf_field()
                 . '<input type="hidden" name="kode" value="' . esc($v['kode'], 'attr') . '">'
                 . '<input type="hidden" name="harga" value="' . esc($h, 'attr') . '">'
-                . '<button type="submit" class="tombol kecil">Samakan ke ' . rp($h) . '</button></form>';
+                . '<button type="submit" class="tombol kecil"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Samakan ke ' . rp($h) . '</button></form>';
         }
         $barisAntar[] = ['sel' => [
             ['html' => '<strong>' . esc($v['kode']) . '</strong>'],
@@ -66,7 +66,7 @@
   <div class="aksi" style="justify-content:flex-start;margin-bottom:10px">
     <form method="post" action="<?= base_url('validasi-harga/samakan-kalkulasi-semua') ?>" data-konfirmasi="Samakan harga satuan pekerjaan pada <?= count($bedaKalkulasi) ?> kode ke kalkulasi komponennya masing-masing?" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="tombol">Samakan Semua ke Kalkulasi (<?= count($bedaKalkulasi) ?> kode)</button>
+      <button type="submit" class="tombol" title="Samakan Semua ke Kalkulasi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('centang') ?></span> Samakan Semua (<?= count($bedaKalkulasi) ?>)</button>
     </form>
   </div>
   <div class="bungkus-tabel">
@@ -81,7 +81,7 @@
         $aksiHtml = '<form method="post" action="' . base_url('validasi-harga/samakan-kalkulasi') . '" data-konfirmasi="Samakan harga satuan semua pekerjaan berkode ' . esc($v['kode'], 'attr') . ' ke kalkulasi komponen ' . esc(rp($v['kalkulasi']), 'attr') . '?" style="display:inline">'
             . csrf_field()
             . '<input type="hidden" name="kode" value="' . esc($v['kode'], 'attr') . '">'
-            . '<button type="submit" class="tombol kecil">Samakan ke Kalkulasi</button></form>';
+            . '<button type="submit" class="tombol kecil" title="Samakan ke Kalkulasi"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Samakan</button></form>';
         $barisKalkulasi[] = ['sel' => [
             ['html' => '<strong>' . esc($v['kode']) . '</strong>'],
             ['html' => esc($v['nama'] ?? '—') . ' <span class="kecil-teks">(' . (int) $v['n'] . ' pekerjaan)</span>', 'class' => 'potong', 'title' => (string) ($v['nama'] ?? '')],

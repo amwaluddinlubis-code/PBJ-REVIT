@@ -14,7 +14,7 @@
   <h2>Catat Barang Keluar<?= tombol_info('modal-info-catat-keluar', 'Informasi catat barang keluar') ?></h2>
   <?= modal_info('modal-info-catat-keluar', 'Informasi Catat Barang Keluar', '<p style="margin-top:0;text-align:left">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih gedung tujuan dan bahan; petunjuk di bawah form menunjukkan kebutuhan gedung itu dan stok tersedia bahan ini, agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>') ?>
   <?php if (! empty($bahan_pilih)): ?>
-  <button type="button" class="tombol" onclick="bukaCatatKeluar()">+ Catat Barang Keluar</button>
+  <button type="button" class="tombol" onclick="bukaCatatKeluar()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Catat Barang Keluar</button>
   <?php else: ?>
   <p class="kecil-teks" style="margin:0">Belum ada bahan yang berstok. Pilihan bahan tampil sesudah ada SPK yang di-BAST — periksa di <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
   <?php endif; ?>
@@ -87,10 +87,10 @@
     <form id="form-bulk-material" method="post" action="<?= base_url('material/hapus-massal') ?>" data-konfirmasi-judul="Hapus Baris Buku Material Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-material"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} baris buku material terpilih? Sisa stok akan berubah.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} baris buku material terpilih? Sisa stok akan berubah.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <label class="kecil-teks" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" title="Pilih semua catatan keluar yang terlihat" @change="pilihSemua($event)"> Pilih semua</label>
-    <a class="tombol abu" href="<?= base_url('material/cetak') ?>" target="_blank" style="margin-left:auto">Cetak Buku Material</a>
+    <a class="tombol abu" href="<?= base_url('material/cetak') ?>" target="_blank" style="margin-left:auto"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Buku Material</a>
   </div>
   <p class="kecil-teks" style="margin:0 0 10px">Tabel gabungan per bahan: <strong>Masuk</strong> = total penerimaan BAST, <strong>Keluar</strong> = total catatan keluar manual, <strong>Sisa Stok</strong> = selisihnya. Tombol <strong>Rincian</strong> membuka sumber masuk per BAST dan daftar keluar bahan itu — tombol Ubah/Hapus catatan keluar dan kotak centang Hapus Terpilih ada di sana. Baris masuk dari BAST tidak dapat diubah/dihapus dari sini. Catatan masuk manual lama tidak lagi ditampilkan dan tidak dihitung — stok murni penerimaan BAST dikurangi catatan keluar.</p>
   <?php
@@ -106,7 +106,7 @@
       // modal Catat yang sama dengan bahan ini terpilih. Nonaktif
       // bila bahan tidak berstok (tidak ada di pilihan form catat).
       $bisaCatat = ! empty($bahan_pilih) && (float) $g['sisa'] > 0.0005;
-      $aksi = '<button type="button" class="tombol kecil" data-buka-detail="bahan-' . $bid . '" aria-expanded="false" title="Lihat rincian masuk per BAST dan daftar keluar bahan ini"><span class="panah">&#9656;</span> Rincian</button> '
+      $aksi = '<button type="button" class="tombol kecil abu" data-buka-detail="bahan-' . $bid . '" aria-expanded="false" title="Lihat rincian masuk per BAST dan daftar keluar bahan ini">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Rincian</button> '
           . '<button type="button" class="kecil" title="Catat Material Keluar" aria-label="Catat Material Keluar" onclick="bukaCatatKeluar(' . $bid . ')"' . ($bisaCatat ? '' : ' disabled') . '>' . $ikonKeluar . '</button>';
       // Indeks cari backend: pencarian menemukan baris bahan dari isi
       // rinciannya (nomor BAST/BPB, gedung, keterangan) tanpa
@@ -163,15 +163,15 @@
                   . '<td>' . esc((string) ($rk['gedung_nama'] ?? '—')) . '</td>'
                   . '<td class="angka">' . esc($fmt($rk['keluar'])) . '</td>'
                   . '<td>' . esc((string) ($rk['keterangan'] ?? '')) . '</td>'
-                  . '<td><button type="button" class="kecil" onclick="bukaUbahMaterial(this)"'
+                  . '<td><button type="button" class="tombol kecil abu" onclick="bukaUbahMaterial(this)"'
                   . ' data-id="' . (int) $rk['id'] . '"'
                   . ' data-tanggal="' . esc((string) ($rk['tanggal'] ?? ''), 'attr') . '"'
                   . ' data-no_bpb="' . esc((string) ($rk['no_bpb'] ?? ''), 'attr') . '"'
                   . ' data-gedung_id="' . esc((string) ($rk['gedung_id'] ?? ''), 'attr') . '"'
                   . ' data-bahan_id="' . (int) $rk['bahan_id'] . '"'
                   . ' data-keluar="' . esc(polos($rk['keluar'], 3), 'attr') . '"'
-                  . ' data-keterangan="' . esc((string) ($rk['keterangan'] ?? ''), 'attr') . '">Ubah</button> '
-                  . '<form class="inline" method="post" action="' . base_url('material/hapus/' . $rk['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form></td>'
+                  . ' data-keterangan="' . esc((string) ($rk['keterangan'] ?? ''), 'attr') . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> '
+                  . '<form class="inline" method="post" action="' . base_url('material/hapus/' . $rk['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form></td>'
                   . '</tr>';
           }
           $detail .= '</table>';
@@ -203,7 +203,7 @@
   <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
     <form method="post" action="<?= base_url('material/kosongkan') ?>" data-konfirmasi="Kosongkan buku material sekolah ini? Semua catatan KELUAR akan dihapus (hapus lunak); catatan masuk dari BAST tidak terpengaruh dan stok kembali sebesar penerimaan BAST." data-konfirmasi-judul="Kosongkan Buku Material" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Buku Material</button>
+      <button type="submit" class="tombol bahaya-garis" title="Kosongkan Buku Material"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
     </form>
   </div>
 </div>
@@ -288,7 +288,7 @@ foreach ($bahan_pilih as $b) {
     ],
     'catatan_html' => '<p class="kecil-teks" id="info-catatan" hidden style="margin:12px 0 0"></p>'
         . '<div id="rek-catatan" hidden style="margin:8px 0 0"><span class="kecil-teks" id="rek-catatan-teks"></span> '
-        . '<button type="button" class="kecil" id="rek-catatan-pakai" hidden>Pakai rekomendasi</button>'
+        . '<button type="button" class="kecil" id="rek-catatan-pakai" hidden>' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Pakai Rekomendasi</button>'
         . '<p class="peringatan-kuning" id="rek-catatan-awas" hidden style="margin:8px 0 0">Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.</p></div>',
     'tombol' => ['simpan_teks' => 'Catat', 'hapus' => false],
 ]) ?>
@@ -325,9 +325,9 @@ foreach ($bahan ?? [] as $b) {
     ],
     'catatan_html' => '<p class="kecil-teks" id="info-ubah" hidden style="margin:12px 0 0"></p>'
         . '<div id="rek-ubah" hidden style="margin:8px 0 0"><span class="kecil-teks" id="rek-ubah-teks"></span> '
-        . '<button type="button" class="kecil" id="rek-ubah-pakai" hidden>Pakai rekomendasi</button>'
+        . '<button type="button" class="kecil" id="rek-ubah-pakai" hidden>' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Pakai Rekomendasi</button>'
         . '<p class="peringatan-kuning" id="rek-ubah-awas" hidden style="margin:8px 0 0">Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.</p></div>',
-    'tombol' => ['simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan', 'hapus' => false],
+    'tombol' => ['simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan', 'hapus' => false],
 ]) ?>
 
 <script>
@@ -347,17 +347,14 @@ window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
     var b = String(iso || '').split('-');
     return b.length === 3 ? b[2] + '/' + b[1] + '/' + b[0] : iso;
   };
-  // Isian tanggal tampil dd-mm-yyyy (skrip layout), rekomendasi dari
-  // server ISO — konversi dua arah di sini.
+  // Nilai input tanggal selalu ISO yyyy-mm-dd; tampilan dd/mm/yyyy
+  // disinkronkan tanggal.js (rekomendasi server pun ISO).
   var isoDariIsian = function () {
     var v = String(inpTgl.value || '').trim();
-    var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(v);
-    if (m) return m[3] + '-' + m[2] + '-' + m[1];
     return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
   };
   var tulisTanggal = function (iso) {
-    var b = String(iso).split('-');
-    inpTgl.value = b[2] + '-' + b[1] + '-' + b[0];
+    inpTgl.value = iso;
     inpTgl.dispatchEvent(new Event('input', { bubbles: true }));
     inpTgl.dispatchEvent(new Event('change', { bubbles: true }));
   };
@@ -528,8 +525,6 @@ document.querySelectorAll('[data-buka-detail]').forEach(function (btn) {
     var buka = baris.classList.toggle('terbuka');
     baris.style.display = buka ? '' : 'none';
     btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
-    var panah = btn.querySelector('.panah');
-    if (panah) panah.innerHTML = buka ? '&#9662;' : '&#9656;';
   });
 });
 </script>

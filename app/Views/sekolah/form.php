@@ -13,6 +13,6 @@
     foreach ($kolom as $k => $label): ?>
       <label><?= $label ?> <input name="<?= $k ?>" value="<?= esc(old($k, $s[$k] ?? '')) ?>"></label>
     <?php endforeach; ?>
-    <div class="aksi md:col-span-2"><button type="submit">Simpan &amp; Aktifkan</button><a class="tombol abu" href="<?= base_url('sekolah') ?>">Batal</a></div>
+    <div class="aksi md:col-span-2"><button type="submit" class="tombol"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan &amp; Aktifkan</button><a class="tombol abu" href="<?= base_url('sekolah') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</a></div>
   </form>
 </div>

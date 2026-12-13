@@ -2,7 +2,7 @@
 /**
  * Partial layout: tag aset JS bersama (dengan cache-busting filemtime)
  * dan skrip perilaku layout (toggle sidebar, menu induk, dropdown user,
- * tema, zoom huruf, konversi tanggal dd/mm/yyyy).
+ * tema, zoom huruf; pemilih tanggal dd/mm/yyyy di assets/tanggal.js).
  */
 ?>
 <script defer src="<?= base_url('assets/alpine.min.js') ?>?v=<?= file_exists(FCPATH . 'assets/alpine.min.js') ? filemtime(FCPATH . 'assets/alpine.min.js') : 0 ?>"></script>
@@ -11,6 +11,7 @@
 <script src="<?= base_url('assets/bulk.js') ?>?v=<?= file_exists(FCPATH . 'assets/bulk.js') ? filemtime(FCPATH . 'assets/bulk.js') : 0 ?>"></script>
 <script src="<?= base_url('assets/uang.js') ?>?v=<?= file_exists(FCPATH . 'assets/uang.js') ? filemtime(FCPATH . 'assets/uang.js') : 0 ?>"></script>
 <script src="<?= base_url('assets/select-cari.js') ?>?v=<?= file_exists(FCPATH . 'assets/select-cari.js') ? filemtime(FCPATH . 'assets/select-cari.js') : 0 ?>"></script>
+<script src="<?= base_url('assets/tanggal.js') ?>?v=<?= file_exists(FCPATH . 'assets/tanggal.js') ? filemtime(FCPATH . 'assets/tanggal.js') : 0 ?>"></script>
 <script>
 // Toggle menu samping gaya TailAdmin — pilihan tersimpan di peramban.
 // Desktop: tombol sembunyikan/tunjukkan sidebar (sebagaimana awalnya).
@@ -119,78 +120,6 @@
   });
   terapkan();
 
-  // Semua isian tanggal tampil dd-mm-yyyy untuk pengguna (ketetapan
-  // AMWAL 26 Nov 2026), sedangkan nilai yang dikirim & disimpan tetap
-  // format baku yyyy-mm-dd: input type=date diganti teks dd-mm-yyyy
-  // bersebelahan dengan tombol kalender (pemilih tanggal bawaan peramban
-  // lewat input date tersembunyi), lalu dikonversi balik saat submit.
-  const isoKeDmy = function (v) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
-    return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
-  };
-  const dmyKeIso = function (v) {
-    const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec((v || '').trim());
-    if (!m) return '';
-    const d = new Date(+m[3], +m[2] - 1, +m[1]);
-    if (d.getFullYear() !== +m[3] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[1]) return '';
-    return m[3] + '-' + m[2] + '-' + m[1];
-  };
-  document.querySelectorAll('input[type="date"]').forEach(function (inp) {
-    const awal = inp.value;
-    inp.type = 'text';
-    inp.classList.add('isian-tanggal');
-    inp.setAttribute('inputmode', 'numeric');
-    inp.setAttribute('placeholder', 'dd-mm-yyyy');
-    inp.setAttribute('autocomplete', 'off');
-    inp.value = isoKeDmy(awal);
-    inp.addEventListener('input', function () {
-      const a = inp.value.replace(/\D/g, '').slice(0, 8);
-      inp.value = a.length > 4 ? a.slice(0, 2) + '-' + a.slice(2, 4) + '-' + a.slice(4)
-        : a.length > 2 ? a.slice(0, 2) + '-' + a.slice(2) : a;
-    });
-    // Bungkus + tombol kalender + input pemilih tersembunyi.
-    const bungkus = document.createElement('span');
-    bungkus.className = 'tanggal-bungkus';
-    inp.parentNode.insertBefore(bungkus, inp);
-    bungkus.appendChild(inp);
-    const pik = document.createElement('input');
-    pik.type = 'date';
-    pik.className = 'tanggal-pilih';
-    pik.tabIndex = -1;
-    pik.setAttribute('aria-hidden', 'true');
-    // Batas min/max isian asal diteruskan ke pemilih kalender agar
-    // tanggal di luar batas (mis. sebelum pencatatan terakhir atau di
-    // luar Bulan Terbuka) nonaktif di kalender peramban.
-    if (inp.min) pik.min = inp.min;
-    if (inp.max) pik.max = inp.max;
-    bungkus.appendChild(pik);
-    const tmbl = document.createElement('button');
-    tmbl.type = 'button';
-    tmbl.className = 'tmbl-kalender';
-    tmbl.title = 'Pilih tanggal dari kalender';
-    tmbl.setAttribute('aria-label', 'Pilih tanggal dari kalender');
-    tmbl.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-    bungkus.appendChild(tmbl);
-    tmbl.addEventListener('click', function () {
-      pik.value = dmyKeIso(inp.value) || '';
-      if (typeof pik.showPicker === 'function') {
-        try { pik.showPicker(); return; } catch (err) { /* lanjut ke cadangan */ }
-      }
-      pik.focus();
-      pik.click();
-    });
-    pik.addEventListener('change', function () {
-      if (!pik.value) return;
-      inp.value = isoKeDmy(pik.value);
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      inp.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-  });
-  document.addEventListener('submit', function (e) {
-    e.target.querySelectorAll('input.isian-tanggal').forEach(function (inp) {
-      if (!inp.readOnly && !inp.disabled) inp.value = dmyKeIso(inp.value);
-    });
-  }, true);
 })();
 // Peringatan perubahan belum disimpan + peringatan sesi akan berakhir.
 // Form POST yang diubah (isian teks/area/pilihan) ditandai kotor; berpindah
@@ -238,8 +167,8 @@
     lapik.innerHTML = '<div class="mk-kartu" role="alertdialog" aria-modal="true" aria-labelledby="sesi-judul" aria-describedby="sesi-pesan">'
       + '<h3 id="sesi-judul">Sesi Hampir Berakhir</h3>'
       + '<p id="sesi-pesan">Sesi Anda akan berakhir dalam ±10 menit. Perpanjang sesi agar isian yang belum disimpan tidak hilang.</p>'
-      + '<div class="mk-aksi"><a class="mk-tombol batal" href="' + urlKeluar + '">Keluar</a>'
-      + '<button type="button" class="mk-tombol" id="sesi-perpanjang">Perpanjang Sesi</button></div></div>';
+      + '<div class="mk-aksi"><a class="mk-tombol batal" href="' + urlKeluar + '"><span class="ikon-tombol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></span> Keluar</a>'
+      + '<button type="button" class="mk-tombol" id="sesi-perpanjang"><span class="ikon-tombol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></span> Perpanjang Sesi</button></div></div>';
     document.body.appendChild(lapik);
     const tombol = lapik.querySelector('#sesi-perpanjang');
     tombol.focus();

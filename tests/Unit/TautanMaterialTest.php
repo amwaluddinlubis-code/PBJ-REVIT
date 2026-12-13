@@ -48,7 +48,8 @@ class TautanMaterialTest extends CIUnitTestCase
         $this->assertStringContainsString('<th>Gedung</th><th class="angka">Kebutuhan</th><th class="angka">Distribusi</th><th class="angka">Sisa</th>', $modal);
         $this->assertStringContainsString('sisa-negatif', $modal);
         $this->assertStringContainsString('(kelebihan ', $modal);
-        $this->assertStringContainsString('data-fm-tutup>Mengerti</button>', $modal);
+        $this->assertStringContainsString("ikonSvg('centang')", $modal);
+        $this->assertStringContainsString('</span> Mengerti</button>', $modal);
         $this->assertStringContainsString('Belum ada gedung yang membutuhkan bahan ini', $modal);
 
         // Tombol Keluar per baris gedung (13 Des 2026): gedung_id

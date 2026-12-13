@@ -23,5 +23,5 @@ foreach ($bahan ?? [] as $b) {
     ],
     'catatan_html' => '<p class="kecil-teks" style="margin:12px 0 0">Nilai per satuan dari isian ini: <strong id="nilai-tambah">0</strong>. Untuk jenis Upah, isi Nama persis seperti jenis di Master Upah agar tarif master berlaku. Memilih Bahan dari master mengisi otomatis nama, satuan, dan tarif (harga acuan bahan) — ketiganya tetap bisa diubah sebelum disimpan.</p>',
     'segarkan' => ['#wadah-komponen', '#ringkas-analisa'],
-    'tombol' => ['simpan_teks' => '+ Tambah Komponen', 'hapus' => false],
+    'tombol' => ['simpan_teks' => 'Tambah Komponen', 'hapus' => false],
 ]) ?>

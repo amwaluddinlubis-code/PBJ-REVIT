@@ -31,7 +31,7 @@
 
   <form method="post" action="<?= base_url('pemeliharaan-db/backup') ?>">
     <?= csrf_field() ?>
-    <button type="submit">Buat Backup Sekarang</button>
+    <button type="submit" title="Buat Backup Sekarang"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat Backup</button>
   </form>
   <?php if ($backups): ?>
   <div class="bungkus-tabel" style="margin-top:12px">
@@ -42,11 +42,11 @@
           ['html' => esc($b['nama']) . '<div class="kecil-teks">' . esc($b['jenis'] ?? '') . '</div>'],
           (string) $b['tanggal'],
           ['teks' => (string) $b['ukuran'], 'angka' => true],
-          ['html' => '<a class="tombol kecil" href="' . base_url('pemeliharaan-db/unduh/' . $b['nama']) . '">Unduh</a>'
+          ['html' => '<a class="tombol kecil ekspor" href="' . base_url('pemeliharaan-db/unduh/' . $b['nama']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('unduh') . '</span> Unduh</a>'
               . '<form class="inline" method="post" action="' . base_url('pemeliharaan-db/hapus-backup') . '" data-konfirmasi="Hapus berkas backup ' . esc($b['nama'], 'attr') . '?">'
               . csrf_field()
               . '<input type="hidden" name="nama" value="' . esc($b['nama'], 'attr') . '">'
-              . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+              . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
       ]];
   }
   echo tabel_bantu([
@@ -80,7 +80,7 @@
     <label>atau pilih dari backup tersimpan
       <?= select_cari('dari_backup', array_merge([['value' => '', 'label' => '— tidak dipilih —']], array_map(static fn ($b) => ['value' => $b['nama'], 'label' => $b['nama'] . ' (' . $b['tanggal'] . ')'], $backups))) ?>
     </label>
-    <button type="submit" class="bahaya">Pulihkan Database</button>
+    <button type="submit" class="tombol bahaya-garis" title="Pulihkan Database (menimpa data saat ini)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Pulihkan</button>
   </form>
 </details>
 
@@ -96,11 +96,11 @@
           $aksiSampah = '<form class="inline" method="post" action="' . base_url('pemeliharaan-db/sampah-pulihkan') . '" data-konfirmasi="Pulihkan ' . $t['terhapus'] . ' baris terhapus pada tabel ' . esc($t['nama'], 'attr') . '? Baris akan tampil lagi di aplikasi.">'
               . csrf_field()
               . '<input type="hidden" name="tabel" value="' . esc($t['nama'], 'attr') . '">'
-              . '<button class="kecil" type="submit">Pulihkan Semua</button></form>'
+              . '<button class="tombol kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Pulihkan Semua</button></form>'
               . '<form class="inline" method="post" action="' . base_url('pemeliharaan-db/sampah-hapus') . '" data-konfirmasi="Hapus PERMANEN ' . $t['terhapus'] . ' baris terhapus pada tabel ' . esc($t['nama'], 'attr') . '? Tindakan ini tidak bisa dibatalkan.">'
               . csrf_field()
               . '<input type="hidden" name="tabel" value="' . esc($t['nama'], 'attr') . '">'
-              . '<button class="kecil bahaya" type="submit">Hapus Permanen</button></form>';
+              . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus Permanen</button></form>';
       }
       $barisSampah[] = ['sel' => [
           (string) $t['nama'],
@@ -130,7 +130,7 @@
 
   <form method="post" action="<?= base_url('pemeliharaan-db/optimasi') ?>">
     <?= csrf_field() ?>
-    <button type="submit">Optimasi Semua Tabel</button>
+    <button type="submit" class="tombol abu" title="Optimasi Semua Tabel"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gear') ?></span> Optimasi Tabel</button>
   </form>
 </details>
 <?= modal_info('modal-info-optimasi-tabel', 'Informasi Optimasi Tabel', '<p style="margin-top:0;text-align:left">Optimasi menyusun ulang penyimpanan tabel dan mengembalikan ruang kosong sisa penghapusan. Aman dijalankan kapan saja dan tidak mengubah data.</p>') ?>

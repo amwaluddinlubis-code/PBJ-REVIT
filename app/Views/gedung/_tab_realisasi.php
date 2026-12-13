@@ -19,7 +19,7 @@
               . csrf_field()
               . '<input type="text" name="volume" value="' . esc($sisaTeks, 'attr') . '" placeholder="' . esc($placeholderVol, 'attr') . '" title="Volume kemajuan baru" required style="margin:0;width:84px">'
               . '<input type="date" name="tanggal" value="' . date('Y-m-d') . '" style="margin:0;width:132px">'
-              . '<button class="kecil" type="submit">Catat</button></form>'],
+              . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('tambah') . '</span> Catat</button></form>'],
       ]];
   }
   echo tabel_bantu([
@@ -47,7 +47,7 @@
           (string) $r['nama_pekerjaan'],
           ['teks' => $fmtVol($r['volume']), 'angka' => true],
           (string) ($r['keterangan'] ?? ''),
-          ['html' => '<form class="inline" method="post" action="' . base_url('gedung/realisasi/' . $r['id'] . '/hapus') . '" data-konfirmasi="Hapus catatan ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+          ['html' => '<form class="inline" method="post" action="' . base_url('gedung/realisasi/' . $r['id'] . '/hapus') . '" data-konfirmasi="Hapus catatan ini?">' . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
       ]];
   }
   if ($riwayat === []) {

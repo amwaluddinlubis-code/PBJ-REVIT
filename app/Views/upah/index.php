@@ -7,14 +7,14 @@
 <div class="panel" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
   <form method="get" action="<?= base_url('upah/cetak-daftar') ?>" target="_blank" style="display:flex;gap:8px;align-items:end">
     <label>Bulan daftar upah <input type="month" name="bulan" value="<?= esc($buku_ym ?? date('Y-m')) ?>"></label>
-    <button type="submit" class="kecil">Cetak Daftar Pembayaran Upah</button>
+    <button type="submit" class="tombol kecil abu" title="Cetak Daftar Pembayaran Upah"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Daftar Upah</button>
   </form>
   <span class="kecil-teks">Format dokumen pembayaran upah Juknis — lengkap dengan kolom tanda tangan penerima.</span>
 </div>
 <details class="panel panel-lipat" data-lipat-id="upah-catat-pembayaran-upah" open>
   <summary>Catat Pembayaran Upah<?= tombol_info('modal-info-catat-upah', 'Informasi catat pembayaran upah') ?></summary>
 
-  <button type="button" class="tombol" onclick="bukaUpahBaru()">+ Catat Pembayaran</button>
+  <button type="button" class="tombol" onclick="bukaUpahBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</button>
 </details>
 <?= modal_info('modal-info-catat-upah', 'Informasi Catat Pembayaran Upah', '<p style="margin-top:0;text-align:left">Isi baris Pekerja dan/atau Tukang (orang-hari × tarif); total per baris dan total keseluruhan terhitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan 450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif 4.500.000 dalam 22 hari kerja per bulan perlu dicek manual).</p>') ?>
 
@@ -24,7 +24,7 @@
     <form id="form-bulk-upah" method="post" action="<?= base_url('upah/hapus-massal') ?>" data-konfirmasi-judul="Hapus Catatan Upah Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-upahbayar"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi pembayaran upah terpilih? Total bayar dan kontrol pagu akan berubah.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi pembayaran upah terpilih? Total bayar dan kontrol pagu akan berubah.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
   </div>
   <?php
@@ -68,8 +68,8 @@
           ['teks' => rp((float) $t['jumlah']), 'angka' => true],
           ['teks' => (float) $t['pph21'] > 0 ? rp((float) $t['pph21']) : '—', 'angka' => true],
           ['teks' => rp((float) $t['bersih']), 'angka' => true],
-          ['html' => '<button type="button" class="kecil" onclick="bukaDetailUpah(' . (int) $t['kunci'] . ')">Detail</button> '
-              . '<form class="inline" method="post" action="' . base_url('upah/' . $t['kunci'] . '/hapus') . '" data-konfirmasi="Hapus transaksi pembayaran upah ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+          ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaDetailUpah(' . (int) $t['kunci'] . ')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button> '
+              . '<form class="inline" method="post" action="' . base_url('upah/' . $t['kunci'] . '/hapus') . '" data-konfirmasi="Hapus transaksi pembayaran upah ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
       ]];
   }
   if ($transaksi === []) {
@@ -95,7 +95,7 @@
   <div class="zona-bahaya"><strong>Zona bahaya</strong>
     <form method="post" action="<?= base_url('upah/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat pembayaran upah sekolah ini? Semua <?= (int) ($total_baris ?? 0) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Riwayat Upah</button>
+      <button type="submit" class="tombol bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Riwayat Upah</button>
     </form>
   </div>
 </div>
@@ -113,7 +113,7 @@
           ['html' => '<form method="post" action="' . base_url('upah/tarif/' . $m['id']) . '" style="display:flex;gap:6px">'
               . csrf_field()
               . '<input type="text" inputmode="numeric" data-uang name="tarif" value="' . (int) round((float) $m['tarif']) . '" style="margin:0">'
-              . '<button class="kecil" type="submit">Simpan</button></form>'],
+              . '<button class="tombol kecil" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('simpan') . '</span> Simpan</button></form>'],
       ]];
   }
   echo tabel_bantu([
@@ -131,7 +131,7 @@
   $bukanKanon  = array_values(array_filter($master, static fn ($m) => ! in_array((string) $m['jenis'], ['Pekerja', 'Tukang'], true)));
   ?>
   <?php if ($kanonKurang !== []): ?>
-  <div style="margin-top:12px"><button type="button" class="tombol" onclick="bukaMasterBaru()">+ Tambah ke Master</button></div>
+  <div style="margin-top:12px"><button type="button" class="tombol" onclick="bukaMasterBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah ke Master</button></div>
   <?php endif; ?>
   <?php if ($bukanKanon !== []): ?>
   <p class="kecil-teks">Master upah hanya mengenal <strong>Pekerja</strong> dan <strong>Tukang</strong>. Masih ada <?= count($bukanKanon) ?> jenis lain (<?= esc(implode(', ', array_column($bukanKanon, 'jenis'))) ?>) — rapikan lewat tombol <strong>Rapikan ke 2 Jenis</strong> di <a href="<?= base_url('bahan') ?>">Master Bahan &amp; Upah</a>.</p>
@@ -210,7 +210,7 @@ foreach ($transaksi as $t) {
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'placeholder' => 'mis. Upah pasang pondasi minggu ke-3'],
     ],
     'catatan_html' => $gridDetailUpah,
-    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 <?php if ($kanonKurang !== []): ?>
 <?= form_modal([
@@ -289,9 +289,8 @@ function bukaDetailUpah(kunci) {
   if (m && d.lantai) {
     var inpTgl = m.querySelector('input[name="tanggal"]');
     if (inpTgl) {
+      // Lantai tanggal dibaca kalender tanggal.js dari min ini.
       inpTgl.min = d.lantai;
-      var pik = inpTgl.parentNode ? inpTgl.parentNode.querySelector('.tanggal-pilih') : null;
-      if (pik) pik.min = d.lantai;
     }
   }
   sinkronSelectUpah('modal-upah-detail');

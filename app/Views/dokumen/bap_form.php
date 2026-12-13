@@ -46,8 +46,8 @@
     </tr>
     <?php endforeach; ?>
   </table>
-  <div class="aksi md:col-span-2"><button type="submit">Simpan BAP</button>
-  <a class="tombol abu" href="<?= base_url('dokumen') ?>">Kembali</a>
-  <a class="tombol-cetak tc-bap" href="<?= base_url('dokumen/cetak-bap/' . $bap['id']) ?>" target="_blank" title="Cetak BAP">Cetak BAP</a></div>
+  <div class="aksi md:col-span-2"><button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan BAP</button>
+  <a class="tombol abu" href="<?= base_url('dokumen') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Kembali</a>
+  <a class="tombol abu" href="<?= base_url('dokumen/cetak-bap/' . $bap['id']) ?>" target="_blank" title="Cetak BAP"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAP</a></div>
 </form>
 </div>

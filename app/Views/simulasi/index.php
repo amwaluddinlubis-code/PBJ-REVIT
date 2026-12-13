@@ -42,7 +42,7 @@ $pct = static function ($n) {
       </tr>
       <?php endforeach; ?>
     </table></div>
-    <p style="margin:10px 0 0"><button type="submit" class="tombol">Simpan &amp; Generate Ulang Simulasi</button></p>
+    <p style="margin:10px 0 0"><button type="submit" class="tombol" title="Simpan &amp; Generate Ulang Simulasi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Simpan &amp; Ulangi</button></p>
   </form>
 </details>
 
@@ -97,7 +97,7 @@ $pct = static function ($n) {
           ['teks' => rp($nb), 'angka' => true],
           ['teks' => rp($nu), 'angka' => true],
           ['teks' => (string) $org, 'angka' => true],
-          ['html' => '<a class="tombol kecil" href="#minggu-' . (int) $h['ke'] . '">Lihat</a>'],
+          ['html' => '<a class="tombol kecil abu" href="#minggu-' . (int) $h['ke'] . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Lihat</a>'],
       ]];
   }
   echo tabel_bantu([

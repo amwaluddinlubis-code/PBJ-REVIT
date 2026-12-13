@@ -35,7 +35,7 @@
       <label>Harga final (Rp) <input type="text" data-uang name="harga_final" value="<?= (int) $grup['anggota'][0]['harga_rab'] ?>"></label>
       <span class="kecil-teks">Satuan &amp; harga final ini yang menjadi acuan master setelah digabung.</span>
     </div>
-    <div class="aksi" style="justify-content:flex-start"><button type="submit">Perbaiki &amp; Gabungkan "<?= esc($grup['nama']) ?>"</button></div>
+    <div class="aksi" style="justify-content:flex-start"><button type="submit" title="Perbaiki &amp; Gabungkan &quot;<?= esc($grup['nama'], 'attr') ?>&quot;"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Perbaiki &amp; Gabungkan</button></div>
   </form>
   <?php endforeach; ?>
 </details>

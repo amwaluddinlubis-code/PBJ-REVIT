@@ -207,6 +207,18 @@ if (! function_exists('ikonSvg')) {
       'putar'  => '<path d="M21 12a9 9 0 11-2.6-6.4"/><path d="M21 3v6h-6"/>',
       'larang' => '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
       'pensil' => '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+      // Ikon aksi tombol (penyelarasan 13 Des 2026): semua tombol
+      // aksi tepat satu ikon dari peta ini + label singkat.
+      'simpan' => '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+      'hapus'  => '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+      'silang' => '<path d="M18 6 6 18M6 6l12 12"/>',
+      'kembali'=> '<path d="M19 12H5m0 0 6-6m-6 6 6 6"/>',
+      'unggah' => '<path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+      'centang'=> '<path d="M20 6 9 17l-5-5"/>',
+      'uang'   => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',
+      'kalender'=> '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+      'salin'  => '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      'kunci'  => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     ];
         }
         return '<svg viewBox="0 0 24 24">' . ($ikon[$kunci] ?? '') . '</svg>';
@@ -718,16 +730,22 @@ if (! function_exists('form_modal')) {
             $h .= (string) $konfig['catatan_html'];
         }
         $h .= '</div><div class="fm-kaki">';
+        // Kaki modal berikon satu + label singkat (penyelarasan tombol
+        // 13 Des 2026); label simpan dibungkus span agar form-modal.js
+        // mengganti teks Tambah/Ubah tanpa menghapus ikonnya.
+        $ikonTombol = static fn (string $kunci): string => '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg($kunci) . '</span> ';
         if ($tombol['hapus'] && ! empty($konfig['aksi_hapus'])) {
-            $h .= '<button type="button" class="tombol bahaya" data-fm-hapus hidden style="margin-right:auto">' . esc((string) ($tombol['hapus_teks'] ?? 'Hapus')) . '</button>';
+            $h .= '<button type="button" class="tombol bahaya-garis" data-fm-hapus hidden style="margin-right:auto">' . $ikonTombol('hapus') . esc((string) ($tombol['hapus_teks'] ?? 'Hapus')) . '</button>';
         }
         if ($tombol['batal']) {
-            $h .= '<button type="button" data-fm-tutup>Batal</button>';
+            $h .= '<button type="button" data-fm-tutup>' . $ikonTombol('silang') . 'Batal</button>';
         }
         if ($tombol['simpan']) {
-            $h .= '<button type="submit" class="tombol" data-fm-simpan data-teks-tambah="' . esc((string) ($tombol['simpan_teks'] ?? 'Simpan'), 'attr')
-                . '" data-teks-ubah="' . esc((string) ($tombol['simpan_teks_ubah'] ?? 'Simpan Perubahan'), 'attr') . '">'
-                . esc((string) ($tombol['simpan_teks'] ?? 'Simpan')) . '</button>';
+            $teksSimpan = (string) ($tombol['simpan_teks'] ?? 'Simpan');
+            $ikonSimpan = preg_match('/^(Tambah|Catat|Buat)\b/', $teksSimpan) ? 'tambah' : 'simpan';
+            $h .= '<button type="submit" class="tombol" data-fm-simpan data-teks-tambah="' . esc($teksSimpan, 'attr')
+                . '" data-teks-ubah="' . esc((string) ($tombol['simpan_teks_ubah'] ?? 'Simpan'), 'attr') . '">'
+                . $ikonTombol($ikonSimpan) . '<span data-fm-simpan-teks>' . esc($teksSimpan) . '</span></button>';
         }
         return $h . '</div></form></div></div>';
     }

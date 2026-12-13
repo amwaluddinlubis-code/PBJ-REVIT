@@ -8,8 +8,8 @@
     <div class="kpi"><div class="label">Sisa Dana (Rp)</div><div class="nilai"><?= rp($sisa) ?></div></div>
   </div>
   <div class="aksi" style="justify-content:flex-start;gap:8px">
-    <a class="tombol" href="<?= base_url('laporan-kemajuan/cetak-kemajuan') ?>" target="_blank">Cetak Laporan Kemajuan</a>
-    <a class="tombol abu" href="<?= base_url('laporan-kemajuan/cetak-akhir') ?>" target="_blank">Cetak Laporan Akhir 100%</a>
+    <a class="tombol abu" href="<?= base_url('laporan-kemajuan/cetak-kemajuan') ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Laporan Kemajuan</a>
+    <a class="tombol abu" href="<?= base_url('laporan-kemajuan/cetak-akhir') ?>" target="_blank" title="Cetak Laporan Akhir 100%"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Akhir 100%</a>
   </div>
   <?php if ($fisik < 50): ?><p class="kecil-teks">Kemajuan fisik saat ini <?= persen($fisik) ?>% — belum mencapai syarat 50% untuk pengajuan tahap 2.</p><?php endif; ?>
   <?php if ($setor_sisa > 0): ?><p class="kecil-teks">Sisa dana yang sudah disetor kembali ke kas negara: <?= rp($setor_sisa) ?> (lihat menu Bukti Setor &amp; Pajak).</p><?php endif; ?>

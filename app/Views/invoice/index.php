@@ -10,8 +10,8 @@
       <p class="kecil-teks" style="margin:2px 0 0">Invoice dicatat di sini; arus kas keluar dicatat lewat Jurnal Pembayaran.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="tombol" href="<?= base_url('invoice/jurnal') ?>">Catat Pembayaran</a>
-      <a class="tombol abu" href="<?= base_url('keuangan') ?>">Workspace Keuangan</a>
+      <a class="tombol" href="<?= base_url('invoice/jurnal') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</a>
+      <a class="tombol abu" href="<?= base_url('keuangan') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('grid') ?></span> Workspace Keuangan</a>
     </div>
   </div>
   <div class="kartu-kpi ringkas" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(160px,240px));justify-content:start">
@@ -23,15 +23,15 @@
     <?php endif; ?>
   </div>
 </div>
-<div class="aksi md:col-span-2" style="margin:0 0 12px"><button type="button" class="tombol" onclick="bukaInvoiceBaru()">+ Invoice Baru</button>
-<a class="tombol abu" href="<?= base_url('invoice/jurnal') ?>">Jurnal Pembayaran</a>
-<a class="tombol abu" href="<?= base_url('dokumen') ?>">← Dokumen BAP & BAST</a></div>
+<div class="aksi md:col-span-2" style="margin:0 0 12px"><button type="button" class="tombol" onclick="bukaInvoiceBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Invoice Baru</button>
+<a class="tombol abu" href="<?= base_url('invoice/jurnal') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('jurnal') ?></span> Jurnal Pembayaran</a>
+<a class="tombol abu" href="<?= base_url('dokumen') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Dokumen BAP &amp; BAST</a></div>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-invoice','ids-invoice')">
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <form id="form-bulk-invoice" method="post" action="<?= base_url('invoice/hapus-massal') ?>" data-konfirmasi-judul="Hapus Invoice Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-invoice"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} invoice terpilih?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} invoice terpilih?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
   </div>
 <?php
@@ -58,7 +58,7 @@ foreach ($inv as $i) {
         $selInv[] = ['teks' => rp($i['total_spk']) . ($beda ? ' ⚠' : ''), 'angka' => true];
     }
     $selInv[] = ['html' => '<span class="lencana ' . ($i['status'] === 'Sudah Bayar' ? 'hijau' : 'kuning') . '" style="font-weight:700;border:1px solid currentColor">' . esc($i['status']) . '</span>'];
-    $selInv[] = ['html' => ($i['status'] !== 'Sudah Bayar' ? '<a class="tombol kecil" href="' . base_url('invoice/jurnal?invoice=' . (int) $i['id']) . '">Bayar</a> ' : '') . '<button type="button" class="tombol kecil abu" onclick="bukaInvoiceUbah(' . (int) $i['id'] . ')">' . $ikonPensil . ' Ubah</button> <a class="tombol kecil abu" href="' . base_url('invoice/cetak/' . $i['id']) . '" target="_blank">Cetak</a>'];
+    $selInv[] = ['html' => ($i['status'] !== 'Sudah Bayar' ? '<a class="tombol kecil" href="' . base_url('invoice/jurnal?invoice=' . (int) $i['id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('uang') . '</span> Bayar</a> ' : '') . '<button type="button" class="tombol kecil abu" onclick="bukaInvoiceUbah(' . (int) $i['id'] . ')">' . $ikonPensil . ' Ubah</button> <a class="tombol kecil abu" href="' . base_url('invoice/cetak/' . $i['id']) . '" target="_blank">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('cetak') . '</span> Cetak</a>'];
     $barisInv[] = ['class' => $beda ? 'negatif' : '', 'sel' => $selInv];
 }
 $kolomInv = [
@@ -76,7 +76,7 @@ if ($adaBeda) {
 $kolomInv[] = ['judul' => 'Status'];
 $kolomInv[] = ['judul' => ''];
 if ($inv === []) {
-    $barisInv[] = ['sel' => [['teks' => 'Belum ada invoice — catat tagihan penyedia lewat + Invoice Baru di atas sesudah SPK dan BAP/BAST-nya ada.', 'colspan' => count($kolomInv)]]];
+    $barisInv[] = ['sel' => [['teks' => 'Belum ada invoice — catat tagihan penyedia lewat tombol Invoice Baru di atas sesudah SPK dan BAP/BAST-nya ada.', 'colspan' => count($kolomInv)]]];
 }
 echo tabel_bantu([
     'cari' => $inv === [] ? false : 'Cari invoice…',
@@ -95,7 +95,7 @@ $totLunas = array_sum(array_map(static fn ($x) => $x['status'] === 'Sudah Bayar'
   <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
     <form method="post" action="<?= base_url('invoice/kosongkan') ?>" data-konfirmasi="Kosongkan daftar invoice sekolah ini? Semua <?= count($inv) ?> invoice aktif akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Invoice" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya kecil">Kosongkan Daftar Invoice</button>
+      <button type="submit" class="tombol kecil bahaya-garis" title="Kosongkan Daftar Invoice"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
     </form>
   </div>
 <?php endif; ?>

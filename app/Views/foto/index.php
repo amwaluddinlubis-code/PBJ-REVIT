@@ -15,9 +15,9 @@
       </label>
       <label>Tanggal Foto <input type="date" name="tanggal" value="<?= date('Y-m-d') ?>" required></label>
       <label class="md:col-span-2">Keterangan <input type="text" name="keterangan" placeholder="cth. Pemasangan rangka atap minggu ke-6"></label>
-      <div class="impor-berkas"><span class="impor-label">Berkas Foto (JPG/PNG/WebP, maks 5 MB)</span><label class="tombol abu impor-pilih" for="berkas-foto"><span class="ikon-tombol"><?= ikonSvg('impor') ?></span>Pilih Berkas</label><span class="kecil-teks" id="nama-berkas-foto">Belum ada berkas dipilih</span><input class="impor-file-sembunyi" id="berkas-foto" type="file" name="foto" accept="image/*" required></div>
+      <div class="impor-berkas"><span class="impor-label">Berkas Foto (JPG/PNG/WebP, maks 5 MB)</span><label class="tombol abu impor-pilih" for="berkas-foto"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unggah') ?></span> Pilih Berkas</label><span class="kecil-teks" id="nama-berkas-foto">Belum ada berkas dipilih</span><input class="impor-file-sembunyi" id="berkas-foto" type="file" name="foto" accept="image/*" required></div>
     </div>
-    <div class="aksi" style="justify-content:flex-start"><button type="submit">Unggah Foto</button></div>
+    <div class="aksi" style="justify-content:flex-start"><button type="submit" class="tombol abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unggah') ?></span> Unggah Foto</button></div>
   </form>
 </div>
 
@@ -31,11 +31,11 @@
     <form id="form-bulk-foto" method="post" action="<?= base_url('foto-progres/hapus-massal') ?>" data-konfirmasi-judul="Hapus Foto Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-foto"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} foto terpilih beserta berkasnya?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} foto terpilih beserta berkasnya?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <form method="post" action="<?= base_url('foto-progres/kosongkan') ?>" data-konfirmasi="Kosongkan galeri foto progres sekolah ini? Semua <?= count($foto) ?> foto akan dihapus beserta berkasnya." data-konfirmasi-judul="Kosongkan Galeri Foto" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Galeri</button>
+      <button type="submit" class="bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Galeri</button>
     </form>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px">
@@ -47,7 +47,7 @@
         <div class="kecil-teks"><?= esc($f['gedung_nama'] ?? 'Umum') ?><?= $f['keterangan'] ? ' — ' . esc($f['keterangan']) : '' ?></div>
         <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
           <label class="kecil-teks"><input type="checkbox" data-pilih value="<?= (int) $f['id'] ?>" x-model="terpilih"> Pilih</label>
-          <form method="post" action="<?= base_url('foto-progres/hapus/' . $f['id']) ?>" data-konfirmasi="Hapus foto ini?"><?= csrf_field() ?><button class="kecil bahaya" type="submit">Hapus</button></form>
+          <form method="post" action="<?= base_url('foto-progres/hapus/' . $f['id']) ?>" data-konfirmasi="Hapus foto ini?"><?= csrf_field() ?><button class="kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus</button></form>
         </div>
       </figcaption>
     </figure>

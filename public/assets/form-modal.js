@@ -65,20 +65,22 @@
         var inp = form.querySelector('[name="' + k + '"]');
         if (!inp) return;
         if (inp.type === 'checkbox') inp.checked = !!data[k];
-        else if (inp.classList.contains('isian-tanggal') && /^\d{4}-\d{2}-\d{2}$/.test(String(data[k] == null ? '' : data[k]))) {
-          // Isian tanggal aplikasi tampil dd-mm-yyyy (kelas isian-tanggal,
-          // dikonversi balik ke ISO saat submit oleh skrip layout) — data
-          // dari server berformat ISO, jadi tampilkan sebagai dd-mm-yyyy.
-          var p = String(data[k]).split('-');
-          inp.value = p[2] + '-' + p[1] + '-' + p[0];
-        }
+        // Field tanggal: nilai input asli selalu ISO yyyy-mm-dd dan
+        // tampilan dd/mm/yyyy disinkronkan tanggal.js dari peristiwa
+        // change di bawah — data server berformat ISO apa adanya.
         else inp.value = data[k] == null ? '' : data[k];
         inp.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
     if (window.inisiasiUang) window.inisiasiUang(form);
+    if (window.inisiasiTanggal) window.inisiasiTanggal(form);
     if (judul) judul.textContent = ubah ? (el.dataset.judulUbah || '') : (el.dataset.judulTambah || '');
-    if (btnSimpan) btnSimpan.textContent = ubah ? (btnSimpan.dataset.teksUbah || 'Simpan Perubahan') : (btnSimpan.dataset.teksTambah || 'Simpan');
+    if (btnSimpan) {
+      var spanTeks = btnSimpan.querySelector('[data-fm-simpan-teks]');
+      var teksSimpan = ubah ? (btnSimpan.dataset.teksUbah || 'Simpan') : (btnSimpan.dataset.teksTambah || 'Simpan');
+      if (spanTeks) spanTeks.textContent = teksSimpan;
+      else btnSimpan.textContent = teksSimpan;
+    }
     if (btnHapus) btnHapus.hidden = !ubah;
     form.dataset.fmId = ubah ? String(data.id) : '';
     el.hidden = false;
@@ -164,6 +166,16 @@
       inp.classList.toggle('fm-salah', kosong);
       if (kosong && !tidakValid) tidakValid = inp;
     });
+    // Ketikan tanggal tidak sah/di luar rentang (tanggal.js menandai
+    // customValidity pada tampilan dd/mm/yyyy) juga menghalangi simpan.
+    if (!tidakValid) {
+      form.querySelectorAll('.tanggal-tampil').forEach(function (inp) {
+        if (!tidakValid && inp.validity && inp.validity.customError) {
+          inp.classList.add('fm-salah');
+          tidakValid = inp;
+        }
+      });
+    }
     if (tidakValid) {
       tampilTooltip(tidakValid);
       tidakValid.focus();
@@ -207,6 +219,7 @@
                 if (terbuka !== null) lama.open = terbuka;
                 if (window.inisiasiPaginasi) window.inisiasiPaginasi(lama);
                 if (window.inisiasiUang) window.inisiasiUang(lama);
+                if (window.inisiasiTanggal) window.inisiasiTanggal(lama);
               });
             })
             .catch(function () { location.reload(); });

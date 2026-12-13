@@ -20,7 +20,7 @@
         ['nama' => 'tanggal_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal', 'wajib' => true, 'penuh' => true],
     ],
     'catatan' => 'Nomor minggu yang pernah dihapus akan dihidupkan kembali bila dipakai lagi. Minggu yang sudah dipakai baris rencana tidak dapat dihapus atau diganti nomornya.',
-    'tombol' => ['simpan_teks' => 'Simpan Minggu', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 <?= form_modal([
     'id' => 'modal-kurva-rencana',
@@ -47,6 +47,6 @@
             'petunjuk' => 'Jatah persen bab pada minggu ini'],
     ],
     'catatan' => 'Satu bab hanya boleh punya satu baris per minggu per cakupan gedung. Bobot minggu tidak boleh melebihi bobot total bab. Minggu harus sudah ada pada kalender minggu (tombol Tambah Minggu di atas tabel mingguan).',
-    'tombol' => ['simpan_teks' => 'Simpan Baris', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 <?php endif; ?>

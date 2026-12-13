@@ -8,15 +8,15 @@
   <h3>Pembersihan Massal (disarankan untuk hasil impor)</h3>
   <p style="color:var(--ta-teks-2)">Pilih semua pekerjaan sekaligus tanpa mencentang satu per satu — pekerjaan yang sudah punya realisasi selalu dikecualikan. Sesudah memilih, Anda tetap meninjau analisa dan bahan pada langkah 2–3 sebelum apa pun dihapus.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <form method="post" action="<?= base_url('bersih/langkah2') ?>"><?= csrf_field() ?><input type="hidden" name="mode" value="volume_nol"><button type="submit">Pilih Semua Volume 0</button></form>
-    <form method="post" action="<?= base_url('bersih/langkah2') ?>"><?= csrf_field() ?><input type="hidden" name="mode" value="volume_kecil"><button type="submit" class="abu">Pilih Semua Volume &lt; 1 (termasuk pecahan)</button></form>
+    <form method="post" action="<?= base_url('bersih/langkah2') ?>"><?= csrf_field() ?><input type="hidden" name="mode" value="volume_nol"><button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('centang') ?></span> Pilih Semua Volume 0</button></form>
+    <form method="post" action="<?= base_url('bersih/langkah2') ?>"><?= csrf_field() ?><input type="hidden" name="mode" value="volume_kecil"><button type="submit" class="abu" title="Pilih Semua Volume &lt; 1 (termasuk pecahan)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('centang') ?></span> Pilih Semua Volume &lt; 1</button></form>
   </div>
   <p class="kecil-teks" style="margin-top:10px">Atau centang manual per gedung pada daftar di bawah (cocok untuk pilihan terbatas; formulir web membatasi jumlah centang yang terkirim).</p>
   <?php endif; ?>
 </div>
 
 <?php if ($totalKecil === 0): ?>
-<div class="panel kosong"><p>Tidak ada pekerjaan bervolume &lt; 1 — data pekerjaan sudah bersih.</p><a class="tombol abu" href="<?= base_url('impor') ?>">Kembali ke Impor</a></div>
+<div class="panel kosong"><p>Tidak ada pekerjaan bervolume &lt; 1 — data pekerjaan sudah bersih.</p><a class="tombol abu" href="<?= base_url('impor') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Kembali ke Impor</a></div>
 <?php else: ?>
 <form method="post" action="<?= base_url('bersih/langkah2') ?>">
   <?= csrf_field() ?>
@@ -51,11 +51,11 @@
   });
   </script>
   <div class="aksi" style="justify-content:flex-start;gap:8px">
-    <button type="submit" id="lanjut-bersih" disabled title="Centang dulu pekerjaan yang akan dibuang">Lanjut ke Langkah 2: Analisa</button>
-    <a class="tombol abu" href="<?= base_url('impor') ?>">Kembali ke Impor</a>
+    <button type="submit" id="lanjut-bersih" disabled title="Centang dulu pekerjaan yang akan dibuang"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Lanjut Langkah 2</button>
+    <a class="tombol abu" href="<?= base_url('impor') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Kembali ke Impor</a>
   </div>
 </form>
-<div class="panel zona-bahaya"><strong>Berhenti di sini?</strong> <span class="kecil-teks">Membatalkan tidak menghapus apa pun.</span> <form method="post" action="<?= base_url('bersih/batal') ?>" style="display:inline"><?= csrf_field() ?><button class="kecil bahaya" type="submit">Batalkan Pembersihan</button></form></div>
+<div class="panel zona-bahaya"><strong>Berhenti di sini?</strong> <span class="kecil-teks">Membatalkan tidak menghapus apa pun.</span> <form method="post" action="<?= base_url('bersih/batal') ?>" style="display:inline"><?= csrf_field() ?><button class="kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('larang') ?></span> Batalkan Pembersihan</button></form></div>
 <script>
 (function(){var b=document.getElementById('lanjut-bersih');function cek(){b.disabled=!document.querySelector('input[name="pekerjaan[]"]:checked,input[name="pilih[]"]:checked,input[type="checkbox"][name$="[]"]:checked');b.title=b.disabled?'Centang dulu pekerjaan yang akan dibuang':'';}document.addEventListener('change',cek);cek();})();
 </script>

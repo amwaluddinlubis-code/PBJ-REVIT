@@ -17,7 +17,7 @@
       <?php endif; ?>
       <?php if ($analisa): ?>
       <tr><td><strong>Perbaiki Analisa</strong></td>
-          <td><a class="tombol kecil" href="<?= base_url('analisa/' . $analisa['id']) ?>">Buka di Analisa</a> <span class="kecil-teks">Koefisien diubah di halaman analisa — kolom Koef. Acuan &amp; Nilai Acuan tampil di samping setiap komponennya.</span></td></tr>
+          <td><a class="tombol kecil abu" href="<?= base_url('analisa/' . $analisa['id']) ?>" title="Buka di Analisa"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Buka Analisa</a> <span class="kecil-teks">Koefisien diubah di halaman analisa — kolom Koef. Acuan &amp; Nilai Acuan tampil di samping setiap komponennya.</span></td></tr>
       <?php endif; ?>
     </tbody>
   </table>

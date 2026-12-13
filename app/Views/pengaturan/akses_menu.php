@@ -30,12 +30,12 @@
     </div>
     <p class="kecil-teks">Menu berikut selalu khusus admin dan tidak diatur di sini: Manajemen User, Pemeliharaan Database, Jejak Audit. Dashboard, Profil, dan ganti sekolah selalu tersedia untuk semua peran. Pembatasan aksi tertentu yang sudah ada (mis. impor hanya operator, aksi uang hanya bendahara) tetap berlaku di atas pengaturan ini.</p>
     <div class="aksi">
-      <button type="submit">Simpan Pengaturan</button>
+      <button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan Pengaturan</button>
     </div>
   </form>
   <form method="post" action="<?= base_url('pengaturan/akses-menu') ?>" data-konfirmasi="Kembalikan akses menu semua peran ke bawaan (semua menu katalog boleh dibuka)?" data-konfirmasi-judul="Atur Ulang Akses Menu" data-konfirmasi-tombol="Ya, Atur Ulang" style="display:inline-block;margin-top:8px">
     <?= csrf_field() ?>
     <input type="hidden" name="atur_ulang" value="1">
-    <button type="submit" class="abu">Atur Ulang ke Bawaan</button>
+    <button type="submit" class="tombol abu" title="Atur Ulang ke Bawaan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Atur Ulang</button>
   </form>
 </div>

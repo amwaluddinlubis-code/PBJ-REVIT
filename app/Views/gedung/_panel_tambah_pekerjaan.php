@@ -1,6 +1,6 @@
 <?php /* Partial gedung/detail tab BOQ: panel Tambah Pekerjaan Manual — form kini modal helper form_modal (simpan AJAX ke Gedung::simpanPekerjaan; gedung_id lewat input tersembunyi). Kode analisa berupa pemilih dari master Analisa; satuan & harga diwariskan dari analisa terpilih. */ ?><div class="panel">
   <h2>Tambah Pekerjaan Manual</h2>
-  <button type="button" class="tombol" onclick="bukaFormModal('modal-pekerjaan', { gedung_id: <?= (int) $g['id'] ?>, volume: '0', harga_satuan: '0' })">+ Tambah Pekerjaan</button>
+  <button type="button" class="tombol" onclick="bukaFormModal('modal-pekerjaan', { gedung_id: <?= (int) $g['id'] ?>, volume: '0', harga_satuan: '0' })"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Pekerjaan</button>
 </div>
 <?php
 $opsiAnalisa = ['' => '— tanpa analisa —'];

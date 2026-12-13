@@ -21,11 +21,11 @@
     </select>
   </label>
   <div class="md:col-span-2 kecil-teks">Pembayaran dicatat terpisah melalui <a href="<?= base_url('invoice/jurnal') ?>">Jurnal Pembayaran</a>.</div>
-  <div class="aksi md:col-span-2"><button type="submit">Simpan</button><a class="tombol abu" href="<?= base_url('invoice') ?>">Batal</a></div>
+  <div class="aksi md:col-span-2"><button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button><a class="tombol abu" href="<?= base_url('invoice') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</a></div>
 </form>
 <?php if (! empty($i['id'])): ?>
 <form method="post" action="<?= base_url('invoice/hapus/' . $i['id']) ?>" data-konfirmasi="Hapus invoice ini?" style="margin-top:14px">
-  <?= csrf_field() ?><button type="submit" class="bahaya kecil">Hapus Invoice</button>
+  <?= csrf_field() ?><button type="submit" class="tombol kecil bahaya-garis" title="Hapus Invoice"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus</button>
 </form>
 <?php endif; ?>
 </div>

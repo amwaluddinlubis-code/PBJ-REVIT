@@ -32,14 +32,14 @@ try { if (localStorage.getItem('ap-tema') === 'gelap') document.documentElement.
         <label for="username">Username</label>
         <div class="login-v2-input"><span aria-hidden="true">@</span><input type="text" id="username" name="username" placeholder="nama pengguna" required autofocus autocomplete="username"></div>
         <label for="sandi">Kata sandi</label>
-        <div class="login-v2-input"><span aria-hidden="true">••</span><input type="password" id="sandi" name="sandi" placeholder="masukkan kata sandi" required autocomplete="current-password"><button type="button" id="lihat-sandi" aria-label="Tampilkan kata sandi">Lihat</button></div>
-        <button type="submit" class="login-v2-submit"><span>Masuk ke aplikasi</span><b aria-hidden="true">↗</b></button>
+        <div class="login-v2-input"><span aria-hidden="true">••</span><input type="password" id="sandi" name="sandi" placeholder="masukkan kata sandi" required autocomplete="current-password"><button type="button" id="lihat-sandi" aria-label="Tampilkan kata sandi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Lihat</button></div>
+        <button type="submit" class="login-v2-submit" title="Masuk ke aplikasi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Masuk</button>
       </form>
       <p class="login-v2-note">Akses ini dilindungi. Jangan bagikan akun kepada pihak lain.</p>
     </section>
   </main>
 <script>
-document.getElementById('lihat-sandi').addEventListener('click', function () { const s = document.getElementById('sandi'); const tampil = s.type === 'password'; s.type = tampil ? 'text' : 'password'; this.textContent = tampil ? 'Sembunyikan' : 'Lihat'; s.focus(); });
+document.getElementById('lihat-sandi').addEventListener('click', function () { const s = document.getElementById('sandi'); const tampil = s.type === 'password'; s.type = tampil ? 'text' : 'password'; this.innerHTML = tampil ? <?= json_encode('<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata-coret') . '</span> Sembunyikan') ?> : <?= json_encode('<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Lihat') ?>; s.focus(); });
 </script>
 </body>
 </html>

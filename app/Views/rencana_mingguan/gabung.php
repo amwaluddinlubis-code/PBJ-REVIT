@@ -45,7 +45,7 @@ $barisRencana = static function (array $r, bool $kandidat): void {
           <tr><th style="width:34px" data-tanpa-urut>Pilih</th><th>Gedung</th><th>Minggu</th><th>Keterangan</th><th class="angka">Pekerjaan Ditargetkan</th><th>Pemenuhan Bahan</th></tr>
           <?php foreach ($daftarBelum as $r) { $barisRencana($r, true); } ?>
         </table></div>
-        <p style="margin:10px 0 0"><button type="submit" class="tombol" title="Lihat Pratinjau Gabungan" aria-label="Lihat Pratinjau Gabungan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('lup') ?></span> Pratinjau</button></p>
+        <p style="margin:10px 0 0"><button type="submit" class="tombol abu" title="Lihat Pratinjau Gabungan" aria-label="Lihat Pratinjau Gabungan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('lup') ?></span> Pratinjau</button></p>
       </form>
       <?php endif; ?>
     </div>
@@ -61,7 +61,7 @@ $barisRencana = static function (array $r, bool $kandidat): void {
       <?php endif; ?>
     </div>
   </div>
-  <p style="margin:10px 0 0"><a class="tombol abu" href="<?= base_url('rencana-mingguan') ?>">Kembali</a></p>
+  <p style="margin:10px 0 0"><a class="tombol abu" href="<?= base_url('rencana-mingguan') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Kembali</a></p>
   <?php endif; ?>
 </div>
 <?= $this->include('rencana_mingguan/_modal_rincian_pemenuhan') ?>

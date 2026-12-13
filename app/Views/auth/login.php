@@ -55,10 +55,7 @@ try {
             </button>
           </div>
 
-          <button type="submit" class="login-submit">
-            Masuk
-            <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
+          <button type="submit" class="login-submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Masuk</button>
         </form>
 
         <p class="login-foot">Aplikasi Panitia Pembangunan Satuan Pendidikan (P2SP)<br>Revitalisasi Sekolah — Tahun Anggaran berjalan</p>

@@ -3,13 +3,11 @@
   <summary>BAP, BAST &amp; Invoice — Pemeriksaan, Serah Terima &amp; Penagihan<?= tombol_info('modal-info-bap-bast', 'Informasi BAP, BAST & invoice') ?></summary>
 
   <?php if ($detail === []): ?>
-  <p><strong>SPK ini belum mempunyai rincian</strong> — BAP belum bisa dibuat. Tambahkan rincian lebih dulu lewat tombol + Tambah Baris di panel Baris Barang halaman ini.</p>
+  <p><strong>SPK ini belum mempunyai rincian</strong> — BAP belum bisa dibuat. Tambahkan rincian lebih dulu lewat tombol Tambah Baris di panel Baris Barang halaman ini.</p>
   <?php else: ?>
     <?php
-    // Satu aksi utama per keadaan (audit GUI 13 Des 2026): belum ada
-    // BAP -> primernya Buat BAP+BAST+Invoice Sekaligus di bawah;
-    // ada BAP belum ber-BAST -> primernya Buat BAST; selain itu
-    // + Buat BAP yang menjadi primer.
+    // Hierarki tahap: primernya Buat BAP+BAST+Invoice Sekaligus di
+    // bawah; Buat BAP/Buat BAST jalur bertahap tetap abu (sekunder).
     $adaBapTanpaBast = false;
     foreach ($daftar_bap ?? [] as $bCek) {
         if (empty($bast_per_bap[(int) $bCek['id']])) {
@@ -27,7 +25,7 @@
     <form method="post" action="<?= base_url('dokumen/bap-buat/' . $s['id']) ?>" style="margin-bottom:12px">
       <?= csrf_field() ?>
       <input type="hidden" name="balik" value="spk">
-      <button type="submit" class="tombol<?= $bapPrimer ? '' : ' abu' ?>">+ Buat BAP</button>
+      <button type="submit" class="tombol abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat BAP</button>
       <span class="kecil-teks">Membuat BAP baru dari rincian SPK (<?= (int) ($jml_terbap ?? 0) ?> dari <?= count($detail) ?> rincian sudah ter-BAP). Tanggal &amp; kondisi dilengkapi sesudahnya lewat Ubah BAP.</span>
     </form>
     <?php endif; ?>
@@ -45,8 +43,8 @@
         <?php if (! empty($b['tanggal'])): ?><span><?= esc(tgl($b['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
         <span class="kecil-teks"><?= count($itemsB) ?> item diperiksa</span>
         <span style="margin-left:auto">
-          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaModalBap('modal-bap-<?= (int) $b['id'] ?>', <?= esc(json_encode(['id' => (int) $b['id'], 'nomor_urut' => (int) $b['nomor_urut'], 'tanggal' => (string) (! empty($b['tanggal']) ? $b['tanggal'] : ($b['tanggal_bawaan'] ?? '')), 'pemeriksa_barang' => (string) ($b['pemeriksa_barang'] ?? '')], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAP</button>
-          <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bap/' . $b['id']) ?>" target="_blank">Cetak BAP</a>
+          <button type="button" class="tombol kecil abu" style="min-width:124px" onclick="bukaModalBap('modal-bap-<?= (int) $b['id'] ?>', <?= esc(json_encode(['id' => (int) $b['id'], 'nomor_urut' => (int) $b['nomor_urut'], 'tanggal' => (string) (! empty($b['tanggal']) ? $b['tanggal'] : ($b['tanggal_bawaan'] ?? '')), 'pemeriksa_barang' => (string) ($b['pemeriksa_barang'] ?? '')], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAP</button>
+          <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bap/' . $b['id']) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAP</a>
         </span>
       </div>
       <?php foreach ($bast_per_bap[(int) $b['id']] ?? [] as $bs): ?>
@@ -56,8 +54,8 @@
         <span class="kecil-teks"><?= esc($bs['surat']) ?></span>
         <?php if (! empty($bs['tanggal'])): ?><span><?= esc(tgl($bs['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
         <span style="margin-left:auto">
-          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaModalBap('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
-          <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bast/' . $bs['id']) ?>" target="_blank">Cetak BAST</a>
+          <button type="button" class="tombol kecil abu" style="min-width:124px" onclick="bukaModalBap('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
+          <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bast/' . $bs['id']) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAST</a>
         </span>
       </div>
       <?php endforeach; ?>
@@ -66,7 +64,7 @@
         <?= csrf_field() ?>
         <input type="hidden" name="balik" value="spk">
         <?php $bastPrimer = ! $bastPrimerDipakai; $bastPrimerDipakai = true; ?>
-        <button type="submit" class="tombol kecil<?= $bastPrimer ? '' : ' abu' ?>">+ Buat BAST untuk BAP ini</button>
+        <button type="submit" class="tombol kecil abu" title="Buat BAST untuk BAP ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat BAST</button>
         <span class="kecil-teks">BAST dibuat tertaut ke BAP urut <?= (int) $b['nomor_urut'] ?>; tanggal serah terima dilengkapi lewat Ubah BAST.</span>
       </form>
       <?php endif; ?>
@@ -81,8 +79,8 @@
         <span class="kecil-teks"><?= esc($bs['surat']) ?> · belum tertaut BAP</span>
         <?php if (! empty($bs['tanggal'])): ?><span><?= esc(tgl($bs['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
         <span style="margin-left:auto">
-          <button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaModalBap('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
-          <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bast/' . $bs['id']) ?>" target="_blank">Cetak BAST</a>
+          <button type="button" class="tombol kecil abu" style="min-width:124px" onclick="bukaModalBap('modal-bast-<?= (int) $bs['id'] ?>', <?= esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST</button>
+          <a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('dokumen/cetak-bast/' . $bs['id']) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAST</a>
         </span>
       </div>
     </div>
@@ -129,25 +127,25 @@
         <span class="kecil-teks">urut <?= fmtInvoice($tuntas['invoice']['nomor_urut'], $tuntas['invoice']['tanggal'] ?? null) ?></span>
         <span><?= rp($tuntas['invoice']['nilai']) ?></span>
         <span class="lencana <?= $tuntas['invoice']['status'] === 'Sudah Bayar' ? 'hijau' : 'abu' ?>"><?= esc($tuntas['invoice']['status']) ?></span>
-        <span style="margin-left:auto"><a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('invoice') ?>">Lihat Invoice</a></span>
+        <span style="margin-left:auto"><a class="tombol kecil abu" style="min-width:124px" href="<?= base_url('invoice') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Lihat Invoice</a></span>
       <?php elseif ($adaBast): ?>
         <span class="kecil-teks">belum dibuat — nilai terisi otomatis sebesar sisa nilai BAST</span>
-        <span style="margin-left:auto"><button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaInvoiceSpkIni()">+ Buat Invoice</button></span>
+        <span style="margin-left:auto"><button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaInvoiceSpkIni()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat Invoice</button></span>
       <?php endif; ?>
     </div>
     <?php if (! empty($tuntas['invoice']) && $tuntas['invoice']['status'] === 'Sudah Bayar'): ?>
       <p class="kecil-teks" style="margin:10px 0 0">Rantai SPK ini <strong>sudah selesai</strong>: BAP, BAST, Invoice, dan pembayaran tercatat. Tinggal cetak berkasnya.</p>
     <?php elseif (! empty($tuntas['invoice'])): ?>
       <p style="margin:10px 0 0">Invoice menunggu pembayaran.<?php if (! empty($tuntas['pajak'])): ?> DPP <?= rp($tuntas['pajak']['dpp']) ?> · PPN <?= rp($tuntas['pajak']['ppn']) ?> · PPh 22 <?= rp($tuntas['pajak']['pph22']) ?> · bersih diterima penyedia <strong><?= rp($tuntas['pajak']['dibayar']) ?></strong>.<?php endif; ?></p>
-      <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('jurnal') ?></span> Catat Bayar</a></p>
+      <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Bayar</a></p>
       <p class="kecil-teks">Semua pembayaran invoice dicatat di satu tempat: Jurnal Pembayaran. Di sana tersedia pilihan kanal, pemeriksaan saldo, pajak, pagu, dan tarik tunai otomatis.</p>
     <?php endif; ?>
   </div>
   <?php endif; ?>
 
-  <p style="margin-bottom:0"><?php if (($tuntas['jml_bap'] ?? 0) > 0): ?><a class="tombol abu" href="<?= base_url('dokumen/cetak-spj/' . $s['id']) ?>" target="_blank">Cetak SPJ (Surat Pertanggungjawaban) Lengkap (SPK + BAP + BAST + Invoice)</a><?php else: ?><button type="button" class="tombol abu" disabled title="Cetak SPJ Lengkap tersedia sesudah BAP dibuat">Cetak SPJ (Surat Pertanggungjawaban) Lengkap (SPK + BAP + BAST + Invoice)</button> <span class="kecil-teks">tersedia sesudah BAP dibuat</span><?php endif; ?>
+  <p style="margin-bottom:0"><?php if (($tuntas['jml_bap'] ?? 0) > 0): ?><a class="tombol abu" href="<?= base_url('dokumen/cetak-spj/' . $s['id']) ?>" target="_blank" title="Cetak SPJ (Surat Pertanggungjawaban) Lengkap (SPK + BAP + BAST + Invoice)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak SPJ Lengkap</a><?php else: ?><button type="button" class="tombol abu" disabled title="Cetak SPJ Lengkap tersedia sesudah BAP dibuat"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak SPJ Lengkap</button> <span class="kecil-teks">tersedia sesudah BAP dibuat</span><?php endif; ?>
   <?php foreach ($template_spk ?? [] as $tpl): ?>
-    <a class="tombol abu" href="<?= base_url('template-laporan/render/' . $tpl['id'] . '?spk=' . $s['id']) ?>" title="Render SPK ini dari Template Laporan (.xlsx)">Unduh dari Template: <?= esc($tpl['nama']) ?></a>
+    <a class="tombol ekspor" href="<?= base_url('template-laporan/render/' . $tpl['id'] . '?spk=' . $s['id']) ?>" title="Render SPK ini dari Template Laporan (.xlsx): <?= esc($tpl['nama']) ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Unduh Template</a>
   <?php endforeach; ?></p>
 </details>
 <?= modal_info('modal-info-bap-bast', 'Informasi BAP, BAST & Invoice', '<p style="margin-top:0;text-align:left">BAP dibuat dari rincian SPK; lengkapi tanggal pemeriksaan dan kondisi setiap barang lewat tombol Ubah BAP. <strong>Satu BAP hanya mempunyai satu BAST.</strong> Nomor surat mengikuti pola 422/&lt;JENIS&gt;/&lt;urut&gt;/&lt;tahun&gt;. Pengelolaan yang sama juga tersedia di halaman <a href="' . base_url('dokumen') . '">Dokumen</a>.</p>') ?>
@@ -200,7 +198,7 @@ if ($pilihPemeriksa !== '' && ! isset($opsiPemeriksa[$pilihPemeriksa])) {
         ['nama' => 'pemeriksa_barang', 'label' => 'Pemeriksa Barang', 'jenis' => 'pilihan', 'opsi' => $opsiPemeriksa, 'petunjuk' => 'Satu orang pemeriksa untuk BAP ini (dari Pengaturan).'],
     ],
     'catatan_html' => $tabelItem,
-    'tombol' => ['simpan_teks' => 'Simpan BAP', 'hapus' => false],
+    'tombol' => ['simpan_teks' => 'Simpan', 'hapus' => false],
 ]) ?>
 <?php endforeach; ?>
 
@@ -241,7 +239,7 @@ $tabelBast .= '</table></div><p class="kecil-teks" style="margin:8px 0 0">Jumlah
         ['nama' => 'tanggal', 'label' => 'Tanggal Serah Terima', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
     ],
     'catatan_html' => $tabelBast,
-    'tombol' => ['simpan_teks' => 'Simpan BAST', 'hapus' => false],
+    'tombol' => ['simpan_teks' => 'Simpan', 'hapus' => false],
 ]) ?>
 <?php endforeach; ?>
 

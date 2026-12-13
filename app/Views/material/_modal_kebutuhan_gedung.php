@@ -73,7 +73,7 @@ foreach ($kebutuhan_per_bahan ?? [] as $bidModal => $infoModal):
       <p class="kecil-teks" style="margin:10px 0 0">Kebutuhan dari BOQ tiap gedung (volume × koefisien analisa)<?= trim((string) ($infoModal['satuan'] ?? '')) !== '' ? ' dalam ' . esc($infoModal['satuan']) : '' ?>. Distribusi = bahan keluar tercatat ke gedung itu; Sisa = Kebutuhan − Distribusi.</p>
       <?php endif; ?>
     </div>
-    <div class="fm-kaki"><button type="button" data-fm-tutup>Mengerti</button></div>
+    <div class="fm-kaki"><button type="button" class="tombol abu" data-fm-tutup><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('centang') ?></span> Mengerti</button></div>
   </div>
 </div>
 <?php endforeach; ?>

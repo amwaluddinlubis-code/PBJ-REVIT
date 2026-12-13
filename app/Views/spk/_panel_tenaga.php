@@ -25,7 +25,7 @@ foreach ($tenaga as $t) {
         $ketSeragam !== null ? '—' : (string) ($t['keterangan'] ?? '—'),
         ['html' => '<form class="inline" method="post" action="' . base_url('spk/tenaga-hapus/' . $t['id']) . '" data-konfirmasi="Hapus baris kebutuhan tenaga ini?">'
             . csrf_field()
-            . '<button type="submit" class="kecil bahaya-garis">Hapus</button></form>'],
+            . '<button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
     ]];
 }
 $barisTenaga[] = ['total' => [
@@ -63,7 +63,7 @@ echo tabel_bantu([
       <label>Kebutuhan (OH = orang-hari)<br><input type="text" name="oh" inputmode="decimal" placeholder="0,00" style="width:110px"></label>
       <label>Perkiraan orang<br><input type="number" name="jumlah_orang" min="0" placeholder="—" style="width:110px"></label>
       <label>Keterangan<br><input type="text" name="keterangan" style="width:200px"></label>
-      <button class="tombol kecil" type="submit">+ Tambah Baris</button>
+      <button class="tombol kecil" type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris</button>
     </div>
   </form>
 </details>

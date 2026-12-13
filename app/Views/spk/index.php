@@ -32,7 +32,7 @@
     <form id="form-bulk-spk" method="post" action="<?= base_url('spk/hapus-massal') ?>" data-konfirmasi-judul="Hapus SPK Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-spk"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} SPK terpilih? Rincian barangnya menjadi belum bernomor.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} SPK terpilih? Rincian barangnya menjadi belum bernomor.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
   </div>
 <?php
@@ -45,7 +45,7 @@ foreach ($spk as $s) {
     if ($statusTurunan === 'Batal') {
         $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/aktifkan/' . (int) $s['id']) . '" data-konfirmasi="Aktifkan kembali SPK ' . fmtSpk($s['nomor']) . '? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil abu" title="Aktifkan Kembali" aria-label="Aktifkan Kembali"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Aktifkan</button></form>';
     } elseif ((int) ($s['inv_lunas'] ?? 0) === 0) {
-        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/batalkan/' . (int) $s['id']) . '" data-konfirmasi="Batalkan SPK ' . fmtSpk($s['nomor']) . '? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil bahaya" title="Batalkan SPK" aria-label="Batalkan SPK"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('larang') . '</span> Batalkan</button></form>';
+        $aksiStatus = ' <form class="inline" method="post" action="' . base_url('spk/batalkan/' . (int) $s['id']) . '" data-konfirmasi="Batalkan SPK ' . fmtSpk($s['nomor']) . '? Pencadangan pagunya bebas dan BAP/invoice baru tidak bisa dibuat. SPK bisa diaktifkan kembali." data-konfirmasi-judul="Batalkan SPK" data-konfirmasi-tombol="Ya, Batalkan">' . csrf_field() . '<input type="hidden" name="balik" value="register"><button type="submit" class="tombol kecil bahaya-garis" title="Batalkan SPK" aria-label="Batalkan SPK"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('larang') . '</span> Batalkan</button></form>';
     }
     $barisSpk[] = ['sel' => [
         ['html' => '<input type="checkbox" data-pilih value="' . (int) $s['id'] . '" x-model="terpilih">'],
@@ -57,7 +57,7 @@ foreach ($spk as $s) {
         ['teks' => (string) (int) $s['jumlah'], 'angka' => true],
         ['teks' => rp($s['nilai']), 'angka' => true],
         ['html' => '<span class="lencana ' . kelasStatusSpk($statusTurunan) . '" style="font-weight:700;border:1px solid currentColor">' . esc($statusTurunan) . '</span>'],
-        ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaSpkUbah(' . (int) $s['id'] . ')">Ubah</button> <a class="tombol kecil" href="' . base_url('spk/detail/' . $s['id']) . '">Detail</a>' . $aksiStatus],
+        ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaSpkUbah(' . (int) $s['id'] . ')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> <a class="tombol kecil abu" href="' . base_url('spk/detail/' . $s['id']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</a>' . $aksiStatus],
     ]];
 }
 if ($spk === []) {
@@ -85,7 +85,7 @@ echo tabel_bantu([
   <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
     <form method="post" action="<?= base_url('spk/kosongkan') ?>" data-konfirmasi="Kosongkan register SPK sekolah ini? Semua <?= count($spk) ?> SPK aktif akan dihapus (hapus lunak) dan rincian barangnya menjadi belum bernomor." data-konfirmasi-judul="Kosongkan Register SPK" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya kecil">Kosongkan Register SPK</button>
+      <button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Register SPK</button>
     </form>
   </div>
 <?php endif; ?>

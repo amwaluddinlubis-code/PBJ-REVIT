@@ -2,7 +2,7 @@
    (Tambah & Ubah; simpan AJAX ke pengguna/simpan, id tersembunyi
    membedakan baru/ubah; pengguna/{id}/ubah tetap ada). Hapus tetap
    form baris berkonfirmasi (tersembunyi untuk akun sendiri). */ ?>
-<div class="aksi md:col-span-2" style="margin:0 0 12px"><button type="button" class="tombol" onclick="bukaPenggunaBaru()">+ Tambah Pengguna</button></div>
+<div class="aksi md:col-span-2" style="margin:0 0 12px"><button type="button" class="tombol" onclick="bukaPenggunaBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Pengguna</button></div>
 
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-pengguna','ids-pengguna')">
   <h2>Daftar Pengguna</h2>
@@ -10,7 +10,7 @@
     <form id="form-bulk-pengguna" method="post" action="<?= base_url('pengguna/hapus-massal') ?>" data-konfirmasi-judul="Hapus Pengguna Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-pengguna"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} pengguna terpilih? Akun Anda sendiri dan admin terakhir tidak dapat dihapus dan akan dilewati.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} pengguna terpilih? Akun Anda sendiri dan admin terakhir tidak dapat dihapus dan akan dilewati.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <span class="kecil-teks">Modul ini tidak mempunyai tombol Kosongkan — daftar pengguna tidak boleh dikosongkan. Tombol <b>Masuk Sebagai</b> membuat Anda masuk sebagai pengguna itu untuk bantuan/pengujian (tercatat di Jejak Audit).</span>
   </div>
@@ -21,9 +21,9 @@ foreach ($daftar as $u) {
     $aksi = '<button type="button" class="tombol kecil abu" onclick="bukaPenggunaUbah(' . (int) $u['id'] . ')">' . $ikonPensil . ' Ubah</button>';
     if ((int) $u['id'] !== $saya) {
         if (empty($sedangImpersonate) && (! isset($u['aktif']) || (int) $u['aktif'] === 1)) {
-            $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/impersonate') . '" data-konfirmasi="Masuk sebagai pengguna ' . esc($u['username'], 'attr') . '? Anda akan bertindak dengan peran ' . esc($u['peran'], 'attr') . ' sampai memilih Kembali ke akun saya.">' . csrf_field() . '<button class="kecil abu" type="submit">Masuk Sebagai</button></form>';
+            $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/impersonate') . '" data-konfirmasi="Masuk sebagai pengguna ' . esc($u['username'], 'attr') . '? Anda akan bertindak dengan peran ' . esc($u['peran'], 'attr') . ' sampai memilih Kembali ke akun saya.">' . csrf_field() . '<button class="tombol kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('user') . '</span> Masuk Sebagai</button></form>';
         }
-        $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/hapus') . '" data-konfirmasi="Hapus pengguna ' . esc($u['username'], 'attr') . '?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
+        $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/hapus') . '" data-konfirmasi="Hapus pengguna ' . esc($u['username'], 'attr') . '?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
     }
     $barisPengguna[] = [
         'sel' => [
@@ -82,7 +82,7 @@ foreach ($pilihan_peran as $p) {
         ['nama' => 'peran', 'label' => 'Peran', 'jenis' => 'pilihan', 'opsi' => $opsiPeran],
         ['nama' => 'sandi', 'label' => 'Kata sandi baru — kosongkan bila tidak diganti', 'jenis' => 'teks', 'placeholder' => 'min. 6 karakter'],
     ],
-    'tombol' => ['simpan_teks' => 'Simpan Perubahan'],
+    'tombol' => ['simpan_teks' => 'Simpan'],
 ]) ?>
 <script type="application/json" id="data-pengguna"><?= json_encode(array_column($daftar ?? [], null, 'id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <script>

@@ -19,7 +19,7 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
         <?php foreach ($semua as $row): ?><option value="<?= (int) $row['id'] ?>" <?= ! $total && $g && (int) $g['id'] === (int) $row['id'] ? 'selected' : '' ?>><?= esc($row['nama']) ?></option><?php endforeach; ?>
       </select>
     </label>
-    <button type="submit" class="kecil">Tampilkan</button>
+    <button type="submit" class="tombol kecil abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Tampilkan</button>
   </form>
   <details style="margin-top:10px">
     <summary>Impor / Ganti Rencana Kurva S Resmi (JSON)</summary>
@@ -28,7 +28,7 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
       <label>Berkas JSON rencana (daftar minggu + bobot per bab)
         <input type="file" name="berkas" accept=".json,application/json" required>
       </label>
-      <button type="submit">Impor Rencana</button>
+      <button type="submit" class="tombol abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('impor') ?></span> Impor Rencana</button>
     </form>
     <p class="kecil-teks" style="margin-bottom:0">Kelompok pada dokumen dipetakan otomatis: RUANG KELAS BARU → gedung RKB, RUANG GURU → gedung ADM, TOILET → gedung Toilet; PERSIAPAN &amp; BIAYA MANAGEMEN masuk kurva total saja. Mengimpor menggantikan rencana resmi sebelumnya untuk sekolah aktif. Rencana resmi juga menjadi sumber tombol "Ambil Target dari Kurva S" di <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> dan mesin <a href="<?= base_url('simulasi') ?>">Simulasi Mingguan</a>.</p>
   </details>
@@ -50,9 +50,9 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
   <?= $svg ?>
   <?php if (! empty($crudKurva)): ?>
   <div style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-minggu', <?= htmlspecialchars(json_encode(['minggu_ke' => $mingguBerikut, 'tanggal_mulai' => $mulaiBerikut, 'tanggal_selesai' => $selesaiBerikut, 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">+ Tambah Minggu</button>
+    <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-minggu', <?= htmlspecialchars(json_encode(['minggu_ke' => $mingguBerikut, 'tanggal_mulai' => $mulaiBerikut, 'tanggal_selesai' => $selesaiBerikut, 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Minggu</button>
     <?php if (! $resmi && ($opsiMinggu ?? []) !== []): ?>
-    <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['gedung_id' => ($g && ! $total) ? (string) (int) $g['id'] : '', 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">+ Tambah Baris Rencana</button>
+    <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['gedung_id' => ($g && ! $total) ? (string) (int) $g['id'] : '', 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris Rencana</button>
     <?php endif; ?>
   </div>
   <?php endif; ?>
@@ -83,24 +83,24 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
       <td>
         <?php if (! $total): ?>
           <?php if (! empty($petaRencana[(int) $m['ke']])): ?>
-          <a class="tombol kecil" href="<?= base_url('rencana-mingguan/' . (int) $petaRencana[(int) $m['ke']]) ?>">Lihat Rencana</a>
+          <a class="tombol kecil abu" href="<?= base_url('rencana-mingguan/' . (int) $petaRencana[(int) $m['ke']]) ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Lihat Rencana</a>
           <?php else: ?>
           <form method="post" action="<?= base_url('kurva-s/buat-rencana') ?>" class="inline">
             <?= csrf_field() ?>
             <input type="hidden" name="minggu_ke" value="<?= (int) $m['ke'] ?>">
             <input type="hidden" name="gedung" value="<?= (int) $g['id'] ?>">
-            <button type="submit" class="kecil">Buat Rencana Belanja</button>
+            <button type="submit" class="kecil"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat Rencana Belanja</button>
           </form>
           <?php endif; ?>
         <?php else: ?>
           <?php if (($rencanaAda[(int) $m['ke']] ?? 0) >= max(1, (int) $jumlahGedungBerencana)): ?>
-          <a class="tombol kecil" href="<?= base_url('rencana-mingguan') ?>">Sudah dibuat</a>
+          <a class="tombol kecil abu" href="<?= base_url('rencana-mingguan') ?>" title="Rencana belanja minggu ini sudah dibuat — buka Rencana Mingguan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('centang') ?></span> Sudah Dibuat</a>
           <?php else: ?>
           <form method="post" action="<?= base_url('kurva-s/buat-rencana') ?>" class="inline">
             <?= csrf_field() ?>
             <input type="hidden" name="minggu_ke" value="<?= (int) $m['ke'] ?>">
             <input type="hidden" name="gedung" value="semua">
-            <button type="submit" class="kecil">Buat Rencana Belanja<?= ($rencanaAda[(int) $m['ke']] ?? 0) > 0 ? ' (yang belum)' : '' ?></button>
+            <button type="submit" class="kecil"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat Rencana Belanja<?= ($rencanaAda[(int) $m['ke']] ?? 0) > 0 ? ' (yang belum)' : '' ?></button>
           </form>
           <?php endif; ?>
         <?php endif; ?>
@@ -112,15 +112,15 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
           <input type="hidden" name="gedung_id" value="<?= (int) $g['id'] ?>">
           <input type="hidden" name="minggu_ke" value="<?= (int) $m['ke'] ?>">
           <input type="number" step="0.01" min="0" max="100" name="nilai" value="<?= isset($petaRealisasiSim[(int) $m['ke']]) ? esc(number_format((float) $petaRealisasiSim[(int) $m['ke']], 2, '.', '')) : '' ?>" style="width:80px;text-align:right" inputmode="decimal" aria-label="Realisasi simulasi minggu <?= (int) $m['ke'] ?>">
-          <button type="submit" class="kecil">Simpan</button>
+          <button type="submit" class="kecil"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button>
         </form>
       </td>
       <?php endif; ?>
       <td>
         <div class="aksi-baris">
-          <button type="button" class="tombol kecil" data-buka-detail="kurva-<?= (int) $m['ke'] ?>" aria-expanded="false" title="Lihat/ubah baris rencana minggu ini"><span class="panah">&#9656;</span> Baris Rencana (<?= count($rencanaPerMinggu[(int) $m['ke']] ?? []) ?>)</button>
+          <button type="button" class="tombol kecil abu" data-buka-detail="kurva-<?= (int) $m['ke'] ?>" aria-expanded="false" title="Lihat/ubah baris rencana minggu ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Baris Rencana (<?= count($rencanaPerMinggu[(int) $m['ke']] ?? []) ?>)</button>
           <?php $kmBaris = $kalenderPerKe[(int) $m['ke']] ?? null; if ($kmBaris !== null): ?>
-          <button type="button" class="tombol kecil ubah-baris" onclick="bukaFormModal('modal-kurva-minggu', <?= htmlspecialchars(json_encode(['id' => (int) $kmBaris['id'], 'minggu_ke' => (int) $kmBaris['minggu_ke'], 'tanggal_mulai' => $kmBaris['tanggal_mulai'], 'tanggal_selesai' => $kmBaris['tanggal_selesai'], 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)" title="Ubah minggu kalender ini (hapus dari dalam formulir)">Ubah</button>
+          <button type="button" class="tombol kecil abu ubah-baris" onclick="bukaFormModal('modal-kurva-minggu', <?= htmlspecialchars(json_encode(['id' => (int) $kmBaris['id'], 'minggu_ke' => (int) $kmBaris['minggu_ke'], 'tanggal_mulai' => $kmBaris['tanggal_mulai'], 'tanggal_selesai' => $kmBaris['tanggal_selesai'], 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)" title="Ubah minggu kalender ini (hapus dari dalam formulir)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah</button>
           <?php endif; ?>
         </div>
       </td>
@@ -142,7 +142,7 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
               <td class="angka"><?= rp($rr['jumlah']) ?></td>
               <td class="angka"><?= $angka4($rr['bobot']) ?>%</td>
               <td class="angka"><?= $angka4($rr['bobot_minggu']) ?>%</td>
-              <td><button type="button" class="tombol kecil ubah-baris" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['id' => (int) $rr['id'], 'gedung_id' => $rr['gedung_id'] !== null ? (string) (int) $rr['gedung_id'] : '', 'grup' => $rr['grup'], 'bab' => $rr['bab'], 'jumlah' => (string) (int) round((float) $rr['jumlah']), 'bobot' => $angka4($rr['bobot']), 'minggu_ke' => (string) (int) $rr['minggu_ke'], 'bobot_minggu' => $angka4($rr['bobot_minggu']), 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">Ubah</button></td>
+              <td><button type="button" class="tombol kecil abu ubah-baris" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['id' => (int) $rr['id'], 'gedung_id' => $rr['gedung_id'] !== null ? (string) (int) $rr['gedung_id'] : '', 'grup' => $rr['grup'], 'bab' => $rr['bab'], 'jumlah' => (string) (int) round((float) $rr['jumlah']), 'bobot' => $angka4($rr['bobot']), 'minggu_ke' => (string) (int) $rr['minggu_ke'], 'bobot_minggu' => $angka4($rr['bobot_minggu']), 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah</button></td>
             </tr>
             <?php endforeach; ?>
           </table>
@@ -150,7 +150,7 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
           <p class="kecil-teks" style="margin:0">Belum ada baris rencana pada minggu ini untuk tampilan ini.</p>
           <?php endif; ?>
           <div style="margin-top:8px">
-            <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['gedung_id' => ($g && ! $total) ? (string) (int) $g['id'] : '', 'minggu_ke' => (string) $keBaris, 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)">+ Tambah Baris Rencana</button>
+            <button type="button" class="tombol-buka-form" onclick="bukaFormModal('modal-kurva-rencana', <?= htmlspecialchars(json_encode(['gedung_id' => ($g && ! $total) ? (string) (int) $g['id'] : '', 'minggu_ke' => (string) $keBaris, 'kembali' => $kembaliCrud], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris Rencana</button>
           </div>
         </div>
       </td>
@@ -182,8 +182,6 @@ document.querySelectorAll('[data-buka-detail]').forEach(function (btn) {
     var buka = baris.classList.toggle('terbuka');
     baris.style.display = buka ? '' : 'none';
     btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
-    var panah = btn.querySelector('.panah');
-    if (panah) panah.innerHTML = buka ? '&#9662;' : '&#9656;';
   });
 });
 </script>

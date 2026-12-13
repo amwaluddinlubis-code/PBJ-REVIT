@@ -12,7 +12,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
       <label>Nama lengkap<input type="text" name="nama" value="<?= esc($saya['nama'] ?? '') ?>" required></label>
       <label>Username (tidak dapat diubah)<input type="text" value="<?= esc($saya['username'] ?? '') ?>" disabled></label>
-      <div class="aksi md:col-span-2"><button type="submit">Simpan Profil</button></div>
+      <div class="aksi md:col-span-2"><button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan Profil</button></div>
     </div>
   </form>
 </div>
@@ -25,7 +25,7 @@
       <label>Kata sandi lama<input type="password" name="sandi_lama" required autocomplete="current-password"></label>
       <label>Kata sandi baru (min. 6 karakter)<input type="password" name="sandi_baru" required autocomplete="new-password"></label>
       <label>Ulangi kata sandi baru<input type="password" name="sandi_ulang" required autocomplete="new-password"></label>
-      <div class="aksi md:col-span-2"><button type="submit">Ganti Kata Sandi</button></div>
+      <div class="aksi md:col-span-2"><button type="submit" title="Ganti Kata Sandi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kunci') ?></span> Ganti Sandi</button></div>
     </div>
   </form>
 </div>

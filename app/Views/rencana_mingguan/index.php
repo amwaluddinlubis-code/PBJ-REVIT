@@ -12,7 +12,7 @@
     <label>Keterangan
       <input type="text" name="keterangan" placeholder="mis. fokus dinding & plester">
     </label>
-    <button type="submit" class="tombol">+ Buat Rencana</button>
+    <button type="submit" class="tombol"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat Rencana</button>
   </form>
   <p class="kecil-teks">Satu rencana = satu gedung untuk satu minggu. Isi target volume pekerjaannya, daftar belanja bersih minggu itu terhitung otomatis (kebutuhan − stok − pesanan berjalan).</p>
 </div>
@@ -44,9 +44,9 @@
           ['teks' => (string) ($r['keterangan'] ?? '-'), 'class' => 'potong', 'title' => (string) ($r['keterangan'] ?? '')],
           ['teks' => (string) (int) $r['jml_target'], 'angka' => true],
           ['html' => '<span class="lencana ' . $label['kelas'] . '">' . esc($label['teks']) . '</span>'],
-          ['html' => '<a class="tombol kecil" href="' . base_url('rencana-mingguan/' . $r['id']) . '">Buka</a>'
+          ['html' => '<a class="tombol kecil abu" href="' . base_url('rencana-mingguan/' . $r['id']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Buka</a>'
               . ' <button type="button" class="tombol kecil abu" title="Rincian Bahan" aria-label="Rincian Bahan" onclick="bukaInfoPanel(event,\'modal-rincian-pemenuhan-' . (int) $r['id'] . '\')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Rincian</button>'
-              . ' <button type="submit" class="tombol kecil bahaya" form="hapus-rm-' . (int) $r['id'] . '">Hapus</button>', 'gaya' => 'white-space:nowrap'],
+              . ' <button type="submit" class="tombol kecil bahaya-garis" form="hapus-rm-' . (int) $r['id'] . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button>', 'gaya' => 'white-space:nowrap'],
       ]];
   }
   echo tabel_bantu([

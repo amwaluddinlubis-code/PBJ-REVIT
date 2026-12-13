@@ -27,11 +27,11 @@
     <form id="form-bulk-upah" method="post" action="<?= base_url('bahan/upah-hapus-massal') ?>" data-konfirmasi-judul="Hapus Jenis Tenaga Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-upah"></span>
-      <button type="button" class="bahaya" :disabled="terpilihUpah.length === 0" @click="kirimBulkUpah()">Hapus Terpilih (<span x-text="terpilihUpah.length">0</span>)</button>
+      <button type="button" class="bahaya-garis" :disabled="terpilihUpah.length === 0" @click="kirimBulkUpah()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilihUpah.length">0</span>)</button>
     </form>
     <form method="post" action="<?= base_url('bahan/upah-rapikan') ?>" data-konfirmasi="Rapikan Master Upah menjadi 2 jenis saja? Semua varian Tukang (Batu, Kayu, Cat, Las, Listrik, Besi, dst.) digabung menjadi 'Tukang'; komponen Mandor & Kepala Tukang dihilangkan dari analisa dan semua Pekerja menjadi 'Pekerja' — nama & tautan komponen upah di semua analisa ikut diseragamkan, master lainnya dihapus lunak. Komponen bernama lain (mis. Peralatan) tidak diubah." data-konfirmasi-judul="Rapikan Master Upah — 2 Jenis" data-konfirmasi-tombol="Ya, Rapikan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit">Rapikan ke 2 Jenis (Pekerja &amp; Tukang)</button>
+      <button type="submit" title="Rapikan ke 2 Jenis (Pekerja &amp; Tukang)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Rapikan 2 Jenis</button>
     </form>
   </div>
   <?php
@@ -44,8 +44,8 @@
               (string) $u['jenis'],
               (string) ($u['satuan'] ?? 'OH'),
               ['teks' => rp($u['tarif']), 'angka' => true],
-              ['html' => '<form class="inline" method="post" action="' . base_url('bahan/upah-perbarui/' . $u['id']) . '">' . csrf_field() . '<input type="text" inputmode="numeric" data-uang name="tarif" value="' . (int) $u['tarif'] . '" size="10"> <button class="kecil" type="submit">Simpan</button></form>'],
-              ['html' => '<form class="inline" method="post" action="' . base_url('bahan/upah-hapus/' . $u['id']) . '" data-konfirmasi="Hapus jenis tenaga ini dari Master Upah? Pembayaran lama tidak berubah.">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+              ['html' => '<form class="inline" method="post" action="' . base_url('bahan/upah-perbarui/' . $u['id']) . '">' . csrf_field() . '<input type="text" inputmode="numeric" data-uang name="tarif" value="' . (int) $u['tarif'] . '" size="10"> <button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('simpan') . '</span> Simpan</button></form>'],
+              ['html' => '<form class="inline" method="post" action="' . base_url('bahan/upah-hapus/' . $u['id']) . '" data-konfirmasi="Hapus jenis tenaga ini dari Master Upah? Pembayaran lama tidak berubah.">' . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
           ],
       ];
   }
@@ -70,7 +70,7 @@
     <label>Jenis tenaga baru <input type="text" name="jenis" required placeholder="mis. Tukang Batu"></label>
     <label>Satuan <input type="text" name="satuan" value="OH" size="5"></label>
     <label>Tarif (Rp) <input type="text" inputmode="numeric" data-uang name="tarif" required placeholder="mis. 93578"></label>
-    <button type="submit" class="kecil">+ Tambah ke Master Upah</button>
+    <button type="submit" class="kecil" title="Tambah ke Master Upah"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Upah</button>
   </form>
 
 <?= $this->include('bahan/_upah_duplikat') ?>
@@ -79,7 +79,7 @@
   <div class="zona-bahaya"><strong>Zona bahaya</strong>
     <form method="post" action="<?= base_url('bahan/upah-kosongkan') ?>" data-konfirmasi="Kosongkan Master Upah sekolah ini? Semua <?= (int) $totalUpah ?> jenis tenaga aktif akan dihapus (hapus lunak). Pembayaran upah yang sudah tercatat tidak berubah." data-konfirmasi-judul="Kosongkan Master Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Master Upah</button>
+      <button type="submit" class="bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Master Upah</button>
     </form>
   </div>
 </details>

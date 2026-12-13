@@ -19,7 +19,7 @@ $kolomSebelumTotal = ($adaKode ? 1 : 0) + 1 + (! empty($gabungan) ? 1 : 0) + 3; 
 <details class="panel panel-lipat" data-lipat-id="spk-detail-baris-barang-spk" id="panel-barang" open>
   <summary>Baris Barang SPK<?= tombol_info('modal-info-baris-barang', 'Informasi baris barang SPK') ?></summary>
 <?php if ($detail === []): ?>
-  <p style="margin-top:0"><strong>SPK ini belum mempunyai rincian.</strong> Tambahkan lewat tombol <strong>+ Tambah Baris</strong> di bawah tabel ini, atau buat SPK-nya dari <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a> / <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> agar rinciannya terisi otomatis. Tanpa rincian, BAP belum bisa dibuat dari halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
+  <p style="margin-top:0"><strong>SPK ini belum mempunyai rincian.</strong> Tambahkan lewat tombol <strong>Tambah Baris</strong> di bawah tabel ini, atau buat SPK-nya dari <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a> / <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> agar rinciannya terisi otomatis. Tanpa rincian, BAP belum bisa dibuat dari halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
 <?php endif; ?>
 <?php if (! empty($rincian_terkunci)): ?>
   <p style="margin-top:0"><strong>Rincian terkunci.</strong> <?= esc($rincian_terkunci) ?></p>
@@ -49,15 +49,15 @@ $kolomSebelumTotal = ($adaKode ? 1 : 0) + 1 + (! empty($gabungan) ? 1 : 0) + 3; 
       <?php if (empty($rincian_terkunci)): ?>
       <form class="inline" id="form-ubah-detail-<?= (int) $d['id'] ?>" method="post" action="<?= base_url('spk/detail-ubah/' . $d['id']) ?>"><?= csrf_field() ?></form>
       <span class="tampil-saja">
-        <button type="button" class="kecil abu" data-ubah-baris>Ubah</button>
+        <button type="button" class="tombol kecil abu" data-ubah-baris><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah</button>
         <form class="inline" method="post" action="<?= base_url('spk/detail-hapus/' . $d['id']) ?>" data-konfirmasi="Hapus baris ini?">
           <?= csrf_field() ?>
-          <button type="submit" class="kecil bahaya-garis">Hapus</button>
+          <button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus</button>
         </form>
       </span>
       <span class="edit-saja">
-        <button type="submit" form="form-ubah-detail-<?= (int) $d['id'] ?>" class="kecil">Simpan</button>
-        <button type="button" class="kecil abu" data-batal-ubah>Batal</button>
+        <button type="submit" form="form-ubah-detail-<?= (int) $d['id'] ?>" class="tombol kecil"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button>
+        <button type="button" class="tombol kecil abu" data-batal-ubah><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
       </span>
       <?php endif; ?>
     </td>
@@ -66,7 +66,7 @@ $kolomSebelumTotal = ($adaKode ? 1 : 0) + 1 + (! empty($gabungan) ? 1 : 0) + 3; 
   <tr class="baris-total"><th colspan="<?= $kolomSebelumTotal ?>" style="text-align:right">TOTAL</th><th class="angka"><?= rp($grand) ?></th><th class="angka"><?= rp($grandPpn) ?></th><th></th></tr>
 </table>
 <?php if (empty($rincian_terkunci)): ?>
-  <p style="margin:12px 0 0"><button type="button" class="tombol" onclick="bukaTambahBaris()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> + Tambah Baris</button></p>
+  <p style="margin:12px 0 0"><button type="button" class="tombol" onclick="bukaTambahBaris()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris</button></p>
 <?php endif; ?>
 </details>
-<?= modal_info('modal-info-baris-barang', 'Informasi Baris Barang SPK', '<p style="margin-top:0;text-align:left">Rincian bahan yang dipesan pada SPK ini. Tambah baris lewat tombol <strong>+ Tambah Baris</strong> (formulir modal; bahan dapat dicari dengan mengetik, qty terisi sisa kebutuhan, harga kosong berarti harga acuan). Ubah qty/harga/PPN per baris lewat tombol <strong>Ubah</strong> pada barisnya. Bahan yang sama digabungkan ke baris yang ada bila harga dan pajaknya sama.</p>') ?>
+<?= modal_info('modal-info-baris-barang', 'Informasi Baris Barang SPK', '<p style="margin-top:0;text-align:left">Rincian bahan yang dipesan pada SPK ini. Tambah baris lewat tombol <strong>Tambah Baris</strong> (formulir modal; bahan dapat dicari dengan mengetik, qty terisi sisa kebutuhan, harga kosong berarti harga acuan). Ubah qty/harga/PPN per baris lewat tombol <strong>Ubah</strong> pada barisnya. Bahan yang sama digabungkan ke baris yang ada bila harga dan pajaknya sama.</p>') ?>

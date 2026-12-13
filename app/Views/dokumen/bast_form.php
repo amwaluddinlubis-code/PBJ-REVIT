@@ -29,8 +29,8 @@
   </table>
   <p class="kecil-teks">Jumlah diterima terisi sama dengan jumlah diserahkan; ubah bila yang diterima berbeda. Nilai BAST untuk invoice tetap dihitung dari hasil pemeriksaan BAP.</p>
   <?php endif; ?>
-  <div class="aksi md:col-span-2"><button type="submit">Simpan BAST</button>
-  <a class="tombol abu" href="<?= base_url('dokumen') ?>">Kembali</a>
-  <a class="tombol-cetak tc-bast" href="<?= base_url('dokumen/cetak-bast/' . $bast['id']) ?>" target="_blank" title="Cetak BAST">Cetak BAST</a></div>
+  <div class="aksi md:col-span-2"><button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan BAST</button>
+  <a class="tombol abu" href="<?= base_url('dokumen') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Kembali</a>
+  <a class="tombol abu" href="<?= base_url('dokumen/cetak-bast/' . $bast['id']) ?>" target="_blank" title="Cetak BAST"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAST</a></div>
 </form>
 </div>

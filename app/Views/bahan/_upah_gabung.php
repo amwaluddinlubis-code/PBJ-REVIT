@@ -11,7 +11,7 @@
       <label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" name="sumber[]" value="<?= (int) $u['id'] ?>" data-jenis-gabung="<?= (int) $u['id'] ?>"> <?= esc($u['jenis']) ?></label>
       <?php endforeach; ?>
     </div>
-    <div class="aksi" style="justify-content:flex-start"><button type="submit" class="kecil">Gabungkan ke Jenis Tujuan</button></div>
+    <div class="aksi" style="justify-content:flex-start"><button type="submit" class="kecil" title="Gabungkan ke Jenis Tujuan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Gabungkan</button></div>
   </form>
   <script>
   (function () {

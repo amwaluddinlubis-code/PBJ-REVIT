@@ -2,6 +2,51 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyelarasan tombol aksi: satu ikon, label singkat, warna per jenis aksi
+
+- Semua tombol/link aksi di seluruh halaman kini memakai tepat
+  satu ikon `ikonSvg()` (10 ikon baru: simpan, hapus, silang,
+  kembali, unggah, centang, uang, kalender, salin, kunci) dan
+  label singkat 1–3 kata; karakter +/panah/emoji di label dibuang
+  (ikon ganda), label panjang dipangkas dengan penjelasan pindah
+  ke title (mis. Cetak SPJ Lengkap, Simpan & Ulangi, Samakan
+  Semua, Simpan Perubahan menjadi Simpan di semua modal).
+- Warna mengikuti jenis aksi, sama di mana pun aksi itu muncul:
+  primer biru = Simpan/Tambah/Buat/Catat/Bayar/Setujui/Samakan/
+  Sinkronkan; abu = Ubah/Cetak/Lihat/Detail/Rincian/Buka/Kembali/
+  Batal/Impor/Unggah/Aktifkan/navigasi modul; hijau ekspor =
+  Unduh/Ekspor/Excel/Render; merah garis tepi = Hapus/Hapus
+  Terpilih/Kosongkan/Batalkan; merah solid hanya konfirmasi final
+  Ya, Hapus/Ya, Batalkan. Tombol cetak dokumen yang dulu pil
+  berwarna per jenis (biru/hijau/ungu) menjadi abu seragam, dan
+  CSS matinya dicabut. Kaki form modal, modal konfirmasi/sesi,
+  dan tombol CSV paginasi mengikuti peta yang sama.
+- Pengecualian hierarki tahap berlabel beda: Buat BAP/BAST jalur
+  bertahap abu vs Buat BAP+BAST+Invoice Sekaligus primer; Batal
+  menutup modal abu vs Batalkan SPK garis tepi di zona bahaya.
+  Endpoint, nama field, konfirmasi, dan perilaku klik tidak
+  berubah.
+
+## 13 Desember 2026 — Pemilih tanggal dd/mm/yyyy buatan sendiri
+
+- Semua input tanggal kini memakai komponen `public/assets/tanggal.js`
+  (tanpa dependensi eksternal, jalan offline): tampilan selalu
+  **dd/mm/yyyy** — ketik 8 digit dengan garis miring otomatis atau
+  pilih dari popup kalender berbahasa Indonesia (navigasi bulan/
+  tahun, hari ini dan tanggal terpilih ditandai, tanggal di luar
+  min/max nonaktif) — tidak lagi mengikuti pola locale peramban
+  yang bisa kembali mm/dd/yyyy.
+- Kontrak nilai tidak berubah: input asli `type=date` tetap di DOM
+  bernilai ISO yyyy-mm-dd (name/id/min/max/required sama), tampilan
+  adalah pendamping tanpa name; memilih/mengetik mengeset nilai
+  asli + peristiwa input/change, dan nilai yang diubah JS lain,
+  form.reset(), maupun pemulihan cache peramban menyinkronkan
+  tampilan. Ketikan tidak sah/di luar rentang ditandai dan tidak
+  terkirim. Mekanisme lama (teks dd-mm-yyyy + pemilih bawaan
+  peramban tersembunyi) dicabut dari skrip layout; JS modul yang
+  dulu mengonversi dd-mm-yyyy (Jurnal Pembayaran, Buku Material,
+  form modal) kini membaca/menulis ISO apa adanya.
+
 ## 13 Desember 2026 — Informasi SPK dua kolom
 
 - Panel Ringkasan detail SPK: fakta kepala SPK kini dua grid —

@@ -60,13 +60,13 @@ $dataUbahSpk = esc(json_encode([
   <div class="langkah-berikutnya">
     <span><?= esc($langkahBerikutnya['teks']) ?></span>
     <?php if ($langkahBerikutnya['tombol'] === 'ubah'): ?>
-    <button type="button" class="tombol kecil" onclick="bukaFormModal('modal-ubah-spk', <?= $dataUbahSpk ?>)">Lengkapi Penyedia</button>
+    <button type="button" class="tombol kecil abu" onclick="bukaFormModal('modal-ubah-spk', <?= $dataUbahSpk ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Lengkapi Penyedia</button>
     <?php elseif (is_array($langkahBerikutnya['tombol'])): ?>
-    <a class="tombol kecil" href="<?= esc($langkahBerikutnya['tombol']['href'], 'attr') ?>"><?= esc($langkahBerikutnya['tombol']['label']) ?></a>
+    <a class="tombol kecil<?= $langkahBerikutnya['tombol']['label'] === 'Catat Pembayaran' ? '' : ' abu' ?>" href="<?= esc($langkahBerikutnya['tombol']['href'], 'attr') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg($langkahBerikutnya['tombol']['label'] === 'Catat Pembayaran' ? 'uang' : 'panah') ?></span> <?= esc($langkahBerikutnya['tombol']['label']) ?></a>
     <?php endif; ?>
   </div>
   <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">
-    <button type="button" class="tombol" onclick="bukaFormModal('modal-ubah-spk', <?= $dataUbahSpk ?>)">Ubah SPK</button>
+    <button type="button" class="tombol abu" onclick="bukaFormModal('modal-ubah-spk', <?= $dataUbahSpk ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah SPK</button>
     <span class="tombol-berlabel">
       <?php if ($penyediaKosong): ?>
       <button type="button" class="tombol abu" disabled title="Cetak Penyedia tersedia sesudah penyedia diisi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Penyedia</button>
@@ -80,7 +80,7 @@ $dataUbahSpk = esc(json_encode([
       <a class="tombol abu" href="<?= base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') ?>" target="_blank" title="Halaman cetak internal lengkap: baris bahan + peruntukan per pekerjaan/gedung + kebutuhan tenaga kerja"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Pengingat</a>
       <small>lengkap, untuk internal</small>
     </span>
-    <a class="tombol abu" href="<?= base_url('spk') ?>">Register SPK</a>
+    <a class="tombol abu" href="<?= base_url('spk') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('spk') ?></span> Register SPK</a>
     <?php if ($statusSpkKini === 'Batal'): ?>
     <form class="inline" method="post" action="<?= base_url('spk/aktifkan/' . (int) $s['id']) ?>" data-konfirmasi="Aktifkan kembali SPK <?= fmtSpk($s['nomor']) ?>? Statusnya kembali otomatis dari invoice-nya dan pencadangan pagunya berlaku lagi." data-konfirmasi-judul="Aktifkan Kembali SPK" data-konfirmasi-tombol="Ya, Aktifkan"><?= csrf_field() ?><button type="submit" class="tombol abu" title="Aktifkan Kembali SPK" aria-label="Aktifkan Kembali SPK"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Aktifkan</button></form>
     <?php endif; ?>

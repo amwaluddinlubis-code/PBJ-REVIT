@@ -16,7 +16,7 @@
   <?php if (! empty($perSekolah) && ! empty($adaTemplat)): ?>
   <form method="post" action="<?= base_url('acuan/siapkan') ?>">
     <?= csrf_field() ?>
-    <button type="submit">Siapkan Acuan dari Nasional</button>
+    <button type="submit" title="Siapkan Acuan dari Nasional"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('salin') ?></span> Siapkan Acuan</button>
   </form>
   <p class="kecil-teks" style="margin-bottom:0">Menyalin seluruh item acuan nasional ke sekolah ini. Sesudah itu set ini berdiri sendiri dan tidak lagi mengikuti perubahan templat.</p>
   <?php else: ?>
@@ -52,7 +52,7 @@ foreach ($daftar as $d) { if ($d['acuan']['tanpa_padanan']) { $tanpa++; } elseif
             ['teks' => $rg ? rp($rg['harga_acuan']) : '—', 'angka' => true],
             ['html' => $selisih, 'angka' => true],
             ['teks' => $rg ? (int) $rg['menyimpang'] . ' komponen' : '—', 'angka' => true],
-            ['html' => $ac['tanpa_padanan'] ? '<span class="kecil-teks" title="Tidak ada padanan nasional untuk dibandingkan">—</span>' : '<a class="tombol kecil" href="' . base_url('acuan/' . $ac['id']) . '">Banding</a>'],
+            ['html' => $ac['tanpa_padanan'] ? '<span class="kecil-teks" title="Tidak ada padanan nasional untuk dibandingkan">—</span>' : '<a class="tombol kecil abu" href="' . base_url('acuan/' . $ac['id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Banding</a>'],
         ]];
     }
     echo tabel_bantu([

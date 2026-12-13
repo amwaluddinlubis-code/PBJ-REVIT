@@ -73,10 +73,10 @@
 <div class="panel">
   <h2>Cetak &amp; Unduh</h2>
   <div class="aksi md:col-span-2" style="margin:0">
-    <a class="tombol" href="<?= base_url('laporan/cetak') ?>" target="_blank">Cetak Laporan</a>
-    <a class="tombol abu" href="<?= base_url('laporan/ekspor-spk') ?>">Excel: Rekap SPK</a>
-    <a class="tombol abu" href="<?= base_url('laporan/ekspor-material') ?>">Excel: Buku Material</a>
-    <a class="tombol abu" href="<?= base_url('laporan/ekspor-sisa') ?>">Excel: Sisa Bahan</a>
+    <a class="tombol abu" href="<?= base_url('laporan/cetak') ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Laporan</a>
+    <a class="tombol ekspor" href="<?= base_url('laporan/ekspor-spk') ?>" title="Unduh Excel: Rekap SPK"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Excel Rekap SPK</a>
+    <a class="tombol ekspor" href="<?= base_url('laporan/ekspor-material') ?>" title="Unduh Excel: Buku Material"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Excel Buku Material</a>
+    <a class="tombol ekspor" href="<?= base_url('laporan/ekspor-sisa') ?>" title="Unduh Excel: Sisa Bahan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Excel Sisa Bahan</a>
   </div>
   <p class="kecil-teks">Semua angka dan unduhan mengikuti sekolah aktif: <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?>.</p>
 </div>

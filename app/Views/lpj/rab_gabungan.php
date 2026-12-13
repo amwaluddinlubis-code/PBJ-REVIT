@@ -9,8 +9,8 @@
       <?php endforeach; ?>
     </div>
     <div class="aksi" style="justify-content:flex-start">
-      <button type="submit">Tampilkan Gabungan</button>
-      <a class="tombol abu" href="<?= base_url('lpj/cetak/rab-gabungan?' . http_build_query(['gedung' => $ids])) ?>" target="_blank">Cetak RAB Gabungan</a>
+      <button type="submit" class="tombol abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Tampilkan Gabungan</button>
+      <a class="tombol abu" href="<?= base_url('lpj/cetak/rab-gabungan?' . http_build_query(['gedung' => $ids])) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak RAB Gabungan</a>
     </div>
   </form>
 </div>

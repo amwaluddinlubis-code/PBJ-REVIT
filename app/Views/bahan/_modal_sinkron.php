@@ -18,8 +18,8 @@
       </div>
       <form method="post" action="<?= base_url('bahan/sinkron-analisa') ?>" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
         <?= csrf_field() ?>
-        <button type="button" @click="tutupSinkron()">Batal</button>
-        <button type="submit" class="tombol">Ya, Sinkronkan <span x-text="sinkron ? sinkron.berubah.length : 0"></span> Komponen</button>
+        <button type="button" class="tombol abu" @click="tutupSinkron()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
+        <button type="submit" class="tombol" title="Ya, Sinkronkan Komponen"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Ya, Sinkronkan</button>
       </form>
     </div>
   </div>

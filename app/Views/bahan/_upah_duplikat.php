@@ -29,7 +29,7 @@
       <label>Tarif final (Rp) <input type="text" data-uang name="tarif_final" value="<?= (int) $grup['anggota'][0]['tarif'] ?>"></label>
       <span class="kecil-teks">Tarif final ini yang menjadi acuan Master Upah setelah digabung.</span>
     </div>
-    <div class="aksi" style="justify-content:flex-start"><button type="submit" class="kecil">Perbaiki &amp; Gabungkan "<?= esc($grup['nama']) ?>"</button></div>
+    <div class="aksi" style="justify-content:flex-start"><button type="submit" class="kecil" title="Perbaiki &amp; Gabungkan &quot;<?= esc($grup['nama'], 'attr') ?>&quot;"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Perbaiki &amp; Gabungkan</button></div>
   </form>
   <?php endforeach; ?>
   <?php endif; ?>

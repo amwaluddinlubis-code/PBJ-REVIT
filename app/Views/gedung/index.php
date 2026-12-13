@@ -20,11 +20,11 @@
           ['teks' => rp($g['nilai_realisasi']), 'angka' => true],
           ['html' => '<div class="bar' . ($g['persen_fisik'] >= 99.5 ? ' hijau' : '') . '"><div style="width:' . min(100, $g['persen_fisik']) . '%"></div></div><span class="kecil-teks">' . persen($g['persen_fisik']) . '%</span>'],
           (string) ($g['sumber_sheet'] ?? '—'),
-          ['html' => '<a class="tombol kecil" href="' . base_url('gedung/' . $g['id']) . '">Buka</a> '
+          ['html' => '<a class="tombol kecil abu" href="' . base_url('gedung/' . $g['id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Buka</a> '
               . '<form class="inline" method="post" action="' . base_url('gedung/' . $g['id'] . '/didanai') . '">'
-              . csrf_field() . '<input type="hidden" name="didanai" value="' . ((int) ($g['didanai'] ?? 1) === 1 ? 0 : 1) . '"><button class="kecil abu" type="submit">' . ((int) ($g['didanai'] ?? 1) === 1 ? ' Tidak Didanai' : 'Didanai') . '</button></form> '
+              . csrf_field() . '<input type="hidden" name="didanai" value="' . ((int) ($g['didanai'] ?? 1) === 1 ? 0 : 1) . '"><button class="kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> ' . ((int) ($g['didanai'] ?? 1) === 1 ? 'Tidak Didanai' : 'Didanai') . '</button></form> '
               . '<form class="inline" method="post" action="' . base_url('gedung/' . $g['id'] . '/hapus') . '" data-konfirmasi="Hapus gedung beserta seluruh BOQ dan realisasinya?">'
-              . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+              . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
       ]];
   }
   if ($gedung === []) {
@@ -54,18 +54,18 @@
     <form id="form-bulk-gedung" method="post" action="<?= base_url('gedung/hapus-massal') ?>" data-konfirmasi-judul="Hapus Gedung Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-gedung"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} gedung terpilih beserta seluruh BOQ dan realisasinya?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} gedung terpilih beserta seluruh BOQ dan realisasinya?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <form method="post" action="<?= base_url('gedung/kosongkan') ?>" data-konfirmasi="Kosongkan daftar gedung sekolah ini? Semua <?= count($gedung) ?> gedung aktif beserta BOQ dan realisasinya akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Gedung" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Daftar Gedung</button>
+      <button type="submit" class="bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Daftar Gedung</button>
     </form>
     </div>
 </div>
 <div class="panel">
   <h2>Tambah Gedung Manual</h2>
   <p class="kecil-teks">Untuk gedung di luar dokumen perencana. Gedung dari impor tampil otomatis di daftar atas.</p>
-  <button type="button" class="tombol" onclick="bukaFormModal('modal-gedung')">+ Tambah Gedung</button>
+  <button type="button" class="tombol" onclick="bukaFormModal('modal-gedung')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Gedung</button>
 </div>
 <?= form_modal([
     'id' => 'modal-gedung',

@@ -3,9 +3,9 @@
   <span class="lencana hijau">Fisik <b>&nbsp;<?= persen($g['persen_fisik']) ?>%</b></span>
   <span class="lencana abu">Kebutuhan Bahan <b>&nbsp;<?= rp($g['nilai_kebutuhan_bahan']) ?></b></span>
   <span class="lencana abu">SPK Dipesan <b>&nbsp;<?= rp($g['nilai_spk']) ?></b></span>
-  <a class="tombol kecil" style="float:right" href="<?= base_url('lpj/cetak/gedung/' . $g['id']) ?>" target="_blank">Cetak LPJ Gedung</a>
-  <a class="tombol kecil abu" style="float:right;margin-right:6px" href="<?= base_url('dokumen/cetak-bast-aset/' . $g['id']) ?>" target="_blank">Cetak BAST Aset</a>
-  <a class="tombol kecil abu" style="float:right;margin-right:6px" href="<?= base_url('gedung/' . $g['id']) ?>">Ke Menu Gedung</a>
+  <a class="tombol kecil abu" style="float:right" href="<?= base_url('lpj/cetak/gedung/' . $g['id']) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak LPJ Gedung</a>
+  <a class="tombol kecil abu" style="float:right;margin-right:6px" href="<?= base_url('dokumen/cetak-bast-aset/' . $g['id']) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAST Aset</a>
+  <a class="tombol kecil abu" style="float:right;margin-right:6px" href="<?= base_url('gedung/' . $g['id']) ?>" title="Ke Menu Gedung"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Menu Gedung</a>
 </div>
 
 <div class="panel">

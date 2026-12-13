@@ -2,14 +2,14 @@
 /* Halaman Dokumen (BAP & BAST semua SPK). Form Ubah BAP/BAST memakai
    helper form_modal (simpan AJAX ke Dokumen::bapSimpan/bastSimpan) —
    pola yang sama dengan panel BAP & BAST di Detail SPK. Tombol cetak
-   gaya Apple (.tombol-cetak pil berwarna per jenis dokumen); tombol
+   sekunder abu berikon cetak (peta warna aksi 13 Des 2026); tombol
    Ubah berikon pensil. Aturan: satu BAP hanya satu BAST. */
-$ikonCetak = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
+$ikonCetak = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('cetak') . '</span>';
 $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span>';
 ?>
 <div class="panel">
   <p>Aturan: BAP dibuat dari rincian SPK dan tombol Buat BAP hilang bila semua rincian sudah ter-BAP; <b>satu BAP hanya mempunyai satu BAST</b>. Form BAP &amp; BAST dibuka sebagai modal lewat tombol Ubah. Nomor surat contohnya <b>422/BAP/001/<?= esc($sekolahAktif['tahun_anggaran'] ?? date('Y')) ?></b> — 422, jenis dokumen (BAP/BAST), nomor urut 3 digit, lalu tahun anggaran.</p>
-  <p><a class="tombol kecil abu" href="<?= base_url('dokumen/cetak-papan-nama') ?>" target="_blank">Cetak Papan Nama Kegiatan</a> <a class="tombol kecil abu" href="<?= base_url('invoice') ?>">Register Invoice →</a> <span class="kecil-teks">Papan nama kegiatan sesuai format Juknis, dicetak dari identitas sekolah. BAST Aset per gedung tersedia di halaman LPJ Gedung. Sesudah BAST, tagihan dicatat di Register Invoice.</span></p>
+  <p><a class="tombol kecil abu" href="<?= base_url('dokumen/cetak-papan-nama') ?>" target="_blank" title="Cetak Papan Nama Kegiatan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Papan Nama</a> <a class="tombol kecil abu" href="<?= base_url('invoice') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('inv') ?></span> Register Invoice</a> <span class="kecil-teks">Papan nama kegiatan sesuai format Juknis, dicetak dari identitas sekolah. BAST Aset per gedung tersedia di halaman LPJ Gedung. Sesudah BAST, tagihan dicatat di Register Invoice.</span></p>
   <?php
   // Tabel utama dirender helper tabel_bantu; sel BAP & BAST yang kompleks
   // dibangun sebagai string HTML (tombol Ubah/Cetak + form Buat persis sama).
@@ -24,14 +24,14 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
           $selBapBast .= ($pisah ? ' <span class="kecil-teks">|</span> ' : '')
               . 'BAP urut ' . (int) $b['nomor_urut'] . ' · ' . esc(tgl($b['tanggal'] ?? null, '(tanggal belum diisi)'))
               . ' <button type="button" class="tombol kecil abu" onclick="bukaModalBap(\'modal-bap-' . (int) $b['id'] . '\', ' . esc(json_encode(['id' => (int) $b['id'], 'nomor_urut' => (int) $b['nomor_urut'], 'tanggal' => (string) (! empty($b['tanggal']) ? $b['tanggal'] : ($b['tanggal_bawaan'] ?? '')), 'pemeriksa_barang' => (string) ($b['pemeriksa_barang'] ?? '')], JSON_UNESCAPED_UNICODE), 'attr') . ')">' . $ikonPensil . ' Ubah</button>'
-              . '<a class="tombol-cetak tc-bap" href="' . base_url('dokumen/cetak-bap/' . $b['id']) . '" target="_blank" title="Cetak BAP">' . $ikonCetak . ' Cetak</a>';
+              . '<a class="tombol kecil abu" href="' . base_url('dokumen/cetak-bap/' . $b['id']) . '" target="_blank" title="Cetak BAP">' . $ikonCetak . ' Cetak</a>';
           foreach ($bast_per_bap[$b['id']] ?? [] as $bs) {
               $selBapBast .= ' → BAST urut ' . (int) $bs['nomor_urut'] . ' · ' . esc(tgl($bs['tanggal'] ?? null, '(tanggal belum diisi)'))
                   . ' <button type="button" class="tombol kecil abu" onclick="bukaModalBap(\'modal-bast-' . (int) $bs['id'] . '\', ' . esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') . ')">' . $ikonPensil . ' Ubah</button>'
-                  . '<a class="tombol-cetak tc-bast" href="' . base_url('dokumen/cetak-bast/' . $bs['id']) . '" target="_blank" title="Cetak BAST">' . $ikonCetak . ' Cetak</a>';
+                  . '<a class="tombol kecil abu" href="' . base_url('dokumen/cetak-bast/' . $bs['id']) . '" target="_blank" title="Cetak BAST">' . $ikonCetak . ' Cetak</a>';
           }
           if (empty($bast_per_bap[$b['id']])) {
-              $selBapBast .= ' <form class="inline" method="post" action="' . base_url('dokumen/bast-buat/' . $b['id']) . '">' . csrf_field() . '<button class="kecil" type="submit">+ Buat BAST</button></form>';
+              $selBapBast .= ' <form class="inline" method="post" action="' . base_url('dokumen/bast-buat/' . $b['id']) . '">' . csrf_field() . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('tambah') . '</span> Buat BAST</button></form>';
           }
           $pisah = true;
       }
@@ -39,18 +39,18 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
           $selBapBast .= ($pisah ? ' <span class="kecil-teks">|</span> ' : '')
               . 'BAST urut ' . (int) $bs['nomor_urut'] . ' · ' . esc(tgl($bs['tanggal'] ?? null, '(tanggal belum diisi)')) . ' <span class="kecil-teks">(belum tertaut BAP)</span>'
               . ' <button type="button" class="tombol kecil abu" onclick="bukaModalBap(\'modal-bast-' . (int) $bs['id'] . '\', ' . esc(json_encode(['id' => (int) $bs['id'], 'nomor_urut' => (int) $bs['nomor_urut'], 'tanggal' => (string) (! empty($bs['tanggal']) ? $bs['tanggal'] : ($bs['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') . ')">' . $ikonPensil . ' Ubah</button>'
-              . '<a class="tombol-cetak tc-bast" href="' . base_url('dokumen/cetak-bast/' . $bs['id']) . '" target="_blank" title="Cetak BAST">' . $ikonCetak . ' Cetak</a>';
+              . '<a class="tombol kecil abu" href="' . base_url('dokumen/cetak-bast/' . $bs['id']) . '" target="_blank" title="Cetak BAST">' . $ikonCetak . ' Cetak</a>';
           $pisah = true;
       }
       if ((int) $s['jumlah_terbap'] < (int) $s['jumlah_detail']) {
           $selBapBast .= ($pisah ? ' <span class="kecil-teks">|</span> ' : '')
-              . ' <form class="inline" method="post" action="' . base_url('dokumen/bap-buat/' . $s['id']) . '">' . csrf_field() . '<button class="kecil" type="submit">+ Buat BAP</button></form>';
+              . ' <form class="inline" method="post" action="' . base_url('dokumen/bap-buat/' . $s['id']) . '">' . csrf_field() . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('tambah') . '</span> Buat BAP</button></form>';
       }
       $barisDok[] = ['sel' => [
           ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . fmtSpk($s['nomor']) . '</a>'],
           ['html' => esc($s['paket'] ?? '—') . ' · <span class="kecil-teks">' . esc($s['penyedia'] ?? '—') . '</span>'],
           ['html' => $selBapBast, 'gaya' => 'white-space:nowrap'],
-          ['html' => '<a class="tombol-cetak tc-spk" href="' . base_url('dokumen/cetak-spk/' . $s['id']) . '" target="_blank" title="Cetak SPK untuk Penyedia (tanpa informasi pekerja/peruntukan)">' . $ikonCetak . ' Cetak Penyedia</a> <a class="tombol-cetak tc-spk" href="' . base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') . '" target="_blank" title="Cetak SPK Pengingat internal (lengkap dengan peruntukan + tenaga)">' . $ikonCetak . ' Cetak Pengingat</a>'],
+          ['html' => '<a class="tombol kecil abu" href="' . base_url('dokumen/cetak-spk/' . $s['id']) . '" target="_blank" title="Cetak SPK untuk Penyedia (tanpa informasi pekerja/peruntukan)">' . $ikonCetak . ' Cetak Penyedia</a> <a class="tombol kecil abu" href="' . base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') . '" target="_blank" title="Cetak SPK Pengingat internal (lengkap dengan peruntukan + tenaga)">' . $ikonCetak . ' Cetak Pengingat</a>'],
       ]];
   }
   echo tabel_bantu([
@@ -116,7 +116,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
           ['nama' => 'pemeriksa_barang', 'label' => 'Pemeriksa Barang', 'jenis' => 'pilihan', 'opsi' => $opsiPemeriksa, 'petunjuk' => 'Satu orang pemeriksa untuk BAP ini (dari Pengaturan).'],
       ],
       'catatan_html' => $tabelItem,
-      'tombol' => ['simpan_teks' => 'Simpan BAP', 'hapus' => false],
+      'tombol' => ['simpan_teks' => 'Simpan', 'hapus' => false],
   ]) ?>
   <?php endforeach; ?>
   <?php
@@ -159,7 +159,7 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
           ['nama' => 'tanggal', 'label' => 'Tanggal Serah Terima', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
       ],
       'catatan_html' => $tabelBast,
-      'tombol' => ['simpan_teks' => 'Simpan BAST', 'hapus' => false],
+      'tombol' => ['simpan_teks' => 'Simpan', 'hapus' => false],
   ]) ?>
   <?php endforeach; ?>
 <?php endforeach; ?>

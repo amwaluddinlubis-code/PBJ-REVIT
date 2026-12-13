@@ -57,7 +57,7 @@
     <div class="kpi"><div class="label">Sudah diterima</div><div class="nilai">Rp <?= rp($terima1 + $terima2 + $terimaLain) ?></div></div>
     <div class="kpi"><div class="label">Kekurangan</div><div class="nilai">Rp <?= rp(max(0, $pagu - $terima1 - $terima2 - $terimaLain)) ?></div></div>
   </div>
-  <button type="button" class="tombol" onclick="bukaTerimaBaru()">+ Catat Penerimaan</button>
+  <button type="button" class="tombol" onclick="bukaTerimaBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Catat Penerimaan</button>
 </div>
 
 <?php if ($daftar !== []): ?>
@@ -67,7 +67,7 @@
     <form id="form-bulk-terima" method="post" action="<?= base_url('penerimaan-dana/hapus-massal') ?>" data-konfirmasi-judul="Hapus Catatan Penerimaan Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-terima"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan penerimaan terpilih? Catatan itu ikut hilang dari Buku Kas.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} catatan penerimaan terpilih? Catatan itu ikut hilang dari Buku Kas.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
   </div>
   <?php
@@ -79,7 +79,7 @@
           $d['tahap'] ? 'Tahap ' . (int) $d['tahap'] : '—',
           ['teks' => rp($d['jumlah']), 'angka' => true],
           (string) ($d['keterangan'] ?? ''),
-          ['html' => '<a class="tombol kecil abu" href="' . base_url('penerimaan-dana/kuitansi/' . $d['id']) . '" target="_blank">Cetak Kuitansi</a>'],
+          ['html' => '<a class="tombol kecil abu" href="' . base_url('penerimaan-dana/kuitansi/' . $d['id']) . '" target="_blank">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('cetak') . '</span> Cetak Kuitansi</a>'],
       ]];
   }
   echo tabel_bantu([
@@ -99,14 +99,14 @@
   <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
     <form method="post" action="<?= base_url('penerimaan-dana/kosongkan') ?>" data-konfirmasi="Kosongkan catatan penerimaan sekolah ini? Semua <?= count($daftar) ?> catatan penerimaan akan dihapus (hapus lunak) dan ikut hilang dari Buku Kas." data-konfirmasi-judul="Kosongkan Catatan Penerimaan" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Catatan Penerimaan</button>
+      <button type="submit" class="tombol bahaya-garis" title="Kosongkan Catatan Penerimaan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
     </form>
   </div>
 </div>
 <?php else: ?>
 <div class="panel">
   <h2>Riwayat Penerimaan</h2>
-  <p style="margin:0">Belum ada penerimaan tercatat — riwayat tampil di sini sesudah pencairan pertama dicatat lewat tombol <strong>+ Catat Penerimaan</strong> di atas.</p>
+  <p style="margin:0">Belum ada penerimaan tercatat — riwayat tampil di sini sesudah pencairan pertama dicatat lewat tombol <strong>Catat Penerimaan</strong> di atas.</p>
 </div>
 <?php endif; ?>
 

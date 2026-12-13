@@ -42,10 +42,10 @@ foreach ($bahan as $b) {
             ['teks' => rp($b['anggaran']), 'angka' => true],
             ['teks' => des2((float) $b['terpakai']), 'angka' => true],
             ['teks' => des2($sisa), 'angka' => true],
-            ['html' => '<button type="button" class="kecil" @click="bukaUbah($event.currentTarget.dataset)"'
+            ['html' => '<button type="button" class="kecil abu" @click="bukaUbah($event.currentTarget.dataset)"'
                 . ' data-id="' . (int) $b['id'] . '" data-kode="' . esc($b['kode'], 'attr') . '" data-nama="' . esc($b['nama'], 'attr') . '"'
                 . ' data-satuan="' . esc($b['satuan'] ?? '', 'attr') . '" data-harga="' . (float) $b['harga_rab'] . '"'
-                . ' data-qrkb="' . (float) ($b['qty_rkb'] ?? 0) . '" data-qadm="' . (float) ($b['qty_adm'] ?? 0) . '" data-qtoilet="' . (float) ($b['qty_toilet'] ?? 0) . '">Ubah</button>'],
+                . ' data-qrkb="' . (float) ($b['qty_rkb'] ?? 0) . '" data-qadm="' . (float) ($b['qty_adm'] ?? 0) . '" data-qtoilet="' . (float) ($b['qty_toilet'] ?? 0) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button>'],
         ],
     ];
 }

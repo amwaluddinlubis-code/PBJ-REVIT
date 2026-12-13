@@ -5,11 +5,11 @@
       <?= csrf_field() ?>
       <input type="hidden" name="gedung_id" value="<?= (int) $g['id'] ?>">
       <span id="ids-pekerjaan"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} pekerjaan terpilih dari BOQ gedung ini? Realisasi pekerjaan itu ikut terhapus dan nilai BOQ dihitung ulang.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} pekerjaan terpilih dari BOQ gedung ini? Realisasi pekerjaan itu ikut terhapus dan nilai BOQ dihitung ulang.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <form method="post" action="<?= base_url('gedung/' . $g['id'] . '/kosongkan-boq') ?>" data-konfirmasi="Kosongkan BOQ gedung ini? Semua <?= count($pekerjaan) ?> pekerjaan beserta realisasinya akan dihapus (hapus lunak) dan nilai BOQ menjadi nol." data-konfirmasi-judul="Kosongkan BOQ Gedung" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan BOQ</button>
+      <button type="submit" class="bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan BOQ</button>
     </form>
   </div>
   <div class="bungkus-tabel"><?php
@@ -64,9 +64,9 @@
               ['html' => '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/volume') . '">'
                   . csrf_field()
                   . '<input type="text" name="volume" value="' . esc(str_replace('.', ',', polos($p['volume'], 4)), 'attr') . '" style="width:76px;display:inline-block;margin:0;padding:4px 7px"> '
-                  . '<button class="kecil" type="submit">Simpan</button></form> '
+                  . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('simpan') . '</span> Simpan</button></form> '
                   . '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/hapus') . '" data-konfirmasi="Hapus pekerjaan ini?">'
-                  . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+                  . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
           ],
       ];
       if (! empty($p['kode_analisa']) && isset($petaAnalisa[$p['kode_analisa']])) {

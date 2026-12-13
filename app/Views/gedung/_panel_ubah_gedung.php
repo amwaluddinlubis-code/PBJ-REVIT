@@ -4,7 +4,7 @@
       'id' => (int) $g['id'], 'nama' => $g['nama'], 'keterangan' => $g['keterangan'] ?? '',
       'nilai_boq' => (string) (int) round((float) $g['nilai_boq']),
   ], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>
-  <button type="button" class="tombol kecil" onclick="bukaFormModal('modal-ubah-gedung', <?= $dataGedung ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah Gedung</button>
+  <button type="button" class="tombol kecil abu" onclick="bukaFormModal('modal-ubah-gedung', <?= $dataGedung ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah Gedung</button>
 </div>
 <?= form_modal([
     'id' => 'modal-ubah-gedung',

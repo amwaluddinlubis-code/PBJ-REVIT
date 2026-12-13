@@ -22,7 +22,7 @@
         ['nama' => 'pajak', 'label' => 'Pajak Dipotong Saat Pembayaran', 'jenis' => 'pilihan', 'opsi' => $opsi_pajak ?? []],
     ],
     'catatan' => 'Jumlah dihitung otomatis: volume × periode (bila ada) × harga satuan. Potongan pajak mengikuti Juknis Revitalisasi SMP 2026: PPh 23 sebesar 2% untuk jasa/sewa, PPh 4 ayat 2 sebesar 3,5% (ber-SKA) atau 6% (tanpa SKA) untuk perencana/pengawas, dan PPh 21 untuk honor menurut golongan penerima.',
-    'tombol' => ['simpan_teks' => 'Simpan Baris', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 <script>
 // Penanda sumber impor di modal Ubah: tampilkan keterangan bila baris

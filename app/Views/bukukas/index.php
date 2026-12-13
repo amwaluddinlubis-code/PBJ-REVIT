@@ -12,9 +12,9 @@
       <form method="get" action="<?= base_url('buku-kas') ?>" style="display:flex;gap:6px;align-items:center">
         <input type="hidden" name="buku" value="<?= esc($buku) ?>">
         <input type="month" name="bulan" value="<?= esc($bulan) ?>">
-        <button type="submit" class="kecil">Tampilkan</button>
+        <button type="submit" class="kecil abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Tampilkan</button>
       </form>
-      <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=' . $buku . '&bulan=' . $bulan) ?>" target="_blank">Cetak Bulan Ini</a>
+      <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=' . $buku . '&bulan=' . $bulan) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Bulan Ini</a>
     </div>
   </div>
 </details>
@@ -58,11 +58,11 @@
       $aksi = '—';
       if ($boleh_ubah) {
           if (($e['sumber'] ?? '') === 'manual' && isset($manualById[(int) $e['ref_id']])) {
-              $aksi = '<button type="button" class="kecil" onclick="bukaUbahKas(\'manual\', ' . (int) $e['ref_id'] . ')">Ubah</button>';
+              $aksi = '<button type="button" class="kecil abu" onclick="bukaUbahKas(\'manual\', ' . (int) $e['ref_id'] . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button>';
           } elseif (($e['sumber'] ?? '') === 'invoice' && isset($peta_bayar[(int) $e['ref_id']])) {
-              $aksi = '<button type="button" class="kecil" onclick="bukaUbahKas(\'bayar\', ' . (int) $peta_bayar[(int) $e['ref_id']]['id'] . ')">Ubah</button>';
+              $aksi = '<button type="button" class="kecil abu" onclick="bukaUbahKas(\'bayar\', ' . (int) $peta_bayar[(int) $e['ref_id']]['id'] . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button>';
           } elseif (($e['sumber'] ?? '') === 'upah' && isset($peta_upah[(int) $e['ref_id']])) {
-              $aksi = '<button type="button" class="kecil" onclick="bukaUbahKas(\'upah\', ' . (int) $e['ref_id'] . ')">Ubah</button>';
+              $aksi = '<button type="button" class="kecil abu" onclick="bukaUbahKas(\'upah\', ' . (int) $e['ref_id'] . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button>';
           }
       }
       $barisBuku[] = ['sel' => [
@@ -108,19 +108,19 @@
   <summary>Catat Transaksi Kas Manual</summary>
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
-    <button type="button" class="tombol" onclick="bukaKasBaru()">+ Catat Transaksi</button>
-    <button type="button" class="tombol abu" onclick="bukaTarikTunai()">Tarik Tunai dari Bank</button>
+    <button type="button" class="tombol" onclick="bukaKasBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Catat Transaksi</button>
+    <button type="button" class="tombol" onclick="bukaTarikTunai()" title="Tarik Tunai dari Bank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Tarik Tunai</button>
     <?php if ($manual_panel !== []): ?>
     <form id="form-bulk-kas" method="post" action="<?= base_url('buku-kas/hapus-massal') ?>" data-konfirmasi-judul="Hapus Transaksi Kas Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-kas"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi kas terpilih dari buku?')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi kas terpilih dari buku?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
     <details class="aksi-lanjutan" style="margin-left:auto">
       <summary class="tombol kecil abu">Aksi lanjutan</summary>
       <form method="post" action="<?= base_url('buku-kas/kosongkan') ?>" data-konfirmasi="Kosongkan transaksi kas manual sekolah ini? Semua <?= count($manual_panel) ?> transaksi kas yang dicatat manual akan dihapus (hapus lunak). Baris buku dari jurnal pembayaran, upah, bukti setor, dan penerimaan dana tidak ikut terhapus — dikelola di modul masing-masing." data-konfirmasi-judul="Kosongkan Transaksi Kas Manual" data-konfirmasi-tombol="Ya, Kosongkan" style="margin-top:8px">
         <?= csrf_field() ?>
-        <button type="submit" class="bahaya kecil">Kosongkan Transaksi Manual</button>
+        <button type="submit" class="bahaya-garis kecil" title="Kosongkan Transaksi Manual"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Transaksi</button>
       </form>
     </details>
     <?php endif; ?>
@@ -138,8 +138,8 @@
           (string) $m['kategori'] . ($m['tahap'] ? ' · tahap ' . (int) $m['tahap'] : ''),
           (string) $m['kanal'] . ' · ' . (string) $m['jenis'],
           ['teks' => rp($m['jumlah']), 'angka' => true],
-          ['html' => (substr((string) $m['tanggal'], 0, 7) === ($buku_ym ?? '') ? '<button type="button" class="kecil" onclick="bukaUbahKas(\'manual\', ' . (int) $m['id'] . ')">Ubah</button> ' : '')
-              . '<form class="inline" method="post" action="' . base_url('buku-kas/hapus/' . $m['id']) . '" data-konfirmasi="Hapus transaksi kas ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>'],
+          ['html' => (substr((string) $m['tanggal'], 0, 7) === ($buku_ym ?? '') ? '<button type="button" class="kecil abu" onclick="bukaUbahKas(\'manual\', ' . (int) $m['id'] . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> ' : '')
+              . '<form class="inline" method="post" action="' . base_url('buku-kas/hapus/' . $m['id']) . '" data-konfirmasi="Hapus transaksi kas ini?">' . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
       ]];
   }
   echo tabel_bantu([
@@ -190,7 +190,7 @@
       <label class="kecil-teks">Pajak bunga bank bulan ini (Rp)<br><input type="text" name="pajak_bunga" inputmode="numeric" placeholder="0" style="max-width:190px"></label>
       <label class="kecil-teks">Biaya bank bulan ini (Rp)<br><input type="text" name="biaya_bank" inputmode="numeric" required placeholder="0" style="max-width:170px"></label>
       <label class="kecil-teks">Penjelasan selisih (bila ada)<br><input type="text" name="penjelasan_rekon" placeholder="opsional" style="max-width:240px"></label>
-      <button type="submit">Tutup Buku <?= esc($buku_terbuka['label']) ?></button>
+      <button type="submit" title="Tutup Buku <?= esc($buku_terbuka['label'], 'attr') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kunci') ?></span> Tutup Buku</button>
     </div>
   </form>
   <?php else: ?>
@@ -207,7 +207,7 @@
           $aksi = '<form class="inline" method="post" action="' . base_url('buku-kas/buka-kembali/' . $t['id']) . '" data-konfirmasi="Buka kembali buku bulan ini? Bulan ini dan bulan-bulan sesudahnya kembali terbuka dan harus ditutup ulang berurutan." data-konfirmasi-judul="Buka Kembali Buku" data-konfirmasi-tombol="Ya, Buka Kembali">'
               . csrf_field()
               . '<input type="text" name="alasan" placeholder="Alasan (wajib)" required style="max-width:190px"> '
-              . '<button class="kecil" type="submit">Buka Kembali</button></form>';
+              . '<button class="kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Buka Kembali</button></form>';
       }
       $rekon = '—';
       if (($t['saldo_koran'] ?? null) !== null) {
@@ -352,7 +352,7 @@ document.addEventListener('change', function (ev) {
         ['nama' => 'jumlah', 'label' => 'Jumlah (Rp)', 'jenis' => 'uang', 'wajib' => true],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'placeholder' => 'opsional'],
     ],
-    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 
 <?= form_modal([
@@ -366,7 +366,7 @@ document.addEventListener('change', function (ev) {
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
     'catatan' => 'Jumlah pembayaran mengikuti nilai invoice dan tidak diubah di sini; PPN/PPh 22 serta baris pungutnya terhitung otomatis.',
-    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 
 <?php
@@ -399,7 +399,7 @@ $gridUpahUbah = '<div style="margin-top:4px"><table style="border-collapse:colla
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'placeholder' => 'mis. Upah pasang pondasi minggu ke-3'],
     ],
     'catatan_html' => $gridUpahUbah,
-    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 
 <?php
@@ -462,9 +462,8 @@ function bukaUbahKas(jenis, id) {
   if (m && d.lantai) {
     var inpTgl = m.querySelector('input[name="tanggal"]');
     if (inpTgl) {
+      // Lantai tanggal dibaca kalender tanggal.js dari min ini.
       inpTgl.min = d.lantai;
-      var pik = inpTgl.parentNode ? inpTgl.parentNode.querySelector('.tanggal-pilih') : null;
-      if (pik) pik.min = d.lantai;
     }
   }
   if (m && window.perbaruiSelectCari) {

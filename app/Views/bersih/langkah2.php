@@ -25,8 +25,8 @@
     </table>
     <?php endif; ?>
     <div class="aksi" style="justify-content:flex-start;margin-top:10px">
-      <button type="submit">Lanjut ke Langkah 3: Bahan Yatim</button>
+      <button type="submit" title="Lanjut ke Langkah 3: Bahan Yatim"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Lanjut Langkah 3</button>
     </div>
   </div>
 </form>
-<div class="panel zona-bahaya"><strong>Berhenti di sini?</strong> <span class="kecil-teks">Membatalkan tidak menghapus apa pun.</span> <form method="post" action="<?= base_url('bersih/batal') ?>" style="display:inline"><?= csrf_field() ?><button class="kecil bahaya" type="submit">Batalkan Pembersihan</button></form></div>
+<div class="panel zona-bahaya"><strong>Berhenti di sini?</strong> <span class="kecil-teks">Membatalkan tidak menghapus apa pun.</span> <form method="post" action="<?= base_url('bersih/batal') ?>" style="display:inline"><?= csrf_field() ?><button class="kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('larang') ?></span> Batalkan Pembersihan</button></form></div>

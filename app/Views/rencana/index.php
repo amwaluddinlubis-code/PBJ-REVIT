@@ -58,7 +58,7 @@
       <label>Target hari kerja (untuk hitungan jumlah pekerja di Langkah 4)
         <input type="number" name="hari" min="1" value="<?= (int) $hari_kerja ?>" style="width:90px">
       </label>
-      <div class="aksi"><button type="submit" name="hitung" value="1">Hitung Kebutuhan (Langkah 2–4)</button></div>
+      <div class="aksi"><button type="submit" class="tombol" name="hitung" value="1" title="Hitung Kebutuhan (Langkah 2–4)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Hitung Kebutuhan</button></div>
     </div>
   </form>
   <script>
@@ -143,8 +143,8 @@
         <td class="angka"><?= rp($nilaiSisa) ?></td>
         <td><input type="text" name="qty[<?= (int) $b['bahan_id'] ?>]" value="<?= esc(str_replace('.', ',', polos($b['sisa'], 4))) ?>" inputmode="decimal" style="margin:0" aria-label="Qty rencana <?= esc($b['nama'], 'attr') ?>"></td>
         <td>
-          <?php if (($b['analisa_pertama'] ?? 0) > 0): ?><a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini">Analisa</a> <?php endif; ?>
-          <button type="submit" class="tombol kecil bahaya" form="hapus-rencana-bahan-<?= (int) $b['bahan_id'] ?>">Hapus</button>
+          <?php if (($b['analisa_pertama'] ?? 0) > 0): ?><a class="tombol kecil abu" href="<?= base_url('analisa/' . (int) $b['analisa_pertama']) ?>" title="Buka analisa sumber bahan ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Analisa</a> <?php endif; ?>
+          <button type="submit" class="tombol kecil bahaya-garis" form="hapus-rencana-bahan-<?= (int) $b['bahan_id'] ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus</button>
         </td>
         <td><select data-select-cari class="penyedia-baris-rb" name="penyedia[<?= (int) $b['bahan_id'] ?>]" style="margin:0">
           <option value="">— Belum dipilih —</option>

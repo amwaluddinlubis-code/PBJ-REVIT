@@ -41,8 +41,8 @@
         <p class="kecil-teks" style="margin:12px 0 2px">Harga acuan diambil berjenjang: harga negosiasi → harga penawaran → harga RAB.</p>
       </div>
       <div class="fm-kaki">
-        <button type="button" data-fm-tutup>Batal</button>
-        <button type="submit" class="tombol">Simpan</button>
+        <button type="button" class="tombol abu" data-fm-tutup><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
+        <button type="submit" class="tombol"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button>
       </div>
     </form>
   </div>

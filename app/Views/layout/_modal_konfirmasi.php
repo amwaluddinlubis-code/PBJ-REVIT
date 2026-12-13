@@ -13,8 +13,8 @@
     <h3 id="mk-judul">Konfirmasi Hapus</h3>
     <p id="mk-pesan"></p>
     <div class="mk-aksi">
-      <button type="button" id="mk-batal" class="mk-tombol batal">Batal</button>
-      <button type="button" id="mk-ya" class="mk-tombol bahaya">Ya, Hapus</button>
+      <button type="button" id="mk-batal" class="mk-tombol batal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
+      <button type="button" id="mk-ya" class="mk-tombol bahaya"><span class="ikon-tombol" aria-hidden="true" id="mk-ya-ikon"><?= ikonSvg('hapus') ?></span> <span id="mk-ya-teks">Ya, Hapus</span></button>
     </div>
   </div>
 </div>
@@ -82,7 +82,12 @@
       kartu.classList.remove('lebar');
       ikonEl.innerHTML = ikonBawaan;
     }
-    btnYa.textContent = form.dataset.konfirmasiTombol || (bahaya ? 'Ya, Hapus' : 'Ya, Lanjutkan');
+    // Label + ikon konfirmasi final: bahaya = hapus merah solid,
+    // selain itu centang primer (peta warna aksi, 13 Des 2026).
+    document.getElementById('mk-ya-teks').textContent = form.dataset.konfirmasiTombol || (bahaya ? 'Ya, Hapus' : 'Ya, Lanjutkan');
+    document.getElementById('mk-ya-ikon').innerHTML = bahaya
+      ? '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
     btnYa.className = 'mk-tombol ' + (bahaya ? 'bahaya' : 'utama');
     ikonEl.className = 'mk-ikon ' + (bahaya ? 'bahaya' : 'utama');
     lapik.hidden = false;

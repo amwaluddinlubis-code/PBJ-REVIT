@@ -17,7 +17,7 @@
               . '<input type="hidden" name="nama_komponen" value="' . esc($t['nama'], 'attr') . '">'
               . '<input type="hidden" name="gedung_id" value="' . (int) $g['id'] . '">'
               . '<select name="bahan_id" required style="margin:0" data-select-cari data-placeholder="— pilih bahan —">' . $opsiBahan . '</select>'
-              . '<button class="kecil" type="submit">Tautkan</button></form>'],
+              . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('gabung') . '</span> Tautkan</button></form>'],
       ]];
   }
   echo tabel_bantu([

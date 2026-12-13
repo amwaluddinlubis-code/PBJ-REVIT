@@ -55,7 +55,7 @@
             ['html' => (float) $r['potongan'] > 0 ? rp($r['potongan']) . '<br><span class="kecil-teks">' . esc($r['label_pajak']) . '</span>' : '—', 'angka' => true],
             ['teks' => rp($r['bersih']), 'angka' => true],
             ['html' => '<span class="lencana ' . ($r['sumber'] === 'impor' ? 'biru' : 'abu') . '">' . ($r['sumber'] === 'impor' ? 'Impor' : 'Manual') . '</span>'],
-            ['html' => '<div class="aksi-baris"><button type="button" class="tombol kecil ubah-baris" onclick="bukaFormModal(\'modal-biaya\', ' . $dataUbah . ')">Ubah</button>' . $lencanaSpk . '</div>'],
+            ['html' => '<div class="aksi-baris"><button type="button" class="tombol kecil abu ubah-baris" onclick="bukaFormModal(\'modal-biaya\', ' . $dataUbah . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button>' . $lencanaSpk . '</div>'],
         ]];
     }
     $barisTabel[] = ['total' => [

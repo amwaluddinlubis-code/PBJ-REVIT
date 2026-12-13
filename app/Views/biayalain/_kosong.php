@@ -6,7 +6,7 @@
     <h3 style="margin:0 0 6px;font-size:13px;font-weight:600">Belum Ada Biaya Non-Gedung</h3>
     <p class="petunjuk-field">Impor dokumen perencana yang memuat sheet <i>Prcn dan pgws</i> / <i>ADMINISTRASI</i>, atau tambahkan baris manual lewat tombol di atas.</p>
     <div style="display:flex;justify-content:center;gap:10px">
-      <a class="tombol abu" href="<?= base_url('impor') ?>">Kelola Impor Dokumen</a>
+      <a class="tombol abu" href="<?= base_url('impor') ?>" title="Kelola Impor Dokumen"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('impor') ?></span> Kelola Impor</a>
     </div>
   </div>
   <?php endif; ?>

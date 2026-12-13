@@ -8,7 +8,7 @@
    dirender tabel_bantu. */ ?>
 <div class="panel">
   <h2>Catat Pembayaran</h2>
-  <button type="button" class="tombol" onclick="bukaJurnalBaru()">+ Catat Pembayaran</button>
+  <button type="button" class="tombol" onclick="bukaJurnalBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</button>
   <span class="kecil-teks">Ini satu-satunya tempat mencatat pembayaran invoice. Tanggal, kanal, saldo, pajak, pagu, dan tarik tunai otomatis diperiksa di sini.</span>
 </div>
 <?php
@@ -61,12 +61,9 @@ foreach ($belum as $b) {
     if (!m || !iso) return;
     var inp = m.querySelector('input[name="tanggal"]');
     if (!inp) return;
-    if (inp.classList.contains('isian-tanggal')) {
-      var p = iso.split('-');
-      inp.value = p[2] + '-' + p[1] + '-' + p[0];
-    } else {
-      inp.value = iso;
-    }
+    // Nilai input tanggal selalu ISO; tampilan dd/mm/yyyy
+    // disinkronkan tanggal.js dari peristiwa di bawah.
+    inp.value = iso;
     inp.dispatchEvent(new Event('input', { bubbles: true }));
     inp.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -124,12 +121,8 @@ foreach ($belum as $b) {
     return s;
   }
   function isoDariInput(inp) {
-    if (!inp || !inp.value) return '';
-    if (inp.classList.contains('isian-tanggal')) {
-      var p = inp.value.split('-');
-      return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '';
-    }
-    return inp.value;
+    // Nilai input tanggal selalu ISO yyyy-mm-dd (tanggal.js).
+    return inp && inp.value ? inp.value : '';
   }
   function rpJs(n) { return Math.round(n).toLocaleString('id-ID'); }
   function segarkanKurang() {
@@ -178,8 +171,8 @@ foreach ($belum as $b) {
       // Tombol Ubah hanya pada baris Bulan Terbuka (pola Buku Kas);
       // penjaga server di Invoice::jurnalUbah tetap menegakkan semuanya.
       $aksiJurnal = (substr((string) ($r['tanggal'] ?? ''), 0, 7) === ($buku_ym ?? '')
-          ? '<button type="button" class="kecil" onclick="bukaUbahJurnal(' . (int) $r['id'] . ')">Ubah</button> ' : '')
-          . '<form class="inline" method="post" action="' . base_url('invoice/jurnal-hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris jurnal ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>';
+          ? '<button type="button" class="tombol kecil abu" onclick="bukaUbahJurnal(' . (int) $r['id'] . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> ' : '')
+          . '<form class="inline" method="post" action="' . base_url('invoice/jurnal-hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris jurnal ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
       $barisJurnal[] = ['sel' => [
           (string) tgl($r['tanggal'] ?? null, '— (belum diisi)'),
           // Tooltip isi invoice (keputusan Wilda 1 Des 2026): rincian
@@ -235,7 +228,7 @@ foreach ($belum as $b) {
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
     'catatan' => 'Jumlah pembayaran mengikuti nilai invoice dan tidak diubah di sini; PPN/PPh 22 serta baris pungutnya terhitung otomatis.',
-    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan Perubahan', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['hapus' => false, 'simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 
 <?php
@@ -269,9 +262,8 @@ function bukaUbahJurnal(id) {
   if (m && d.lantai) {
     var inpTgl = m.querySelector('input[name="tanggal"]');
     if (inpTgl) {
+      // Lantai tanggal dibaca kalender tanggal.js dari min ini.
       inpTgl.min = d.lantai;
-      var pik = inpTgl.parentNode ? inpTgl.parentNode.querySelector('.tanggal-pilih') : null;
-      if (pik) pik.min = d.lantai;
     }
   }
   if (m && window.perbaruiSelectCari) {

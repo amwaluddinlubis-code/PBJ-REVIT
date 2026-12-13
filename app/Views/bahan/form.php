@@ -6,14 +6,14 @@
   <label>Satuan <input name="satuan" value="<?= esc(old('satuan', $b['satuan'] ?? '')) ?>"></label>
   <label>Harga RAB (Rp) <input type="text" inputmode="numeric" data-uang name="harga_rab" value="<?= esc(old('harga_rab', $b['harga_rab'] ?? '')) ?>" required></label>
   <div class="aksi md:col-span-2">
-    <button type="submit">Simpan</button>
-    <a class="tombol abu" href="<?= base_url('bahan') ?>">Batal</a>
+    <button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button>
+    <a class="tombol abu" href="<?= base_url('bahan') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</a>
   </div>
 </form>
 <?php if (! empty($b['id'])): ?>
 <form method="post" action="<?= base_url('bahan/hapus/' . $b['id']) ?>" data-konfirmasi="Hapus bahan ini?" style="margin-top:14px">
   <?= csrf_field() ?>
-  <button type="submit" class="bahaya kecil">Hapus Bahan</button>
+  <button type="submit" class="bahaya-garis kecil"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Bahan</button>
 </form>
 <?php endif; ?>
 </div>

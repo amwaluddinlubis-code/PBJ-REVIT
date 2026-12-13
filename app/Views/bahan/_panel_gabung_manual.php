@@ -15,7 +15,7 @@
       <label>Satuan final <input type="text" name="satuan_final" size="8" placeholder="= utama"></label>
       <label>Harga final (Rp) <input type="text" data-uang name="harga_final" placeholder="= utama"></label>
     </div>
-    <div class="aksi" style="justify-content:flex-start"><button type="submit">Gabungkan Manual</button></div>
+    <div class="aksi" style="justify-content:flex-start"><button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Gabungkan Manual</button></div>
   </form>
   <script>
   document.getElementById('form-gabung-manual').addEventListener('submit', function () {

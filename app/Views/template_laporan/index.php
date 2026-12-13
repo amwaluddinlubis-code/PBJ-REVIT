@@ -4,7 +4,7 @@
   <p style="margin-bottom:0">
     Unduh template contoh:
     <?php foreach ($jenis as $kode => $j): ?>
-      <a class="tombol kecil abu" href="<?= base_url('template-laporan/contoh/' . $kode) ?>"><?= esc($j['label']) ?></a>
+      <a class="tombol kecil ekspor" href="<?= base_url('template-laporan/contoh/' . $kode) ?>" title="Unduh template contoh: <?= esc($j['label'], 'attr') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> <?= esc($j['label']) ?></a>
     <?php endforeach; ?>
     <span class="kecil-teks">— berisi semua penanda katalog, tinggal ditata ulang di Excel.</span>
   </p>
@@ -23,8 +23,8 @@
         </select>
       </label>
       <label>Nama template<br><input type="text" name="nama" placeholder="mis. SPK format dinas kabupaten" style="width:260px"></label>
-      <div class="impor-berkas"><span class="impor-label">Berkas .xlsx</span><label class="tombol abu impor-pilih" for="berkas-template"><span class="ikon-tombol"><?= ikonSvg('impor') ?></span>Pilih Berkas</label><span class="kecil-teks" id="nama-berkas-template">Belum ada berkas dipilih</span><input class="impor-file-sembunyi" id="berkas-template" type="file" name="berkas" accept=".xlsx" required></div>
-      <button class="tombol" type="submit">Unggah Template</button>
+      <div class="impor-berkas"><span class="impor-label">Berkas .xlsx</span><label class="tombol abu impor-pilih" for="berkas-template"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('impor') ?></span> Pilih Berkas</label><span class="kecil-teks" id="nama-berkas-template">Belum ada berkas dipilih</span><input class="impor-file-sembunyi" id="berkas-template" type="file" name="berkas" accept=".xlsx" required></div>
+      <button class="tombol abu" type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unggah') ?></span> Unggah Template</button>
     </div>
   </form>
   <script>(function(){var i=document.getElementById('berkas-template'),n=document.getElementById('nama-berkas-template');if(i&&n)i.addEventListener('change',function(){n.textContent=i.files&&i.files[0]?i.files[0].name:'Belum ada berkas dipilih';});})();</script>
@@ -47,7 +47,7 @@
           }
           $selRender = '<form class="inline" method="get" action="' . base_url('template-laporan/render/' . $t['id']) . '" style="display:flex;gap:6px">'
               . '<select name="spk" data-select-cari data-placeholder="— pilih SPK —" required><option value="">— pilih SPK —</option>' . $opsiRender . '</select>'
-              . '<button type="submit" class="kecil">Render .xlsx</button></form>';
+              . '<button type="submit" class="tombol kecil ekspor"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('unduh') . '</span> Render Excel</button></form>';
       } elseif ($t['jenis'] === 'gedung') {
           $opsiRender = '';
           foreach ($daftar_gedung as $g) {
@@ -55,18 +55,18 @@
           }
           $selRender = '<form class="inline" method="get" action="' . base_url('template-laporan/render/' . $t['id']) . '" style="display:flex;gap:6px">'
               . '<select name="gedung" data-select-cari data-placeholder="— pilih gedung —" required><option value="">— pilih gedung —</option>' . $opsiRender . '</select>'
-              . '<button type="submit" class="kecil">Render .xlsx</button></form>';
+              . '<button type="submit" class="tombol kecil ekspor"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('unduh') . '</span> Render Excel</button></form>';
       } else {
-          $selRender = '<a class="tombol kecil" href="' . base_url('template-laporan/render/' . $t['id']) . '">Render .xlsx</a>';
+          $selRender = '<a class="tombol kecil ekspor" href="' . base_url('template-laporan/render/' . $t['id']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('unduh') . '</span> Render Excel</a>';
       }
       $barisTemplate[] = ['sel' => [
           (string) ($jenis[$t['jenis']]['label'] ?? $t['jenis']),
           ['html' => '<strong>' . esc($t['nama']) . '</strong><br><span class="kecil-teks">' . esc(tglWaktu($t['created_at'] ?? null)) . '</span>'],
           ['html' => '<span class="kecil-teks">' . count($terpakai) . ' penanda' . ($terpakai ? ': ' . esc(implode(', ', array_slice($terpakai, 0, 6))) . (count($terpakai) > 6 ? ', …' : '') : '') . '</span>'],
-          ['html' => '<form class="inline" method="post" action="' . base_url('template-laporan/aktif/' . $t['id']) . '">' . csrf_field() . '<button type="submit" class="kecil ' . ((int) $t['aktif'] === 1 ? '' : 'abu') . '">' . ((int) $t['aktif'] === 1 ? 'Aktif' : 'Nonaktif') . '</button></form>'],
+          ['html' => '<form class="inline" method="post" action="' . base_url('template-laporan/aktif/' . $t['id']) . '">' . csrf_field() . '<button type="submit" class="tombol kecil abu"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> ' . ((int) $t['aktif'] === 1 ? 'Aktif' : 'Nonaktif') . '</button></form>'],
           ['html' => $selRender],
-          ['html' => '<a class="tombol kecil abu" href="' . base_url('template-laporan/unduh/' . $t['id']) . '">Unduh Berkas</a> '
-              . '<form class="inline" method="post" action="' . base_url('template-laporan/hapus/' . $t['id']) . '" data-konfirmasi="Hapus template ini dari perpustakaan?">' . csrf_field() . '<button type="submit" class="kecil bahaya">Hapus</button></form>', 'gaya' => 'white-space:nowrap'],
+          ['html' => '<a class="tombol kecil ekspor" href="' . base_url('template-laporan/unduh/' . $t['id']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('unduh') . '</span> Unduh Berkas</a> '
+              . '<form class="inline" method="post" action="' . base_url('template-laporan/hapus/' . $t['id']) . '" data-konfirmasi="Hapus template ini dari perpustakaan?">' . csrf_field() . '<button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>', 'gaya' => 'white-space:nowrap'],
       ]];
   }
   echo tabel_bantu([

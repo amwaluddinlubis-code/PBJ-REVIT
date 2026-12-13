@@ -11,7 +11,7 @@
           ['html' => '<a href="' . base_url('gedung/' . $pm['gedung_id']) . '">' . esc($pm['gedung']) . '</a>'],
           ['teks' => $pm['nama'], 'class' => 'potong', 'title' => $pm['nama']],
           ['teks' => vol($vb) . ' ' . ($pm['satuan'] ?? ''), 'angka' => true],
-          ['html' => '<a class="tombol kecil" href="' . base_url('gedung/' . $pm['gedung_id'] . '/boq#pekerjaan-' . $pm['pekerjaan_id']) . '">Buka Pekerjaan</a>'],
+          ['html' => '<a class="tombol kecil abu" href="' . base_url('gedung/' . $pm['gedung_id'] . '/boq#pekerjaan-' . $pm['pekerjaan_id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Buka Pekerjaan</a>'],
       ]];
   }
   echo '<div class="bungkus-tabel">' . tabel_bantu([

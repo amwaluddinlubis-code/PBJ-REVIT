@@ -21,10 +21,10 @@ foreach ($detail as $d) {
     $aksiBaris = '<form class="inline" method="post" action="' . base_url('belum-bernomor/pasang/' . $d['id']) . '">'
         . csrf_field()
         . '<select data-select-cari name="spk_id" style="width:110px"><option value="">— pilih —</option>' . $opsiSpk . '</select>'
-        . ' <button type="submit" class="kecil">Pasang</button></form>'
+        . ' <button type="submit" class="tombol kecil"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Pasang</button></form>'
         . ' <form class="inline" method="post" action="' . base_url('spk/detail-hapus/' . $d['id']) . '" data-konfirmasi="Hapus baris belum bernomor ini? Sesudah dihapus, baris tidak bisa dipasangkan ke SPK mana pun.">'
         . csrf_field()
-        . '<button type="submit" class="kecil bahaya">Hapus</button></form>';
+        . '<button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
     $barisBelum[] = ['sel' => [
         (string) ($d['kode'] ?: '—'),
         (string) $d['nama'],

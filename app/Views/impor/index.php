@@ -34,8 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sel) { sel.addEventListener('change', sinkron); sinkron(); }
   const salin = document.getElementById('salin-path-impor');
   if (salin) salin.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(salin.dataset.path); salin.textContent = 'Alamat Tersalin'; }
-    catch (e) { salin.textContent = salin.dataset.path; }
+    const ikonSalin = <?= json_encode('<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('salin') . '</span> ') ?>;
+    try { await navigator.clipboard.writeText(salin.dataset.path); salin.innerHTML = ikonSalin + 'Alamat Tersalin'; }
+    catch (e) { salin.innerHTML = ikonSalin; salin.append(document.createTextNode(salin.dataset.path)); }
   });
   const file = document.getElementById('berkas-unggah');
   if (file) file.addEventListener('change', () => {
@@ -57,7 +58,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
   <section class="cara-impor">
   <h3>Cara 1 — Dari Folder (disarankan, tanpa batas ukuran)</h3>
   <p class="kecil-teks">Salin berkas .xlsx ke <b>folder impor</b> aplikasi lewat Explorer, lalu pilih berkasnya di bawah.
-    <button type="button" class="kecil abu" id="salin-path-impor" data-path="<?= esc($folder_impor, 'attr') ?>" title="Salin alamat folder impor" aria-label="Salin alamat folder impor">Salin Alamat Folder</button></p>
+    <button type="button" class="kecil abu" id="salin-path-impor" data-path="<?= esc($folder_impor, 'attr') ?>" title="Salin alamat folder impor" aria-label="Salin alamat folder impor"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('salin') ?></span> Salin Alamat Folder</button></p>
   <?php if ($berkas_folder !== []): ?>
   <form method="post" action="<?= base_url('impor/folder') ?>" data-cara="1" onsubmit="muatAwal(this); simpanCara(this)">
     <?= csrf_field() ?>
@@ -68,7 +69,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
           <?php foreach ($berkas_folder as $bf): ?><option value="<?= esc($bf['nama']) ?>"><?= esc($bf['nama']) ?> — <?= number_format($bf['ukuran'] / 1048576, 1, ',', '.') ?> MB · <?= esc($bf['tanggal']) ?></option><?php endforeach; ?>
         </select>
       </label>
-      <div class="aksi md:col-span-2"><button type="submit" title="Impor Berkas Ini" aria-label="Impor Berkas Ini"><span class="ikon-tombol"><?= ikonSvg('impor') ?></span>Impor</button></div>
+      <div class="aksi md:col-span-2"><button type="submit" class="tombol abu" title="Impor Berkas Ini" aria-label="Impor Berkas Ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('impor') ?></span> Impor</button></div>
     </div>
   </form>
   <?php else: ?>
@@ -84,11 +85,11 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
       <input type="hidden" name="sekolah_id" class="sekolah-id-impor" value="<?= (int) ($sekolahAktif['id'] ?? 0) ?>">
       <label>Berkas tersimpan di server<input type="text" value="<?= esc($berkas_terakhir['nama']) ?> · <?= esc($berkas_terakhir['tanggal']) ?>" disabled></label>
-      <div class="aksi md:col-span-2"><button type="submit" title="Impor Ulang Berkas Terakhir" aria-label="Impor Ulang Berkas Terakhir"><span class="ikon-tombol"><?= ikonSvg('putar') ?></span>Impor Ulang</button></div>
+      <div class="aksi md:col-span-2"><button type="submit" class="tombol abu" title="Impor Ulang Berkas Terakhir" aria-label="Impor Ulang Berkas Terakhir"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Impor Ulang</button></div>
     </div>
   </form>
   <?php else: ?>
-  <div class="kosong-impor"><p class="kecil-teks">Belum ada berkas unggahan yang tersimpan di server. Unggah dulu lewat Cara 3, sesudah itu cara ini bisa dipakai.</p><button type="button" disabled title="Belum ada berkas tersimpan"><span class="ikon-tombol"><?= ikonSvg('putar') ?></span>Impor Ulang</button></div>
+  <div class="kosong-impor"><p class="kecil-teks">Belum ada berkas unggahan yang tersimpan di server. Unggah dulu lewat Cara 3, sesudah itu cara ini bisa dipakai.</p><button type="button" class="tombol abu" disabled title="Belum ada berkas tersimpan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Impor Ulang</button></div>
   <?php endif; ?>
 
   </section>
@@ -98,8 +99,8 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
     <?= csrf_field() ?>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
       <input type="hidden" name="sekolah_id" class="sekolah-id-impor" value="<?= (int) ($sekolahAktif['id'] ?? 0) ?>">
-      <div class="impor-berkas"><span class="impor-label">Berkas dokumen perencana (.xlsx)</span><label class="tombol abu impor-pilih" for="berkas-unggah"><span class="ikon-tombol"><?= ikonSvg('impor') ?></span>Pilih Berkas</label><span class="kecil-teks" id="nama-berkas-unggah">Belum ada berkas dipilih</span><input class="impor-file-sembunyi" id="berkas-unggah" type="file" name="berkas" accept=".xlsx" required></div>
-      <div class="aksi md:col-span-2"><button type="submit" title="Unggah &amp; Impor" aria-label="Unggah dan Impor"><span class="ikon-tombol"><?= ikonSvg('impor') ?></span>Unggah &amp; Impor</button></div>
+      <div class="impor-berkas"><span class="impor-label">Berkas dokumen perencana (.xlsx)</span><label class="tombol abu impor-pilih" for="berkas-unggah"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unggah') ?></span> Pilih Berkas</label><span class="kecil-teks" id="nama-berkas-unggah">Belum ada berkas dipilih</span><input class="impor-file-sembunyi" id="berkas-unggah" type="file" name="berkas" accept=".xlsx" required></div>
+      <div class="aksi md:col-span-2"><button type="submit" class="tombol abu" title="Unggah &amp; Impor" aria-label="Unggah dan Impor"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unggah') ?></span> Unggah &amp; Impor</button></div>
     </div>
     <p class="kecil-teks">Cara unggah kena batas ukuran PHP server — bila berkas besar gagal, pakai Cara 1 (folder). Impor workbook besar berjalan beberapa detik sampai ±1 menit; jangan tutup halaman selama proses.</p>
   </form>
@@ -160,8 +161,8 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
 
   <p class="kecil-teks" style="margin-top:0">Unduh template kosong untuk diisi manual, atau ekspor data sekolah aktif sebagai template terisi untuk diperiksa di Excel lalu diimpor kembali lewat cara di atas.</p>
   <div class="aksi" style="justify-content:flex-start;gap:10px">
-    <a class="tombol abu" href="<?= base_url('impor/unduh-template') ?>" title="Unduh Template Kosong" aria-label="Unduh Template Kosong"><span class="ikon-tombol"><?= ikonSvg('unduh') ?></span>Template Kosong</a>
-    <a class="tombol abu" href="<?= base_url('impor/ekspor-template') ?>" title="Ekspor Template Terisi (Sekolah Aktif)" aria-label="Ekspor Template Terisi (Sekolah Aktif)"><span class="ikon-tombol"><?= ikonSvg('unduh') ?></span>Template Terisi</a>
+    <a class="tombol ekspor" href="<?= base_url('impor/unduh-template') ?>" title="Unduh Template Kosong" aria-label="Unduh Template Kosong"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Template Kosong</a>
+    <a class="tombol ekspor" href="<?= base_url('impor/ekspor-template') ?>" title="Ekspor Template Terisi (Sekolah Aktif)" aria-label="Ekspor Template Terisi (Sekolah Aktif)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('unduh') ?></span> Template Terisi</a>
   </div>
 </details>
 <?= modal_info('modal-info-impor-template', 'Informasi Template Manual', '<p style="margin-top:0;text-align:left">Bila workbook perencana tidak terbaca rapi (format perencana lain, PDF, atau hitungan manual), isi <b>template 7 sheet</b> (Sekolah, Harga, Analisa, Harsat, BOQ, BiayaLain, dan Petunjuk) lalu impor berkasnya lewat salah satu cara di atas — aplikasi mengenali format template secara otomatis. Sebaliknya, data sekolah aktif juga bisa <b>dieksper sebagai template terisi</b> untuk diperiksa/dikoreksi di Excel lalu diimpor kembali.</p>') ?>
@@ -173,7 +174,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
   <?php if ($jumlah_massal > 0): ?>
   <form method="post" action="<?= base_url('impor/tautkan-massal') ?>" data-konfirmasi="Tautkan <?= (int) $jumlah_massal ?> nama komponen sesuai saran skor ≥ 80?">
     <?= csrf_field() ?>
-    <div class="aksi" style="margin:0 0 12px"><button type="submit">Tautkan Massal Saran ≥ 80 (<?= (int) $jumlah_massal ?> nama)</button></div>
+    <div class="aksi" style="margin:0 0 12px"><button type="submit" title="Tautkan Massal Saran ≥ 80 (<?= (int) $jumlah_massal ?> nama)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('gabung') ?></span> Tautkan Massal</button></div>
   </form>
   <?php endif; ?>
   <datalist id="daftar-bahan">
@@ -188,7 +189,7 @@ document.querySelectorAll('.form-tautkan').forEach(f => {
           . '<input type="hidden" name="bahan_id" value="' . ($t['saran'] !== null ? (int) $t['saran']['id'] : 0) . '">'
           . '<input type="text" name="bahan_teks" list="daftar-bahan" style="margin:0" value="' . ($t['saran'] !== null ? esc($t['saran']['kode'] . ' — ' . $t['saran']['nama']) : '') . '" placeholder="Ketik kode / nama bahan…">'
           . ($t['saran'] !== null ? '<span class="lencana ' . ($t['skor'] >= 80 ? 'hijau' : 'abu') . '">' . (int) $t['skor'] . '%</span>' : '')
-          . '<button class="kecil" type="submit">Tautkan</button></form>';
+          . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('gabung') . '</span> Tautkan</button></form>';
       $barisTakTertaut[] = ['sel' => [
           ['html' => esc($t['nama']) . ' <span class="kecil-teks">(' . esc($t['satuan'] ?? '') . ')</span>'],
           ['teks' => (int) $t['dipakai'] . ' analisa', 'angka' => true],

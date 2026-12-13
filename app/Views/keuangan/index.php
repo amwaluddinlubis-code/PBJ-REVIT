@@ -6,8 +6,8 @@
     <p>Ringkasan uang masuk, tagihan, pembayaran, pajak, dan upah. Pencatatan tetap dilakukan di modul pemiliknya.</p>
   </div>
   <div class="dashboard-aksi">
-    <?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="tombol" href="<?= base_url($tautanJurnal) ?>">Catat Pembayaran</a><?php endif; ?>
-    <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><a class="tombol abu" href="<?= base_url('buku-kas') ?>">Buka Buku Kas</a><?php endif; ?>
+    <?php if (($aksesMenu['invoice'] ?? true) !== false): ?><a class="tombol" href="<?= base_url($tautanJurnal) ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</a><?php endif; ?>
+    <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><a class="tombol abu" href="<?= base_url('buku-kas') ?>" title="Buka Buku Kas"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('buku') ?></span> Buku Kas</a><?php endif; ?>
   </div>
 </div>
 <?php /* Ikon KPI keuangan sesuai labelnya: invoice belum dibayar =
@@ -46,5 +46,5 @@ html.gelap body:not(.login) .keuangan-kpi .kpi:nth-child(4)::before{background-c
     <p style="margin:0">Belum ada bulan terbuka. Buka Buku Kas untuk menyiapkan pembukuan.</p>
   <?php endif; ?>
   <p class="kecil-teks" style="margin-bottom:0">Total pembayaran upah tercatat: <strong><?= rp($upah) ?></strong>. Nilai ini sudah masuk Buku Kas sesuai sumbernya.</p>
-  <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><p style="margin-bottom:0"><a class="tombol kecil abu" href="<?= base_url('buku-kas#panel-tutup-buku') ?>">Tutup Buku Bulanan</a></p><?php endif; ?>
+  <?php if (($aksesMenu['buku-kas'] ?? true) !== false): ?><p style="margin-bottom:0"><a class="tombol kecil abu" href="<?= base_url('buku-kas#panel-tutup-buku') ?>" title="Tutup Buku Bulanan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kunci') ?></span> Tutup Buku</a></p><?php endif; ?>
 </div>

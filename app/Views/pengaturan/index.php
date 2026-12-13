@@ -95,7 +95,7 @@ $anggaran = (float) ($idn['total_anggaran'] ?? 0);
         <?= $f('penyedia_default_alamat', 'Alamat Penyedia Default') ?>
       </div>
     </details>
-    <div class="aksi"><button type="submit">Simpan Semua Pengaturan</button></div>
+    <div class="aksi"><button type="submit" title="Simpan Semua Pengaturan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan Pengaturan</button></div>
   </div>
 </form>
 
@@ -114,7 +114,7 @@ $anggaran = (float) ($idn['total_anggaran'] ?? 0);
     <?= csrf_field() ?>
     <label class="login-version-option"><input type="radio" name="login_version" value="v1" <?= ($loginVersion ?? 'v1') === 'v1' ? 'checked' : '' ?>><span><b>Versi 1 — Portal lengkap</b><small>Tampilan login yang saat ini digunakan dengan panel informasi fitur di sisi kanan.</small></span></label>
     <label class="login-version-option"><input type="radio" name="login_version" value="v2" <?= ($loginVersion ?? 'v1') === 'v2' ? 'checked' : '' ?>><span><b>Versi 2 — Fokus kerja</b><small>Tampilan lebih ringkas dengan fokus pada identitas sekolah, keamanan, dan akses masuk.</small></span></label>
-    <div class="aksi"><button type="submit">Simpan Tampilan Login</button></div>
+    <div class="aksi"><button type="submit" title="Simpan Tampilan Login"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan Login</button></div>
   </form>
 </details>
 <?php endif; ?>
@@ -122,11 +122,11 @@ $anggaran = (float) ($idn['total_anggaran'] ?? 0);
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-penyedia','ids-penyedia')">
   <h2>Master Penyedia</h2>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
-    <button type="button" class="tombol" onclick="bukaFormModal('modal-penyedia')">+ Tambah Penyedia</button>
+    <button type="button" class="tombol" onclick="bukaFormModal('modal-penyedia')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Penyedia</button>
     <form id="form-bulk-penyedia" method="post" action="<?= base_url('pengaturan/penyedia-hapus-massal') ?>" data-konfirmasi-judul="Hapus Penyedia Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
       <span id="ids-penyedia"></span>
-      <button type="button" class="bahaya" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} penyedia terpilih? Penyedia yang dipakai SPK akan dilewati.')">Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} penyedia terpilih? Penyedia yang dipakai SPK akan dilewati.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
   </div>
 <?php
@@ -139,7 +139,7 @@ foreach ($penyedia as $p) {
             (string) $p['nama'],
             (string) ($p['alamat'] ?? ''),
             (string) ($p['ttd_nama'] ?? ''),
-            ['html' => '<button type="button" class="tombol kecil abu" data-id="' . (int) $p['id'] . '" data-nama="' . esc($p['nama'], 'attr') . '" data-alamat="' . esc($p['alamat'] ?? '', 'attr') . '" data-ttd="' . esc($p['ttd_nama'] ?? '', 'attr') . '" data-rekening="' . esc($p['no_rekening'] ?? '', 'attr') . '" data-bank="' . esc($p['nama_bank'] ?? '', 'attr') . '" onclick="bukaPenyediaUbah(this)">' . $ikonPensil . ' Ubah</button> <form class="inline" method="post" action="' . base_url('pengaturan/penyedia-hapus/' . $p['id']) . '" data-konfirmasi="Hapus penyedia ini?">' . csrf_field() . '<button class="kecil bahaya" type="submit">Hapus</button></form>', 'gaya' => 'white-space:nowrap'],
+            ['html' => '<button type="button" class="tombol kecil abu" data-id="' . (int) $p['id'] . '" data-nama="' . esc($p['nama'], 'attr') . '" data-alamat="' . esc($p['alamat'] ?? '', 'attr') . '" data-ttd="' . esc($p['ttd_nama'] ?? '', 'attr') . '" data-rekening="' . esc($p['no_rekening'] ?? '', 'attr') . '" data-bank="' . esc($p['nama_bank'] ?? '', 'attr') . '" onclick="bukaPenyediaUbah(this)">' . $ikonPensil . ' Ubah</button> <form class="inline" method="post" action="' . base_url('pengaturan/penyedia-hapus/' . $p['id']) . '" data-konfirmasi="Hapus penyedia ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>', 'gaya' => 'white-space:nowrap'],
         ],
     ];
 }
@@ -159,7 +159,7 @@ echo tabel_bantu([
   <div class="zona-bahaya"><strong>Zona bahaya</strong>
     <form method="post" action="<?= base_url('pengaturan/penyedia-kosongkan') ?>" data-konfirmasi="Kosongkan master penyedia sekolah ini? Semua penyedia aktif akan dihapus (hapus lunak), kecuali yang dipakai SPK." data-konfirmasi-judul="Kosongkan Master Penyedia" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
-      <button type="submit" class="bahaya">Kosongkan Master Penyedia</button>
+      <button type="submit" class="tombol bahaya-garis" title="Kosongkan Master Penyedia"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
     </form>
   </div>
 </div>
@@ -176,7 +176,7 @@ echo tabel_bantu([
         ['nama' => 'no_rekening', 'label' => 'Nomor Rekening', 'jenis' => 'teks', 'petunjuk' => 'Wajib untuk pembayaran transfer bank (jurnal pembayaran menolak penyedia tanpa nomor rekening).'],
         ['nama' => 'nama_bank', 'label' => 'Nama Bank', 'jenis' => 'teks'],
     ],
-    'tombol' => ['simpan_teks' => 'Tambah Penyedia', 'simpan_teks_ubah' => 'Simpan Perubahan'],
+    'tombol' => ['simpan_teks' => 'Tambah Penyedia', 'simpan_teks_ubah' => 'Simpan'],
 ]) ?>
 <script>
 // Jembatan modal Penyedia: hanya mengoper data baris (atribut data-*

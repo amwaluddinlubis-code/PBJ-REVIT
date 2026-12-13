@@ -29,14 +29,14 @@
   <label>Tanggal Selesai <input type="date" name="tgl_selesai" value="<?= esc(old('tgl_selesai', $s['tgl_selesai'] ?? '')) ?>"></label>
   <p class="kecil-teks" style="margin:0;align-self:end">Status SPK otomatis dari invoice-nya (Aktif → Menunggu Bayar → Selesai); pembatalan lewat tombol Batalkan SPK di Register/Detail.</p>
   <div class="aksi md:col-span-2">
-    <button type="submit">Simpan</button>
-    <a class="tombol abu" href="<?= base_url('spk') ?>">Batal</a>
+    <button type="submit" class="tombol"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button>
+    <a class="tombol abu" href="<?= base_url('spk') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</a>
   </div>
 </form>
 <?php if (! empty($s['id'])): ?>
 <form method="post" action="<?= base_url('spk/hapus/' . $s['id']) ?>" data-konfirmasi="Hapus SPK ini? Rincian barangnya menjadi belum bernomor." style="margin-top:14px">
   <?= csrf_field() ?>
-  <button type="submit" class="bahaya kecil">Hapus SPK</button>
+  <button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus SPK</button>
 </form>
 <?php endif; ?>
 </div>

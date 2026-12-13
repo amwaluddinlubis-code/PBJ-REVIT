@@ -67,7 +67,7 @@ foreach ($daftarModal as $rm):
       <?php endforeach; ?>
       <p class="kecil-teks" style="margin:10px 0 0">Terpenuhi = alokasi bahan <strong>keluar</strong> Buku Material gedung ini (minggu paling awal dulu). Kekurangan = kebutuhan − terpenuhi.</p>
     </div>
-    <div class="fm-kaki"><button type="button" data-fm-tutup>Tutup</button></div>
+    <div class="fm-kaki"><button type="button" class="tombol abu" data-fm-tutup><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Tutup</button></div>
   </div>
 </div>
 <?php endforeach; ?>
