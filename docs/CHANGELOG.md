@@ -2,6 +2,31 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Foreign key untuk semua kolom relasi (migrasi 000042)
+
+- **54 kolom relasi yang sebelumnya tanpa FK kini ber-foreign key**
+  (permintaan Wilda): total aplikasi menjadi 75 FK pada 41 tabel,
+  seluruhnya `ON UPDATE CASCADE`. Kebijakan `ON DELETE`: 20 kolom
+  nullable rujukan opsional `SET NULL` (baris anak bertahan tanpa
+  rujukan, mis. `kurva_rencana.gedung_id`, `ahsp_acuan.sekolah_id`,
+  `analisa_komponen.bahan_id`/`upah_id`, `audit_events`), 34 kolom
+  NOT NULL kepemilikan/anak-induk dan `sekolah_id` `CASCADE`
+  selaras FK lama; tanpa `RESTRICT` agar jalur hard-delete yang ada
+  tetap berjalan. Tiga kolom bukan rujukan tabel
+  (`upah_bayar.grup_id`, `audit_events.entitas_id`,
+  `tutup_buku_baris.ref_id`) sengaja tetap tanpa FK. Semua tipe
+  kolom anak dan `id` rujukannya `INT UNSIGNED` identik, jadi
+  tidak ada perubahan tipe. **Perhatian pembersihan yatim:**
+  sebelum `ADD CONSTRAINT`, migrasi mengubah rujukan tak valid
+  kolom nullable menjadi NULL dan **menghapus permanen** baris
+  yatim kolom NOT NULL — cadangkan database sebelum
+  `php spark migrate`. Nama constraint eksplisit
+  `{tabel}_{kolom}_fk`, guard `information_schema` (idempoten),
+  `down()` melepas ke-54 FK. Daftar lengkap diperbarui di
+  `docs/Daftar_Foreign_Key.md`; dijaga asersi baru
+  `ForeignKeyCascadeTest`. Di mesin pengguna: backup database,
+  `php spark migrate`, lalu `composer test`.
+
 ## 13 Desember 2026 — Daftar foreign key + ON UPDATE CASCADE (migrasi 000041)
 
 - **Seluruh foreign key aplikasi menjadi `ON UPDATE CASCADE`**
