@@ -241,10 +241,20 @@
   <?php
   $barisNonGedung = [];
   foreach ($rekap_non_gedung as $r) {
+      $labelNonGedung = $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')';
+      // Tombol Ubah per bahan (keputusan AMWAL 13 Des 2026):
+      // membuka modal daftar catatan keluar non-gedung bahan itu;
+      // tiap catatan diubah lewat form Ubah Catatan Keluar yang
+      // sudah ada (jalur material/perbarui yang sama).
+      $aksiNonGedung = '<button type="button" class="tombol kecil abu" onclick="bukaInfoPanel(event,\'modal-non-gedung-' . (int) $r['bahan_id'] . '\')"'
+          . ' title="Ubah catatan keluar non-gedung ' . esc($labelNonGedung, 'attr') . '"'
+          . ' aria-label="Ubah catatan keluar non-gedung ' . esc($labelNonGedung, 'attr') . '">'
+          . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button>';
       $barisNonGedung[] = ['sel' => [
-          $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')',
+          $labelNonGedung,
           ['teks' => $fmt($r['keluar']), 'angka' => true],
           ['teks' => $fmt($r['stok']), 'angka' => true],
+          ['html' => $aksiNonGedung],
       ]];
   }
   echo tabel_bantu([
@@ -253,11 +263,13 @@
           ['judul' => 'Bahan'],
           ['judul' => 'Sudah Keluar (Non-Gedung)', 'angka' => true],
           ['judul' => 'Stok Tersedia', 'angka' => true],
+          ['judul' => 'Aksi'],
       ],
       'baris' => $barisNonGedung,
   ]);
   ?>
 </div>
+<?= $this->include('material/_modal_non_gedung') ?>
 <?php endif; ?>
 
 <?php if (! empty($bahan_pilih)): ?>

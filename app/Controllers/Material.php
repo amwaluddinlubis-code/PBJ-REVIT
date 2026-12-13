@@ -226,6 +226,21 @@ class Material extends BaseController
             [$this->sid()]
         )->getResultArray() as $r) {
             $r['stok'] = $stok[(int) $r['bahan_id']] ?? 0.0;
+            // Catatan keluar tanpa gedung bahan ini (dari buku besar
+            // yang sama) untuk modal daftar pada tombol Ubah rekap
+            // (keputusan AMWAL 13 Des 2026): tiap catatan diubah
+            // lewat form Ubah Catatan Keluar yang sudah ada.
+            $r['catatan'] = [];
+            foreach ($gabungan as $g) {
+                if ((int) $g['bahan_id'] !== (int) $r['bahan_id']) {
+                    continue;
+                }
+                foreach ($g['rincian_keluar'] as $rk) {
+                    if (empty($rk['gedung_id'])) {
+                        $r['catatan'][] = $rk;
+                    }
+                }
+            }
             $rekapNonGedung[] = $r;
         }
         // Rekomendasi tanggal keluar sebulan dengan tanggal masuk

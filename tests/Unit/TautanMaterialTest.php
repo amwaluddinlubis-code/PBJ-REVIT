@@ -67,4 +67,26 @@ class TautanMaterialTest extends CIUnitTestCase
         $this->assertStringContainsString('Catat Material Keluar ke ', $modal);
         $this->assertStringContainsString("tutupFormModal('<?= \$idModal ?>');bukaCatatKeluar(<?= (int) \$bidModal ?>,<?= (int) \$rModal['gedung_id'] ?>)", $modal);
     }
+
+    public function testUbahRekapPemakaianNonGedung(): void
+    {
+        $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $material = (string) file_get_contents($root . 'app/Controllers/Material.php');
+        $this->assertStringContainsString("\$r['catatan'] = [];", $material);
+        $this->assertStringContainsString("if (empty(\$rk['gedung_id']))", $material);
+        $this->assertStringContainsString("\$r['catatan'][] = \$rk;", $material);
+        $view = (string) file_get_contents($root . 'app/Views/material/index.php');
+        $this->assertStringContainsString("['judul' => 'Aksi']", $view);
+        $this->assertStringContainsString('modal-non-gedung-', $view);
+        $this->assertStringContainsString("include('material/_modal_non_gedung')", $view);
+        $modal = (string) file_get_contents($root . 'app/Views/material/_modal_non_gedung.php');
+        $this->assertStringContainsString('Catatan Keluar Non-Gedung — ', $modal);
+        $this->assertStringContainsString('<th>Tanggal</th><th class="angka">Qty</th><th>Keterangan</th><th>Aksi</th>', $modal);
+        $this->assertStringContainsString('bukaUbahMaterial(this)', $modal);
+        $this->assertStringContainsString('data-gedung_id=', $modal);
+        $this->assertStringNotContainsString('material/hapus', $modal);
+        $this->assertStringContainsString('</span> Mengerti</button>', $modal);
+        $this->assertStringContainsString('WHERE m.id = ? AND b.sekolah_id = ?', $material);
+        $this->assertStringContainsString('sisaMinimumBahan($bahanId, $id', $material);
+    }
 }
