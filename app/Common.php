@@ -107,7 +107,8 @@ if (! function_exists('rekomendasiTanggalKeluar')) {
         foreach ($masuk as $m) {
             $tgl = substr((string) ($m['tanggal'] ?? ''), 0, 10);
             if (strtotime($tgl) !== false && (float) ($m['qty'] ?? 0) > 0) {
-                $baris[] = ['tanggal' => $tgl, 'bast_urut' => $m['bast_urut'] ?? null, 'qty' => (float) $m['qty']];
+                $baris[] = ['tanggal' => $tgl, 'bast_urut' => $m['bast_urut'] ?? null,
+                    'spk_nomor' => $m['spk_nomor'] ?? null, 'qty' => (float) $m['qty']];
             }
         }
         if ($baris === [] || strtotime($hariIni) === false) {
@@ -143,8 +144,67 @@ if (! function_exists('rekomendasiTanggalKeluar')) {
                 $rekomendasi = $terakhir;
             }
         }
-        return ['bast_urut' => $acuan['bast_urut'], 'tanggal_masuk' => $acuan['tanggal'],
+        return ['bast_urut' => $acuan['bast_urut'], 'spk_nomor' => $acuan['spk_nomor'] ?? null,
+            'tanggal_masuk' => $acuan['tanggal'],
             'bulan_masuk' => $bulanMasuk, 'rekomendasi' => $rekomendasi, 'mustahil' => $mustahil];
+    }
+}
+
+if (! function_exists('peringatanPenjagaKeluar')) {
+    /**
+     * Penjaga sumber/peruntukan keluar bahan (keputusan AMWAL 13 Des
+     * 2026: "tetap harus mengetahui sumber / peruntukan gedung supaya
+     * tidak salah keluar"). Murni: mengembalikan daftar peringatan
+     * merah untuk satu baris keluar; kosong = aman. $infoGedung =
+     * ['butuh'=>, 'sisa'=>] kebutuhan bahan itu di gedung tujuan
+     * (null bila bahan bukan kebutuhan gedung itu); $gedungNama null
+     * berarti keluar non-gedung (gudang bersama) — peringatan hanya
+     * bila qty melebihi stok atau sisa kebutuhan total semua gedung.
+     * Peringatan TIDAK memblokir mutlak: simpan tetap boleh sesudah
+     * konfirmasi eksplisit pengguna (server mencatat audit).
+     */
+    function peringatanPenjagaKeluar(float $qty, ?string $gedungNama, ?array $infoGedung, float $stok, float $sisaKebutuhanTotal, string $satuan = ''): array
+    {
+        $peringatan = [];
+        $sat = trim($satuan) !== '' ? ' ' . trim($satuan) : '';
+        if ($gedungNama !== null && trim($gedungNama) !== '') {
+            if ($infoGedung === null || (float) ($infoGedung['butuh'] ?? 0) <= 0.0005) {
+                $peringatan[] = 'Bahan ini BUKAN peruntukan ' . $gedungNama
+                    . ' menurut kebutuhan BOQ gedung itu — periksa lagi gedung tujuannya.';
+            } elseif ($qty > (float) ($infoGedung['sisa'] ?? 0) + 0.0005) {
+                $peringatan[] = 'Jumlah keluar ' . des2($qty) . $sat . ' melebihi sisa kebutuhan '
+                    . $gedungNama . ' (' . des2(max(0.0, (float) $infoGedung['sisa'])) . $sat . ').';
+            }
+        } else {
+            if ($qty > $stok + 0.0005) {
+                $peringatan[] = 'Jumlah keluar ' . des2($qty) . $sat
+                    . ' melebihi stok tersedia ' . des2(max(0.0, $stok)) . $sat . '.';
+            }
+            if ($sisaKebutuhanTotal > 0.0005 && $qty > $sisaKebutuhanTotal + 0.0005) {
+                $peringatan[] = 'Jumlah keluar ' . des2($qty) . $sat
+                    . ' melebihi sisa kebutuhan total semua gedung ('
+                    . des2($sisaKebutuhanTotal) . $sat . ').';
+            }
+        }
+        return $peringatan;
+    }
+}
+
+if (! function_exists('statusStokMenipis')) {
+    /**
+     * Lencana stok menipis tabel utama Buku Material (13 Des 2026):
+     * sisa stok dibandingkan sisa kebutuhan semua gedung bahan itu
+     * (jumlah sisa positif per gedung). Hasil null bila stok cukup;
+     * ['tingkat'=>'kuning'|'merah','kurang'=>float] bila kurang —
+     * merah bila stok habis tetapi kebutuhan tersisa masih ada.
+     */
+    function statusStokMenipis(float $sisaStok, float $sisaKebutuhanTotal): ?array
+    {
+        if ($sisaKebutuhanTotal <= 0.0005 || $sisaStok >= $sisaKebutuhanTotal - 0.0005) {
+            return null;
+        }
+        return ['tingkat' => $sisaStok <= 0.0005 ? 'merah' : 'kuning',
+            'kurang' => $sisaKebutuhanTotal - max(0.0, $sisaStok)];
     }
 }
 
@@ -771,7 +831,7 @@ if (! function_exists('modal_info')) {
      * Modal INFORMASI baca-saja (pola Buku Kas, keputusan Wilda 30 Nov
      * 2026): paragraf penjelasan panel tidak tampil di halaman, melainkan
      * di modal ini, dibuka tombol_info() di judul panel. Ditutup lewat
-     * tombol Tutup, klik latar, atau Escape (perilaku bersama
+     * tombol Tutup atau Escape (klik latar tidak menutup) (perilaku bersama
      * form-modal.js lewat data-form-modal). $isiHtml adalah HTML mentah
      * isi modal (biasanya satu <p style="margin-top:0;text-align:left">).
      * PENTING: untuk panel <details>, render modal ini DI LUAR panel

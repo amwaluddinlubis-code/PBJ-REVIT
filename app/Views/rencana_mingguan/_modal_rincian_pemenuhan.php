@@ -6,7 +6,7 @@
    Rencana Mingguan (data $daftar, tiap baris ber-'pemenuhan'), dan
    detail rencana (data $r + $gedung + $pemenuhan). Dibuka tombol
    "Rincian Bahan" lewat bukaInfoPanel(); tab ditangani form-modal.js
-   ([data-tab-tombol]); tutup lewat Tutup/klik latar/Escape
+   ([data-tab-tombol]); tutup lewat Tutup/Escape (klik latar tidak menutup)
    (data-form-modal). */
 $daftarModal = [];
 if (! empty($daftar) && is_array($daftar)) {

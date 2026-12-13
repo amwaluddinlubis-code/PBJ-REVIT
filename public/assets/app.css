@@ -5760,3 +5760,10 @@ body:not(.login) .samping .sc-label{white-space:normal;overflow:visible;text-ove
 .baris-tanggal-aksi{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .baris-tanggal-aksi label{display:flex;flex-direction:column;gap:4px}
 .baris-tanggal-aksi input[type="date"],.baris-tanggal-aksi .tanggal-tampil,.baris-tanggal-aksi .tmbl-kalender,.baris-tanggal-aksi .tombol{min-height:38px}
+
+/* Penjaga sumber/peruntukan keluar bahan Buku Material (13 Des 2026):
+   kotak peringatan merah per baris + keterangan sumber/peruntukan. */
+.peringatan-merah{background:#fdeded;border:1px solid #d92d20;color:#7a1a12;border-radius:12px;padding:10px 14px}
+html.gelap .peringatan-merah{background:rgba(217,45,32,.16);border-color:rgba(255,157,157,.55);color:#ffb4ab}
+.penjaga-baris .sumber-peruntukan{margin:0 0 6px}
+.penjaga-baris .peringatan-merah{margin:6px 0 0}

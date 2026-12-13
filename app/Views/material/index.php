@@ -15,6 +15,7 @@
   <?= modal_info('modal-info-catat-keluar', 'Informasi Catat Barang Keluar', '<p style="margin-top:0;text-align:left">Barang <strong>masuk tercatat otomatis dari BAST</strong> — tanggalnya mengikuti tanggal BAST — jadi di sini Bapak/Ibu hanya mencatat barang <strong>keluar</strong>. Pilih gedung tujuan dan bahan; petunjuk di bawah form menunjukkan kebutuhan gedung itu dan stok tersedia bahan ini, agar tidak salah catat. Pilihan bahan hanya menampilkan bahan yang masih berstok (penerimaan BAST dikurangi yang sudah keluar).</p>') ?>
   <?php if (! empty($bahan_pilih)): ?>
   <button type="button" class="tombol" onclick="bukaCatatKeluar()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Catat Barang Keluar</button>
+  <button type="button" class="tombol abu" onclick="bukaKeluarMassal()" title="Catat keluar banyak bahan sekaligus — gedung tujuan dan tanggal diisi sekali"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Keluar Massal</button>
   <?php else: ?>
   <p class="kecil-teks" style="margin:0">Belum ada bahan yang berstok. Pilihan bahan tampil sesudah ada SPK yang di-BAST — periksa di <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
   <?php endif; ?>
@@ -118,11 +119,25 @@
       foreach ($g['rincian_keluar'] as $rk) {
           $teksCari[] = ($rk['no_bpb'] ?? '') . ' ' . ($rk['gedung_nama'] ?? '') . ' ' . ($rk['keterangan'] ?? '') . ' ' . tgl($rk['tanggal'] ?? null);
       }
+      // Lencana stok menipis (13 Des 2026): sisa stok di bawah sisa
+      // kebutuhan semua gedung — kuning, atau merah bila stok habis
+      // tetapi kebutuhan tersisa masih ada; angka kurang di tooltip.
+      $selSisa = ['teks' => $fmt($g['sisa']), 'angka' => true];
+      if (! empty($g['stok_menipis'])) {
+          $menipis = $g['stok_menipis'];
+          $labelMenipis = $menipis['tingkat'] === 'merah' ? 'Stok habis' : 'Stok menipis';
+          $selSisa = ['html' => esc($fmt($g['sisa']))
+              . ' <span class="lencana ' . $menipis['tingkat'] . '" title="Sisa stok ' . esc($fmt($g['sisa']), 'attr')
+              . ' ' . esc((string) ($g['satuan'] ?? ''), 'attr') . ' di bawah sisa kebutuhan semua gedung '
+              . esc($fmt($g['sisa_kebutuhan_total'] ?? 0), 'attr') . ' ' . esc((string) ($g['satuan'] ?? ''), 'attr')
+              . ' — kurang ' . esc($fmt($menipis['kurang']), 'attr') . ' ' . esc((string) ($g['satuan'] ?? ''), 'attr') . '">'
+              . $labelMenipis . ' −' . esc($fmt($menipis['kurang'])) . '</span>', 'angka' => true];
+      }
       $barisGabungan[] = ['atribut' => 'data-cari-teks="' . esc(implode(' ', $teksCari), 'attr') . '"', 'sel' => [
           ['teks' => $labelBahan, 'class' => 'potong', 'title' => $labelBahan],
           ['teks' => $fmt($g['masuk']), 'angka' => true],
           ['teks' => $fmt($g['keluar']), 'angka' => true],
-          ['teks' => $fmt($g['sisa']), 'angka' => true],
+          $selSisa,
           ['html' => $aksi],
       ]];
       // Baris rincian: sumber masuk per BAST + daftar keluar (dengan
@@ -298,12 +313,15 @@ foreach ($bahan_pilih as $b) {
         ['nama' => 'keluar', 'label' => 'Jumlah Keluar', 'jenis' => 'angka'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
-    'catatan_html' => '<p class="kecil-teks" id="info-catatan" hidden style="margin:12px 0 0"></p>'
+    'tersembunyi' => ['konfirmasi_penjaga'],
+    'catatan_html' => '<div class="penjaga-baris" id="penjaga-catatan" hidden style="margin:12px 0 0"></div>'
+        . '<p class="kecil-teks" id="info-catatan" hidden style="margin:12px 0 0"></p>'
         . '<div id="rek-catatan" hidden style="margin:8px 0 0"><span class="kecil-teks" id="rek-catatan-teks"></span> '
         . '<button type="button" class="kecil" id="rek-catatan-pakai" hidden>' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('centang') . '</span> Pakai Rekomendasi</button>'
         . '<p class="peringatan-kuning" id="rek-catatan-awas" hidden style="margin:8px 0 0">Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.</p></div>',
     'tombol' => ['simpan_teks' => 'Catat', 'hapus' => false],
 ]) ?>
+<?= $this->include('material/_modal_keluar_massal') ?>
 <?php endif; ?>
 
 <?php
@@ -406,6 +424,104 @@ window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
   };
 };
 
+
+// Penjaga sumber/peruntukan keluar bahan (keputusan AMWAL 13 Des
+// 2026: tetap harus mengetahui sumber/peruntukan gedung supaya
+// tidak salah keluar). Dipakai form Catat tunggal DAN Keluar
+// Massal: tiap baris menampilkan sumber BAST/SPK FIFO tertua
+// tersisa + peruntukan gedungnya; peringatan merah bila gedung
+// tujuan bukan peruntukan bahan itu atau jumlah melebihi sisa
+// kebutuhan gedung itu (non-gedung: melebihi stok/sisa kebutuhan
+// total). Cerminan helper server peringatanPenjagaKeluar() —
+// server memeriksa ulang dan mencatat audit bila dikonfirmasi.
+window.petaPenjagaMaterial = {
+  info: <?= json_encode($peta_info ?? [], JSON_NUMERIC_CHECK) ?>,
+  rekomendasi: <?= json_encode($peta_rekomendasi ?? [], JSON_NUMERIC_CHECK) ?>,
+  peruntukan: <?= json_encode($peta_peruntukan ?? [], JSON_NUMERIC_CHECK) ?>,
+  sisaKebutuhan: <?= json_encode($peta_sisa_kebutuhan ?? [], JSON_NUMERIC_CHECK) ?>
+};
+window.fmtQtyMaterial = function (n) {
+  return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 });
+};
+window.teksSumberBahan = function (bahanId) {
+  var rek = window.petaPenjagaMaterial.rekomendasi[bahanId];
+  if (!rek) return 'Sumber: belum ada penerimaan BAST untuk bahan ini.';
+  var b = String(rek.tanggal_masuk || '').split('-');
+  var tgl = b.length === 3 ? b[2] + '/' + b[1] + '/' + b[0] : rek.tanggal_masuk;
+  var spk = rek.spk_nomor ? ' — SPK ' + String(rek.spk_nomor).padStart(3, '0') : '';
+  return 'Sumber (FIFO tertua tersisa): BAST ' + rek.bast_urut + ' (' + tgl + ')' + spk + '.';
+};
+window.peringatanKeluarJS = function (bahanId, qty, gedungId, gedungNama, stok, satuan) {
+  var peta = window.petaPenjagaMaterial;
+  var sat = satuan ? ' ' + satuan : '';
+  var fmt = window.fmtQtyMaterial;
+  var hasil = [];
+  if (!(qty > 0)) return hasil;
+  if (gedungId) {
+    var e = (peta.info[gedungId] || {})[bahanId];
+    if (!e || !(parseFloat(e.butuh) > 0.0005)) {
+      hasil.push('Bahan ini BUKAN peruntukan ' + gedungNama + ' menurut kebutuhan BOQ gedung itu — periksa lagi gedung tujuannya.');
+    } else if (qty > parseFloat(e.sisa) + 0.0005) {
+      hasil.push('Jumlah keluar ' + fmt(qty) + sat + ' melebihi sisa kebutuhan ' + gedungNama
+        + ' (' + fmt(Math.max(0, parseFloat(e.sisa))) + sat + ').');
+    }
+  } else {
+    if (qty > stok + 0.0005) {
+      hasil.push('Jumlah keluar ' + fmt(qty) + sat + ' melebihi stok tersedia ' + fmt(Math.max(0, stok)) + sat + '.');
+    }
+    var sisaTotal = parseFloat(peta.sisaKebutuhan[bahanId] || 0);
+    if (sisaTotal > 0.0005 && qty > sisaTotal + 0.0005) {
+      hasil.push('Jumlah keluar ' + fmt(qty) + sat + ' melebihi sisa kebutuhan total semua gedung (' + fmt(sisaTotal) + sat + ').');
+    }
+  }
+  return hasil;
+};
+// Render kotak penjaga satu baris; mengembalikan daftar peringatan.
+window.renderPenjagaBahan = function (el, bahanId, qty, gedungId, gedungNama, stok, satuan) {
+  if (!el) return [];
+  if (!bahanId) { el.hidden = true; el.innerHTML = ''; return []; }
+  var peruntukan = window.petaPenjagaMaterial.peruntukan[bahanId] || [];
+  var teks = window.teksSumberBahan(bahanId) + ' Peruntukan gedung: '
+    + (peruntukan.length ? peruntukan.join(', ') : 'tidak ada gedung yang membutuhkan bahan ini menurut BOQ (pemakaian non-gedung)') + '.';
+  var peringatan = window.peringatanKeluarJS(bahanId, qty, gedungId, gedungNama, stok, satuan);
+  el.innerHTML = '';
+  var pSumber = document.createElement('p');
+  pSumber.className = 'kecil-teks sumber-peruntukan';
+  pSumber.textContent = teks;
+  el.appendChild(pSumber);
+  peringatan.forEach(function (w) {
+    var pAwas = document.createElement('p');
+    pAwas.className = 'peringatan-merah';
+    pAwas.textContent = w;
+    el.appendChild(pAwas);
+  });
+  el.hidden = false;
+  return peringatan;
+};
+// Konfirmasi eksplisit penjaga lewat modal bersama #mk-ya: simpan
+// hanya jalan sesudah pengguna menekan Ya, Tetap Simpan.
+window.konfirmasiPenjaga = function (pesan, lanjut) {
+  var lapik = document.getElementById('modal-konfirmasi');
+  if (!lapik) { lanjut(); return; }
+  document.getElementById('mk-judul').textContent = 'Peringatan Penjaga Peruntukan';
+  document.getElementById('mk-pesan').textContent = pesan;
+  document.getElementById('mk-ya-teks').textContent = 'Ya, Tetap Simpan';
+  var btnYa = document.getElementById('mk-ya');
+  var btnBatal = document.getElementById('mk-batal');
+  btnYa.className = 'mk-tombol utama';
+  document.getElementById('mk-ikon').className = 'mk-ikon utama';
+  lapik.hidden = false;
+  btnBatal.focus();
+  var bersih = function () {
+    btnYa.removeEventListener('click', ya);
+    btnBatal.removeEventListener('click', batal);
+  };
+  var ya = function () { bersih(); lapik.hidden = true; lanjut(); };
+  var batal = function () { bersih(); lapik.hidden = true; };
+  btnYa.addEventListener('click', ya);
+  btnBatal.addEventListener('click', batal);
+};
+
 // Jembatan modal Catat Barang Keluar: membuka form_modal dan mengisi
 // petunjuk stok/kebutuhan dari peta JSON halaman.
 (function () {
@@ -443,6 +559,42 @@ window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
       inpKeluar.value = String(Math.round(saran * 1000) / 1000);
       inpKeluar.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    segarkanPenjagaCatatan();
+  }
+  // Penjaga sumber/peruntukan form tunggal: tampil selalu sesudah
+  // bahan dipilih; peringatan merah wajib konfirmasi #mk-ya.
+  var kotakPenjaga = document.getElementById('penjaga-catatan');
+  var peringatanCatatan = [];
+  function segarkanPenjagaCatatan() {
+    if (!kotakPenjaga) return;
+    if (!selB.value) { kotakPenjaga.hidden = true; peringatanCatatan = []; return; }
+    var op = selB.options[selB.selectedIndex];
+    var inpKeluar = modal.querySelector('[name="keluar"]');
+    var qty = parseFloat(String(inpKeluar ? inpKeluar.value : '').replace(',', '.')) || 0;
+    var gedungId = selG && selG.value ? selG.value : '';
+    var gedungNama = gedungId ? selG.options[selG.selectedIndex].textContent : '';
+    peringatanCatatan = window.renderPenjagaBahan(kotakPenjaga, selB.value, qty, gedungId, gedungNama,
+      parseFloat(op.dataset.stok || '0'), op.dataset.satuan || '');
+  }
+  var inpKeluarCatatan = modal.querySelector('[name="keluar"]');
+  if (inpKeluarCatatan) inpKeluarCatatan.addEventListener('input', segarkanPenjagaCatatan);
+  var formCatatan = modal.querySelector('form[data-fm-form]');
+  var penjagaDikonfirmasi = false;
+  if (formCatatan) {
+    formCatatan.addEventListener('submit', function (e) {
+      segarkanPenjagaCatatan();
+      if (peringatanCatatan.length && !penjagaDikonfirmasi) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.konfirmasiPenjaga(peringatanCatatan.join(' ')
+          + ' Tetap simpan catatan keluar ini? Keputusan ini tercatat di Jejak Audit.', function () {
+          penjagaDikonfirmasi = true;
+          var tersembunyi = formCatatan.querySelector('[name="konfirmasi_penjaga"]');
+          if (tersembunyi) tersembunyi.value = '1';
+          formCatatan.requestSubmit();
+        });
+      }
+    }, true);
   }
   selB.addEventListener('change', segarkan);
   selB.addEventListener('change', function () {
@@ -454,7 +606,10 @@ window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
   // itu terpilih (peristiwa change memicu petunjuk stok/kebutuhan).
   // Tombol Keluar per baris gedung pada modal Kebutuhan Gedung
   // ikut mengoper id gedung agar Gedung Tujuan terpilih juga.
-  window.bukaCatatKeluar = function (bahanId, gedungId) {
+  window.bukaCatatKeluar = function (bahanId, gedungId, qtySisa) {
+    penjagaDikonfirmasi = false;
+    var tersembunyiAwal = formCatatan ? formCatatan.querySelector('[name="konfirmasi_penjaga"]') : null;
+    if (tersembunyiAwal) tersembunyiAwal.value = '';
     var data = { keluar: 0, tanggal: <?= json_encode(date('Y-m-d')) ?>, no_bpb: <?= json_encode($no_bpb_baru ?? '1') ?> };
     if (bahanId) data.bahan_id = String(bahanId);
     if (gedungId) data.gedung_id = String(gedungId);
@@ -464,12 +619,171 @@ window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
     }
     // Petunjuk stok/kebutuhan + saran jumlah langsung tampil sesuai
     // bahan (dan gedung) yang terpilih saat modal dibuka.
-    if (bahanId) segarkan(); else info.hidden = true;
+    if (bahanId) segarkan(); else { info.hidden = true; segarkanPenjagaCatatan(); }
+    // Tombol Keluar Sisa modal Kebutuhan Gedung: jumlah terisi
+    // min(sisa kebutuhan gedung itu, stok tersedia).
+    if (qtySisa > 0) {
+      var inpSisa = modal.querySelector('[name="keluar"]');
+      if (inpSisa) {
+        inpSisa.value = String(qtySisa);
+        inpSisa.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      segarkanPenjagaCatatan();
+    }
     if (rekKeluar) {
       if (bahanId) rekKeluar.segarkan(String(bahanId), null, true);
       else rekKeluar.sembunyi();
     }
   };
+})();
+
+
+// Jembatan modal Keluar Massal: gedung + tanggal sekali, baris
+// bahan dinamis, penjaga sumber/peruntukan + rekomendasi bulan
+// masuk per baris, simpan fetch transaksional ke simpan-massal.
+(function () {
+  var modal = document.getElementById('modal-keluar-massal');
+  if (!modal) return;
+  var form = document.getElementById('form-keluar-massal');
+  var wadah = document.getElementById('baris-keluar-massal');
+  var templat = document.getElementById('templat-baris-massal');
+  var selG = document.getElementById('massal-gedung');
+  var inpTgl = document.getElementById('massal-tanggal');
+  var galat = document.getElementById('galat-keluar-massal');
+  if (!form || !wadah || !templat) return;
+
+  function qtyBaris(baris) {
+    var inp = baris.querySelector('.massal-qty');
+    return parseFloat(String(inp ? inp.value : '').replace(',', '.')) || 0;
+  }
+  // Penjaga + rekomendasi tanggal satu baris; kembalikan peringatan.
+  function segarkanBaris(baris) {
+    var selB = baris.querySelector('.massal-bahan');
+    var kotak = baris.querySelector('.penjaga-baris');
+    if (!selB || !kotak) return [];
+    if (!selB.value) { kotak.hidden = true; kotak.innerHTML = ''; return []; }
+    var op = selB.options[selB.selectedIndex];
+    var gedungId = selG && selG.value ? selG.value : '';
+    var gedungNama = gedungId ? selG.options[selG.selectedIndex].textContent : '';
+    var peringatan = window.renderPenjagaBahan(kotak, selB.value, qtyBaris(baris), gedungId, gedungNama,
+      parseFloat(op.dataset.stok || '0'), op.dataset.satuan || '');
+    // Rekomendasi tanggal sebulan dengan masuk bahan ini.
+    var rek = window.petaPenjagaMaterial.rekomendasi[selB.value];
+    if (rek) {
+      var b = String(rek.tanggal_masuk || '').split('-');
+      var tglMasuk = b.length === 3 ? b[2] + '/' + b[1] + '/' + b[0] : rek.tanggal_masuk;
+      var pRek = document.createElement('p');
+      pRek.className = 'kecil-teks sumber-peruntukan';
+      pRek.textContent = 'Rekomendasi tanggal keluar di bulan yang sama dengan masuk (BAST '
+        + rek.bast_urut + ', ' + tglMasuk + ')'
+        + (rek.rekomendasi ? ' — tanggal rekomendasi ' + rek.rekomendasi.split('-').reverse().join('/') + '.' : '.');
+      kotak.appendChild(pRek);
+      var iso = String(inpTgl ? inpTgl.value : '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso) && iso.slice(0, 7) !== rek.bulan_masuk) {
+        var pAwas = document.createElement('p');
+        pAwas.className = 'peringatan-kuning';
+        pAwas.style.margin = '6px 0 0';
+        pAwas.textContent = 'Tanggal keluar berada di luar bulan masuk bahan ini — tetap boleh disimpan bila memang begitu kejadiannya.';
+        kotak.appendChild(pAwas);
+      }
+    }
+    return peringatan;
+  }
+  function segarkanSemua() {
+    var semua = [];
+    wadah.querySelectorAll('.baris-massal').forEach(function (baris, i) {
+      segarkanBaris(baris).forEach(function (w) {
+        var selB = baris.querySelector('.massal-bahan');
+        var label = selB && selB.value ? selB.options[selB.selectedIndex].textContent : '';
+        semua.push('Baris ' + (i + 1) + (label ? ' (' + label + ')' : '') + ': ' + w);
+      });
+    });
+    return semua;
+  }
+  function tambahBaris() {
+    var frag = templat.content.cloneNode(true);
+    wadah.appendChild(frag);
+    var baris = wadah.querySelectorAll('.baris-massal');
+    var baru = baris[baris.length - 1];
+    baru.querySelector('.massal-bahan').addEventListener('change', function () { segarkanBaris(baru); });
+    baru.querySelector('.massal-qty').addEventListener('input', function () { segarkanBaris(baru); });
+    baru.querySelector('.massal-hapus-baris').addEventListener('click', function () {
+      if (wadah.querySelectorAll('.baris-massal').length > 1) baru.remove();
+      else {
+        baru.querySelector('.massal-bahan').value = '';
+        baru.querySelector('.massal-qty').value = '';
+        baru.querySelector('.massal-keterangan').value = '';
+        segarkanBaris(baru);
+      }
+    });
+    return baru;
+  }
+  document.getElementById('tambah-baris-massal').addEventListener('click', function () {
+    var baru = tambahBaris();
+    baru.querySelector('.massal-bahan').focus();
+  });
+  if (selG) selG.addEventListener('change', segarkanSemua);
+  if (inpTgl) {
+    inpTgl.addEventListener('input', segarkanSemua);
+    inpTgl.addEventListener('change', segarkanSemua);
+  }
+  window.bukaKeluarMassal = function () {
+    wadah.innerHTML = '';
+    tambahBaris();
+    tambahBaris();
+    galat.hidden = true;
+    var tersembunyi = form.querySelector('[name="konfirmasi_penjaga"]');
+    if (tersembunyi) tersembunyi.value = '';
+    modal.hidden = false;
+    if (window.inisiasiTanggal) window.inisiasiTanggal(modal);
+    segarkanSemua();
+  };
+  var mengirim = false;
+  function kirimMassal() {
+    if (mengirim) return;
+    mengirim = true;
+    var btn = document.getElementById('simpan-keluar-massal');
+    if (btn) btn.disabled = true;
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function (r) {
+      var ct = r.headers.get('content-type') || '';
+      if (ct.indexOf('application/json') >= 0) return r.json();
+      return { ok: true, pesan: '' };
+    }).then(function (j) {
+      mengirim = false;
+      if (btn) btn.disabled = false;
+      if (j && j.ok) {
+        modal.hidden = true;
+        if (window.tampilToast && j.pesan) window.tampilToast(j.pesan, 'sukses');
+        setTimeout(function () { location.reload(); }, j.pesan ? 500 : 0);
+      } else {
+        galat.textContent = (j && j.pesan) || 'Gagal menyimpan.';
+        galat.hidden = false;
+      }
+    }).catch(function () {
+      mengirim = false;
+      if (btn) btn.disabled = false;
+      galat.textContent = 'Gagal menghubungi server.';
+      galat.hidden = false;
+    });
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var peringatan = segarkanSemua();
+    var tersembunyi = form.querySelector('[name="konfirmasi_penjaga"]');
+    if (peringatan.length && !(tersembunyi && tersembunyi.value === '1')) {
+      window.konfirmasiPenjaga(peringatan.join(' ')
+        + ' Tetap simpan semua baris ini? Keputusan ini tercatat di Jejak Audit.', function () {
+        if (tersembunyi) tersembunyi.value = '1';
+        kirimMassal();
+      });
+      return;
+    }
+    kirimMassal();
+  });
 })();
 
 // Jembatan modal Ubah Catatan Keluar: mengisi form_modal dari data

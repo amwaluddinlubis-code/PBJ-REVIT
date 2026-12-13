@@ -37,7 +37,7 @@
   // tombol "?" (tombol_info) di judul panel membuka modalnya; kliknya
   // tidak boleh melipat/membuka panel (summary), jadi cegah aksi bawaan
   // + hentikan rambatan. Tutup lewat perilaku bersama di bawah
-  // (data-form-modal: klik latar / [data-fm-tutup] / Escape).
+  // (data-form-modal: [data-fm-tutup] / Escape; klik latar TIDAK menutup).
   window.bukaInfoPanel = function (ev, id) {
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
     var el = document.getElementById(id);
@@ -109,7 +109,9 @@
       });
       return;
     }
-    if (t.matches && t.matches('[data-form-modal]')) { t.hidden = true; return; }
+    // Klik latar/backdrop TIDAK menutup modal (keputusan AMWAL 13 Des
+    // 2026: klik tidak sengaja di luar modal tidak boleh menutupnya);
+    // tutup hanya tombol Batal/Tutup/Mengerti/X dan Escape.
     var tutup = t.closest ? t.closest('[data-fm-tutup]') : null;
     if (tutup) {
       var el1 = tutup.closest('[data-form-modal]');

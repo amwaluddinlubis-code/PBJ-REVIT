@@ -9,7 +9,7 @@
    masuk, keterangan, validasi stok yang sama). Satu catatan pun
    tetap lewat modal daftar ini agar konsisten. Tanpa hapus.
    Data $rekap_non_gedung[].catatan dari Material::index(); tutup
-   lewat Mengerti/klik latar/Escape (data-form-modal, perilaku
+   lewat Mengerti/Escape (klik latar tidak menutup) (data-form-modal, perilaku
    bersama form-modal.js). */
 $qtyNonGedung = static fn ($n) => des2((float) $n);
 foreach ($rekap_non_gedung ?? [] as $rNonGedung):

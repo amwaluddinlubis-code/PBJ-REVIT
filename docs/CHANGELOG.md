@@ -2,6 +2,19 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Keluar Massal, penjaga peruntukan, klik latar tidak menutup modal
+
+- Buku Material: **Keluar Massal** (gedung+tanggal sekali, baris
+  bahan dinamis, simpan transaksional — satu baris gagal semua
+  batal), **penjaga sumber/peruntukan** per baris pada form
+  tunggal dan massal (sumber BAST/SPK FIFO + peruntukan gedung;
+  peringatan merah wajib konfirmasi eksplisit dan tercatat di
+  Jejak Audit), tombol **Keluar Sisa** pada modal Kebutuhan
+  Gedung (jumlah min(sisa kebutuhan, stok)), dan lencana
+  **Stok menipis/habis** pada tabel utama.
+- Klik latar/backdrop tidak lagi menutup modal apa pun di seluruh
+  aplikasi; tutup hanya tombol Batal/Tutup/Mengerti dan Escape.
+
 ## 13 Desember 2026 — Perbaikan pemilih tanggal modal Jurnal
 
 - Sel kalender tidak lagi tumpah keluar panel: tombol kalender

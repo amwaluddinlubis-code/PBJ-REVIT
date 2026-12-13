@@ -10,9 +10,9 @@ use CodeIgniter\Test\CIUnitTestCase;
  * Kebutuhan Gedung bahan itu (keputusan AMWAL 12 Des 2026,
  * menggantikan tautan cetak pengingat SPK di rincian ini saja) —
  * per gedung yang membutuhkan: Kebutuhan | Distribusi | Sisa.
- * Baris gedung bersisa > 95% kebutuhan mendapat tombol Keluar
- * (keputusan Wilda 13 Des 2026) yang membuka modal Catat Barang
- * Keluar terisi bahan + gedung tujuan. ID sumber dibawa
+ * Baris gedung bersisa kebutuhan > 0 mendapat tombol Keluar Sisa
+ * (13 Des 2026) yang membuka modal Catat Barang Keluar terisi
+ * bahan + gedung tujuan + jumlah min(sisa kebutuhan, stok). ID sumber dibawa
  * barisMasukBast() sampai ke view.
  */
 class TautanMaterialTest extends CIUnitTestCase
@@ -52,20 +52,22 @@ class TautanMaterialTest extends CIUnitTestCase
         $this->assertStringContainsString('</span> Mengerti</button>', $modal);
         $this->assertStringContainsString('Belum ada gedung yang membutuhkan bahan ini', $modal);
 
-        // Tombol Keluar per baris gedung (13 Des 2026): gedung_id
-        // dibawa controller, syarat sisa > 95% kebutuhan + bahan
-        // berstok + modal Catat ada, kolom Aksi bersyarat, klik
-        // menutup modal ini lalu membuka modal Catat terisi
-        // bahan + gedung tujuan.
+        // Tombol Keluar Sisa per baris gedung (13 Des 2026):
+        // gedung_id dibawa controller, syarat sisa kebutuhan > 0 +
+        // bahan berstok + modal Catat ada, kolom Aksi bersyarat,
+        // klik menutup modal ini lalu membuka modal Catat terisi
+        // bahan + gedung tujuan + qty min(sisa, stok).
         $this->assertStringContainsString("'gedung_id' => (int) \$kg['gedung']['id']", $material);
-        $this->assertStringContainsString("window.bukaCatatKeluar = function (bahanId, gedungId)", $view);
+        $this->assertStringContainsString("window.bukaCatatKeluar = function (bahanId, gedungId, qtySisa)", $view);
         $this->assertStringContainsString('data.gedung_id = String(gedungId)', $view);
-        $this->assertStringContainsString("(float) \$r['sisa'] > 0.95 * (float) \$r['butuh']", $modal);
+        $this->assertStringContainsString("(float) \$r['sisa'] > 0.0005", $modal);
+        $this->assertStringContainsString("min((float) \$r['sisa'], \$stokModal)", $modal);
         $this->assertStringContainsString("\$stok_bahan[(int) \$bidModal]", $modal);
         $this->assertStringContainsString('if ($adaKolomAksi)', $modal);
         $this->assertStringContainsString('<th>Aksi</th>', $modal);
-        $this->assertStringContainsString('Catat Material Keluar ke ', $modal);
-        $this->assertStringContainsString("tutupFormModal('<?= \$idModal ?>');bukaCatatKeluar(<?= (int) \$bidModal ?>,<?= (int) \$rModal['gedung_id'] ?>)", $modal);
+        $this->assertStringContainsString('Keluar sesuai sisa kebutuhan ', $modal);
+        $this->assertStringContainsString('</span> Keluar Sisa</button>', $modal);
+        $this->assertStringContainsString("tutupFormModal('<?= \$idModal ?>');bukaCatatKeluar(<?= (int) \$bidModal ?>,<?= (int) \$rModal['gedung_id'] ?>,<?= esc(\$qtyKeluarSisa(\$rModal), 'attr') ?>)", $modal);
     }
 
     public function testUbahRekapPemakaianNonGedung(): void

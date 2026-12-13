@@ -20,7 +20,7 @@
 </details>
 
 <!-- Modal informasi pembukuan (baca-saja): dibuka tombol "?" di judul
-     panel di atas; ditutup lewat tombol Tutup, klik latar, atau Escape
+     panel di atas; ditutup lewat tombol Tutup atau Escape (klik latar tidak menutup)
      (perilaku tutup bersama form-modal.js lewat data-form-modal). -->
 <?= modal_info('modal-info-bukukas', 'Informasi Pembukuan', '<p style="margin-top:0;text-align:left">Pembukuan menurut Juknis Revitalisasi SMP 2026. Isi buku tergabung otomatis dari pembayaran invoice (sesuai kanal pembayarannya — tunai atau bank), pembayaran upah (tunai), bukti setor ke kas negara, dan transaksi manual (dicatat di tab Buku Kas Umum). Baris pembayaran dan baris pungut/setor pajak dicatat terpisah — pungutan pajak tampil sebagai baris penerimaan tersendiri dan dirangkum di Buku Pajak (saldo = pajak belum disetor). Buku ditutup setiap akhir bulan. Baris pada bulan terbuka dapat diubah lewat tombol <strong>Ubah</strong> (transaksi manual, jurnal pembayaran, pembayaran upah); baris pungut pajak adalah turunan pembayaran dan mengikuti perubahan pembayarannya.</p>') ?>
 

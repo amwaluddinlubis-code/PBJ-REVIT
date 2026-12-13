@@ -6,14 +6,15 @@
    — Kebutuhan (BOQ x koefisien AHSP, sumber sama panel Kebutuhan
    Bahan per Gedung), Distribusi (bahan keluar tercatat ke gedung
    itu), Sisa = Kebutuhan − Distribusi (negatif merah berketerangan
-   kelebihan) — ditutup baris total. Baris gedung yang sisanya
-   masih > 95% kebutuhan (hampir belum terdistribusi) mendapat
-   tombol Keluar (keputusan Wilda 13 Des 2026) yang menutup modal
-   ini lalu membuka modal Catat Barang Keluar yang sama dengan
-   bahan + gedung tujuan terpilih — hanya bila bahan berstok dan
-   modal Catat ada; kolom aksi hanya dirender bila ada baris yang
-   memenuhi syarat. Data $kebutuhan_per_bahan dari
-   Material::index(); tutup lewat Mengerti/klik latar/Escape
+   kelebihan) — ditutup baris total. Baris gedung yang sisa
+   kebutuhannya masih > 0 mendapat tombol Keluar Sisa (13 Des 2026)
+   yang menutup modal ini lalu membuka modal Catat Barang Keluar
+   yang sama terisi bahan + gedung tujuan + jumlah sebesar yang
+   lebih kecil antara sisa kebutuhan gedung itu dan stok tersedia
+   (tanggal rekomendasi + penjaga peruntukan mengikuti form Catat)
+   — hanya bila bahan berstok dan modal Catat ada; kolom aksi hanya
+   dirender bila ada baris yang memenuhi syarat. Data $kebutuhan_per_bahan dari
+   Material::index(); tutup lewat Mengerti/Escape (klik latar tidak menutup)
    (data-form-modal, perilaku bersama form-modal.js). */
 $qtyModal = static fn ($n) => des2((float) $n);
 foreach ($kebutuhan_per_bahan ?? [] as $bidModal => $infoModal):
@@ -26,14 +27,15 @@ foreach ($kebutuhan_per_bahan ?? [] as $bidModal => $infoModal):
         $totButuh += (float) $rModal['butuh'];
         $totDistribusi += (float) $rModal['distribusi'];
     }
-    // Tombol Keluar per baris gedung: hanya bila modal Catat ada,
-    // bahan masih berstok, dan sisa kebutuhan gedung itu > 95%
-    // (distribusi belum mencapai 5% kebutuhan).
-    $bisaCatatModal = ! empty($bahan_pilih)
-        && (float) ($stok_bahan[(int) $bidModal] ?? 0) > 0.0005;
+    // Tombol Keluar Sisa per baris gedung: hanya bila modal Catat
+    // ada, bahan masih berstok, dan sisa kebutuhan gedung itu > 0.
+    // Jumlah terisi = min(sisa kebutuhan, stok tersedia).
+    $stokModal = (float) ($stok_bahan[(int) $bidModal] ?? 0);
+    $bisaCatatModal = ! empty($bahan_pilih) && $stokModal > 0.0005;
     $bolehKeluarModal = static fn ($r) => $bisaCatatModal
         && (float) $r['butuh'] > 0.0005
-        && (float) $r['sisa'] > 0.95 * (float) $r['butuh'];
+        && (float) $r['sisa'] > 0.0005;
+    $qtyKeluarSisa = static fn ($r) => polos(min((float) $r['sisa'], $stokModal), 3);
     $adaKolomAksi = false;
     foreach ($infoModal['baris'] as $rModal) {
         if ($bolehKeluarModal($rModal)) {
@@ -59,7 +61,7 @@ foreach ($kebutuhan_per_bahan ?? [] as $bidModal => $infoModal):
           <td class="angka"><?= esc($qtyModal($rModal['butuh'])) ?></td>
           <td class="angka"><?= esc($qtyModal($rModal['distribusi'])) ?></td>
           <td class="angka"><?php if ((float) $rModal['sisa'] < -0.0005): ?><span class="sisa-negatif"><?= esc($qtyModal($rModal['sisa'])) ?></span> <span class="kecil-teks">(kelebihan <?= esc($qtyModal(abs((float) $rModal['sisa']))) ?>)</span><?php else: ?><?= esc($qtyModal($rModal['sisa'])) ?><?php endif; ?></td>
-          <?php if ($adaKolomAksi): ?><td><?php if ($bolehKeluarModal($rModal)): ?><button type="button" class="kecil" title="Catat Material Keluar ke <?= esc($rModal['gedung']) ?>" aria-label="Catat Material Keluar ke <?= esc($rModal['gedung']) ?>" onclick="tutupFormModal('<?= $idModal ?>');bukaCatatKeluar(<?= (int) $bidModal ?>,<?= (int) $rModal['gedung_id'] ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Keluar</button><?php endif; ?></td><?php endif; ?>
+          <?php if ($adaKolomAksi): ?><td><?php if ($bolehKeluarModal($rModal)): ?><button type="button" class="kecil" title="Keluar sesuai sisa kebutuhan <?= esc($rModal['gedung'], 'attr') ?> (<?= esc($qtyModal(min((float) $rModal['sisa'], $stokModal)), 'attr') ?>)" aria-label="Keluar sesuai sisa kebutuhan <?= esc($rModal['gedung'], 'attr') ?>" onclick="tutupFormModal('<?= $idModal ?>');bukaCatatKeluar(<?= (int) $bidModal ?>,<?= (int) $rModal['gedung_id'] ?>,<?= esc($qtyKeluarSisa($rModal), 'attr') ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Keluar Sisa</button><?php endif; ?></td><?php endif; ?>
         </tr>
         <?php endforeach; ?>
         <tr class="total">

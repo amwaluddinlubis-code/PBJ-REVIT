@@ -2,7 +2,7 @@
 /* Partial spk/detail: modal Tambah Baris Barang (keputusan Wilda
    13 Des 2026, menggantikan formulir di bawah tabel). Pola modal
    mk-lapik + data-form-modal yang sama dengan modal lain (tutup
-   lewat Batal, klik latar, Escape — form-modal.js), tetapi form
+   lewat Batal/Escape (klik latar tidak menutup) — form-modal.js), tetapi form
    POST biasa (tanpa data-fm-form) ke endpoint yang sama
    spk/detail-tambah dengan nama field yang sama, sehingga perilaku
    simpan (redirect + pesan) tidak berubah. Dirender di detail.php

@@ -1,0 +1,91 @@
+<?php
+/* Modal Keluar Massal Buku Material (keputusan AMWAL 13 Des 2026):
+   gedung tujuan + tanggal (+ No. BPB) diisi sekali, baris bahan
+   dinamis tambah/hapus, simpan semua sekaligus transaksional ke
+   material/simpan-massal (satu baris gagal = semua batal). Penjaga
+   sumber/peruntukan per baris dirender JS halaman (sumber BAST/SPK
+   FIFO + peruntukan gedung; peringatan merah wajib konfirmasi
+   eksplisit modal #mk-ya sebelum simpan, server mencatat audit).
+   Opsi dibangun dari data controller ($gedung/$bahan_pilih) —
+   partial tidak mewarisi variabel lokal material/index. */
+$opsiGedung = ['' => '— gudang bersama / belum ditentukan —'];
+foreach ($gedung ?? [] as $gMassal) {
+    $opsiGedung[(int) $gMassal['id']] = (string) $gMassal['nama'];
+}
+$opsiBahan = ['' => '— pilih bahan —'];
+foreach ($bahan_pilih ?? [] as $bMassal) {
+    $opsiBahan[(int) $bMassal['id']] = [
+        'label' => $bMassal['kode'] . ' — ' . $bMassal['nama'] . ' — sisa ' . des2((float) $bMassal['stok']) . ' ' . ($bMassal['satuan'] ?? ''),
+        'data' => ['stok' => (float) $bMassal['stok'], 'satuan' => (string) ($bMassal['satuan'] ?? '')],
+    ];
+}
+?>
+<div id="modal-keluar-massal" class="mk-lapik" hidden data-form-modal>
+  <div class="mk-kartu fm-kartu" role="dialog" aria-modal="true" aria-labelledby="modal-keluar-massal-judul" style="max-width:880px;width:96vw;max-height:92vh;overflow-y:auto;text-align:left">
+    <div class="fm-kepala">
+      <h3 id="modal-keluar-massal-judul">Catat Keluar Massal</h3>
+    </div>
+    <form id="form-keluar-massal" method="post" novalidate action="<?= base_url('material/simpan-massal') ?>">
+      <?= csrf_field() ?>
+      <input type="hidden" name="konfirmasi_penjaga" value="">
+      <div class="fm-isi">
+        <div class="galat" id="galat-keluar-massal" hidden style="margin-bottom:12px"></div>
+        <p class="kecil-teks" style="margin:0 0 12px">Gedung tujuan dan tanggal diisi <strong>sekali</strong> untuk semua baris. Tiap baris menampilkan <strong>sumber</strong> bahan (BAST/SPK masuk tertua yang stoknya tersisa) dan <strong>peruntukan gedungnya</strong> — baris yang gedung tujuannya bukan peruntukan bahan itu atau jumlahnya melebihi sisa kebutuhan gedung itu diberi <strong>peringatan merah</strong> dan hanya tersimpan sesudah Bapak/Ibu mengonfirmasikannya. Satu baris gagal berarti <strong>semua baris batal</strong>.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-4">
+          <div class="fm-field"><div class="fm-kotak-field">
+            <label for="massal-tanggal">Tanggal</label>
+            <input type="date" id="massal-tanggal" name="tanggal" value="<?= esc(date('Y-m-d')) ?>">
+          </div></div>
+          <div class="fm-field"><div class="fm-kotak-field">
+            <label for="massal-no-bpb">No. BPB</label>
+            <input type="text" id="massal-no-bpb" name="no_bpb" value="<?= esc($no_bpb_baru ?? '1') ?>">
+          </div></div>
+          <div class="fm-field"><div class="fm-kotak-field">
+            <label for="massal-gedung">Gedung Tujuan</label>
+            <select id="massal-gedung" name="gedung_id">
+              <?php foreach ($opsiGedung as $nilaiGedung => $labelGedung): ?>
+              <option value="<?= esc((string) $nilaiGedung, 'attr') ?>"><?= esc((string) $labelGedung) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div></div>
+        </div>
+        <div id="baris-keluar-massal" style="margin-top:14px"></div>
+        <button type="button" class="tombol kecil abu" id="tambah-baris-massal" title="Tambah baris bahan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris</button>
+      </div>
+      <div class="fm-kaki">
+        <button type="button" data-fm-tutup><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
+        <button type="submit" class="tombol" id="simpan-keluar-massal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('keluar') ?></span> Catat Semua</button>
+      </div>
+    </form>
+    <template id="templat-baris-massal">
+      <div class="baris-massal" style="border:1px solid var(--ta-garis, #d9dee6);border-radius:12px;padding:10px 12px;margin:0 0 10px">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-3" style="align-items:end">
+          <div class="fm-field md:col-span-2"><div class="fm-kotak-field">
+            <label>Bahan</label>
+            <select name="bahan_id[]" class="massal-bahan">
+              <?php foreach ($opsiBahan as $nilaiBahan => $labelBahan): ?>
+              <?php if (is_array($labelBahan)): ?>
+              <option value="<?= esc((string) $nilaiBahan, 'attr') ?>" data-stok="<?= esc((string) ($labelBahan['data']['stok'] ?? 0), 'attr') ?>" data-satuan="<?= esc((string) ($labelBahan['data']['satuan'] ?? ''), 'attr') ?>"><?= esc((string) $labelBahan['label']) ?></option>
+              <?php else: ?>
+              <option value="<?= esc((string) $nilaiBahan, 'attr') ?>"><?= esc((string) $labelBahan) ?></option>
+              <?php endif; ?>
+              <?php endforeach; ?>
+            </select>
+          </div></div>
+          <div class="fm-field"><div class="fm-kotak-field">
+            <label>Jumlah Keluar</label>
+            <input type="text" inputmode="decimal" name="keluar[]" class="massal-qty" value="">
+          </div></div>
+          <div class="fm-field"><div class="fm-kotak-field">
+            <label>Keterangan</label>
+            <input type="text" name="keterangan[]" class="massal-keterangan" value="">
+          </div></div>
+        </div>
+        <div class="penjaga-baris" hidden style="margin-top:8px"></div>
+        <div style="margin-top:8px;text-align:right">
+          <button type="button" class="tombol kecil bahaya-garis massal-hapus-baris" title="Hapus baris ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Baris</button>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>

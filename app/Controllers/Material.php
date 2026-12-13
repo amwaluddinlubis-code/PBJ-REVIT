@@ -199,6 +199,27 @@ class Material extends BaseController
             $kebutuhanPerBahan[$bid] = ['kode' => $g['kode'], 'nama' => $g['nama'],
                 'satuan' => $g['satuan'], 'baris' => $barisModal];
         }
+        // Penjaga sumber/peruntukan + lencana stok menipis (13 Des
+        // 2026): sisa kebutuhan total per bahan = jumlah sisa positif
+        // per gedung; peruntukan = nama gedung berkebutuhan > 0.
+        $petaSisaKebutuhan = [];
+        $petaPeruntukan = [];
+        foreach ($kebutuhanGedung as $kg) {
+            foreach ($kg['baris'] as $r) {
+                if ((float) $r['butuh'] > 0.0005) {
+                    $petaPeruntukan[(int) $r['bahan_id']][] = (string) $kg['gedung']['nama'];
+                    if ((float) $r['sisa'] > 0) {
+                        $petaSisaKebutuhan[(int) $r['bahan_id']] = ($petaSisaKebutuhan[(int) $r['bahan_id']] ?? 0.0) + (float) $r['sisa'];
+                    }
+                }
+            }
+        }
+        foreach ($gabungan as &$gMenipis) {
+            $sisaButuhTotal = $petaSisaKebutuhan[(int) $gMenipis['bahan_id']] ?? 0.0;
+            $gMenipis['sisa_kebutuhan_total'] = $sisaButuhTotal;
+            $gMenipis['stok_menipis'] = statusStokMenipis((float) $gMenipis['sisa'], $sisaButuhTotal);
+        }
+        unset($gMenipis);
         // Saringan panel kebutuhan per gedung (GET f_gedung); peta petunjuk
         // form catat tetap memakai daftar lengkap.
         $fGedung = (int) ($this->request->getGet('f_gedung') ?? 0);
@@ -253,7 +274,8 @@ class Material extends BaseController
         $petaRekomendasiUbah = [];
         foreach ($gabungan as $g) {
             $masuk = array_map(static fn ($rm) => ['tanggal' => $rm['tanggal'] ?? null,
-                'bast_urut' => $rm['bast_urut'] ?? null, 'qty' => (float) $rm['qty']], $g['rincian_masuk']);
+                'bast_urut' => $rm['bast_urut'] ?? null, 'spk_nomor' => $rm['spk_nomor'] ?? null,
+                'qty' => (float) $rm['qty']], $g['rincian_masuk']);
             $terakhir = null;
             foreach ($g['rincian_keluar'] as $rk) {
                 $t = substr((string) ($rk['tanggal'] ?? ''), 0, 10);
@@ -287,6 +309,7 @@ class Material extends BaseController
             'rekap_non_gedung' => $rekapNonGedung, 'stok_bahan' => $stok,
             'bahan_pilih' => $bahanPilih, 'kebutuhan_gedung' => $kebutuhanTampil, 'semua_kebutuhan_gedung' => $kebutuhanGedung,
             'kebutuhan_per_bahan' => $kebutuhanPerBahan,
+            'peta_sisa_kebutuhan' => $petaSisaKebutuhan, 'peta_peruntukan' => $petaPeruntukan,
             'f_gedung' => $fGedung, 'peta_info' => $petaInfo, 'no_bpb_baru' => (string) ($maxBpb + 1)], 'Buku Material — Aplikasi PBJ Sekolah');
     }
 
@@ -322,6 +345,57 @@ class Material extends BaseController
             : redirect()->back()->withInput()->with('galat', $pesan);
     }
 
+    /**
+     * Peta penjaga peruntukan untuk simpan tunggal/massal: info
+     * kebutuhan per (gedung, bahan), sisa kebutuhan total per bahan,
+     * dan nama gedung — sumber sama panel Kebutuhan per Gedung
+     * (kebutuhanBahan BOQ vs keluar tercatat per gedung).
+     */
+    private function petaPenjaga(): array
+    {
+        $db = $this->db();
+        $keluarGedung = [];
+        foreach ($db->query(
+            'SELECT m.gedung_id, m.bahan_id, SUM(m.keluar) AS qty FROM buku_material m
+             JOIN bahan b ON b.id = m.bahan_id
+             WHERE b.sekolah_id = ? AND m.is_deleted = 0 AND m.gedung_id IS NOT NULL
+             GROUP BY m.gedung_id, m.bahan_id',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $keluarGedung[(int) $r['gedung_id']][(int) $r['bahan_id']] = (float) $r['qty'];
+        }
+        $info = [];
+        $sisaTotal = [];
+        $namaGedung = [];
+        foreach ($db->table('gedung')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $g) {
+            $gid = (int) $g['id'];
+            $namaGedung[$gid] = (string) $g['nama'];
+            foreach ($this->kebutuhanBahan($gid)['tertaut'] ?? [] as $kb) {
+                $bid = (int) $kb['bahan_id'];
+                $butuh = (float) $kb['qty_butuh'];
+                $sisa = $butuh - ($keluarGedung[$gid][$bid] ?? 0.0);
+                $info[$gid][$bid] = ['butuh' => $butuh, 'sisa' => $sisa];
+                if ($butuh > 0.0005 && $sisa > 0) {
+                    $sisaTotal[$bid] = ($sisaTotal[$bid] ?? 0.0) + $sisa;
+                }
+            }
+        }
+        return ['info' => $info, 'sisa_total' => $sisaTotal, 'nama_gedung' => $namaGedung];
+    }
+
+    /** Peringatan penjaga satu baris keluar (helper murni Common). */
+    private function peringatanBaris(array $bahan, float $qty, ?int $gedungId, array $peta, float $stok): array
+    {
+        return peringatanPenjagaKeluar(
+            $qty,
+            $gedungId !== null ? ($peta['nama_gedung'][$gedungId] ?? null) : null,
+            $gedungId !== null ? ($peta['info'][$gedungId][(int) $bahan['id']] ?? null) : null,
+            $stok,
+            $peta['sisa_total'][(int) $bahan['id']] ?? 0.0,
+            (string) ($bahan['satuan'] ?? '')
+        );
+    }
+
     public function simpan()
     {
         $db = $this->db();
@@ -353,6 +427,17 @@ class Material extends BaseController
         if ($gedungId !== null && $this->ambilGedung($gedungId) === null) {
             $gedungId = null;
         }
+        // Penjaga peruntukan (13 Des 2026): gedung tujuan bukan
+        // peruntukan bahan / qty melebihi sisa kebutuhan gedung itu
+        // (non-gedung: melebihi stok/sisa kebutuhan total) wajib
+        // konfirmasi eksplisit pengguna; tanpa konfirmasi ditolak,
+        // dengan konfirmasi tercatat di audit.
+        $peringatan = $this->peringatanBaris($bahan, $keluar, $gedungId, $this->petaPenjaga(), $stok);
+        $dikonfirmasi = (string) $this->request->getPost('konfirmasi_penjaga') === '1';
+        if ($peringatan !== [] && ! $dikonfirmasi) {
+            return $this->balasForm(false, 'Penjaga peruntukan: ' . implode(' ', $peringatan)
+                . ' Bila memang disengaja, konfirmasikan peringatan ini untuk tetap menyimpan.');
+        }
         $this->db()->table('buku_material')->insert([
             'tanggal' => $tanggal,
             'no_bpb' => trim((string) $this->request->getPost('no_bpb')) ?: null,
@@ -363,7 +448,145 @@ class Material extends BaseController
             'keterangan' => trim((string) $this->request->getPost('keterangan')) ?: null,
             'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
+        if ($peringatan !== []) {
+            $this->catatAudit('buku_material', (int) $this->db()->insertID(), 'keluar-penjaga',
+                'Keluar dikonfirmasi melewati penjaga peruntukan: ' . $bahan['kode'] . ' — ' . $bahan['nama']
+                . ' keluar ' . des2($keluar) . ' ' . ($bahan['satuan'] ?? '') . '. ' . implode(' ', $peringatan));
+        }
         return $this->balasForm(true, 'Baris buku material dicatat.');
+    }
+
+    /**
+     * Catat keluar BANYAK bahan sekaligus (keputusan AMWAL 13 Des
+     * 2026): gedung tujuan + tanggal (+ No. BPB) diisi sekali, baris
+     * bahan dinamis (bahan_id[]/keluar[]/keterangan[]). Transaksional:
+     * semua baris divalidasi dulu (bahan milik sekolah aktif, qty > 0,
+     * total per bahan <= stok tersedia, sisa kronologis tidak negatif
+     * pada tanggalnya — penjaga sama jalur tunggal) dan penjaga
+     * peruntukan per baris; satu baris gagal = semua batal dengan
+     * pesan menyebut barisnya. Peringatan penjaga wajib konfirmasi
+     * eksplisit (konfirmasi_penjaga=1) dan tercatat di audit.
+     */
+    public function simpanMassal()
+    {
+        $db = $this->db();
+        $tanggal = trim((string) $this->request->getPost('tanggal'));
+        if ($tanggal === '' || strtotime($tanggal) === false) {
+            return $this->balasForm(false, 'Tanggal catatan wajib diisi.');
+        }
+        $gedungId = (int) $this->request->getPost('gedung_id') ?: null;
+        if ($gedungId !== null && $this->ambilGedung($gedungId) === null) {
+            return $this->balasForm(false, 'Gedung tujuan tidak ditemukan pada sekolah aktif.');
+        }
+        $ids = (array) $this->request->getPost('bahan_id');
+        $qtys = (array) $this->request->getPost('keluar');
+        $kets = (array) $this->request->getPost('keterangan');
+        $baris = [];
+        foreach ($ids as $i => $idMentah) {
+            $bahanId = (int) $idMentah;
+            $qty = desimalIndo($qtys[$i] ?? null);
+            if ($bahanId <= 0 && $qty <= 0) {
+                continue; // baris kosong diabaikan
+            }
+            $baris[] = ['nomor' => count($baris) + 1, 'bahan_id' => $bahanId, 'keluar' => $qty,
+                'keterangan' => trim((string) ($kets[$i] ?? '')) ?: null];
+        }
+        if ($baris === []) {
+            return $this->balasForm(false, 'Isi minimal satu baris bahan yang keluar.');
+        }
+        $stokPeta = $this->stokPerBahan();
+        $totalPerBahan = [];
+        foreach ($baris as &$b) {
+            $bahan = $db->table('bahan')->where(['id' => $b['bahan_id'], 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
+            if (! $bahan) {
+                return $this->balasForm(false, 'Baris ' . $b['nomor'] . ': bahan tidak ditemukan pada sekolah aktif. Semua baris dibatalkan.');
+            }
+            if ($b['keluar'] <= 0) {
+                return $this->balasForm(false, 'Baris ' . $b['nomor'] . ' (' . $bahan['kode'] . ' — ' . $bahan['nama']
+                    . '): isi jumlah keluar terlebih dahulu. Semua baris dibatalkan.');
+            }
+            $b['bahan'] = $bahan;
+            $totalPerBahan[$b['bahan_id']] = ($totalPerBahan[$b['bahan_id']] ?? 0.0) + $b['keluar'];
+        }
+        unset($b);
+        foreach ($totalPerBahan as $bahanId => $total) {
+            $stok = $stokPeta[$bahanId] ?? 0.0;
+            if ($total > $stok + 0.0005) {
+                $contoh = null;
+                foreach ($baris as $b) {
+                    if ($b['bahan_id'] === $bahanId) {
+                        $contoh = $b;
+                        break;
+                    }
+                }
+                return $this->balasForm(false, 'Baris ' . $contoh['nomor'] . ' (' . $contoh['bahan']['kode'] . ' — '
+                    . $contoh['bahan']['nama'] . '): total keluar ' . des2($total) . ' ' . ($contoh['bahan']['satuan'] ?? '')
+                    . ' melebihi stok tersedia ' . des2(max($stok, 0)) . ' ' . ($contoh['bahan']['satuan'] ?? '')
+                    . '. Semua baris dibatalkan.');
+            }
+            // Sisa kronologis pada tanggal keluar tidak boleh negatif
+            // (penjaga sama form Ubah): sisipkan semua baris bahan ini.
+            $baru = [];
+            foreach ($baris as $b) {
+                if ($b['bahan_id'] === $bahanId) {
+                    $baru[] = ['tanggal' => $tanggal, 'keluar' => $b['keluar']];
+                }
+            }
+            $sebelum = $this->sisaMinimumBahan($bahanId, null, null);
+            $sesudah = $this->sisaMinimumBahan($bahanId, null, $baru);
+            if ($sesudah['min'] < -0.0005 && $sesudah['min'] < $sebelum['min'] - 0.0005) {
+                $contoh = $baris[array_search($bahanId, array_column($baris, 'bahan_id'), true)];
+                return $this->balasForm(false, 'Baris ' . $contoh['nomor'] . ' (' . $contoh['bahan']['kode'] . ' — '
+                    . $contoh['bahan']['nama'] . '): keluar pada ' . tgl($tanggal)
+                    . ' membuat sisa stok negatif (' . des2($sesudah['min']) . ' ' . ($contoh['bahan']['satuan'] ?? '')
+                    . ') — stok pada tanggal itu belum mencukupi. Semua baris dibatalkan.');
+            }
+        }
+        // Penjaga peruntukan per baris (qty gabungan per bahan untuk
+        // baris bahan yang sama agar tidak lolos terpecah).
+        $peta = $this->petaPenjaga();
+        $peringatanSemua = [];
+        $sudahDinilai = [];
+        foreach ($baris as $b) {
+            if (isset($sudahDinilai[$b['bahan_id']])) {
+                continue;
+            }
+            $sudahDinilai[$b['bahan_id']] = true;
+            foreach ($this->peringatanBaris($b['bahan'], $totalPerBahan[$b['bahan_id']], $gedungId, $peta, $stokPeta[$b['bahan_id']] ?? 0.0) as $w) {
+                $peringatanSemua[] = 'Baris ' . $b['nomor'] . ' (' . $b['bahan']['kode'] . ' — ' . $b['bahan']['nama'] . '): ' . $w;
+            }
+        }
+        $dikonfirmasi = (string) $this->request->getPost('konfirmasi_penjaga') === '1';
+        if ($peringatanSemua !== [] && ! $dikonfirmasi) {
+            return $this->balasForm(false, 'Penjaga peruntukan: ' . implode(' ', $peringatanSemua)
+                . ' Bila memang disengaja, konfirmasikan peringatan ini untuk tetap menyimpan. Semua baris dibatalkan.');
+        }
+        $noBpb = trim((string) $this->request->getPost('no_bpb')) ?: null;
+        $db->transStart();
+        $idTerakhir = null;
+        foreach ($baris as $b) {
+            $db->table('buku_material')->insert([
+                'tanggal' => $tanggal,
+                'no_bpb' => $noBpb,
+                'bahan_id' => $b['bahan_id'],
+                'gedung_id' => $gedungId,
+                'masuk' => 0,
+                'keluar' => $b['keluar'],
+                'keterangan' => $b['keterangan'],
+                'created_at' => waktuDb(), 'updated_at' => waktuDb(),
+            ]);
+            $idTerakhir = (int) $db->insertID();
+        }
+        $db->transComplete();
+        if ($db->transStatus() === false) {
+            return $this->balasForm(false, 'Gagal menyimpan keluar massal — semua baris dibatalkan.');
+        }
+        if ($peringatanSemua !== []) {
+            $this->catatAudit('buku_material', $idTerakhir, 'keluar-penjaga',
+                'Keluar massal dikonfirmasi melewati penjaga peruntukan (' . count($baris) . ' baris): '
+                . implode(' ', $peringatanSemua));
+        }
+        return $this->balasForm(true, count($baris) . ' baris keluar bahan dicatat sekaligus.');
     }
 
     /**
@@ -395,7 +618,11 @@ class Material extends BaseController
             $peristiwa[] = ['tanggal' => $r['tanggal'] ?? '9999-12-31', 'delta' => -(float) $r['keluar'], 'otomatis' => false, 'id' => (int) $r['id']];
         }
         if ($barisBaru !== null) {
-            $peristiwa[] = ['tanggal' => $barisBaru['tanggal'], 'delta' => -(float) $barisBaru['keluar'], 'otomatis' => false, 'id' => $kecualiId ?? 0];
+            // Satu baris (ubah) atau daftar baris (keluar massal).
+            $daftarBaru = isset($barisBaru['tanggal']) ? [$barisBaru] : $barisBaru;
+            foreach ($daftarBaru as $bb) {
+                $peristiwa[] = ['tanggal' => $bb['tanggal'], 'delta' => -(float) $bb['keluar'], 'otomatis' => false, 'id' => $kecualiId ?? 0];
+            }
         }
         usort($peristiwa, static function ($a, $b) {
             if ($a['tanggal'] !== $b['tanggal']) {

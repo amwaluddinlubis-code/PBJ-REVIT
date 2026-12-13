@@ -1,6 +1,6 @@
 <?php /* Partial spk/detail: skrip halaman — modal Tambah Baris, mode edit per baris Baris Barang, warisan isian formulir tambah. */ ?><script>
 // Modal Tambah Baris Barang: dibuka tombol + Tambah Baris di panel
-// Baris Barang; tutup lewat Batal/klik latar/Escape (perilaku
+// Baris Barang; tutup lewat Batal/Escape (klik latar tidak menutup) (perilaku
 // bersama data-form-modal di form-modal.js). Fokus awal ke pilihan
 // Bahan (tombol combobox ketik-cari).
 window.bukaTambahBaris = function () {

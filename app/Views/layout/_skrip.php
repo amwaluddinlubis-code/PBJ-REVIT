@@ -170,6 +170,15 @@
       + '<div class="mk-aksi"><a class="mk-tombol batal" href="' + urlKeluar + '"><span class="ikon-tombol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></span> Keluar</a>'
       + '<button type="button" class="mk-tombol" id="sesi-perpanjang"><span class="ikon-tombol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></span> Perpanjang Sesi</button></div></div>';
     document.body.appendChild(lapik);
+    // Klik latar tidak menutup modal sesi (13 Des 2026); Escape
+    // menutup peringatan dan menjadwalkan ulang pengingatnya.
+    const escSesi = function (e) {
+      if (e.key !== 'Escape') return;
+      document.removeEventListener('keydown', escSesi);
+      lapik.remove();
+      jadwalkan();
+    };
+    document.addEventListener('keydown', escSesi);
     const tombol = lapik.querySelector('#sesi-perpanjang');
     tombol.focus();
     tombol.addEventListener('click', function () {

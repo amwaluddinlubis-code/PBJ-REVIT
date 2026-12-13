@@ -94,7 +94,8 @@
     btnBatal.focus();
   }
   btnBatal.addEventListener('click', tutupModal);
-  lapik.addEventListener('click', function (e) { if (e.target === lapik) tutupModal(); });
+  // Klik latar/backdrop TIDAK menutup modal konfirmasi (keputusan
+  // AMWAL 13 Des 2026); tutup hanya tombol Batal/Ya dan Escape.
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !lapik.hidden) tutupModal();
   });
