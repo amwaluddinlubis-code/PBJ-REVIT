@@ -10,7 +10,7 @@ foreach ($daftar as $s) {
     $aksi = $aktif
         ? '<button class="tombol kecil bahaya-garis" type="button" disabled title="Sekolah aktif tidak dihapus dari sini"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button> <span class="kecil-teks">Sekolah aktif — jadikan sekolah lain aktif dulu untuk menghapus</span>'
         : '<a class="tombol kecil abu" href="' . base_url('sekolah/pilih/' . $s['id']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Jadikan Aktif</a> '
-        . '<form class="inline" method="post" action="' . base_url('sekolah/hapus/' . $s['id']) . '" data-konfirmasi="Hapus sekolah kosong ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
+        . tombol_hapus(base_url('sekolah/hapus/' . $s['id']), 'Hapus sekolah kosong ini?');
     $barisSekolah[] = [
         'atribut' => $aktif ? 'style="font-weight:bold"' : '',
         'sel' => [

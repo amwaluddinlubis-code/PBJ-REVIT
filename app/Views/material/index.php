@@ -186,7 +186,7 @@
                   . ' data-bahan_id="' . (int) $rk['bahan_id'] . '"'
                   . ' data-keluar="' . esc(polos($rk['keluar'], 3), 'attr') . '"'
                   . ' data-keterangan="' . esc((string) ($rk['keterangan'] ?? ''), 'attr') . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> '
-                  . '<form class="inline" method="post" action="' . base_url('material/hapus/' . $rk['id']) . '" data-konfirmasi="Hapus baris ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form></td>'
+                  . tombol_hapus(base_url('material/hapus/' . $rk['id']), 'Hapus baris ini?') . '</td>'
                   . '</tr>';
           }
           $detail .= '</table>';

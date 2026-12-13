@@ -65,8 +65,7 @@
                   . csrf_field()
                   . '<input type="text" name="volume" value="' . esc(str_replace('.', ',', polos($p['volume'], 4)), 'attr') . '" style="width:76px;display:inline-block;margin:0;padding:4px 7px"> '
                   . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('simpan') . '</span> Simpan</button></form> '
-                  . '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/hapus') . '" data-konfirmasi="Hapus pekerjaan ini?">'
-                  . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+                  . tombol_hapus(base_url('gedung/pekerjaan/' . $p['id'] . '/hapus'), 'Hapus pekerjaan ini?')],
           ],
       ];
       if (! empty($p['kode_analisa']) && isset($petaAnalisa[$p['kode_analisa']])) {

@@ -45,7 +45,7 @@
               (string) ($u['satuan'] ?? 'OH'),
               ['teks' => rp($u['tarif']), 'angka' => true],
               ['html' => '<form class="inline" method="post" action="' . base_url('bahan/upah-perbarui/' . $u['id']) . '">' . csrf_field() . '<input type="text" inputmode="numeric" data-uang name="tarif" value="' . (int) $u['tarif'] . '" size="10"> <button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('simpan') . '</span> Simpan</button></form>'],
-              ['html' => '<form class="inline" method="post" action="' . base_url('bahan/upah-hapus/' . $u['id']) . '" data-konfirmasi="Hapus jenis tenaga ini dari Master Upah? Pembayaran lama tidak berubah.">' . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+              ['html' => tombol_hapus(base_url('bahan/upah-hapus/' . $u['id']), 'Hapus jenis tenaga ini dari Master Upah? Pembayaran lama tidak berubah.')],
           ],
       ];
   }

@@ -1800,6 +1800,12 @@ html.gelap .toast-isi p {
   display: none;
 }
 
+/* Modal konfirmasi bersama selalu di atas modal form/select/kalender
+   yang mungkin sedang terbuka saat konfirmasi diminta. */
+#modal-konfirmasi {
+  z-index: 700;
+}
+
 @keyframes mk-muncul {
   from {
     opacity: 0;

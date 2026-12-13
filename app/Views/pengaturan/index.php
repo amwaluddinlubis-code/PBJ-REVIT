@@ -139,7 +139,7 @@ foreach ($penyedia as $p) {
             (string) $p['nama'],
             (string) ($p['alamat'] ?? ''),
             (string) ($p['ttd_nama'] ?? ''),
-            ['html' => '<button type="button" class="tombol kecil abu" data-id="' . (int) $p['id'] . '" data-nama="' . esc($p['nama'], 'attr') . '" data-alamat="' . esc($p['alamat'] ?? '', 'attr') . '" data-ttd="' . esc($p['ttd_nama'] ?? '', 'attr') . '" data-rekening="' . esc($p['no_rekening'] ?? '', 'attr') . '" data-bank="' . esc($p['nama_bank'] ?? '', 'attr') . '" onclick="bukaPenyediaUbah(this)">' . $ikonPensil . ' Ubah</button> <form class="inline" method="post" action="' . base_url('pengaturan/penyedia-hapus/' . $p['id']) . '" data-konfirmasi="Hapus penyedia ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>', 'gaya' => 'white-space:nowrap'],
+            ['html' => '<button type="button" class="tombol kecil abu" data-id="' . (int) $p['id'] . '" data-nama="' . esc($p['nama'], 'attr') . '" data-alamat="' . esc($p['alamat'] ?? '', 'attr') . '" data-ttd="' . esc($p['ttd_nama'] ?? '', 'attr') . '" data-rekening="' . esc($p['no_rekening'] ?? '', 'attr') . '" data-bank="' . esc($p['nama_bank'] ?? '', 'attr') . '" onclick="bukaPenyediaUbah(this)">' . $ikonPensil . ' Ubah</button> ' . tombol_hapus(base_url('pengaturan/penyedia-hapus/' . $p['id']), 'Hapus penyedia ini?'), 'gaya' => 'white-space:nowrap'],
         ],
     ];
 }

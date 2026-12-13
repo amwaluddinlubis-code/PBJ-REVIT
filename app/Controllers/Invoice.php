@@ -695,12 +695,18 @@ class Invoice extends BaseController
         if ($d = $this->penjagaPeran(['bendahara'])) {
             return $d;
         }
-        $p = $this->db()->table('pembayaran')->where(['id' => (int) $id, 'is_deleted' => 0])->get()->getRowArray();
-        if ($p) {
-            $invTgl = $this->db()->table('invoice')->select('tanggal')->where('id', $p['invoice_id'])->get()->getRowArray();
-            if ($g = $this->galatBulanTertutup($p['tanggal'] ?: ($invTgl['tanggal'] ?? null))) {
-                return redirect()->to('invoice/jurnal')->with('galat', $g);
-            }
+        $p = $this->db()->query(
+            'SELECT p.*, i.tanggal AS tgl_inv FROM pembayaran p
+             JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0
+             JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0
+             WHERE p.id = ? AND s.sekolah_id = ? AND p.is_deleted = 0',
+            [(int) $id, $this->sid()]
+        )->getRowArray();
+        if ($p === null) {
+            return redirect()->to('invoice/jurnal')->with('galat', 'Jurnal pembayaran tidak ditemukan.');
+        }
+        if ($g = $this->galatBulanTertutup($p['tanggal'] ?: ($p['tgl_inv'] ?? null))) {
+            return redirect()->to('invoice/jurnal')->with('galat', $g);
         }
         if ($p) {
             $this->db()->transStart();

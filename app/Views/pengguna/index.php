@@ -23,7 +23,7 @@ foreach ($daftar as $u) {
         if (empty($sedangImpersonate) && (! isset($u['aktif']) || (int) $u['aktif'] === 1)) {
             $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/impersonate') . '" data-konfirmasi="Masuk sebagai pengguna ' . esc($u['username'], 'attr') . '? Anda akan bertindak dengan peran ' . esc($u['peran'], 'attr') . ' sampai memilih Kembali ke akun saya.">' . csrf_field() . '<button class="tombol kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('user') . '</span> Masuk Sebagai</button></form>';
         }
-        $aksi .= ' <form class="inline" method="post" action="' . base_url('pengguna/' . $u['id'] . '/hapus') . '" data-konfirmasi="Hapus pengguna ' . esc($u['username'], 'attr') . '?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
+        $aksi .= ' ' . tombol_hapus(base_url('pengguna/' . $u['id'] . '/hapus'), 'Hapus pengguna ' . $u['username'] . '?');
     }
     $barisPengguna[] = [
         'sel' => [

@@ -107,13 +107,34 @@
       form.submit();
     }
   });
+  const perluKonfirmasi = function (form) {
+    return !!form && !!form.dataset
+      && (form.dataset.konfirmasi || form.dataset.konfirmasiHtml)
+      && !form.dataset.terkonfirmasi;
+  };
+  // Tangkap klik tombol kirim pada fase capture: modal konfirmasi
+  // harus muncul walau penangan submit lain (validasi tanggal/uang,
+  // form modal) ikut mencegat event submit. Form yang belum sah
+  // (isian wajib kosong) tidak ditahan di sini — validasi bawaan
+  // peramban tetap yang berbicara lebih dulu.
+  document.addEventListener('click', function (e) {
+    const tombol = e.target && e.target.closest
+      ? e.target.closest('button[type="submit"], input[type="submit"]') : null;
+    if (!tombol || tombol.disabled) return;
+    const form = tombol.form || tombol.closest('form');
+    if (!perluKonfirmasi(form)) return;
+    if (form.checkValidity && !form.checkValidity()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    bukaModal(form);
+  }, true);
   document.addEventListener('submit', function (e) {
     const form = e.target;
-    if (form.dataset && (form.dataset.konfirmasi || form.dataset.konfirmasiHtml) && !form.dataset.terkonfirmasi) {
+    if (perluKonfirmasi(form)) {
       e.preventDefault();
       bukaModal(form);
     }
-  });
+  }, true);
 })();
 </script>
 <script>

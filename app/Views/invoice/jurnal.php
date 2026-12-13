@@ -170,9 +170,24 @@ foreach ($belum as $b) {
       $selPph = rp($r['pph22']) . ((float) $r['pph22'] <= 0 && (float) $r['dpp'] > 0 ? '<br><span class="kecil-teks">bebas: DPP ≤ 2 jt</span>' : '');
       // Tombol Ubah hanya pada baris Bulan Terbuka (pola Buku Kas);
       // penjaga server di Invoice::jurnalUbah tetap menegakkan semuanya.
+      // Hapus baris di luar Bulan Terbuka / peran selain bendahara-admin
+      // tampil nonaktif berketerangan alasan (server tetap menolak) agar
+      // tidak terasa rusak saat diklik.
+      $tglEfektifJurnal = (string) (($r['tanggal'] ?? '') ?: ($r['tgl_inv'] ?? ''));
+      $diBulanTerbuka = substr($tglEfektifJurnal, 0, 7) === ($buku_ym ?? '');
+      $bolehHapusJurnal = in_array((string) ($pengguna['peran'] ?? ''), ['admin', 'bendahara'], true);
+      $alasanHapus = ! $bolehHapusJurnal
+          ? 'Hanya bendahara/admin yang bisa menghapus jurnal pembayaran'
+          : (! $diBulanTerbuka
+              ? 'Bulan ' . tgl($tglEfektifJurnal) . ' bukan Bulan Terbuka (' . ($buku_label ?? '') . ') — buka kembali buku lewat Buku Kas bila perlu koreksi'
+              : '');
       $aksiJurnal = (substr((string) ($r['tanggal'] ?? ''), 0, 7) === ($buku_ym ?? '')
           ? '<button type="button" class="tombol kecil abu" onclick="bukaUbahJurnal(' . (int) $r['id'] . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> ' : '')
-          . '<form class="inline" method="post" action="' . base_url('invoice/jurnal-hapus/' . $r['id']) . '" data-konfirmasi="Hapus baris jurnal ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
+          . tombol_hapus(
+              base_url('invoice/jurnal-hapus/' . $r['id']),
+              'Hapus baris jurnal ini? Invoice kembali Belum Bayar.',
+              $alasanHapus !== '' ? ['nonaktif' => true, 'alasan' => $alasanHapus] : []
+          );
       $barisJurnal[] = ['sel' => [
           (string) tgl($r['tanggal'] ?? null, '— (belum diisi)'),
           // Tooltip isi invoice (keputusan Wilda 1 Des 2026): rincian

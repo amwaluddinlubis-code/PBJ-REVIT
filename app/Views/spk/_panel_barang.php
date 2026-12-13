@@ -50,10 +50,7 @@ $kolomSebelumTotal = ($adaKode ? 1 : 0) + 1 + (! empty($gabungan) ? 1 : 0) + 3; 
       <form class="inline" id="form-ubah-detail-<?= (int) $d['id'] ?>" method="post" action="<?= base_url('spk/detail-ubah/' . $d['id']) ?>"><?= csrf_field() ?></form>
       <span class="tampil-saja">
         <button type="button" class="tombol kecil abu" data-ubah-baris><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah</button>
-        <form class="inline" method="post" action="<?= base_url('spk/detail-hapus/' . $d['id']) ?>" data-konfirmasi="Hapus baris ini?">
-          <?= csrf_field() ?>
-          <button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus</button>
-        </form>
+        <?= tombol_hapus(base_url('spk/detail-hapus/' . $d['id']), 'Hapus baris ini?') ?>
       </span>
       <span class="edit-saja">
         <button type="submit" form="form-ubah-detail-<?= (int) $d['id'] ?>" class="tombol kecil"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button>

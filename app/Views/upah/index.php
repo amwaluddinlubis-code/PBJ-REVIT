@@ -69,7 +69,7 @@
           ['teks' => (float) $t['pph21'] > 0 ? rp((float) $t['pph21']) : '—', 'angka' => true],
           ['teks' => rp((float) $t['bersih']), 'angka' => true],
           ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaDetailUpah(' . (int) $t['kunci'] . ')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button> '
-              . '<form class="inline" method="post" action="' . base_url('upah/' . $t['kunci'] . '/hapus') . '" data-konfirmasi="Hapus transaksi pembayaran upah ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+              . tombol_hapus(base_url('upah/' . $t['kunci'] . '/hapus'), 'Hapus transaksi pembayaran upah ini?')],
       ]];
   }
   if ($transaksi === []) {

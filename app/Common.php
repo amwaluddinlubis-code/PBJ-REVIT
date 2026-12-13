@@ -826,6 +826,54 @@ if (! function_exists('tombol_info')) {
     }
 }
 
+if (! function_exists('tombol_hapus')) {
+    /**
+     * Helper bersama tombol/form HAPUS berkonfirmasi (keputusan AMWAL
+     * 13 Des 2026): satu-satunya markup hapus per baris — form POST
+     * inline ber-data-konfirmasi (dicegat modal konfirmasi bersama
+     * #modal-konfirmasi), csrf_field(), tombol ikon hapus + label
+     * singkat "Hapus" kelas bahaya-garis. Rute/perilaku server tidak
+     * berubah; pemakai hanya memberi URL aksi + pesan konfirmasi.
+     * Opsi: 'label' (bawaan 'Hapus'), 'kelas' (bawaan
+     * 'tombol kecil bahaya-garis'), 'judul'/'tombol' (judul modal +
+     * label tombol Ya), 'tersembunyi' ([nama => nilai] input hidden
+     * tambahan), 'gaya_form' (style form), 'nonaktif' + 'alasan'
+     * (tombol nonaktif berketerangan tooltip/aria, tanpa form).
+     */
+    function tombol_hapus(string $aksi, string $pesan, array $opsi = []): string
+    {
+        $label = (string) ($opsi['label'] ?? 'Hapus');
+        $kelas = (string) ($opsi['kelas'] ?? 'tombol kecil bahaya-garis');
+        $isi = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> ' . esc($label);
+        if (! empty($opsi['nonaktif'])) {
+            $alasan = (string) ($opsi['alasan'] ?? $pesan);
+
+            return '<button class="' . esc($kelas, 'attr') . '" type="button" disabled title="'
+                . esc($alasan, 'attr') . '" aria-label="' . esc($alasan, 'attr') . '">' . $isi . '</button>';
+        }
+        $atribut = ' data-konfirmasi="' . esc($pesan, 'attr') . '"';
+        if (! empty($opsi['judul'])) {
+            $atribut .= ' data-konfirmasi-judul="' . esc((string) $opsi['judul'], 'attr') . '"';
+        }
+        if (! empty($opsi['tombol'])) {
+            $atribut .= ' data-konfirmasi-tombol="' . esc((string) $opsi['tombol'], 'attr') . '"';
+        }
+        if (! empty($opsi['gaya_form'])) {
+            $atribut .= ' style="' . esc((string) $opsi['gaya_form'], 'attr') . '"';
+        }
+        $tersembunyi = '';
+        foreach ((array) ($opsi['tersembunyi'] ?? []) as $nama => $nilai) {
+            $tersembunyi .= '<input type="hidden" name="' . esc((string) $nama, 'attr')
+                . '" value="' . esc((string) $nilai, 'attr') . '">';
+        }
+
+        return '<form class="inline" method="post" action="' . esc($aksi, 'attr') . '"' . $atribut . '>'
+            . csrf_field() . $tersembunyi
+            . '<button class="' . esc($kelas, 'attr') . '" type="submit" title="' . esc($pesan, 'attr')
+            . '" aria-label="' . esc($label . ' — ' . $pesan, 'attr') . '">' . $isi . '</button></form>';
+    }
+}
+
 if (! function_exists('modal_info')) {
     /**
      * Modal INFORMASI baca-saja (pola Buku Kas, keputusan Wilda 30 Nov

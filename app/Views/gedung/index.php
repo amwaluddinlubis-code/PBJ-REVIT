@@ -23,8 +23,7 @@
           ['html' => '<a class="tombol kecil abu" href="' . base_url('gedung/' . $g['id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Buka</a> '
               . '<form class="inline" method="post" action="' . base_url('gedung/' . $g['id'] . '/didanai') . '">'
               . csrf_field() . '<input type="hidden" name="didanai" value="' . ((int) ($g['didanai'] ?? 1) === 1 ? 0 : 1) . '"><button class="kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> ' . ((int) ($g['didanai'] ?? 1) === 1 ? 'Tidak Didanai' : 'Didanai') . '</button></form> '
-              . '<form class="inline" method="post" action="' . base_url('gedung/' . $g['id'] . '/hapus') . '" data-konfirmasi="Hapus gedung beserta seluruh BOQ dan realisasinya?">'
-              . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+              . tombol_hapus(base_url('gedung/' . $g['id'] . '/hapus'), 'Hapus gedung beserta seluruh BOQ dan realisasinya?')],
       ]];
   }
   if ($gedung === []) {

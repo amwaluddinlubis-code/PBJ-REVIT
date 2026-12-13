@@ -23,9 +23,7 @@ foreach ($tenaga as $t) {
         ['teks' => des2((float) $t['oh']), 'angka' => true],
         ['teks' => $t['jumlah_orang'] === null ? '—' : (string) (int) $t['jumlah_orang'], 'angka' => true],
         $ketSeragam !== null ? '—' : (string) ($t['keterangan'] ?? '—'),
-        ['html' => '<form class="inline" method="post" action="' . base_url('spk/tenaga-hapus/' . $t['id']) . '" data-konfirmasi="Hapus baris kebutuhan tenaga ini?">'
-            . csrf_field()
-            . '<button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+        ['html' => tombol_hapus(base_url('spk/tenaga-hapus/' . $t['id']), 'Hapus baris kebutuhan tenaga ini?')],
     ]];
 }
 $barisTenaga[] = ['total' => [

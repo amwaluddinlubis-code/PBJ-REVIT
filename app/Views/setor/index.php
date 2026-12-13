@@ -85,7 +85,7 @@
           ['teks' => rp($s['jumlah']), 'angka' => true],
           (string) ($s['kode_billing'] ?? '—'),
           (string) ($s['ntpn'] ?? '—'),
-          ['html' => '<form class="inline" method="post" action="' . base_url('bukti-setor/hapus/' . $s['id']) . '" data-konfirmasi="Hapus bukti setor ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+          ['html' => tombol_hapus(base_url('bukti-setor/hapus/' . $s['id']), 'Hapus bukti setor ini?')],
       ]];
   }
   echo tabel_bantu([

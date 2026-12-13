@@ -139,7 +139,7 @@
           (string) $m['kanal'] . ' · ' . (string) $m['jenis'],
           ['teks' => rp($m['jumlah']), 'angka' => true],
           ['html' => (substr((string) $m['tanggal'], 0, 7) === ($buku_ym ?? '') ? '<button type="button" class="kecil abu" onclick="bukaUbahKas(\'manual\', ' . (int) $m['id'] . ')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> ' : '')
-              . '<form class="inline" method="post" action="' . base_url('buku-kas/hapus/' . $m['id']) . '" data-konfirmasi="Hapus transaksi kas ini?">' . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+              . tombol_hapus(base_url('buku-kas/hapus/' . $m['id']), 'Hapus transaksi kas ini?')],
       ]];
   }
   echo tabel_bantu([

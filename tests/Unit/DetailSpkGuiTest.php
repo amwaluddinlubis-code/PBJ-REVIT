@@ -166,7 +166,7 @@ class DetailSpkGuiTest extends CIUnitTestCase
         $this->assertStringContainsString('data-baris-detail', $barang);
         $this->assertStringContainsString('data-ubah-baris', $barang);
         $this->assertStringContainsString('$adaKode', $barang);
-        $this->assertStringContainsString('bahaya-garis', $barang);
+        $this->assertStringContainsString('tombol_hapus(', $barang);
         $this->assertStringContainsString("base_url('spk/detail-ubah/'", $barang);
         $this->assertStringContainsString("base_url('spk/detail-hapus/'", $barang);
 

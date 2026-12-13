@@ -43,10 +43,7 @@
           (string) $b['tanggal'],
           ['teks' => (string) $b['ukuran'], 'angka' => true],
           ['html' => '<a class="tombol kecil ekspor" href="' . base_url('pemeliharaan-db/unduh/' . $b['nama']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('unduh') . '</span> Unduh</a>'
-              . '<form class="inline" method="post" action="' . base_url('pemeliharaan-db/hapus-backup') . '" data-konfirmasi="Hapus berkas backup ' . esc($b['nama'], 'attr') . '?">'
-              . csrf_field()
-              . '<input type="hidden" name="nama" value="' . esc($b['nama'], 'attr') . '">'
-              . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+              . tombol_hapus(base_url('pemeliharaan-db/hapus-backup'), 'Hapus berkas backup ' . $b['nama'] . '?', ['tersembunyi' => ['nama' => $b['nama']]])],
       ]];
   }
   echo tabel_bantu([
@@ -97,10 +94,7 @@
               . csrf_field()
               . '<input type="hidden" name="tabel" value="' . esc($t['nama'], 'attr') . '">'
               . '<button class="tombol kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Pulihkan Semua</button></form>'
-              . '<form class="inline" method="post" action="' . base_url('pemeliharaan-db/sampah-hapus') . '" data-konfirmasi="Hapus PERMANEN ' . $t['terhapus'] . ' baris terhapus pada tabel ' . esc($t['nama'], 'attr') . '? Tindakan ini tidak bisa dibatalkan.">'
-              . csrf_field()
-              . '<input type="hidden" name="tabel" value="' . esc($t['nama'], 'attr') . '">'
-              . '<button class="tombol kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus Permanen</button></form>';
+              . tombol_hapus(base_url('pemeliharaan-db/sampah-hapus'), 'Hapus PERMANEN ' . $t['terhapus'] . ' baris terhapus pada tabel ' . $t['nama'] . '? Tindakan ini tidak bisa dibatalkan.', ['label' => 'Hapus Permanen', 'tersembunyi' => ['tabel' => $t['nama']]]);
       }
       $barisSampah[] = ['sel' => [
           (string) $t['nama'],

@@ -47,7 +47,7 @@
           (string) $r['nama_pekerjaan'],
           ['teks' => $fmtVol($r['volume']), 'angka' => true],
           (string) ($r['keterangan'] ?? ''),
-          ['html' => '<form class="inline" method="post" action="' . base_url('gedung/realisasi/' . $r['id'] . '/hapus') . '" data-konfirmasi="Hapus catatan ini?">' . csrf_field() . '<button class="kecil bahaya-garis" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>'],
+          ['html' => tombol_hapus(base_url('gedung/realisasi/' . $r['id'] . '/hapus'), 'Hapus catatan ini?')],
       ]];
   }
   if ($riwayat === []) {

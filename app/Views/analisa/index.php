@@ -36,11 +36,7 @@
         $fmtFaktor = static fn ($n) => vol((float) $n, 8);
         $aksi = '<button type="button" class="tombol kecil abu" data-atur-konversi data-bahan="' . (int) $r['bahan_id'] . '" data-nama="' . esc($r['kode'] . ' — ' . $r['nama'], 'attr') . '" data-satuan-komponen="' . esc($r['satuan_komponen'], 'attr') . '" data-satuan-master="' . esc($r['satuan_master'], 'attr') . '" data-faktor="' . esc($fmtFaktor($r['faktor_manual'] ?? $r['faktor_berlaku'])) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Atur Faktor</button>';
         if ($r['faktor_manual'] !== null) {
-            $aksi .= ' <form class="inline" method="post" action="' . base_url('analisa/hapus-konversi') . '" data-konfirmasi="Hapus konversi manual untuk ' . esc($r['nama'], 'attr') . ' (' . esc($r['satuan_komponen'], 'attr') . ')? Pasangan ini kembali memakai aturan bawaan." style="display:inline">'
-                . csrf_field()
-                . '<input type="hidden" name="bahan_id" value="' . (int) $r['bahan_id'] . '">'
-                . '<input type="hidden" name="satuan_komponen" value="' . esc($r['satuan_komponen'], 'attr') . '">'
-                . '<button type="submit" class="tombol kecil bahaya-garis">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus Manual</button></form>';
+            $aksi .= ' ' . tombol_hapus(base_url('analisa/hapus-konversi'), 'Hapus konversi manual untuk ' . $r['nama'] . ' (' . $r['satuan_komponen'] . ')? Pasangan ini kembali memakai aturan bawaan.', ['label' => 'Hapus Manual', 'tersembunyi' => ['bahan_id' => (int) $r['bahan_id'], 'satuan_komponen' => $r['satuan_komponen']]]);
         }
         $barisBeda[] = ['sel' => [
             ['html' => '<strong>' . esc($r['kode']) . '</strong> ' . esc($r['nama']), 'class' => 'potong', 'title' => $r['nama']],

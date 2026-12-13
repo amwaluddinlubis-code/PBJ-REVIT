@@ -66,7 +66,7 @@
           ['html' => '<form class="inline" method="post" action="' . base_url('template-laporan/aktif/' . $t['id']) . '">' . csrf_field() . '<button type="submit" class="tombol kecil abu"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> ' . ((int) $t['aktif'] === 1 ? 'Aktif' : 'Nonaktif') . '</button></form>'],
           ['html' => $selRender],
           ['html' => '<a class="tombol kecil ekspor" href="' . base_url('template-laporan/unduh/' . $t['id']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('unduh') . '</span> Unduh Berkas</a> '
-              . '<form class="inline" method="post" action="' . base_url('template-laporan/hapus/' . $t['id']) . '" data-konfirmasi="Hapus template ini dari perpustakaan?">' . csrf_field() . '<button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>', 'gaya' => 'white-space:nowrap'],
+              . tombol_hapus(base_url('template-laporan/hapus/' . $t['id']), 'Hapus template ini dari perpustakaan?'), 'gaya' => 'white-space:nowrap'],
       ]];
   }
   echo tabel_bantu([

@@ -47,7 +47,7 @@
         <div class="kecil-teks"><?= esc($f['gedung_nama'] ?? 'Umum') ?><?= $f['keterangan'] ? ' — ' . esc($f['keterangan']) : '' ?></div>
         <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
           <label class="kecil-teks"><input type="checkbox" data-pilih value="<?= (int) $f['id'] ?>" x-model="terpilih"> Pilih</label>
-          <form method="post" action="<?= base_url('foto-progres/hapus/' . $f['id']) ?>" data-konfirmasi="Hapus foto ini?"><?= csrf_field() ?><button class="kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus</button></form>
+          <?= tombol_hapus(base_url('foto-progres/hapus/' . $f['id']), 'Hapus foto ini?') ?>
         </div>
       </figcaption>
     </figure>

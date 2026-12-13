@@ -128,7 +128,7 @@
           $aksi .= '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/batal-sah/' . $r['id']) . '" data-konfirmasi="Batalkan pengesahan? RAB berjalan kembali seperti sebelum revisi ini.">' . csrf_field() . '<button class="tombol kecil abu" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Batalkan Sah</button></form>';
       }
       $aksi .= '<a class="tombol kecil abu" href="' . base_url('revisi-pekerjaan/cetak/' . $r['id']) . '" target="_blank"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('cetak') . '</span> Cetak BA</a>'
-          . '<form class="inline" method="post" action="' . base_url('revisi-pekerjaan/hapus/' . $r['id']) . '" data-konfirmasi="Hapus catatan revisi ini?">' . csrf_field() . '<button class="tombol kecil bahaya-garis" type="submit"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('hapus') . '</span> Hapus</button></form>';
+          . tombol_hapus(base_url('revisi-pekerjaan/hapus/' . $r['id']), 'Hapus catatan revisi ini?');
       $barisRevisi[] = ['sel' => [
           ['html' => '<input type="checkbox" data-pilih value="' . (int) $r['id'] . '" x-model="terpilih">'],
           tgl($r['tanggal']),
