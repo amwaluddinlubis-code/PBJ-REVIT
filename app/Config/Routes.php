@@ -254,6 +254,7 @@ $routes->get('validasi-harga', 'ValidasiHarga::index', ['filter' => 'auth']);
 $routes->post('validasi-harga/samakan-pekerjaan', 'ValidasiHarga::samakanPekerjaan', ['filter' => 'auth']);
 $routes->post('validasi-harga/samakan-kalkulasi', 'ValidasiHarga::samakanKalkulasi', ['filter' => 'auth']);
 $routes->post('validasi-harga/samakan-kalkulasi-semua', 'ValidasiHarga::samakanKalkulasiSemua', ['filter' => 'auth']);
+$routes->post('validasi-harga/samakan-massal', 'ValidasiHarga::samakanMassal', ['filter' => 'auth']);
 $routes->get('revisi-pekerjaan', 'Revisi::index', ['filter' => 'auth']);
 $routes->post('revisi-pekerjaan/simpan', 'Revisi::simpan', ['filter' => 'auth']);
 $routes->post('revisi-pekerjaan/sahkan/(:num)', 'Revisi::sahkan/$1', ['filter' => 'auth']);

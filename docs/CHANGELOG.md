@@ -2,12 +2,35 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyederhanaan Material Paket 3 (Validasi Harga)
+
+- **Validasi Harga satu daftar gabungan**: semua kode bermasalah
+  (beda antar pekerjaan dan/atau beda kalkulasi komponen) satu
+  baris satu kode di tab Master Bahan, chip saring Semua/Beda
+  antar/Beda kalkulasi + pencarian, ringkasan diperiksa/perlu
+  disamakan/sudah sama; dua panel lama yang tumpang tindih hilang.
+- **Harga sekarang vs acuan per baris**: nilai yang dipakai
+  pekerjaan (× jumlah, merah menyimpang/hijau sudah acuan)
+  berhadapan Harga Acuan Disarankan (kalkulasi komponen, atau
+  harga terbanyak bila tanpa kalkulasi; Harsat RAB sebagai
+  pertimbangan) + selisih pekerjaan dan nilai bila disamakan.
+- **Samakan massal bercentang**: bilah ringkasan terpilih
+  (kode/pekerjaan/total selisih nilai), Pilih Semua yang tampil,
+  konfirmasi menyebut jumlah + total selisih; transaksional,
+  audit per kode, kode tak dicentang tidak berubah, acuan
+  dihitung ulang di server. Harga Rp 0 tidak pernah jadi acuan
+  disarankan — hanya lewat menu Harga Lain berkonfirmasi
+  eksplisit. Peran operator/admin dan harga BA Revisi disahkan
+  tidak disentuh, seperti sebelumnya.
+
 ## 13 Desember 2026 — Penyederhanaan Belanja Paket 3
 
 - **Register SPK saring tahap rantai**: chip Semua/Belum BAP/Belum
   BAST/Belum Invoice/Belum Bayar/Selesai/Batal berjumlah; tahap =
   bolongan pertama rantai (helper `tahapRantaiSpk()`), saring server
   sehingga cari/paginasi/CSV konsisten; lencana tahap di kolom Status.
+  Urutan bawaan tabel: Aktif, Menunggu Bayar, Selesai, Batal; dalam
+  kelompok nomor naik (klik header manual tetap bisa mengubah).
 - **Dokumen (BAP & BAST) daftar kerja**: Perlu dilengkapi (beralasan)
   di atas beraksi Buat/Ubah/Cetak langsung, Sudah lengkap terlipat di
   bawah; hapus dokumen salah buat tetap bisa sebelum tertaut invoice

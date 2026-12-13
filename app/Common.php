@@ -208,6 +208,38 @@ if (! function_exists('statusStokMenipis')) {
     }
 }
 
+if (! function_exists('rekomendasiHargaValidasi')) {
+    /**
+     * Harga acuan disarankan Validasi Harga (Paket 3, 13 Des 2026).
+     * Murni: kalkulasi komponen menang bila komponen ada dan hasilnya
+     * > 0; selain itu harga pekerjaan terbanyak (seri: yang lebih
+     * besar). Harga 0 TIDAK pernah jadi acuan selama ada harga > 0 —
+     * menyamakan ke 0 hanya lewat pilihan manual berkonfirmasi
+     * eksplisit. $harga = peta harga(string) => jumlah pekerjaan.
+     * Hasil ['acuan'=>float, 'sumber'=>'kalkulasi'|'terbanyak'].
+     */
+    function rekomendasiHargaValidasi(array $harga, ?float $kalkulasi, int $komponen): array
+    {
+        if ($komponen > 0 && $kalkulasi !== null && $kalkulasi > 0) {
+            return ['acuan' => round($kalkulasi, 2), 'sumber' => 'kalkulasi'];
+        }
+        $terbaik = 0.0;
+        $terbanyak = -1;
+        foreach ($harga as $h => $n) {
+            $h = (float) $h;
+            $n = (int) $n;
+            if ($h <= 0) {
+                continue;
+            }
+            if ($n > $terbanyak || ($n === $terbanyak && $h > $terbaik)) {
+                $terbaik = $h;
+                $terbanyak = $n;
+            }
+        }
+        return ['acuan' => $terbaik, 'sumber' => 'terbanyak'];
+    }
+}
+
 if (! function_exists('namaHariIndo')) {
     /** Nama hari bahasa Indonesia dari tanggal ISO: "Kamis". */
     function namaHariIndo($iso): string
@@ -533,6 +565,24 @@ if (! function_exists('tahapRantaiSpk')) {
             $kunci = 'selesai';
         }
         return ['kunci' => $kunci, 'label' => $daftar[$kunci]];
+    }
+}
+
+if (! function_exists('urutRegisterSpk')) {
+    /**
+     * Urutan bawaan tabel Register SPK (keputusan AMWAL 13 Des 2026):
+     * status turunan Aktif paling atas, lalu Menunggu Bayar, Selesai,
+     * Batal paling bawah; dalam kelompok yang sama nomor SPK naik.
+     * Ini urutan render pertama — pengurutan kolom manual pengguna
+     * (klik header paginasi.js) tetap bisa mengubahnya di klien.
+     */
+    function urutRegisterSpk(array $spk): array
+    {
+        $peringkat = ['Aktif' => 0, 'Menunggu Bayar' => 1, 'Selesai' => 2, 'Batal' => 3];
+        usort($spk, static fn ($a, $b) =>
+            [$peringkat[statusSpk($a)] ?? 0, (int) ($a['nomor'] ?? 0)]
+            <=> [$peringkat[statusSpk($b)] ?? 0, (int) ($b['nomor'] ?? 0)]);
+        return $spk;
     }
 }
 

@@ -60,6 +60,50 @@ final class BelanjaPaket3Test extends CIUnitTestCase
         $this->assertStringContainsString('Tidak ada SPK pada tahap', $view);
     }
 
+    public function testUrutanBawaanRegisterStatusLaluNomor(): void
+    {
+        // Status turunan dari hitungan invoice (statusSpk): Aktif
+        // tanpa invoice, Menunggu Bayar ada belum lunas, Selesai
+        // semua lunas berjurnal, Batal penanda tersimpan.
+        $buat = static fn (int $nomor, array $x = []) => $x + [
+            'nomor' => $nomor, 'status' => 'Aktif',
+            'inv_total' => 0, 'inv_belum_bayar' => 0, 'inv_lunas' => 0,
+            'jumlah' => 1, 'terbap' => 0, 'bast_jml' => 0, 'bap_belum_bast' => 0,
+        ];
+        $spk = [
+            $buat(9, ['status' => 'Batal']),
+            $buat(7, ['inv_total' => 1, 'inv_lunas' => 1, 'terbap' => 1, 'bast_jml' => 1]),
+            $buat(5),
+            $buat(3, ['inv_total' => 1, 'inv_belum_bayar' => 1, 'terbap' => 1, 'bast_jml' => 1]),
+            $buat(2),
+            $buat(8, ['status' => 'Batal']),
+            $buat(4, ['inv_total' => 2, 'inv_lunas' => 2, 'terbap' => 1, 'bast_jml' => 1]),
+            $buat(6, ['inv_total' => 1, 'inv_belum_bayar' => 1, 'terbap' => 1, 'bast_jml' => 1]),
+        ];
+        $urut = urutRegisterSpk($spk);
+        // Aktif (2,5) -> Menunggu Bayar (3,6) -> Selesai (4,7) -> Batal (8,9).
+        $this->assertSame([2, 5, 3, 6, 4, 7, 8, 9], array_column($urut, 'nomor'));
+
+        // Saring tahap sesudah pengurutan mempertahankan urutan bawaan.
+        foreach ($urut as &$r) {
+            $r['tahap'] = tahapRantaiSpk($r);
+        }
+        unset($r);
+        $belumBap = array_values(array_filter($urut, static fn ($r) => $r['tahap']['kunci'] === 'belum-bap'));
+        $this->assertSame([2, 5], array_column($belumBap, 'nomor'));
+        $selesai = array_values(array_filter($urut, static fn ($r) => $r['tahap']['kunci'] === 'selesai'));
+        $this->assertSame([4, 7], array_column($selesai, 'nomor'));
+
+        // Register memakai helper ini sebelum saring; urutan kolom
+        // manual tetap milik paginasi.js (klik header).
+        $ctl = $this->berkas('app/Controllers/Spk.php');
+        $this->assertStringContainsString('$spk = urutRegisterSpk($spk);', $ctl);
+        $this->assertLessThan(
+            strpos($ctl, "getGet('tahap')"),
+            strpos($ctl, 'urutRegisterSpk($spk)')
+        );
+    }
+
     public function testDokumenDaftarKerja(): void
     {
         $dok = $this->berkas('app/Controllers/Dokumen.php');

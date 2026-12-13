@@ -36,6 +36,11 @@ class Spk extends BaseController
             $hitungTahap[$sRow['tahap']['kunci']]++;
         }
         unset($sRow);
+        // Urutan bawaan: Aktif, Menunggu Bayar, Selesai, Batal;
+        // dalam kelompok nomor naik (urutRegisterSpk). Saring tahap
+        // di bawah mempertahankan urutan ini; klik header kolom
+        // manual pengguna tetap bisa mengubahnya di klien.
+        $spk = urutRegisterSpk($spk);
         $tahapPilih = (string) $this->request->getGet('tahap');
         if (! isset($hitungTahap[$tahapPilih])) {
             $tahapPilih = '';
