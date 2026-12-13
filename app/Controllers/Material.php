@@ -188,7 +188,8 @@ class Material extends BaseController
             foreach ($kebutuhanGedung as $kg) {
                 foreach ($kg['baris'] as $r) {
                     if ((int) $r['bahan_id'] === $bid && (float) $r['butuh'] > 0.0005) {
-                        $barisModal[] = ['gedung' => (string) $kg['gedung']['nama'],
+                        $barisModal[] = ['gedung_id' => (int) $kg['gedung']['id'],
+                            'gedung' => (string) $kg['gedung']['nama'],
                             'butuh' => (float) $r['butuh'], 'distribusi' => (float) $r['keluar'],
                             'sisa' => (float) $r['butuh'] - (float) $r['keluar']];
                     }

@@ -440,14 +440,19 @@ window.pasangRekomendasiKeluar = function (modal, awalan, peta) {
   // Tombol ikon per baris bahan pada tabel gabungan memanggil ini
   // dengan id bahan — modal Catat yang sama terbuka dengan bahan
   // itu terpilih (peristiwa change memicu petunjuk stok/kebutuhan).
-  window.bukaCatatKeluar = function (bahanId) {
+  // Tombol Keluar per baris gedung pada modal Kebutuhan Gedung
+  // ikut mengoper id gedung agar Gedung Tujuan terpilih juga.
+  window.bukaCatatKeluar = function (bahanId, gedungId) {
     var data = { keluar: 0, tanggal: <?= json_encode(date('Y-m-d')) ?>, no_bpb: <?= json_encode($no_bpb_baru ?? '1') ?> };
     if (bahanId) data.bahan_id = String(bahanId);
+    if (gedungId) data.gedung_id = String(gedungId);
     window.bukaFormModal('modal-material', data);
     if (window.perbaruiSelectCari) {
       modal.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
-    info.hidden = true;
+    // Petunjuk stok/kebutuhan + saran jumlah langsung tampil sesuai
+    // bahan (dan gedung) yang terpilih saat modal dibuka.
+    if (bahanId) segarkan(); else info.hidden = true;
     if (rekKeluar) {
       if (bahanId) rekKeluar.segarkan(String(bahanId), null, true);
       else rekKeluar.sembunyi();

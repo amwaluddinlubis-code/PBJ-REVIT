@@ -2,6 +2,20 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Tombol Keluar per baris gedung di modal Kebutuhan Gedung
+
+- **Modal Kebutuhan Gedung Buku Material mendapat tombol Keluar**
+  (permintaan Wilda): baris gedung yang sisa kebutuhannya masih
+  > 95% (hampir belum terdistribusi) menampilkan tombol Keluar
+  yang menutup modal itu lalu membuka modal Catat Barang Keluar
+  yang sama dengan bahan + gedung tujuan terpilih (petunjuk
+  kebutuhan dan saran jumlah keluar mengikuti mekanisme form
+  Catat). Tombol hanya tampil bila bahan masih berstok dan modal
+  Catat ada; kolom Aksi hanya dirender bila ada baris yang
+  memenuhi syarat, jadi modal tanpa baris memenuhi syarat tampil
+  persis seperti sebelumnya. Tanpa migrasi; angka/logika stok
+  tidak berubah. Dijaga asersi baru di `TautanMaterialTest`.
+
 ## 2 Desember 2026 — Perbaikan impor kedua Kurva S
 
 - **Impor Kurva S kedua (Time Schedule revisi) tidak lagi gagal**
