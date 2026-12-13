@@ -8,16 +8,6 @@
 <?php $rp = static fn ($n) => $n === null ? '—' : rp((float) $n); ?>
 <div data-bulk-akar x-data="komponenBulk('form-bulk-nego','ids-nego')">
 <div class="panel">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <form id="form-bulk-nego" method="post" action="<?= base_url('negosiasi/hapus-massal') ?>" data-konfirmasi-judul="Hapus Hasil Negosiasi Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
-      <?= csrf_field() ?>
-      <span id="ids-nego"></span>
-      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus hasil negosiasi {n} bahan terpilih?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
-    </form>
-    <span class="kecil-teks">Centang bahan pada tabel di bawah untuk menghapus hasil negosiasinya.</span>
-  </div>
-</div>
-<div class="panel">
   <p>Negosiasi dilakukan dengan penyedia pemilik <strong>Harga Terpilih</strong> (survei termurah). Harga Penawaran terisi awal dari harga terpilih; isi Harga Negosiasi bila ada kesepakatan lebih rendah. Total dan Hemat dihitung dari qty RAB.</p>
   <p class="kecil-teks">Penyedia default: <?= esc($identitas['penyedia_default_nama'] ?: '— (belum diisi di Pengaturan)') ?></p>
   <form method="post" action="<?= base_url('negosiasi/simpan') ?>">
@@ -86,11 +76,13 @@
     </div>
     <div class="aksi md:col-span-2"><button type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan Negosiasi</button></div>
   </form>
-  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
-    <form method="post" action="<?= base_url('negosiasi/kosongkan') ?>" data-konfirmasi="Kosongkan seluruh hasil negosiasi sekolah ini? Semua baris penawaran & negosiasi akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Hasil Negosiasi" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+<details class="zona-bahaya-lipat"><summary>Zona bahaya — Hapus Terpilih &amp; Kosongkan</summary><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px"><form id="form-bulk-nego" method="post" action="<?= base_url('negosiasi/hapus-massal') ?>" data-konfirmasi-judul="Hapus Hasil Negosiasi Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
+      <?= csrf_field() ?>
+      <span id="ids-nego"></span>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus hasil negosiasi {n} bahan terpilih?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+    </form><form method="post" action="<?= base_url('negosiasi/kosongkan') ?>" data-konfirmasi="Kosongkan seluruh hasil negosiasi sekolah ini? Semua baris penawaran & negosiasi akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Hasil Negosiasi" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="tombol bahaya-garis" title="Kosongkan Hasil Negosiasi"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
-    </form>
-  </div>
+    </form></div></details>
 </div>
 </div>

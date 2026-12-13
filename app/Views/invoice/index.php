@@ -17,7 +17,7 @@
   <div class="kartu-kpi ringkas" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(160px,240px));justify-content:start">
     <div class="kpi"><div class="label">Invoice terdaftar</div><div class="nilai"><?= (int) $ringkas['jumlah_invoice'] ?></div></div>
     <div class="kpi"><div class="label">Belum dibayar</div><div class="nilai"><?= (int) $ringkas['belum_bayar'] ?></div></div>
-    <div class="kpi"><div class="label">Nilai invoice</div><div class="nilai">Rp <?= rp($ringkas['total']) ?></div></div>
+    <div class="kpi"><div class="label">Nilai tagihan (bruto)</div><div class="nilai">Rp <?= rp($ringkas['total']) ?></div></div>
     <?php if ((float) $ringkas['sisa'] !== (float) $ringkas['total']): ?>
     <div class="kpi"><div class="label">Sisa harus dibayar</div><div class="nilai">Rp <?= rp($ringkas['sisa']) ?></div></div>
     <?php endif; ?>
@@ -27,13 +27,6 @@
 <a class="tombol abu" href="<?= base_url('invoice/jurnal') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('jurnal') ?></span> Jurnal Pembayaran</a>
 <a class="tombol abu" href="<?= base_url('dokumen') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Dokumen BAP &amp; BAST</a></div>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-invoice','ids-invoice')">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
-    <form id="form-bulk-invoice" method="post" action="<?= base_url('invoice/hapus-massal') ?>" data-konfirmasi-judul="Hapus Invoice Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
-      <?= csrf_field() ?>
-      <span id="ids-invoice"></span>
-      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} invoice terpilih?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
-    </form>
-  </div>
 <?php
 $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span>';
 // Total SPK Terkait duplikat Nilai Invoice pada keadaan normal —
@@ -68,7 +61,7 @@ $kolomInv = [
     ['judul' => 'Tanggal'],
     ['judul' => 'SPK'],
     ['judul' => 'Penyedia'],
-    ['judul' => 'Nilai Invoice', 'angka' => true],
+    ['judul' => 'Nilai Tagihan (bruto)', 'angka' => true],
 ];
 if ($adaBeda) {
     $kolomInv[] = ['judul' => 'Total SPK Terkait', 'angka' => true];
@@ -89,15 +82,17 @@ echo tabel_bantu([
 $totNilai = array_sum(array_map(static fn ($x) => (float) $x['nilai'], $inv));
 $totLunas = array_sum(array_map(static fn ($x) => $x['status'] === 'Sudah Bayar' ? (float) $x['nilai'] : 0.0, $inv));
 ?>
-<p style="margin:10px 0 2px">Total nilai invoice: <strong><?= rp($totNilai) ?></strong> · Sudah dibayar: <strong><?= rp($totLunas) ?></strong> · Belum dibayar: <strong><?= rp($totNilai - $totLunas) ?></strong></p>
+<p style="margin:10px 0 2px">Total nilai tagihan (bruto): <strong><?= rp($totNilai) ?></strong> · Sudah dibayar: <strong><?= rp($totLunas) ?></strong> · Belum dibayar: <strong><?= rp($totNilai - $totLunas) ?></strong></p>
 <?php if ($adaBeda): ?><p class="kecil-teks">Baris merah + tanda ⚠ berarti nilai invoice tidak sama dengan total SPK terkait — periksa dokumen fisiknya sebelum membayar.</p><?php endif; ?>
 <?php if ($inv !== []): ?>
-  <div class="zona-bahaya" style="padding:10px 12px;border-radius:12px"><strong>Zona bahaya</strong>
-    <form method="post" action="<?= base_url('invoice/kosongkan') ?>" data-konfirmasi="Kosongkan daftar invoice sekolah ini? Semua <?= count($inv) ?> invoice aktif akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Invoice" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+<details class="zona-bahaya-lipat"><summary>Zona bahaya — Hapus Terpilih &amp; Kosongkan</summary><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px"><form id="form-bulk-invoice" method="post" action="<?= base_url('invoice/hapus-massal') ?>" data-konfirmasi-judul="Hapus Invoice Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
+      <?= csrf_field() ?>
+      <span id="ids-invoice"></span>
+      <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} invoice terpilih?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
+    </form><form method="post" action="<?= base_url('invoice/kosongkan') ?>" data-konfirmasi="Kosongkan daftar invoice sekolah ini? Semua <?= count($inv) ?> invoice aktif akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Daftar Invoice" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="tombol kecil bahaya-garis" title="Kosongkan Daftar Invoice"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan</button>
-    </form>
-  </div>
+    </form></div></details>
 <?php endif; ?>
 </div>
 <?= $this->include('invoice/_modal_form') ?>

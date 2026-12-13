@@ -28,7 +28,8 @@ class Spk extends BaseController
             'nomor_baru'    => $this->nomorSpkBerikutnya(),
             'cadangan'      => $this->pencadanganPagu(),
             // Tanggal SPK memakai Bulan Terbuka (keputusan Wilda 30 Nov 2026).
-            'tgl_dok_default' => $this->tanggalBulanBekerja(),
+            'tgl_dok_default' => $this->tanggalBawaanForm()[0],
+            'tgl_dok_asal' => $this->tanggalBawaanForm()[1],
             'jml_belum' => (int) $this->db()->table('spk_detail')->where(['spk_id' => null, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->countAllResults(),
         ] + $this->batasBuku(), 'Register SPK — Aplikasi PBJ Sekolah');
     }
@@ -46,6 +47,8 @@ class Spk extends BaseController
     public function simpan()
     {
         $data = $this->ambilForm();
+        // Nomor resmi ditetapkan server (chip modal hanya pratinjau).
+        $data['nomor'] = $this->nomorSpkBerikutnya();
         if ($g = $this->galatFormSpk($data, 0)) {
             if ($this->request->isAJAX()) {
                 return $this->response->setJSON(['ok' => false, 'pesan' => $g]);
@@ -420,7 +423,7 @@ class Spk extends BaseController
             $b['surat'] = $this->nomorSurat('BAP', (int) $b['nomor_urut']);
             // Bawaan tanggal BAP bila belum diisi: tgl_selesai SPK bila di
             // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
-            $b['tanggal_bawaan'] = $this->tanggalDokumenBawaan($s['tgl_selesai'] ?: null);
+            [$b['tanggal_bawaan'], $b['tanggal_asal']] = $this->tanggalBawaanForm($s['tgl_selesai'] ?: null, $s['tanggal'] ?? null, 'tanggal selesai SPK');
             $itemsPerBap[(int) $b['id']] = $db->query(
                 'SELECT bd.id AS bd_id, bd.kondisi, ' . ($this->adaSpesifikasiBap() ? 'bd.spesifikasi' : "'Sesuai' AS spesifikasi") . ', bd.keterangan, d.qty,
                         COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
@@ -444,7 +447,7 @@ class Spk extends BaseController
             $bs['bap_nomor_urut'] = ! empty($bs['bap_id']) ? ($bapById[(int) $bs['bap_id']]['nomor_urut'] ?? null) : null;
             // Bawaan tanggal BAST bila belum diisi: tanggal BAP bila di
             // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
-            $bs['tanggal_bawaan'] = $this->tanggalDokumenBawaan($bs['bap_tanggal'] ?: null);
+            [$bs['tanggal_bawaan'], $bs['tanggal_asal']] = $this->tanggalBawaanForm($bs['bap_tanggal'] ?: null, $bs['bap_tanggal'] ?: null, 'tanggal BAP');
             // Item serah terima (Jumlah diterima + Kondisi) untuk modal Ubah BAST.
             $itemsPerBast[(int) $bs['id']] = $this->itemBast((int) $bs['id'], (int) $id, ! empty($bs['bap_id']) ? (int) $bs['bap_id'] : null);
             if (! empty($bs['bap_id'])) {
@@ -503,10 +506,79 @@ class Spk extends BaseController
             'pemeriksa_opsi' => $this->daftarPemeriksa(),
             'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'items_per_bast' => $itemsPerBast,
             'jml_terbap' => $jmlTerbap,
+            // Modal Buat BAP/BAST terisi awal (Paket 1, partial bersama dokumen/_modal_buat).
+            'modal_buat_bap' => $this->modalBuatBapDetail($s, $detail, $itemsPerBap),
+            'modal_buat_bast' => $this->modalBuatBastDetail($s, $daftarBap, $bastPerBap, $itemsPerBap),
+            'nomor_bap_berikutnya' => $this->nomorSuratBerikutnyaSpk('bap'),
+            'nomor_bast_berikutnya' => $this->nomorSuratBerikutnyaSpk('bast'),
+            'balik_dokumen' => 'spk',
+            'invoice_per_bap' => $this->invoicePerDokumen('bap_id'),
+            'invoice_per_bast' => $this->invoicePerDokumen('bast_id'),
             'alur' => $alur,
             'penyedia_list' => $penyediaList, 'gedung_list' => $gedungList,
             'gedung_spk' => $s['gedung_id'] ? (array_column($gedungList, 'nama', 'id')[(int) $s['gedung_id']] ?? null) : null,
         ] + $this->dataModalInvoice($s, $daftarBap, $bastPerBap, $bastUmum, $nilaiPaket) + $this->batasBuku(), 'SPK ' . fmtSpk($s['nomor']));
+    }
+
+    private function nomorSuratBerikutnyaSpk(string $tabel): int
+    {
+        $row = $this->db()->query(
+            "SELECT MAX(x.nomor_urut) m FROM {$tabel} x JOIN spk s ON s.id = x.spk_id WHERE s.sekolah_id = ?",
+            [$this->sid()]
+        )->getRow();
+        return ((int) ($row->m ?? 0)) + 1;
+    }
+
+    private function invoicePerDokumen(string $kolom): array
+    {
+        $hasil = [];
+        foreach ($this->db()->query(
+            "SELECT i.{$kolom} AS ref FROM invoice i JOIN spk s ON s.id = i.spk_id WHERE s.sekolah_id = ? AND i.is_deleted = 0 AND i.{$kolom} IS NOT NULL",
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $hasil[(int) $r['ref']] = true;
+        }
+        return $hasil;
+    }
+
+    private function modalBuatBapDetail(array $s, array $detail, array $itemsPerBap): array
+    {
+        // Rincian belum ter-BAP dihitung server dari bap_detail (bukan nama).
+        $belumIds = array_map('intval', array_column($this->db()->query(
+            'SELECT d.id FROM spk_detail d WHERE d.spk_id = ? AND d.is_deleted = 0
+             AND d.id NOT IN (SELECT bd.detail_id FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0 WHERE bp.spk_id = ? AND bd.is_deleted = 0)',
+            [(int) $s['id'], (int) $s['id']]
+        )->getResultArray(), 'id'));
+        $items = array_values(array_filter($detail, static fn ($d) => in_array((int) $d['id'], $belumIds, true)));
+        if ($items === []) {
+            return [];
+        }
+        [$tgl, $asal] = $this->tanggalBawaanForm($s['tgl_selesai'] ?? null, $s['tanggal'] ?? null, 'tanggal selesai SPK');
+        return [[
+            'spk_id' => (int) $s['id'], 'spk_nomor' => (int) $s['nomor'],
+            'paket' => (string) ($s['paket'] ?? ''), 'tanggal' => $tgl, 'asal' => $asal,
+            'items' => array_map(static fn ($d) => [
+                'nama' => $d['nama'], 'qty' => $d['qty'], 'satuan' => $d['satuan'] ?? '', 'nilai' => (float) $d['total'],
+            ], $items),
+            'nilai' => array_sum(array_map(static fn ($d) => (float) $d['total'], $items)),
+        ]];
+    }
+
+    private function modalBuatBastDetail(array $s, array $daftarBap, array $bastPerBap, array $itemsPerBap): array
+    {
+        $hasil = [];
+        foreach ($daftarBap as $b) {
+            if (! empty($bastPerBap[(int) $b['id']])) {
+                continue;
+            }
+            [$tgl, $asal] = $this->tanggalBawaanForm($b['tanggal'] ?: null, $b['tanggal'] ?: null, 'tanggal BAP');
+            $hasil[] = [
+                'bap_id' => (int) $b['id'], 'bap_nomor' => (int) $b['nomor_urut'],
+                'spk_nomor' => (int) $s['nomor'], 'tanggal' => $tgl, 'asal' => $asal,
+                'items' => $itemsPerBap[(int) $b['id']] ?? [],
+            ];
+        }
+        return $hasil;
     }
 
     /** Simpan penanda manual ceklis kelengkapan dokumen SPK. */
@@ -565,19 +637,22 @@ class Spk extends BaseController
         if (! empty($s['tanggal']) && $tgl < (string) $s['tanggal']) {
             return redirect()->to('spk/detail/' . (int) $id)->with('galat', 'Tanggal terima (' . tgl($tgl) . ') tidak boleh sebelum tanggal SPK (' . tgl($s['tanggal']) . ').');
         }
+        if ($g = $this->galatBulanTertutup($tgl)) {
+            return redirect()->to('spk/detail/' . (int) $id)->with('galat', $g);
+        }
         $total = (int) round(array_sum(array_map(static fn ($d) => (float) $d['qty'] * (float) $d['harga'], $detail)));
         $now = waktuDb();
         $db->transStart();
-        $urutBap = (int) $db->query('SELECT MAX(nomor_urut) m FROM bap')->getRow()->m + 1;
+        $urutBap = $this->nomorSuratBerikutnyaSpk('bap');
         $db->table('bap')->insert(['spk_id' => (int) $id, 'nomor_urut' => $urutBap, 'tanggal' => $tgl, 'created_at' => $now, 'updated_at' => $now]);
         $bapId = (int) $db->insertID();
         foreach ($detail as $d) {
             $db->table('bap_detail')->insert(['bap_id' => $bapId, 'detail_id' => $d['id'], 'kondisi' => 'Cukup']);
         }
-        $urutBast = (int) $db->query('SELECT MAX(nomor_urut) m FROM bast')->getRow()->m + 1;
+        $urutBast = $this->nomorSuratBerikutnyaSpk('bast');
         $db->table('bast')->insert(['spk_id' => (int) $id, 'bap_id' => $bapId, 'nomor_urut' => $urutBast, 'tanggal' => $tgl, 'created_at' => $now, 'updated_at' => $now]);
         $bastId = (int) $db->insertID();
-        $urutInv = (int) $db->query('SELECT MAX(nomor_urut) m FROM invoice')->getRow()->m + 1;
+        $urutInv = $this->nomorSuratBerikutnyaSpk('invoice');
         $db->table('invoice')->insert([
             'nomor_urut' => $urutInv, 'no_toko' => null, 'tanggal' => $tgl, 'spk_id' => (int) $id,
             'bap_id' => $bapId, 'bast_id' => $bastId, 'nilai' => $total, 'status' => 'Belum Bayar',
@@ -788,7 +863,7 @@ class Spk extends BaseController
         if ($bastW !== null) {
             $nilaiBast = ! empty($bastW['bap_id']) ? ($nilaiBap[(int) $bastW['bap_id']] ?? 0.0) : $nilaiPaket;
         }
-        $row = $db->query('SELECT MAX(nomor_urut) m FROM invoice')->getRow();
+        [$tglSah, $tglAsal] = $this->tanggalBawaanForm($bastW['tanggal'] ?? null, $bastW['tanggal'] ?? null, 'tanggal BAST');
         return [
             'spk' => [
                 'list' => [[
@@ -796,6 +871,10 @@ class Spk extends BaseController
                     'total' => $nilaiPaket, 'status' => (string) ($s['status'] ?? 'Aktif'),
                 ]],
                 'warisan' => [$spkId => [
+                    'alasan' => ($s['status'] ?? '') === 'Batal' ? 'SPK Batal'
+                        : ($bastW === null ? 'belum ada BAST'
+                        : (($nilaiBast - $terinvoice) <= 0 ? 'sudah habis ter-invoice' : null)),
+                    'tanggal_sah' => $tglSah, 'tanggal_asal' => $tglAsal,
                     'tanggal'    => $s['tanggal'] ?? null,
                     'bap'        => $bapW,
                     'bast'       => $bastW,
@@ -805,7 +884,7 @@ class Spk extends BaseController
                 ]],
             ],
             'inv' => [],
-            'nomor_baru' => ((int) $row->m) + 1,
+            'nomor_baru' => $this->nomorSuratBerikutnyaSpk('invoice'),
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir(),
             'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),

@@ -702,6 +702,13 @@ if (! function_exists('form_modal')) {
      *   HTML-nya diganti dari muatan segar halaman sesudah simpan
      *   berhasil — TANPA memuat ulang seluruh halaman.
      * - 'catatan': teks kecil di bawah field; 'lebar': max-width (px, 640)
+     * - field 'jenis' => 'chip': label chip baca-saja (nomor otomatis);
+     *   'nilai' = teks awal, diisi ulang dari data bukaFormModal.
+     *   Field boleh membawa 'nilai' awal dan 'lipat' => 'Judul lipatan'
+     *   (field berurutan senama dilipat dalam <details>).
+     * - 'tombol' => ['kedua_teks', 'kedua_nama', 'kedua_nilai']: tombol
+     *   kirim kedua (mis. Simpan & Lanjut); balasan JSON server boleh
+     *   membawa 'alih' (URL) untuk pindah sesudah simpan berhasil.
      */
     function form_modal(array $konfig): string
     {
@@ -725,16 +732,22 @@ if (! function_exists('form_modal')) {
             . '<div class="galat" data-fm-galat hidden style="margin-bottom:12px"></div>'
             . (! empty($konfig['info_html']) ? (string) $konfig['info_html'] : '')
             . '<div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-4">';
+        $potonganField = [];
         foreach ($konfig['kolom'] ?? [] as $f) {
+            $hField = '';
             $nama = (string) ($f['nama'] ?? '');
             $jenis = (string) ($f['jenis'] ?? 'teks');
             $label = (string) ($f['label'] ?? $nama);
             $idField = $id . '-' . $nama;
             $wajib = ! empty($f['wajib']) ? ' required' : '';
             $ph = isset($f['placeholder']) ? ' placeholder="' . esc((string) $f['placeholder'], 'attr') . '"' : '';
-            $h .= '<div class="fm-field' . (! empty($f['penuh']) ? ' md:col-span-2' : '') . '"><div class="fm-kotak-field">';
-            if ($jenis === 'pilihan') {
-                $h .= '<select data-select-cari data-native-select id="' . esc($idField, 'attr') . '" name="' . esc($nama, 'attr') . '" data-label="' . esc($label, 'attr') . '"' . $wajib . '>';
+            $hField .= '<div class="fm-field' . (! empty($f['penuh']) ? ' md:col-span-2' : '') . '"><div class="fm-kotak-field">';
+            if ($jenis === 'chip') {
+                // Nomor/kode otomatis: chip baca-saja, bukan isian —
+                // server yang menetapkan nomor resmi saat simpan.
+                $hField .= '<span class="chip-nomor" data-fm-chip="' . esc($nama, 'attr') . '">' . esc((string) ($f['nilai'] ?? '')) . '</span>';
+            } elseif ($jenis === 'pilihan') {
+                $hField .= '<select data-select-cari data-native-select id="' . esc($idField, 'attr') . '" name="' . esc($nama, 'attr') . '" data-label="' . esc($label, 'attr') . '"' . $wajib . '>';
                 foreach ($f['opsi'] ?? [] as $nilai => $labelOpsi) {
                     $dataOpsi = '';
                     if (is_array($labelOpsi)) {
@@ -743,45 +756,70 @@ if (! function_exists('form_modal')) {
                         }
                         $labelOpsi = (string) ($labelOpsi['label'] ?? '');
                     }
-                    $h .= '<option value="' . esc((string) $nilai, 'attr') . '"' . $dataOpsi . '>' . esc((string) $labelOpsi) . '</option>';
+                    $terpilih = isset($f['nilai']) && (string) $f['nilai'] === (string) $nilai ? ' selected' : '';
+                    $hField .= '<option value="' . esc((string) $nilai, 'attr') . '"' . $dataOpsi . $terpilih . '>' . esc((string) $labelOpsi) . '</option>';
                 }
-                $h .= '</select>';
+                $hField .= '</select>';
             } elseif ($jenis === 'area') {
-                $h .= '<textarea id="' . esc($idField, 'attr') . '" name="' . esc($nama, 'attr') . '" data-label="' . esc($label, 'attr') . '" rows="' . (int) ($f['baris'] ?? 3) . '"' . $wajib . $ph . '></textarea>';
+                $hField .= '<textarea id="' . esc($idField, 'attr') . '" name="' . esc($nama, 'attr') . '" data-label="' . esc($label, 'attr') . '" rows="' . (int) ($f['baris'] ?? 3) . '"' . $wajib . $ph . '></textarea>';
             } else {
-                $h .= '<input type="' . ($jenis === 'tanggal' ? 'date' : 'text') . '" id="' . esc($idField, 'attr') . '" name="' . esc($nama, 'attr') . '" data-label="' . esc($label, 'attr') . '"' . $wajib . $ph;
+                $hField .= '<input type="' . ($jenis === 'tanggal' ? 'date' : 'text') . '" id="' . esc($idField, 'attr') . '" name="' . esc($nama, 'attr') . '" data-label="' . esc($label, 'attr') . '"' . $wajib . $ph;
                 if ($jenis === 'tanggal') {
                     // Batas tanggal opsional (mis. Bulan Terbuka pada pencatatan uang).
                     if (! empty($f['min'])) {
-                        $h .= ' min="' . esc((string) $f['min'], 'attr') . '"';
+                        $hField .= ' min="' . esc((string) $f['min'], 'attr') . '"';
                     }
                     if (! empty($f['max'])) {
-                        $h .= ' max="' . esc((string) $f['max'], 'attr') . '"';
+                        $hField .= ' max="' . esc((string) $f['max'], 'attr') . '"';
                     }
                 }
                 if ($jenis === 'uang') {
-                    $h .= ' data-uang inputmode="numeric"';
+                    $hField .= ' data-uang inputmode="numeric"';
                 } elseif ($jenis === 'angka') {
-                    $h .= ' inputmode="decimal"';
+                    $hField .= ' inputmode="decimal"';
                 }
                 if (! empty($f['saran'])) {
-                    $h .= ' list="' . esc($idField . '-saran', 'attr') . '"';
+                    $hField .= ' list="' . esc($idField . '-saran', 'attr') . '"';
                 }
-                $h .= '>';
+                if (isset($f['nilai'])) {
+                    $hField .= ' value="' . esc((string) $f['nilai'], 'attr') . '"';
+                }
+                $hField .= '>';
                 if (! empty($f['saran'])) {
-                    $h .= '<datalist id="' . esc($idField . '-saran', 'attr') . '">';
+                    $hField .= '<datalist id="' . esc($idField . '-saran', 'attr') . '">';
                     foreach ($f['saran'] as $s) {
-                        $h .= '<option value="' . esc((string) $s, 'attr') . '">';
+                        $hField .= '<option value="' . esc((string) $s, 'attr') . '">';
                     }
-                    $h .= '</datalist>';
+                    $hField .= '</datalist>';
                 }
             }
-            $h .= '<label class="fm-label" for="' . esc($idField, 'attr') . '">' . esc($label)
+            $hField .= '<label class="fm-label" for="' . esc($idField, 'attr') . '">' . esc($label)
                 . (! empty($f['wajib']) ? ' <span class="fm-wajib" aria-hidden="true">*</span>' : '') . '</label></div>';
             if (! empty($f['petunjuk'])) {
-                $h .= '<span class="kecil-teks" style="display:block;margin-top:3px">' . esc((string) $f['petunjuk']) . '</span>';
+                $hField .= '<span class="kecil-teks" style="display:block;margin-top:3px">' . esc((string) $f['petunjuk']) . '</span>';
             }
-            $h .= '</div>';
+            $hField .= '</div>';
+            $potonganField[] = ['lipat' => (string) ($f['lipat'] ?? ''), 'html' => $hField];
+        }
+        // Field ber-'lipat' senama berurutan dilipat dalam satu
+        // <details> (isian lanjutan/jarang disentuh tidak membebani
+        // pandangan awal modal).
+        $lipatKini = null;
+        foreach ($potonganField as $pf) {
+            if ($pf['lipat'] !== $lipatKini) {
+                if ($lipatKini !== null && $lipatKini !== '') {
+                    $h .= '</div></details>';
+                }
+                $lipatKini = $pf['lipat'];
+                if ($lipatKini !== '') {
+                    $h .= '<details class="fm-lipat md:col-span-2"><summary>' . esc($lipatKini) . '</summary>'
+                        . '<div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-4" style="margin-top:14px">';
+                }
+            }
+            $h .= $pf['html'];
+        }
+        if ($lipatKini !== null && $lipatKini !== '') {
+            $h .= '</div></details>';
         }
         $h .= '</div>';
         if (! empty($konfig['catatan'])) {
@@ -799,7 +837,14 @@ if (! function_exists('form_modal')) {
             $h .= '<button type="button" class="tombol bahaya-garis" data-fm-hapus hidden style="margin-right:auto">' . $ikonTombol('hapus') . esc((string) ($tombol['hapus_teks'] ?? 'Hapus')) . '</button>';
         }
         if ($tombol['batal']) {
-            $h .= '<button type="button" data-fm-tutup>' . $ikonTombol('silang') . 'Batal</button>';
+            $h .= '<button type="button" class="tombol abu" data-fm-tutup>' . $ikonTombol('silang') . 'Batal</button>';
+        }
+        if ($tombol['simpan'] && ! empty($tombol['kedua_teks'])) {
+            // Tombol kirim kedua (mis. Simpan & Isi Rincian): nama/nilai
+            // ikut terkirim, server membalas 'alih' bila perlu pindah.
+            $h .= '<button type="submit" class="tombol abu" data-fm-simpan-kedua name="' . esc((string) ($tombol['kedua_nama'] ?? 'lanjut'), 'attr')
+                . '" value="' . esc((string) ($tombol['kedua_nilai'] ?? '1'), 'attr') . '">'
+                . $ikonTombol('simpan') . esc((string) $tombol['kedua_teks']) . '</button>';
         }
         if ($tombol['simpan']) {
             $teksSimpan = (string) ($tombol['simpan_teks'] ?? 'Simpan');
@@ -891,7 +936,7 @@ if (! function_exists('modal_info')) {
             . '<div class="mk-kartu fm-kartu" role="dialog" aria-modal="true" aria-labelledby="' . esc($id, 'attr') . '-judul" style="max-width:640px;width:94vw">'
             . '<div class="fm-kepala"><h3 id="' . esc($id, 'attr') . '-judul">' . esc($judul) . '</h3></div>'
             . '<div class="fm-isi">' . $isiHtml . '</div>'
-            . '<div class="fm-kaki"><button type="button" data-fm-tutup>Tutup</button></div>'
+            . '<div class="fm-kaki"><button type="button" class="tombol abu" data-fm-tutup>Tutup</button></div>'
             . '</div></div>';
     }
 }

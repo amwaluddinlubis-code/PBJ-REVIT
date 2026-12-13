@@ -84,6 +84,8 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('dokumen/bap-ubah/(:num)', 'Dokumen::bapUbah/$1');
     $routes->post('dokumen/bap-simpan/(:num)', 'Dokumen::bapSimpan/$1');
     $routes->post('dokumen/bast-buat/(:num)', 'Dokumen::bastBuat/$1');
+    $routes->post('dokumen/bap-hapus/(:num)', 'Dokumen::bapHapus/$1');
+    $routes->post('dokumen/bast-hapus/(:num)', 'Dokumen::bastHapus/$1');
     $routes->get('dokumen/bast-ubah/(:num)', 'Dokumen::bastUbah/$1');
     $routes->post('dokumen/bast-simpan/(:num)', 'Dokumen::bastSimpan/$1');
     $routes->get('dokumen/cetak-spk/(:num)', 'Dokumen::cetakSpk/$1');

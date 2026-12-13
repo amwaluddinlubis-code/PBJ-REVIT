@@ -6,6 +6,7 @@
    penjaga Bulan Terbuka, peran, audit, dan saldo sesudah ubah tetap
    di controller). Form hapus baris jurnal tetap POST biasa. Tabel
    dirender tabel_bantu. */ ?>
+<?php if (! empty($pesan_pilih)): ?><div class="peringatan-kuning" style="margin-bottom:12px"><?= esc($pesan_pilih) ?></div><?php endif; ?>
 <div class="panel">
   <h2>Catat Pembayaran</h2>
   <button type="button" class="tombol" onclick="bukaJurnalBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</button>
@@ -16,7 +17,9 @@ $opsiBelum = ['' => '— pilih invoice —'];
 foreach ($belum as $b) {
     $opsiBelum[(int) $b['id']] = [
         'label' => 'Invoice ' . fmtInvoice($b['nomor_urut'], $b['tanggal'] ?? null) . ' (SPK ' . fmtSpk($b['spk_nomor']) . ') — ' . rp($b['nilai']),
-        'data' => ['tanggal' => (string) ($b['tanggal'] ?? ''), 'dibayar' => (string) (int) ($b['dibayar'] ?? 0), 'isi' => (string) ($b['isi'] ?? '')],
+        'data' => ['tanggal' => (string) ($b['tanggal'] ?? ''), 'dibayar' => (string) (int) ($b['dibayar'] ?? 0), 'isi' => (string) ($b['isi'] ?? ''),
+            'bruto' => (string) (int) $b['nilai'], 'dpp' => (string) (int) ($b['pajak']['dpp'] ?? 0),
+            'ppn' => (string) (int) ($b['pajak']['ppn'] ?? 0), 'pph' => (string) (int) ($b['pajak']['pph22'] ?? 0)],
     ];
 }
 ?>
@@ -30,7 +33,8 @@ foreach ($belum as $b) {
         ['nama' => 'kanal', 'label' => 'Kanal Pembayaran', 'jenis' => 'pilihan', 'opsi' => ['tunai' => 'Tunai (Buku Kas Tunai)', 'bank' => 'Bank / Non-Tunai (Buku Bank)'], 'petunjuk' => 'Bawaan tunai — hanya pembayaran non-tunai yang masuk Buku Bank'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks'],
     ],
-    'catatan_html' => '<div id="info-kurang-jurnal" hidden style="margin-top:12px">'
+    'catatan_html' => '<div id="pratinjau-jurnal" class="pratinjau-uang" hidden></div>'
+        . '<div id="info-kurang-jurnal" hidden style="margin-top:12px">'
         . '<p class="kecil-teks" style="margin:0 0 6px" data-teks-kurang></p>'
         . '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="tarik_otomatis" value="1" style="margin-top:2px">'
         . '<span>Tarik tunai dari bank otomatis sebesar kekurangan<span class="kecil-teks" style="display:block">Pasangan bank keluar + tunai masuk tercatat pada tanggal bayar yang sama; tanpa centang ini pembayaran tunai yang kurang saldo ditolak seperti semula.</span></span></label></div>',
@@ -82,6 +86,7 @@ foreach ($belum as $b) {
       m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
     }
     segarkanKurang();
+    segarkanPratinjau();
   };
   // Keterangan terisi otomatis ringkasan isi invoice terpilih
   // (keputusan Wilda 1 Des 2026) selama isian masih kosong atau
@@ -107,18 +112,53 @@ foreach ($belum as $b) {
     isiTanggal(rekomendasi(opt ? (opt.getAttribute('data-tanggal') || '') : ''));
     isiKeteranganDariInvoice(opt);
     segarkanKurang();
+    segarkanPratinjau();
   });
   // Kekurangan tunai & opsi tarik otomatis: saldo akhir hari tunai per
   // tanggal dari server; kekurangan = nilai bersih invoice terpilih
   // dikurangi saldo pada tanggal bayar. Server menghitung ulang saat
   // simpan — tampilan ini hanya pemberitahuan.
   var saldoTunai = <?= json_encode($saldo_tunai_per_tanggal ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
-  function saldoPada(iso) {
+  var saldoBank = <?= json_encode($saldo_bank_per_tanggal ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  function saldoDari(daftar, iso) {
     var s = 0;
-    for (var i = 0; i < saldoTunai.length; i++) {
-      if (saldoTunai[i].tanggal <= iso) s = saldoTunai[i].saldo; else break;
+    for (var i = 0; i < daftar.length; i++) {
+      if (daftar[i].tanggal <= iso) s = daftar[i].saldo; else break;
     }
     return s;
+  }
+  function saldoPada(iso) { return saldoDari(saldoTunai, iso); }
+  // Pratinjau uang berlabel (Paket 1): bruto -> DPP/PPN/PPh -> neto,
+  // dari angka server yang sama dengan pencatatan (pajakPembelian).
+  function segarkanPratinjau() {
+    var m = document.getElementById('modal-jurnal');
+    var kotak = document.getElementById('pratinjau-jurnal');
+    if (!m || !kotak) return;
+    var selInv = m.querySelector('select[name="invoice_id"]');
+    var selKanal = m.querySelector('select[name="kanal"]');
+    var inpTgl = m.querySelector('input[name="tanggal"]');
+    var opt = selInv ? selInv.options[selInv.selectedIndex] : null;
+    if (!opt || !opt.value) { kotak.hidden = true; kotak.innerHTML = ''; return; }
+    var bruto = parseFloat(opt.getAttribute('data-bruto') || '0');
+    var dpp = parseFloat(opt.getAttribute('data-dpp') || '0');
+    var ppn = parseFloat(opt.getAttribute('data-ppn') || '0');
+    var pph = parseFloat(opt.getAttribute('data-pph') || '0');
+    var neto = parseFloat(opt.getAttribute('data-dibayar') || '0');
+    var kanal = selKanal ? selKanal.value : 'tunai';
+    var iso = inpTgl ? inpTgl.value : '';
+    var saldoAwal = iso ? saldoDari(kanal === 'bank' ? saldoBank : saldoTunai, iso) : 0;
+    function baris(label, nilai, kelas) {
+      return '<div class="baris-uang' + (kelas ? ' ' + kelas : '') + '"><span>' + label + '</span><strong>' + rpJs(nilai) + '</strong></div>';
+    }
+    kotak.innerHTML = baris('Tagihan (bruto)', bruto)
+      + baris('DPP (di luar PPN)', dpp)
+      + baris('PPN dipungut', ppn)
+      + baris('PPh 22 (1,5% dari DPP)', pph)
+      + baris('Neto dibayar ke penyedia', neto, 'neto')
+      + baris('Saldo ' + (kanal === 'bank' ? 'bank' : 'tunai') + ' pada tanggal bayar', saldoAwal)
+      + baris('Saldo ' + (kanal === 'bank' ? 'bank' : 'tunai') + ' sesudah bayar', saldoAwal - neto)
+      + (bruto >= 5000000 ? '<p class="kecil-teks" style="margin:6px 0 0">Kuitansi ≥ 5 jt: materai 10.000.</p>' : '');
+    kotak.hidden = false;
   }
   function isoDariInput(inp) {
     // Nilai input tanggal selalu ISO yyyy-mm-dd (tanggal.js).
@@ -151,12 +191,14 @@ foreach ($belum as $b) {
   }
   document.addEventListener('change', function (e) {
     if (!e.target || !e.target.closest || !e.target.closest('#modal-jurnal')) return;
-    if (e.target.name === 'kanal' || e.target.name === 'tanggal') segarkanKurang();
+    if (e.target.name === 'kanal' || e.target.name === 'tanggal') { segarkanKurang(); segarkanPratinjau(); }
   });
   document.addEventListener('input', function (e) {
     if (!e.target || e.target.name !== 'tanggal' || !e.target.closest || !e.target.closest('#modal-jurnal')) return;
     segarkanKurang();
+    segarkanPratinjau();
   });
+  if (invoicePilih) window.bukaJurnalBaru();
 })();
 </script>
 <div class="panel">
@@ -206,7 +248,7 @@ foreach ($belum as $b) {
       ]];
   }
   $barisJurnal[] = ['total' => [
-      ['teks' => 'TOTAL DIBAYAR', 'colspan' => 7, 'gaya' => 'text-align:right'],
+      ['teks' => 'TOTAL NETO DIBAYAR', 'colspan' => 7, 'gaya' => 'text-align:right'],
       ['teks' => rp($tot), 'angka' => true],
       ['teks' => '', 'colspan' => 3],
   ], 'class' => 'total'];
@@ -217,11 +259,11 @@ foreach ($belum as $b) {
           ['judul' => 'Tanggal'],
           ['judul' => 'Invoice'],
           ['judul' => 'SPK'],
-          ['judul' => 'Nilai Tagihan', 'angka' => true],
+          ['judul' => 'Nilai Tagihan (bruto)', 'angka' => true],
           ['judul' => 'PPN Dipungut', 'angka' => true],
           ['judul' => 'DPP', 'angka' => true],
           ['judul' => 'PPh 22 (1,5% dari DPP)', 'angka' => true],
-          ['judul' => 'Nilai Dibayar', 'angka' => true],
+          ['judul' => 'Neto Dibayar', 'angka' => true],
           ['judul' => 'Kanal'],
           ['judul' => 'Keterangan'],
           ['judul' => ''],

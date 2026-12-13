@@ -9,12 +9,14 @@ $opsiSpk = ['' => '— pilih SPK —'];
 foreach ($spk['list'] ?? [] as $s) {
     $w = $spk['warisan'][(int) $s['id']] ?? [];
     $opsiSpk[(int) $s['id']] = [
-        'label' => 'SPK ' . fmtSpk($s['nomor']) . ' — ' . ($s['paket'] ?? '') . ' (total ' . rp((float) $s['total']) . ')',
+        'label' => 'SPK ' . fmtSpk($s['nomor']) . ' — ' . ($s['paket'] ?? '') . ' (sisa belum ter-invoice ' . rp((float) ($w['sisa'] ?? 0)) . ')'
+            . (! empty($w['alasan']) ? ' — tidak bisa: ' . $w['alasan'] : ''),
         'data' => [
             'total' => (int) $s['total'],
             'sisa' => (int) ($w['sisa'] ?? 0),
             'bast-tanggal' => (string) ($w['bast']['tanggal'] ?? ''),
             'status' => (string) ($s['status'] ?? 'Aktif'),
+            'alasan' => (string) ($w['alasan'] ?? ''),
         ],
     ];
 }
@@ -28,14 +30,17 @@ foreach ($spk['list'] ?? [] as $s) {
     'konfirmasi_hapus' => 'Hapus invoice ini?',
     'lebar' => 720,
     'kolom' => [
-        ['nama' => 'nomor_urut', 'label' => 'Nomor Urut', 'jenis' => 'angka', 'wajib' => true],
+        ['nama' => 'spk_id', 'label' => 'SPK', 'jenis' => 'pilihan', 'wajib' => true, 'penuh' => true, 'opsi' => $opsiSpk, 'petunjuk' => 'Hanya SPK layak yang bisa dipilih; alasan SPK lain tampil di daftar bawah. BAP & BAST diwarisi otomatis dari SPK.'],
+        ['nama' => 'nomor_chip', 'label' => 'Nomor Invoice', 'jenis' => 'chip',
+         'nilai' => 'Invoice berikutnya: ' . sprintf('%04d', (int) ($nomor_baru ?? 1)) . ' · otomatis dari server'],
+        ['nama' => 'tanggal', 'label' => 'Tanggal Invoice', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Bawaan sah sesudah SPK dipilih (tidak sebelum BAST) · Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'no_toko', 'label' => 'No. Invoice Toko', 'jenis' => 'teks'],
-        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
-        ['nama' => 'spk_id', 'label' => 'SPK', 'jenis' => 'pilihan', 'wajib' => true, 'opsi' => $opsiSpk, 'petunjuk' => 'Tanggal SPK, BAP & BAST diwarisi otomatis dari SPK'],
-        ['nama' => 'nilai', 'label' => 'Nilai Invoice', 'jenis' => 'uang', 'petunjuk' => 'Otomatis = sisa nilai BAST, boleh diubah'],
-        ['nama' => 'status', 'label' => 'Status', 'jenis' => 'pilihan', 'opsi' => ['Belum Bayar' => 'Belum Bayar'], 'petunjuk' => 'Berubah otomatis setelah pembayaran dicatat di Jurnal Pembayaran'],
+        ['nama' => 'nilai', 'label' => 'Nilai Tagihan (bruto)', 'jenis' => 'uang', 'petunjuk' => 'Bruto sebelum potong PPN/PPh · otomatis = sisa nilai BAST, boleh diubah'],
+        ['nama' => 'status_chip', 'label' => 'Status', 'jenis' => 'chip', 'nilai' => 'Belum Bayar — berubah sesudah pembayaran di Jurnal'],
+        ['nama' => 'nomor_urut', 'label' => 'Nomor Urut (koreksi dokumen fisik, mode Ubah)', 'jenis' => 'angka', 'lipat' => 'Lanjutan — koreksi nomor urut'],
     ],
-    'catatan_html' => '<div id="info-warisan-invoice" class="kecil-teks" style="margin-top:10px">Pilih SPK untuk melihat tanggal SPK, BAP, dan BAST yang diwarisi.</div>',
+    'catatan_html' => '<div id="info-warisan-invoice" class="kecil-teks" style="margin-top:10px">Pilih SPK untuk melihat tanggal SPK, BAP, dan BAST yang diwarisi.</div>'
+        . '<details class="fm-lipat" style="margin-top:10px"><summary id="judul-tidak-layak">Tidak bisa di-invoice</summary><ul id="daftar-tidak-layak" class="kecil-teks" style="margin:8px 0 0;padding-left:18px"></ul></details>',
     'tombol' => ['simpan_teks' => 'Simpan', 'hapus_teks' => 'Hapus'],
 ]) ?>
 <script type="application/json" id="data-invoice"><?= json_encode(array_column($inv ?? [], null, 'id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
@@ -79,15 +84,29 @@ foreach ($spk['list'] ?? [] as $s) {
     var m = document.getElementById('modal-invoice');
     if (!m) return;
     var sel = m.querySelector('select[name="spk_id"]');
-    var tglInv = m.querySelector('input[name="tanggal"]');
     if (!sel) return;
-    var tgl = isoDariInput(tglInv);
+    var daftar = document.getElementById('daftar-tidak-layak');
+    var judul = document.getElementById('judul-tidak-layak');
+    var tidakLayak = [];
     Array.prototype.forEach.call(sel.options, function (opt) {
       if (!opt.value) return;
-      var bastTgl = opt.getAttribute('data-bast-tanggal') || '';
-      var layak = bastTgl !== '' && sisaEfektif(opt.value) > 0 && (!tgl || bastTgl <= tgl) && opt.getAttribute('data-status') !== 'Batal';
-      opt.disabled = !layak && opt.value !== sel.value;
+      var alasan = opt.getAttribute('data-alasan') || '';
+      // SPK invoice yang sedang diubah tetap bisa dipilih walau kini
+      // tercatat tidak layak untuk invoice baru.
+      var layak = !alasan || (sedangUbah && String(sedangUbah.spk_id) === String(opt.value));
+      opt.disabled = !layak;
+      if (!layak) tidakLayak.push(opt.textContent.replace(/ — tidak bisa:.*$/, '') + ' — ' + alasan);
     });
+    if (daftar) {
+      daftar.innerHTML = '';
+      tidakLayak.forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        daftar.appendChild(li);
+      });
+      if (!tidakLayak.length) daftar.innerHTML = '<li>Semua SPK layak di-invoice.</li>';
+    }
+    if (judul) judul.textContent = 'Tidak bisa di-invoice (' + tidakLayak.length + ')';
     if (window.perbaruiSelectCari) window.perbaruiSelectCari(sel);
   }
   function tampilWarisan(isiNilai) {
@@ -102,7 +121,15 @@ foreach ($spk['list'] ?? [] as $s) {
     }
     var bap = w.bap ? 'BAP urut ' + w.bap.nomor_urut + ' tgl ' + tglIndo(w.bap.tanggal) + ' (' + rpIndo(w.nilai_bap) + ')' : 'BAP belum ada';
     var bast = w.bast ? 'BAST urut ' + w.bast.nomor_urut + ' tgl ' + tglIndo(w.bast.tanggal) + ' (' + rpIndo(w.nilai_bast) + ')' : 'BAST belum ada';
-    kotak.textContent = 'Diwarisi dari SPK: tgl SPK ' + tglIndo(w.tanggal) + ' · ' + bap + ' · ' + bast + ' · sisa belum ter-invoice ' + rpIndo(sisaEfektif(sel.value)) + '.';
+    kotak.textContent = 'Diwarisi dari SPK: tgl SPK ' + tglIndo(w.tanggal) + ' · ' + bap + ' · ' + bast + ' · sisa belum ter-invoice (bruto) ' + rpIndo(sisaEfektif(sel.value)) + (w.tanggal_asal ? ' · tanggal bawaan ' + w.tanggal_asal : '') + '.';
+    if (isiNilai && w.tanggal_sah) {
+      var tglInp = m.querySelector('input[name="tanggal"]');
+      if (tglInp) {
+        tglInp.value = w.tanggal_sah;
+        tglInp.dispatchEvent(new Event('input', { bubbles: true }));
+        tglInp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
     if (isiNilai) {
       var nilai = m.querySelector('input[name="nilai"]');
       if (nilai) {
@@ -126,7 +153,7 @@ foreach ($spk['list'] ?? [] as $s) {
   });
   window.bukaInvoiceBaru = function () {
     sedangUbah = null;
-    window.bukaFormModal('modal-invoice', { nomor_urut: <?= (int) ($nomor_baru ?? 1) ?>, status: 'Belum Bayar', tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
+    window.bukaFormModal('modal-invoice', { nomor_urut: <?= (int) ($nomor_baru ?? 1) ?>, nomor_chip: 'Invoice berikutnya: <?= sprintf('%04d', (int) ($nomor_baru ?? 1)) ?> · otomatis dari server', status_chip: 'Belum Bayar — berubah sesudah pembayaran di Jurnal', tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
     sinkronSelect();
   };
   window.bukaInvoiceUbah = function (id) {
@@ -140,7 +167,8 @@ foreach ($spk['list'] ?? [] as $s) {
       tanggal: i.tanggal || '',
       spk_id: i.spk_id || '',
       nilai: i.nilai == null ? '' : i.nilai,
-      status: i.status || 'Belum Bayar'
+      nomor_chip: 'Invoice ' + String(i.nomor_urut).padStart(4, '0') + ' · koreksi nomor di lipatan Lanjutan',
+      status_chip: (i.status || 'Belum Bayar') + ' — berubah sesudah pembayaran di Jurnal'
     });
     sinkronSelect();
   };

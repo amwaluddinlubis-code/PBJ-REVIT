@@ -2,6 +2,29 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyederhanaan Belanja Paket 1 (keselamatan & kejelasan)
+
+- **Buat BAP/BAST membuka modal terisi awal** (nomor surat label
+  otomatis, tanggal bawaan berlabel asal, pemeriksa, kondisi/
+  spesifikasi semua item, centang sekalian BAST) — dokumen resmi
+  tercipta saat modal disimpan, bukan dari satu klik. **Hapus
+  BAP/BAST** tersedia sebelum tertaut invoice (audit; nomor urut
+  tidak dipakai ulang).
+- Helper modal global: tombol **Batal abu** (tidak lagi biru primer
+  sama dengan Simpan), isian modal **tema gelap terbaca**, field
+  chip nomor otomatis + lipatan Lanjutan + tombol kirim kedua;
+  klik latar tetap tidak menutup modal.
+- **Satu aturan tanggal bawaan** form Belanja (warisan tahap
+  sebelumnya di Bulan Terbuka → hari ini → awal Bulan Terbuka,
+  lantai dijepit) dengan label asal tanggal.
+- Invoice: SPK pertama + daftar **alasan tidak layak**, tanggal
+  bawaan sah, Status satu opsi dicabut, label **bruto**; Jurnal:
+  `?invoice=` langsung membuka modal terpilih (alasan tampil bila
+  tidak layak) + **pratinjau bruto/DPP/PPN/PPh/neto** dan saldo
+  kanal; label **Neto Dibayar**.
+- **Kosongkan/Hapus Terpilih** Register SPK, Invoice, Survei, dan
+  Negosiasi pindah ke **zona bahaya terlipat**.
+
 ## 13 Desember 2026 — Keluar Massal, penjaga peruntukan, klik latar tidak menutup modal
 
 - Buku Material: **Keluar Massal** (gedung+tanggal sekali, baris

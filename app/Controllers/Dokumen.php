@@ -54,11 +54,11 @@ class Dokumen extends BaseController
         $bap = [];
         $bapById = [];
         $tglSelesaiSpk = array_column($spk, 'tgl_selesai', 'id');
-        foreach ($db->table('bap')->where('is_deleted', 0)->get()->getResultArray() as $r) {
+        foreach ($db->query('SELECT bp.* FROM bap bp JOIN spk s ON s.id = bp.spk_id WHERE s.sekolah_id = ? AND bp.is_deleted = 0', [$this->sid()])->getResultArray() as $r) {
             $r['surat'] = $this->nomorSurat('BAP', (int) $r['nomor_urut']);
             // Bawaan tanggal BAP bila belum diisi: tgl_selesai SPK bila di
             // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
-            $r['tanggal_bawaan'] = $this->tanggalDokumenBawaan($tglSelesaiSpk[(int) $r['spk_id']] ?? null);
+            [$r['tanggal_bawaan'], $r['tanggal_asal']] = $this->tanggalBawaanForm($tglSelesaiSpk[(int) $r['spk_id']] ?? null, null, 'tanggal selesai SPK');
             $bap[$r['spk_id']][] = $r;
             $bapById[(int) $r['id']] = $r;
         }
@@ -75,14 +75,14 @@ class Dokumen extends BaseController
         $bastPerBap = [];
         $bastUmum = [];
         $bastItems = [];
-        foreach ($db->table('bast')->where('is_deleted', 0)->get()->getResultArray() as $r) {
+        foreach ($db->query('SELECT bs.* FROM bast bs JOIN spk s ON s.id = bs.spk_id WHERE s.sekolah_id = ? AND bs.is_deleted = 0', [$this->sid()])->getResultArray() as $r) {
             $r['surat'] = $this->nomorSurat('BAST', (int) $r['nomor_urut']);
             // Tanggal BAP tertaut ditampilkan di form BAST (info baca-saja).
             $r['bap_tanggal'] = ! empty($r['bap_id']) ? ($bapById[(int) $r['bap_id']]['tanggal'] ?? null) : null;
             $r['bap_nomor_urut'] = ! empty($r['bap_id']) ? ($bapById[(int) $r['bap_id']]['nomor_urut'] ?? null) : null;
             // Bawaan tanggal BAST bila belum diisi: tanggal BAP bila di
             // Bulan Terbuka, selain itu tanggal Bulan Terbuka.
-            $r['tanggal_bawaan'] = $this->tanggalDokumenBawaan($r['bap_tanggal'] ?: null);
+            [$r['tanggal_bawaan'], $r['tanggal_asal']] = $this->tanggalBawaanForm($r['bap_tanggal'] ?: null, $r['bap_tanggal'] ?: null, 'tanggal BAP');
             // Item serah terima (Jumlah diterima + Kondisi) untuk modal Ubah.
             $bastItems[(int) $r['id']] = $this->itemBast((int) $r['id'], (int) $r['spk_id'], ! empty($r['bap_id']) ? (int) $r['bap_id'] : null);
             if (! empty($r['bap_id'])) {
@@ -91,55 +91,193 @@ class Dokumen extends BaseController
                 $bastUmum[$r['spk_id']][] = $r;
             }
         }
+        // Data modal Buat BAP/BAST (Paket 1): rincian belum ter-BAP per
+        // SPK, nomor surat berikutnya (server menetapkan saat simpan),
+        // tanggal bawaan + asal, dan penanda invoice tertaut untuk
+        // penjaga hapus dokumen.
+        $belumBap = [];
+        foreach ($db->query(
+            'SELECT d.spk_id, d.id AS detail_id, d.qty, d.qty*d.harga AS nilai,
+                    COALESCE(b.nama, d.nama_manual) AS nama, COALESCE(b.satuan, d.satuan_manual) AS satuan
+             FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.sekolah_id = ?
+             LEFT JOIN bahan b ON b.id = d.bahan_id
+             WHERE d.is_deleted = 0 AND d.id NOT IN (
+                 SELECT bd.detail_id FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0
+                 WHERE bd.is_deleted = 0)
+             ORDER BY d.id',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $belumBap[(int) $r['spk_id']][] = $r;
+        }
+        foreach ($spk as &$sRow) {
+            [$sRow['bap_tanggal_bawaan'], $sRow['bap_tanggal_asal']] = $this->tanggalBawaanForm(
+                $sRow['tgl_selesai'] ?? null, $sRow['tanggal'] ?? null, 'tanggal selesai SPK'
+            );
+        }
+        unset($sRow);
+        $invoicePerBap = $invoicePerBast = [];
+        foreach ($db->query(
+            'SELECT i.bap_id, i.bast_id FROM invoice i JOIN spk s ON s.id = i.spk_id
+             WHERE s.sekolah_id = ? AND i.is_deleted = 0',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            if (! empty($r['bap_id'])) {
+                $invoicePerBap[(int) $r['bap_id']] = true;
+            }
+            if (! empty($r['bast_id'])) {
+                $invoicePerBast[(int) $r['bast_id']] = true;
+            }
+        }
         return $this->tampil('dokumen/index', [
             'spk' => $spk, 'bap' => $bap, 'bap_items' => $bapItems,
             'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'bast_items' => $bastItems,
+            'belum_bap' => $belumBap,
+            'nomor_bap_berikutnya' => $this->nomorSuratBerikutnya('bap'),
+            'nomor_bast_berikutnya' => $this->nomorSuratBerikutnya('bast'),
+            'invoice_per_bap' => $invoicePerBap, 'invoice_per_bast' => $invoicePerBast,
+            'modal_buat_bap' => array_values(array_filter(array_map(static function ($sRow) use ($belumBap) {
+                $items = $belumBap[(int) $sRow['id']] ?? [];
+                if ($items === []) {
+                    return null;
+                }
+                return [
+                    'spk_id' => (int) $sRow['id'], 'spk_nomor' => (int) $sRow['nomor'],
+                    'paket' => (string) ($sRow['paket'] ?? ''), 'tanggal' => $sRow['bap_tanggal_bawaan'],
+                    'asal' => $sRow['bap_tanggal_asal'], 'items' => $items,
+                    'nilai' => array_sum(array_map(static fn ($i) => (float) $i['nilai'], $items)),
+                ];
+            }, $spk))),
+            'modal_buat_bast' => $this->modalBuatBastData($bap, $bastPerBap, $bapItems, $spk),
+            'balik_dokumen' => '',
             // Opsi select "Pemeriksa Barang" pada modal Ubah BAP.
             'pemeriksa_opsi' => $this->daftarPemeriksa(),
         ] + $this->batasBuku(), 'BAP & BAST — Aplikasi PBJ Sekolah');
     }
 
+    /** Data modal Buat BAST per BAP yang belum ber-BAST (halaman Dokumen). */
+    private function modalBuatBastData(array $bapPerSpk, array $bastPerBap, array $bapItems, array $spk): array
+    {
+        $nomorSpk = array_column($spk, 'nomor', 'id');
+        $hasil = [];
+        foreach ($bapPerSpk as $spkId => $daftar) {
+            foreach ($daftar as $b) {
+                if (! empty($bastPerBap[(int) $b['id']])) {
+                    continue;
+                }
+                [$tgl, $asal] = $this->tanggalBawaanForm($b['tanggal'] ?: null, $b['tanggal'] ?: null, 'tanggal BAP');
+                $hasil[] = [
+                    'bap_id' => (int) $b['id'], 'bap_nomor' => (int) $b['nomor_urut'],
+                    'spk_nomor' => (int) ($nomorSpk[(int) $spkId] ?? 0),
+                    'tanggal' => $tgl, 'asal' => $asal,
+                    'items' => $bapItems[(int) $b['id']] ?? [],
+                ];
+            }
+        }
+        return $hasil;
+    }
+
+    /** Nomor urut surat berikutnya per sekolah (termasuk terhapus lunak: nomor resmi tidak dipakai ulang). */
+    private function nomorSuratBerikutnya(string $tabel): int
+    {
+        $row = $this->db()->query(
+            "SELECT MAX(x.nomor_urut) m FROM {$tabel} x JOIN spk s ON s.id = x.spk_id WHERE s.sekolah_id = ?",
+            [$this->sid()]
+        )->getRow();
+        return ((int) ($row->m ?? 0)) + 1;
+    }
+
+    /** Redirect galat/sukses Buat/Hapus dokumen mengikuti asal halaman (dokumen/detail SPK). */
+    private function balikDokumen(bool $ok, string $pesan, ?int $spkId = null)
+    {
+        if ($this->request->isAJAX()) {
+            return $this->response->setJSON(['ok' => $ok, 'pesan' => $pesan]);
+        }
+        $tujuan = $this->request->getPost('balik') === 'spk' && $spkId
+            ? 'spk/detail/' . $spkId : 'dokumen';
+        return redirect()->to($tujuan)->with($ok ? 'sukses' : 'galat', $pesan);
+    }
+
+    /**
+     * Buat BAP dari modal terisi awal (Paket 1): klik Buat hanya
+     * membuka modal; dokumen tercipta saat modal disimpan dengan
+     * tanggal/pemeriksa/kondisi yang dikonfirmasi pengguna. Nomor
+     * urut ditetapkan server; centang sekalian_bast membuat BAST
+     * bertanggal sama dalam transaksi yang sama.
+     */
     public function bapBuat($spkId)
     {
         $db = $this->db();
-        // SPK Batal tidak boleh dibuatkan dokumen turunan baru.
-        $statusSpk = $db->table('spk')->select('status')->where(['id' => (int) $spkId, 'sekolah_id' => $this->sid()])->get()->getRowArray()['status'] ?? null;
-        if ($statusSpk === 'Batal') {
-            return redirect()->to('dokumen')->with('galat', 'SPK ini berstatus Batal — BAP baru tidak bisa dibuat untuk SPK yang dibatalkan.');
+        $spk = $db->table('spk')->where(['id' => (int) $spkId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray();
+        if (! $spk) {
+            return $this->balikDokumen(false, 'SPK tidak ditemukan di sekolah aktif.', (int) $spkId);
         }
-        // Aturan ketat: BAP baru hanya bila masih ada rincian SPK yang belum
-        // ter-BAP — jumlah item BAP tidak boleh melebihi jumlah rincian SPK.
-        $total = (int) $db->query('SELECT COUNT(*) AS j FROM spk_detail WHERE spk_id = ? AND is_deleted = 0', [(int) $spkId])->getRow()->j;
-        $terbap = (int) $db->query(
-            'SELECT COUNT(*) AS j FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0 WHERE bp.spk_id = ? AND bd.is_deleted = 0',
-            [(int) $spkId]
-        )->getRow()->j;
-        if ($terbap >= $total) {
-            if ($this->request->getPost('balik') === 'spk') {
-                return redirect()->to('spk/detail/' . (int) $spkId)->with('galat', 'Semua rincian SPK ini sudah ter-BAP (' . $terbap . ' dari ' . $total . ' barang) — BAP baru tidak diperlukan.');
-            }
-            return redirect()->to('dokumen')->with('galat', 'Semua rincian SPK ini sudah ter-BAP (' . $terbap . ' dari ' . $total . ' barang) — BAP baru tidak diperlukan.');
+        if (($spk['status'] ?? '') === 'Batal') {
+            return $this->balikDokumen(false, 'SPK ini berstatus Batal — BAP baru tidak bisa dibuat untuk SPK yang dibatalkan.', (int) $spkId);
         }
-        $row = $db->query('SELECT MAX(nomor_urut) m FROM bap')->getRow();
-        $db->table('bap')->insert([
-            'spk_id' => (int) $spkId, 'nomor_urut' => ((int) $row->m) + 1,
-            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
-        ]);
-        $bapId = (int) $db->insertID();
-        // BAP berikutnya hanya berisi rincian yang BELUM ter-BAP — menyalin
-        // seluruh rincian lagi menggandakan nilai BAP/BAST & sisa invoice.
+        // Aturan ketat: BAP baru hanya bila masih ada rincian SPK yang belum ter-BAP.
         $belum = $db->query(
             'SELECT d.id FROM spk_detail d WHERE d.spk_id = ? AND d.is_deleted = 0
-             AND d.id NOT IN (SELECT bd.detail_id FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0 WHERE bp.spk_id = ? AND bd.is_deleted = 0)',
+             AND d.id NOT IN (SELECT bd.detail_id FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0 WHERE bp.spk_id = ? AND bd.is_deleted = 0)
+             ORDER BY d.id',
             [(int) $spkId, (int) $spkId]
         )->getResultArray();
+        if ($belum === []) {
+            $total = (int) $db->query('SELECT COUNT(*) AS j FROM spk_detail WHERE spk_id = ? AND is_deleted = 0', [(int) $spkId])->getRow()->j;
+            return $this->balikDokumen(false, 'Semua rincian SPK ini sudah ter-BAP (' . $total . ' dari ' . $total . ' barang) — BAP baru tidak diperlukan.', (int) $spkId);
+        }
+        // Isian modal terisi awal yang dikonfirmasi pengguna.
+        $tanggal = (string) ($this->request->getPost('tanggal') ?: '');
+        if ($tanggal === '') {
+            [$tanggal] = $this->tanggalBawaanForm($spk['tgl_selesai'] ?? null, $spk['tanggal'] ?? null, 'tanggal selesai SPK');
+        }
+        if (! empty($spk['tanggal']) && $tanggal < (string) $spk['tanggal']) {
+            return $this->balikDokumen(false, 'Tanggal pemeriksaan BAP (' . tgl($tanggal) . ') tidak boleh sebelum tanggal SPK (' . tgl($spk['tanggal']) . ') — pemeriksaan mengikuti perintah kerjanya.', (int) $spkId);
+        }
+        if ($g = $this->galatBulanTertutup($tanggal)) {
+            return $this->balikDokumen(false, $g, (int) $spkId);
+        }
+        $pemeriksa = trim((string) ($this->request->getPost('pemeriksa_barang') ?? ''));
+        if ($pemeriksa !== '' && ! in_array($pemeriksa, $this->daftarPemeriksa(), true)) {
+            return $this->balikDokumen(false, 'Pemeriksa Barang "' . $pemeriksa . '" tidak ada di daftar pemeriksa panitia — pilih dari Pengaturan (Anggota Pemeriksa 1–3).', (int) $spkId);
+        }
+        $kondisi = (string) ($this->request->getPost('kondisi_semua') ?: 'Cukup');
+        $kondisi = in_array($kondisi, ['Baik', 'Cukup', 'Kurang', 'Tidak Sesuai'], true) ? $kondisi : 'Cukup';
+        $spek = (string) ($this->request->getPost('spesifikasi_semua') ?: 'Sesuai');
+        $spek = in_array($spek, ['Sesuai', 'Belum Sesuai'], true) ? $spek : 'Sesuai';
+        $sekalianBast = (string) $this->request->getPost('sekalian_bast') === '1';
+        $nomor = $this->nomorSuratBerikutnya('bap');
+        $db->transBegin();
+        $dataBap = [
+            'spk_id' => (int) $spkId, 'nomor_urut' => $nomor, 'tanggal' => $tanggal,
+            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
+        ];
+        if ($this->adaPemeriksaBap()) {
+            $dataBap['pemeriksa_barang'] = $pemeriksa !== '' ? $pemeriksa : null;
+        }
+        $db->table('bap')->insert($dataBap);
+        $bapId = (int) $db->insertID();
         foreach ($belum as $d) {
-            $db->table('bap_detail')->insert(['bap_id' => $bapId, 'detail_id' => $d['id'], 'kondisi' => 'Cukup']);
+            $item = ['bap_id' => $bapId, 'detail_id' => $d['id'], 'kondisi' => $kondisi];
+            if ($this->adaSpesifikasiBap()) {
+                $item['spesifikasi'] = $spek;
+            }
+            $db->table('bap_detail')->insert($item);
         }
-        if ($this->request->getPost('balik') === 'spk') {
-            return redirect()->to('spk/detail/' . (int) $spkId)->with('sukses', 'BAP dibuat dari rincian SPK — lengkapi tanggal dan kondisi pemeriksaannya di panel BAP & BAST halaman ini.');
+        $pesanBast = '';
+        if ($sekalianBast) {
+            $nomorBast = $this->nomorSuratBerikutnya('bast');
+            $db->table('bast')->insert([
+                'spk_id' => (int) $spkId, 'bap_id' => $bapId, 'nomor_urut' => $nomorBast,
+                'tanggal' => $tanggal, 'created_at' => waktuDb(), 'updated_at' => waktuDb(),
+            ]);
+            $pesanBast = ' BAST urut ' . $nomorBast . ' sekalian dibuat bertanggal sama.';
         }
-        return redirect()->to('dokumen')->with('sukses', 'BAP dibuat dari rincian SPK — lengkapi tanggal dan kondisi pemeriksaan lewat tombol Ubah pada BAP-nya.');
+        $db->transCommit();
+        if (! $db->transStatus()) {
+            return $this->balikDokumen(false, 'BAP gagal disimpan; tidak ada dokumen yang dibuat.', (int) $spkId);
+        }
+        $this->catatAudit('bap', $bapId, 'buat', 'BAP urut ' . $nomor . ' SPK ' . fmtSpk($spk['nomor']) . ' dibuat dari modal (' . count($belum) . ' item, tanggal ' . tgl($tanggal) . ').' . $pesanBast);
+        return $this->balikDokumen(true, 'BAP urut ' . $nomor . ' dibuat bertanggal ' . tgl($tanggal) . ' untuk ' . count($belum) . ' item.' . $pesanBast, (int) $spkId);
     }
 
     public function bapUbah($bapId)
@@ -240,29 +378,92 @@ class Dokumen extends BaseController
         return redirect()->to('dokumen')->with('sukses', 'BAP disimpan.');
     }
 
-    /** BAST dibuat per BAP (aturan 1 BAP = 1 BAST); parameternya id BAP. */
+    /** BAST dibuat per BAP (aturan 1 BAP = 1 BAST); parameternya id BAP. Modal terisi awal seperti BAP. */
     public function bastBuat($bapId)
     {
         $db = $this->db();
-        $bap = $db->table('bap')->where(['id' => (int) $bapId, 'is_deleted' => 0])->get()->getRowArray();
+        $bap = $db->query(
+            'SELECT bp.* FROM bap bp JOIN spk s ON s.id = bp.spk_id WHERE bp.id = ? AND s.sekolah_id = ? AND bp.is_deleted = 0',
+            [(int) $bapId, $this->sid()]
+        )->getRowArray();
         if (! $bap) {
-            return redirect()->to('dokumen')->with('galat', 'BAP tidak ditemukan.');
+            return $this->balikDokumen(false, 'BAP tidak ditemukan di sekolah aktif.');
         }
         if ($db->table('bast')->where(['bap_id' => (int) $bapId, 'is_deleted' => 0])->countAllResults() > 0) {
-            if ($this->request->getPost('balik') === 'spk') {
-                return redirect()->to('spk/detail/' . (int) $bap['spk_id'])->with('galat', 'BAP ini sudah mempunyai BAST — satu BAP hanya boleh satu BAST.');
-            }
-            return redirect()->to('dokumen')->with('galat', 'BAP ini sudah mempunyai BAST — satu BAP hanya boleh satu BAST.');
+            return $this->balikDokumen(false, 'BAP ini sudah mempunyai BAST — satu BAP hanya boleh satu BAST.', (int) $bap['spk_id']);
         }
-        $row = $db->query('SELECT MAX(nomor_urut) m FROM bast')->getRow();
+        $tanggal = (string) ($this->request->getPost('tanggal') ?: '');
+        if ($tanggal === '') {
+            [$tanggal] = $this->tanggalBawaanForm($bap['tanggal'] ?: null, $bap['tanggal'] ?: null, 'tanggal BAP');
+        }
+        if (! empty($bap['tanggal']) && $tanggal < (string) $bap['tanggal']) {
+            return $this->balikDokumen(false, 'Tanggal serah terima BAST (' . tgl($tanggal) . ') tidak boleh sebelum tanggal pemeriksaan BAP (' . tgl($bap['tanggal']) . ') — serah terima mengikuti pemeriksaannya.', (int) $bap['spk_id']);
+        }
+        if ($g = $this->galatBulanTertutup($tanggal)) {
+            return $this->balikDokumen(false, $g, (int) $bap['spk_id']);
+        }
+        $nomor = $this->nomorSuratBerikutnya('bast');
         $db->table('bast')->insert([
-            'spk_id' => (int) $bap['spk_id'], 'bap_id' => (int) $bapId, 'nomor_urut' => ((int) $row->m) + 1,
-            'created_at' => waktuDb(), 'updated_at' => waktuDb(),
+            'spk_id' => (int) $bap['spk_id'], 'bap_id' => (int) $bapId, 'nomor_urut' => $nomor,
+            'tanggal' => $tanggal, 'created_at' => waktuDb(), 'updated_at' => waktuDb(),
         ]);
-        if ($this->request->getPost('balik') === 'spk') {
-            return redirect()->to('spk/detail/' . (int) $bap['spk_id'])->with('sukses', 'BAST dibuat untuk BAP urut ' . (int) $bap['nomor_urut'] . ' — lengkapi tanggalnya lewat tombol Ubah BAST di panel BAP & BAST halaman ini.');
+        $bastId = (int) $db->insertID();
+        $this->catatAudit('bast', $bastId, 'buat', 'BAST urut ' . $nomor . ' untuk BAP urut ' . (int) $bap['nomor_urut'] . ' dibuat dari modal (tanggal ' . tgl($tanggal) . ').');
+        return $this->balikDokumen(true, 'BAST urut ' . $nomor . ' dibuat bertanggal ' . tgl($tanggal) . ' untuk BAP urut ' . (int) $bap['nomor_urut'] . '.', (int) $bap['spk_id']);
+    }
+
+    /**
+     * Hapus BAP terbatas (jalan keluar kecelakaan klik): hanya bila
+     * belum ada BAST dan belum tertaut invoice. Hapus lunak + audit;
+     * nomor urut tidak dipakai ulang (nomor berikutnya dari MAX
+     * termasuk terhapus).
+     */
+    public function bapHapus($bapId)
+    {
+        $db = $this->db();
+        $bap = $db->query(
+            'SELECT bp.* FROM bap bp JOIN spk s ON s.id = bp.spk_id WHERE bp.id = ? AND s.sekolah_id = ? AND bp.is_deleted = 0',
+            [(int) $bapId, $this->sid()]
+        )->getRowArray();
+        if (! $bap) {
+            return $this->balikDokumen(false, 'BAP tidak ditemukan di sekolah aktif.');
         }
-        return redirect()->to('dokumen')->with('sukses', 'BAST dibuat untuk BAP urut ' . (int) $bap['nomor_urut'] . ' — lengkapi tanggalnya lewat tombol Ubah.');
+        if ($db->table('bast')->where(['bap_id' => (int) $bapId, 'is_deleted' => 0])->countAllResults() > 0) {
+            return $this->balikDokumen(false, 'BAP urut ' . (int) $bap['nomor_urut'] . ' sudah mempunyai BAST — hapus BAST-nya dulu bila memang salah buat.', (int) $bap['spk_id']);
+        }
+        if ($db->table('invoice')->where(['bap_id' => (int) $bapId, 'is_deleted' => 0])->countAllResults() > 0) {
+            return $this->balikDokumen(false, 'BAP urut ' . (int) $bap['nomor_urut'] . ' sudah tertaut invoice — dokumen resmi tidak bisa dihapus; koreksi lewat dokumen baru.', (int) $bap['spk_id']);
+        }
+        $db->transBegin();
+        $this->hapusLunak('bap_detail', ['bap_id' => (int) $bapId]);
+        $this->hapusLunak('bap', ['id' => (int) $bapId]);
+        $db->transCommit();
+        $this->catatAudit('bap', (int) $bapId, 'hapus', 'BAP urut ' . (int) $bap['nomor_urut'] . ' dihapus sebelum tertaut invoice.');
+        return $this->balikDokumen(true, 'BAP urut ' . (int) $bap['nomor_urut'] . ' dihapus. Nomor urutnya tidak dipakai ulang.', (int) $bap['spk_id']);
+    }
+
+    /** Hapus BAST terbatas: hanya bila belum tertaut invoice. */
+    public function bastHapus($bastId)
+    {
+        $db = $this->db();
+        $bast = $db->query(
+            'SELECT bs.* FROM bast bs JOIN spk s ON s.id = bs.spk_id WHERE bs.id = ? AND s.sekolah_id = ? AND bs.is_deleted = 0',
+            [(int) $bastId, $this->sid()]
+        )->getRowArray();
+        if (! $bast) {
+            return $this->balikDokumen(false, 'BAST tidak ditemukan di sekolah aktif.');
+        }
+        if ($db->table('invoice')->where(['bast_id' => (int) $bastId, 'is_deleted' => 0])->countAllResults() > 0) {
+            return $this->balikDokumen(false, 'BAST urut ' . (int) $bast['nomor_urut'] . ' sudah tertaut invoice — dokumen resmi tidak bisa dihapus; koreksi lewat dokumen baru.', (int) $bast['spk_id']);
+        }
+        $db->transBegin();
+        if ($this->adaBastDetail()) {
+            $this->hapusLunak('bast_detail', ['bast_id' => (int) $bastId]);
+        }
+        $this->hapusLunak('bast', ['id' => (int) $bastId]);
+        $db->transCommit();
+        $this->catatAudit('bast', (int) $bastId, 'hapus', 'BAST urut ' . (int) $bast['nomor_urut'] . ' dihapus sebelum tertaut invoice.');
+        return $this->balikDokumen(true, 'BAST urut ' . (int) $bast['nomor_urut'] . ' dihapus. Nomor urutnya tidak dipakai ulang.', (int) $bast['spk_id']);
     }
 
     public function bastUbah($bastId)

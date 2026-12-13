@@ -5773,3 +5773,43 @@ body:not(.login) .samping .sc-label{white-space:normal;overflow:visible;text-ove
 html.gelap .peringatan-merah{background:rgba(217,45,32,.16);border-color:rgba(255,157,157,.55);color:#ffb4ab}
 .penjaga-baris .sumber-peruntukan{margin:0 0 6px}
 .penjaga-baris .peringatan-merah{margin:6px 0 0}
+
+/* ===== Penyederhanaan Belanja Paket 1 (13 Des 2026) ===== */
+/* Chip nomor/kode otomatis baca-saja di modal (bukan isian). */
+.chip-nomor{display:inline-flex;align-items:center;min-height:42px;padding:5px 14px;border-radius:999px;background:var(--ui-accent-soft);border:1px dashed var(--ui-border-strong);color:var(--ui-text);font-size:var(--ui-text-sm);font-weight:600}
+html.gelap .chip-nomor{background:rgba(9,104,246,.20);border-color:rgba(143,193,255,.45);color:#dbeafe}
+/* Lipatan isian lanjutan di modal form. */
+.fm-lipat{border:1px dashed var(--ui-border-strong);border-radius:var(--ui-radius-sm);padding:10px 14px}
+.fm-lipat>summary{cursor:pointer;font-weight:600;font-size:var(--ui-text-sm);color:var(--ui-text-2)}
+html.gelap .fm-lipat>summary{color:#b8c4d6}
+/* Isian modal tema gelap WAJIB terbaca: latar gelap + teks terang,
+   termasuk select-cari dan tabel item di dalam modal. */
+html.gelap .mk-kartu input,html.gelap .mk-kartu select,html.gelap .mk-kartu textarea{background:#101c30!important;color:#edf4fa!important;border-color:#344a68}
+html.gelap .mk-kartu input:focus,html.gelap .mk-kartu select:focus,html.gelap .mk-kartu textarea:focus{background:#14243c!important}
+html.gelap .mk-kartu .sc-tombol{background:#101c30;color:#edf4fa;border-color:#344a68}
+html.gelap .mk-kartu .sc-label{color:#edf4fa}
+html.gelap .mk-kartu .fm-label{background:#1c2534;color:#b8c4d6}
+html.gelap .mk-kartu table td,html.gelap .mk-kartu table th{color:#e7edf5}
+html.gelap .mk-kartu .kecil-teks{color:#b8c4d6}
+/* Bilah simpan lengket + chip saring (Survei/Negosiasi/Belum Bernomor). */
+.bilah-lengket{position:sticky;top:8px;z-index:60;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 14px;border:1px solid var(--ui-border-strong);border-radius:var(--ui-radius-sm);background:var(--ui-surface);box-shadow:var(--ui-shadow-sm);margin-bottom:12px}
+html.gelap .bilah-lengket{background:#0f1a2e}
+.chip-saring{display:inline-flex;gap:6px;flex-wrap:wrap}
+.chip-saring button{border:1px solid var(--ui-border-strong);background:var(--ui-surface-soft);color:var(--ui-text-2);border-radius:999px;padding:4px 12px;font-size:var(--ui-text-xs);font-weight:600;cursor:pointer}
+.chip-saring button.aktif{background:var(--ui-accent);border-color:var(--ui-accent);color:#fff}
+html.gelap .chip-saring button{background:#15243a;color:#b8c4d6}
+html.gelap .chip-saring button.aktif{background:var(--ui-accent);color:#fff}
+tr.baris-kotor td{background:rgba(238,187,4,.10)}
+html.gelap tr.baris-kotor td{background:rgba(238,187,4,.14)}
+.sel-termurah{outline:2px solid rgba(18,183,106,.65);outline-offset:-2px}
+input.isian-salah{border-color:#d92d20!important;box-shadow:0 0 0 3px rgba(217,45,32,.18)}
+/* Zona bahaya terlipat: Kosongkan/Hapus Terpilih keluar permukaan harian. */
+details.zona-bahaya-lipat{border:1px dashed rgba(166,30,30,.55);border-radius:12px;padding:10px 12px;margin-top:18px;background:rgba(166,30,30,.04)}
+details.zona-bahaya-lipat>summary{cursor:pointer;font-weight:700;color:var(--ui-danger)}
+html.gelap details.zona-bahaya-lipat{background:rgba(217,45,32,.08)}
+html.gelap details.zona-bahaya-lipat>summary{color:#ff9d9d}
+/* Kotak pratinjau uang (Jurnal: bruto -> neto berlabel). */
+.pratinjau-uang{margin-top:12px;padding:12px 14px;border:1px solid var(--ui-border-strong);border-radius:var(--ui-radius-sm);background:var(--ui-surface-soft);font-size:var(--ui-text-sm)}
+html.gelap .pratinjau-uang{background:rgba(255,255,255,.05)}
+.pratinjau-uang .baris-uang{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.pratinjau-uang .baris-uang.neto{border-top:1px solid var(--ui-border-strong);margin-top:6px;padding-top:8px;font-weight:700}

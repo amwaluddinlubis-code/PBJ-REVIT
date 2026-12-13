@@ -20,6 +20,7 @@
 <?php if (empty($rincian_terkunci)): ?>
 <?= $this->include('spk/_panel_tambah') ?>
 <?php endif; ?>
+<?= $this->include('dokumen/_modal_buat') ?>
 <?= $this->include('invoice/_modal_form') ?>
 <?= $this->include('spk/_modal_ubah_spk') ?>
 <?= $this->include('spk/_skrip') ?>

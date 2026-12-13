@@ -88,9 +88,13 @@ class DetailSpkGuiTest extends CIUnitTestCase
         $this->assertStringContainsString('Pemeriksaan (BAP)', $bapBast);
         $this->assertStringContainsString('tersedia sesudah BAP dibuat', $bapBast);
         $this->assertStringContainsString('awas-tanggal-terima', $bapBast);
-        // Endpoint tidak berubah.
-        $this->assertStringContainsString("base_url('dokumen/bap-buat/'", $bapBast);
-        $this->assertStringContainsString("base_url('dokumen/bast-buat/'", $bapBast);
+        // Endpoint tidak berubah; Buat BAP/BAST kini membuka modal
+        // terisi awal (partial bersama dokumen/_modal_buat), dokumen
+        // tercipta saat modal disimpan — bukan langsung dari panel.
+        $modalBuat = (string) file_get_contents($root . 'app/Views/dokumen/_modal_buat.php');
+        $this->assertStringContainsString("base_url('dokumen/bap-buat/'", $modalBuat);
+        $this->assertStringContainsString("base_url('dokumen/bast-buat/'", $modalBuat);
+        $this->assertStringContainsString('bukaBuatDokumen', $bapBast);
         $this->assertStringContainsString("base_url('spk/tuntaskan/'", $bapBast);
         $this->assertStringContainsString("base_url('dokumen/cetak-spj/'", $bapBast);
 

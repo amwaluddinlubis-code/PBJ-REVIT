@@ -62,6 +62,8 @@
     var ubah = !!(data && data.id);
     if (data) {
       Object.keys(data).forEach(function (k) {
+        var chip = form.querySelector('[data-fm-chip="' + k + '"]');
+        if (chip) chip.textContent = data[k] == null ? '' : String(data[k]);
         var inp = form.querySelector('[name="' + k + '"]');
         if (!inp) return;
         if (inp.type === 'checkbox') inp.checked = !!data[k];
@@ -188,10 +190,15 @@
       inp.value = String(inp.value).replace(/[^0-9]/g, '');
     });
     var btn = el.querySelector('[data-fm-simpan]');
+    var btnKedua = el.querySelector('[data-fm-simpan-kedua]');
     if (btn) btn.disabled = true;
+    if (btnKedua) btnKedua.disabled = true;
+    var muatan = new FormData(form);
+    // Tombol kirim kedua (Simpan & Lanjut) menyertakan nama/nilainya.
+    if (e.submitter && e.submitter.name) muatan.set(e.submitter.name, e.submitter.value);
     fetch(form.action, {
       method: 'POST',
-      body: new FormData(form),
+      body: muatan,
       headers: { 'X-Requested-With': 'XMLHttpRequest' }
     }).then(function (r) {
       var ct = r.headers.get('content-type') || '';
@@ -199,7 +206,13 @@
       return { ok: true, pesan: '' };
     }).then(function (j) {
       if (btn) btn.disabled = false;
-      if (j && j.ok) {
+      if (btnKedua) btnKedua.disabled = false;
+      if (j && j.ok && j.alih) {
+        // Rantai lanjut (Simpan & Isi Rincian / Simpan & Catat Bayar):
+        // server menentukan tujuan sesudah simpan berhasil.
+        if (window.tampilToast && j.pesan) window.tampilToast(j.pesan, 'sukses');
+        setTimeout(function () { location.href = j.alih; }, j.pesan ? 400 : 0);
+      } else if (j && j.ok) {
         el.hidden = true;
         if (window.tampilToast && j.pesan) window.tampilToast(j.pesan, 'sukses');
         var segar = el.dataset.fmSegar;
@@ -234,6 +247,7 @@
       }
     }).catch(function () {
       if (btn) btn.disabled = false;
+      if (btnKedua) btnKedua.disabled = false;
       if (window.inisiasiUang) window.inisiasiUang(form);
       if (galat) { galat.textContent = 'Gagal menghubungi server.'; galat.hidden = false; }
     });

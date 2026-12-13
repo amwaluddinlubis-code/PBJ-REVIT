@@ -1332,6 +1332,45 @@ abstract class BaseController extends Controller
         return $this->tanggalDokumenDari($warisan, $this->bulanTerbuka(), date('Y-m-d'));
     }
 
+    /**
+     * SATU aturan tanggal bawaan form Belanja (Paket 1, 13 Des 2026):
+     * tanggal warisan tahap sebelumnya bila jatuh di Bulan Terbuka;
+     * selain itu hari ini bila di Bulan Terbuka; selain itu hari
+     * pertama Bulan Terbuka. Lantai (mis. tanggal SPK/BAST/invoice/
+     * pencatatan terakhir) menaikkan bawaan, dijepit akhir Bulan
+     * Terbuka. Mengembalikan [tanggal, asal] — asal ditampilkan di
+     * form agar pengguna tahu dari mana tanggal itu datang. Fungsi
+     * murni agar dapat diuji tanpa database.
+     */
+    protected function tanggalBawaanDari(?string $warisan, ?array $bt, string $hariIni, ?string $lantai = null, string $labelWarisan = 'tanggal tahap sebelumnya'): array
+    {
+        if ($bt !== null && $warisan !== null && $warisan !== '' && substr($warisan, 0, 7) === ($bt['ym'] ?? '')) {
+            $tgl = $warisan;
+            $asal = 'dari ' . $labelWarisan . ' (' . tgl($warisan) . ')';
+        } elseif ($bt === null || substr($hariIni, 0, 7) === ($bt['ym'] ?? '')) {
+            $tgl = $hariIni;
+            $asal = 'hari ini';
+        } else {
+            $tgl = (string) ($bt['awal'] ?? $hariIni);
+            $asal = 'awal Bulan Terbuka ' . ($bt['label'] ?? '');
+        }
+        if ($lantai !== null && $lantai !== '' && $tgl < $lantai) {
+            $tgl = $lantai;
+            $asal = 'tidak sebelum ' . $labelWarisan . ' (' . tgl($lantai) . ')';
+            if ($bt !== null && $tgl > (string) $bt['akhir']) {
+                $tgl = (string) $bt['akhir'];
+                $asal .= ', dijepit akhir Bulan Terbuka ' . ($bt['label'] ?? '');
+            }
+        }
+        return [$tgl, trim($asal)];
+    }
+
+    /** Tanggal bawaan form Belanja + label asal dari data hidup. */
+    protected function tanggalBawaanForm(?string $warisan = null, ?string $lantai = null, string $labelWarisan = 'tanggal tahap sebelumnya'): array
+    {
+        return $this->tanggalBawaanDari($warisan, $this->bulanTerbuka(), date('Y-m-d'), $lantai, $labelWarisan);
+    }
+
     /** Tanggal pembayaran (jurnal) terakhir yang tercatat di sekolah aktif. */
     protected function tanggalPembayaranTerakhir(): ?string
     {

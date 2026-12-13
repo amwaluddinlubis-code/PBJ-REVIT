@@ -70,12 +70,18 @@ class TanggalJsTest extends CIUnitTestCase
         // boleh dibandingkan mentah, kalau tidak SPK ber-BAST
         // bulan lalu ikut nonaktif.
         $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-        foreach (['app/Views/invoice/_modal_form.php', 'app/Views/invoice/form.php'] as $berkas) {
-            $isi = (string) file_get_contents($root . $berkas);
-            $this->assertStringContainsString('function isoDariInput(inp)', $isi, "{$berkas} kehilangan isoDariInput");
-            $this->assertStringContainsString('var tgl = isoDariInput(tglInv);', $isi, "{$berkas} tidak memakai isoDariInput untuk saring SPK");
-            $this->assertStringContainsString('bastTgl <= tgl', $isi, "{$berkas} kehilangan aturan BAST tidak sesudah tanggal invoice");
-        }
+        // Modal Invoice (Paket 1): kelayakan SPK dari alasan server +
+        // tanggal bawaan sah (tidak sebelum BAST) — tidak ada lagi
+        // keadaan semua SPK nonaktif tanpa penjelasan.
+        $modal = (string) file_get_contents($root . 'app/Views/invoice/_modal_form.php');
+        $this->assertStringContainsString("opt.getAttribute('data-alasan')", $modal);
+        $this->assertStringContainsString('w.tanggal_sah', $modal);
+        $this->assertStringContainsString('Tidak bisa di-invoice', $modal);
+        // Form mandiri tetap pola isoDariInput.
+        $isi = (string) file_get_contents($root . 'app/Views/invoice/form.php');
+        $this->assertStringContainsString('function isoDariInput(inp)', $isi);
+        $this->assertStringContainsString('var tgl = isoDariInput(tglInv);', $isi);
+        $this->assertStringContainsString('bastTgl <= tgl', $isi);
         // Form mandiri: rujukan fungsi tak terdefinisi membuat
         // saring() awal tidak pernah jalan (semua SPK tampil bisa
         // dipilih saat halaman dibuka).

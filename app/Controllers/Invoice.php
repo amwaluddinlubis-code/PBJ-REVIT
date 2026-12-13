@@ -21,13 +21,12 @@ class Invoice extends BaseController
         )->getResultArray();
         // Data untuk modal form invoice (baru & ubah) di halaman register —
         // daftar SPK/BAP/BAST + nomor urut berikutnya, sama seperti baru().
-        $row = $this->db()->query('SELECT MAX(nomor_urut) m FROM invoice')->getRow();
         $totalInvoice = array_sum(array_map(static fn ($i) => (float) $i['nilai'], $inv));
         $totalTerbayar = array_sum(array_map(static fn ($i) => $i['status'] === 'Sudah Bayar' ? (float) $i['nilai'] : 0.0, $inv));
         return $this->tampil('invoice/index', [
             'inv'        => $inv,
             'spk'        => $this->daftarSpk(),
-            'nomor_baru' => ((int) $row->m) + 1,
+            'nomor_baru' => $this->nomorInvoiceBerikutnya(),
             'ringkas_keuangan' => [
                 'jumlah_invoice' => count($inv),
                 'belum_bayar' => count(array_filter($inv, static fn ($i) => $i['status'] !== 'Sudah Bayar')),
@@ -42,12 +41,11 @@ class Invoice extends BaseController
 
     public function baru()
     {
-        $row = $this->db()->query('SELECT MAX(nomor_urut) m FROM invoice')->getRow();
         // Tautan dalam dari modul lain (mis. Detail SPK) dapat membawa
         // ?spk=<id> agar formulir langsung memilih SPK itu.
         $spkPilih = (int) $this->request->getGet('spk') ?: null;
         return $this->tampil('invoice/form', [
-            'i' => ['nomor_urut' => ((int) $row->m) + 1, 'status' => 'Belum Bayar', 'spk_id' => $spkPilih, 'tanggal' => $this->tanggalBulanBekerja()],
+            'i' => ['nomor_urut' => $this->nomorInvoiceBerikutnya(), 'status' => 'Belum Bayar', 'spk_id' => $spkPilih, 'tanggal' => $this->tanggalBulanBekerja()],
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir(),
             'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
             'spk' => $this->daftarSpk(),
@@ -55,11 +53,28 @@ class Invoice extends BaseController
         ] + $this->batasBuku(), 'Invoice Baru');
     }
 
-    /** Balasan form modal (pola balasForm): AJAX -> JSON {ok, pesan}. */
-    private function balasForm(bool $ok, string $pesan)
+    /** Nomor urut invoice berikutnya per sekolah (termasuk terhapus: tidak dipakai ulang). */
+    private function nomorInvoiceBerikutnya(): int
+    {
+        $row = $this->db()->query(
+            'SELECT MAX(i.nomor_urut) m FROM invoice i JOIN spk s ON s.id = i.spk_id WHERE s.sekolah_id = ?',
+            [$this->sid()]
+        )->getRow();
+        return ((int) ($row->m ?? 0)) + 1;
+    }
+
+    /** Balasan form modal (pola balasForm): AJAX -> JSON {ok, pesan[, alih]}. */
+    private function balasForm(bool $ok, string $pesan, ?string $alih = null)
     {
         if ($this->request->isAJAX()) {
-            return $this->response->setJSON(['ok' => $ok, 'pesan' => $pesan]);
+            $balas = ['ok' => $ok, 'pesan' => $pesan];
+            if ($alih !== null) {
+                $balas['alih'] = $alih;
+            }
+            return $this->response->setJSON($balas);
+        }
+        if ($ok && $alih !== null) {
+            return redirect()->to($alih)->with('sukses', $pesan);
         }
         return $ok
             ? redirect()->to('invoice')->with('sukses', $pesan)
@@ -131,6 +146,11 @@ class Invoice extends BaseController
         } elseif ($data['nilai'] === null) {
             $data['nilai'] = 0;
         }
+        if ($id === 0) {
+            // Nomor resmi ditetapkan server saat simpan (chip di modal
+            // hanya pratinjau); isian nomor hanya koreksi mode Ubah.
+            $data['nomor_urut'] = $this->nomorInvoiceBerikutnya();
+        }
         if ($this->nomorDipakai((int) $data['nomor_urut'], $id)) {
             return $this->balasForm(false, 'Nomor urut invoice ' . $data['nomor_urut'] . ' sudah dipakai di sekolah ini.');
         }
@@ -146,6 +166,7 @@ class Invoice extends BaseController
             $invoiceId = (int) $db->insertID();
         }
         $db->transCommit();
+        $this->catatAudit('invoice', $invoiceId, $id > 0 ? 'ubah' : 'buat', 'Invoice urut ' . (int) $data['nomor_urut'] . ' (bruto ' . rp((float) $data['nilai']) . ') ' . ($id > 0 ? 'diperbarui' : 'dicatat') . '.');
         return $this->balasForm(true, $id > 0 ? 'Invoice diperbarui.' : 'Invoice dicatat.');
     }
 
@@ -293,7 +314,25 @@ class Invoice extends BaseController
                     ? ($nilaiBap[(int) $bastRow['bap_id']] ?? 0.0)
                     : (float) $s['total'];
             }
+            // Alasan tidak layak tampil di modal (cermin penjaga server).
+            $alasan = null;
+            if (($s['status'] ?? '') === 'Batal') {
+                $alasan = 'SPK Batal';
+            } elseif ($bastW === null) {
+                $alasan = 'belum ada BAST';
+            } elseif ($nilaiBast - (float) $s['terinvoice'] <= 0) {
+                $alasan = 'sudah habis ter-invoice';
+            } elseif (! empty($bastW['tanggal']) && $this->galatBulanTertutup((string) $bastW['tanggal']) !== null
+                && (string) $bastW['tanggal'] > (string) ($this->bulanTerbuka()['akhir'] ?? '')) {
+                $alasan = 'BAST bertanggal sesudah Bulan Terbuka';
+            }
+            [$tglSah, $tglAsal] = $this->tanggalBawaanForm(
+                $bastW['tanggal'] ?? null, $bastW['tanggal'] ?? null, 'tanggal BAST'
+            );
             $warisan[$sid] = [
+                'alasan'     => $alasan,
+                'tanggal_sah' => $tglSah,
+                'tanggal_asal' => $tglAsal,
                 'tanggal'    => $s['tanggal'] ?? null,
                 'bap'        => $bapW,
                 'bast'       => $bastW,
@@ -465,7 +504,9 @@ class Invoice extends BaseController
         // bawaan yang sama bila keterangan dikosongkan).
         $rincianBelum = $this->rincianBelanjaPerInvoice(array_column($belum, 'nomor_urut'));
         foreach ($belum as &$b) {
-            $b['dibayar'] = $this->pajakPembelian((float) $b['nilai'], $this->ppnInvoice($peta, (int) $b['spk_id'], (float) $b['nilai']))['dibayar'];
+            $pjk = $this->pajakPembelian((float) $b['nilai'], $this->ppnInvoice($peta, (int) $b['spk_id'], (float) $b['nilai']));
+            $b['dibayar'] = $pjk['dibayar'];
+            $b['pajak'] = $pjk;
             $b['isi'] = $this->ringkasanIsiInvoice($rincianBelum[(int) $b['nomor_urut']] ?? []);
         }
         unset($b);
@@ -485,13 +526,24 @@ class Invoice extends BaseController
         }
         unset($r);
         $invoicePilih = (int) $this->request->getGet('invoice');
-        if (! in_array($invoicePilih, array_map(static fn ($b) => (int) $b['id'], $belum), true)) {
+        $pesanPilih = '';
+        if ($invoicePilih > 0 && ! in_array($invoicePilih, array_map(static fn ($b) => (int) $b['id'], $belum), true)) {
+            // Kegagalan preselect tidak senyap: sebut alasannya.
+            $invDiminta = $this->db()->query(
+                'SELECT i.status, i.nomor_urut FROM invoice i JOIN spk s ON s.id = i.spk_id
+                 WHERE i.id = ? AND s.sekolah_id = ? AND i.is_deleted = 0',
+                [$invoicePilih, $this->sid()]
+            )->getRowArray();
+            $pesanPilih = $invDiminta === null
+                ? 'Invoice yang diminta tidak ditemukan di sekolah aktif — pilih invoice belum bayar dari daftar.'
+                : 'Invoice ' . fmtInvoice($invDiminta['nomor_urut']) . ' berstatus ' . $invDiminta['status'] . ' — pembayaran hanya bisa dicatat untuk invoice Belum Bayar.';
             $invoicePilih = 0;
         }
         return $this->tampil('invoice/jurnal', [
             'baris' => $baris, 'belum' => $belum,
-            'invoice_pilih' => $invoicePilih,
+            'invoice_pilih' => $invoicePilih, 'pesan_pilih' => $pesanPilih,
             'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
+            'saldo_bank_per_tanggal' => $this->saldoPerTanggal('bank'),
             'tgl_bayar_default' => $this->tanggalBulanBekerja(),
             'tgl_jurnal_terakhir' => $this->tanggalPembayaranTerakhir() ?? '',
             'tgl_lantai_bayar' => $this->lantaiDariDaftarTanggal($daftarTgl, $awalBulan),
