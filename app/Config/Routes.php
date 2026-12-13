@@ -68,6 +68,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     // Detail yang belum bernomor SPK
     $routes->get('belum-bernomor', 'Spk::belumBernomor');
     $routes->post('belum-bernomor/pasang/(:num)', 'Spk::pasangNomor/$1');
+    $routes->post('belum-bernomor/pasang-massal', 'Spk::pasangMassal');
     // Survei & Negosiasi
     $routes->get('survei', 'Survei::index');
     $routes->post('survei/simpan', 'Survei::simpan');

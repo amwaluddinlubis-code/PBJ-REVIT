@@ -20,8 +20,49 @@ class Survei extends BaseController
         foreach ($db->table('survei_harga')->where('is_deleted', 0)->get()->getResultArray() as $r) {
             $harga[$r['bahan_id']][$r['toko']] = $r['harga'];
         }
+        // Chip saring (Paket 2): kategori per bahan dihitung server;
+        // bawaan 'dipakai' (kebutuhan > 0) bila ada, selain itu semua.
+        $kategori = [];
+        $hitung = ['semua' => count($bahan), 'dipakai' => 0, 'belum' => 0, 'belum-lengkap' => 0, 'lengkap' => 0];
+        foreach ($bahan as $b) {
+            $isi = 0;
+            for ($t = 1; $t <= 4; $t++) {
+                if (! empty($harga[$b['id']][$t])) {
+                    $isi++;
+                }
+            }
+            $dipakai = ((float) ($b['qty_rkb'] ?? 0) + (float) ($b['qty_adm'] ?? 0) + (float) ($b['qty_toilet'] ?? 0)) > 0;
+            $kategori[$b['id']] = [
+                'dipakai' => $dipakai,
+                'isi' => $isi,
+            ];
+            $hitung['dipakai'] += $dipakai ? 1 : 0;
+            $hitung['belum'] += $isi === 0 ? 1 : 0;
+            $hitung['belum-lengkap'] += ($isi > 0 && $isi < 4) ? 1 : 0;
+            $hitung['lengkap'] += $isi === 4 ? 1 : 0;
+        }
+        $saring = (string) $this->request->getGet('saring');
+        if (! isset($hitung[$saring])) {
+            $saring = $hitung['dipakai'] > 0 ? 'dipakai' : 'semua';
+        }
+        $bahanTampil = array_values(array_filter($bahan, static function ($b) use ($saring, $kategori) {
+            $k = $kategori[$b['id']];
+            return match ($saring) {
+                'dipakai' => $k['dipakai'],
+                'belum' => $k['isi'] === 0,
+                'belum-lengkap' => $k['isi'] > 0 && $k['isi'] < 4,
+                'lengkap' => $k['isi'] === 4,
+                default => true,
+            };
+        }));
+        [$tglSurveiBawaan, $tglSurveiAsal] = $this->tanggalBawaanForm(
+            ! empty($identitas['tanggal_survei']) ? (string) $identitas['tanggal_survei'] : null,
+            'tanggal survei tersimpan'
+        );
         return $this->tampil('survei/index', [
-            'identitas' => $identitas, 'bahan' => $bahan, 'harga' => $harga,
+            'identitas' => $identitas, 'bahan' => $bahanTampil, 'harga' => $harga,
+            'saring' => $saring, 'hitung_saring' => $hitung,
+            'tgl_survei_bawaan' => $tglSurveiBawaan, 'tgl_survei_asal' => $tglSurveiAsal,
         ], 'Survei Harga — Aplikasi PBJ Sekolah');
     }
 
@@ -31,8 +72,14 @@ class Survei extends BaseController
         $tgl = $this->request->getPost('tanggal_survei');
         $db->table('sekolah')->where('id', $this->sid())->update(['tanggal_survei' => $tgl ?: null]);
         $semua = $this->request->getPost('harga') ?? [];
+        $milik = array_flip(array_map('intval', array_column(
+            $db->table('bahan')->select('id')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray(), 'id'
+        )));
         $db->transStart();
         foreach ($semua as $bahanId => $perToko) {
+            if (! isset($milik[(int) $bahanId])) {
+                continue; // isolasi sekolah
+            }
             foreach ($perToko as $toko => $nilai) {
                 $ada = $db->table('survei_harga')->where(['bahan_id' => (int) $bahanId, 'toko' => (int) $toko, 'is_deleted' => 0])->get()->getRowArray();
                 if ($nilai === '' || $nilai === null) {
@@ -47,6 +94,10 @@ class Survei extends BaseController
             }
         }
         $db->transComplete();
+        $this->catatAudit('survei', null, 'simpan', 'Harga survei disimpan (' . count($semua) . ' bahan, tanggal ' . ($tgl ?: '—') . ').');
+        if ((string) $this->request->getPost('lanjut') === 'negosiasi') {
+            return redirect()->to('survei?tab=negosiasi')->with('sukses', 'Harga survei disimpan — lanjut negosiasi harga terpilih.');
+        }
         return redirect()->to('survei')->with('sukses', 'Harga survei disimpan. Kolom Termurah & Terpilih terhitung otomatis.');
     }
 

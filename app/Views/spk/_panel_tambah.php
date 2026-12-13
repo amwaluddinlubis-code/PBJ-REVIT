@@ -21,7 +21,7 @@
             <select name="bahan_id" id="pilihBahan" required data-select-cari data-placeholder="Ketik untuk mencari bahan…">
               <option value="">— pilih bahan —</option>
               <?php foreach ($bahan as $b): ?>
-                <option value="<?= (int) $b['id'] ?>" data-harga="<?= (int) $b['harga_acuan'] ?>" data-sisa="<?= $b['sisa_butuh'] === null ? '' : esc(polos($b['sisa_butuh'], 3)) ?>"><?= esc($b['kode']) ?> — <?= esc($b['nama']) ?> (<?= esc($b['satuan'] ?? '') ?>)<?= $b['sisa_butuh'] !== null ? ' · sisa kebutuhan ' . esc(des2((float) $b['sisa_butuh'])) : '' ?></option>
+                <option value="<?= (int) $b['id'] ?>" data-harga="<?= (int) $b['harga_acuan'] ?>" data-sisa="<?= $b['sisa_butuh'] === null ? '' : esc(polos($b['sisa_butuh'], 3)) ?>" data-satuan="<?= esc((string) ($b['satuan'] ?? ''), 'attr') ?>" data-sumber="<?= esc((string) ($b['sumber_acuan'] ?? 'RAB'), 'attr') ?>"><?= esc($b['kode']) ?> — <?= esc($b['nama']) ?> (<?= esc($b['satuan'] ?? '') ?>)<?= $b['sisa_butuh'] !== null ? ' · sisa kebutuhan ' . esc(des2((float) $b['sisa_butuh'])) : '' ?></option>
               <?php endforeach; ?>
             </select>
             <label class="fm-label" for="pilihBahan">Bahan <span class="fm-wajib" aria-hidden="true">*</span></label>
@@ -35,13 +35,18 @@
             <label class="fm-label" for="hargaIsi">Harga Satuan (kosongkan = harga acuan)</label>
           </div></div>
           <div class="fm-field md:col-span-2">
-            <label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pajak" value="1" style="width:auto"> Kena PPN</label>
+            <span class="chip-nomor" id="chip-acuan-baris" hidden></span>
+          </div>
+          <div class="fm-field md:col-span-2" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pajak" value="1" id="pajakIsi" style="width:auto"> Kena PPN</label>
+            <strong id="total-baris-hidup">Total baris: Rp 0</strong>
           </div>
         </div>
         <p class="kecil-teks" style="margin:12px 0 2px">Harga acuan diambil berjenjang: harga negosiasi → harga penawaran → harga RAB.</p>
       </div>
       <div class="fm-kaki">
         <button type="button" class="tombol abu" data-fm-tutup><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('silang') ?></span> Batal</button>
+        <button type="submit" name="lagi" value="1" class="tombol abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Simpan &amp; Tambah Lagi</button>
         <button type="submit" class="tombol"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('simpan') ?></span> Simpan</button>
       </div>
     </form>

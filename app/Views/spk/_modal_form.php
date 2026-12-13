@@ -1,8 +1,8 @@
 <?php /* Partial spk/index: modal form SPK (baru & ubah) memakai helper form_modal() (26 Nov 2026, menggantikan modal tulisan tangan lama). Bidang sama persis dengan spk/form.php; halaman form mandiri tetap ada sebagai cadangan. Aksi form ditukar jembatan: spk/simpan untuk baru, spk/perbarui/{id} untuk ubah; simpan AJAX (Spk::simpan/perbarui membalas JSON). Hapus lewat tombol Hapus bawaan helper (aksi_hapus __ID__). */ ?>
 <?php
-$opsiPenyediaReg = ['' => '— pilih / isi baru di bawah —'];
+$opsiPenyediaReg = ['' => '— ketik untuk mencari penyedia —'];
 foreach ($penyedia ?? [] as $p) {
-    $opsiPenyediaReg[(int) $p['id']] = ['label' => (string) $p['nama'], 'data' => ['ttd' => (string) ($p['ttd_nama'] ?? '')]];
+    $opsiPenyediaReg[(int) $p['id']] = ['label' => (string) $p['nama'], 'data' => ['ttd' => (string) ($p['ttd_nama'] ?? ''), 'nama' => (string) $p['nama']]];
 }
 $opsiGedungReg = ['' => '— umum / belum ditentukan —'];
 foreach ($semuaGedung ?? [] as $gd) {
@@ -18,20 +18,25 @@ foreach ($semuaGedung ?? [] as $gd) {
     'konfirmasi_hapus' => 'Hapus SPK ini? Rincian barangnya menjadi belum bernomor.',
     'lebar' => 720,
     'kolom' => [
+        // 4 isian inti (Paket 2): Penyedia, Paket, Gedung, Tanggal.
+        ['nama' => 'penyedia_id', 'label' => 'Penyedia', 'jenis' => 'pilihan', 'penuh' => true, 'opsi' => $opsiPenyediaReg,
+         'petunjuk' => 'Ketik untuk mencari; penyedia yang belum ada diisi di lipatan Lanjutan.'],
+        ['nama' => 'paket', 'label' => 'Paket Pekerjaan', 'penuh' => true],
+        ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedungReg],
+        ['nama' => 'tanggal', 'label' => 'Tanggal SPK', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Bawaan: ' . ($tgl_dok_asal ?? 'satu aturan tanggal Belanja') . ' · Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'nomor_chip', 'label' => 'Nomor SPK', 'jenis' => 'chip',
          'nilai' => 'Nomor berikutnya: ' . fmtSpk((int) ($nomor_baru ?? 1)) . ' · otomatis dari server'],
-        ['nama' => 'tanggal', 'label' => 'Tanggal SPK', 'jenis' => 'tanggal', 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Bawaan: ' . ($tgl_dok_asal ?? 'satu aturan tanggal Belanja') . ' · Buku terbuka: ' . ($buku_label ?? '')],
-        ['nama' => 'penyedia_id', 'label' => 'Penyedia', 'jenis' => 'pilihan', 'opsi' => $opsiPenyediaReg],
-        ['nama' => 'penyedia_baru', 'label' => 'Penyedia Baru (bila belum ada)', 'saran' => array_values(array_filter([(string) ($sekolahAktif['penyedia_default_nama'] ?? '')])), 'petunjuk' => 'Penyedia bawaan sekolah (dari Pengaturan) muncul sebagai saran'],
-        ['nama' => 'penerima_manual', 'label' => 'Nama Penerima (khusus penyedia "Masyarakat")', 'penuh' => true, 'petunjuk' => 'Bila penyedia dipilih "Masyarakat", isi nama orangnya di sini — nama ini yang tampil menggantikan nama penyedia di SPK, BAP, BAST, invoice, dan cetakan turunannya.'],
-        ['nama' => 'ttd_penyedia', 'label' => 'Nama Penandatangan Penyedia', 'petunjuk' => 'Kosongkan = memakai Nama Penerima.'],
-        ['nama' => 'gedung_id', 'label' => 'Gedung Tujuan', 'jenis' => 'pilihan', 'opsi' => $opsiGedungReg],
-        ['nama' => 'paket', 'label' => 'Paket Pekerjaan'],
-        ['nama' => 'tgl_mulai', 'label' => 'Tanggal Mulai', 'jenis' => 'tanggal'],
-        ['nama' => 'tgl_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal'],
-        ['nama' => 'nomor', 'label' => 'Nomor SPK (koreksi dokumen fisik, mode Ubah)', 'jenis' => 'angka', 'lipat' => 'Lanjutan — koreksi nomor'],
+        ['nama' => 'penerima_manual', 'label' => 'Nama Penerima (wajib untuk "Masyarakat")', 'penuh' => true, 'petunjuk' => 'Nama orang yang dibayar — tampil menggantikan nama penyedia di SPK, BAP, BAST, invoice, dan cetakan.'],
+        // Lipatan lanjutan: jarang disentuh.
+        ['nama' => 'penyedia_baru', 'label' => '+ Penyedia Baru (bila belum ada)', 'lipat' => 'Lanjutan',
+         'saran' => array_values(array_filter([(string) ($sekolahAktif['penyedia_default_nama'] ?? '')])),
+         'petunjuk' => 'Mengisi ini membuat master penyedia baru dan mengalahkan pilihan di atas.'],
+        ['nama' => 'ttd_penyedia', 'label' => 'Nama Penandatangan Penyedia', 'lipat' => 'Lanjutan', 'petunjuk' => 'Kosong = warisan master penyedia / Nama Penerima.'],
+        ['nama' => 'tgl_mulai', 'label' => 'Tanggal Mulai', 'jenis' => 'tanggal', 'lipat' => 'Lanjutan', 'petunjuk' => 'Kosong = Tanggal SPK.'],
+        ['nama' => 'tgl_selesai', 'label' => 'Tanggal Selesai', 'jenis' => 'tanggal', 'lipat' => 'Lanjutan'],
+        ['nama' => 'nomor', 'label' => 'Nomor SPK (koreksi dokumen fisik, mode Ubah)', 'jenis' => 'angka', 'lipat' => 'Lanjutan'],
     ],
-    'tombol' => ['simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan'],
+    'tombol' => ['simpan_teks' => 'Simpan', 'simpan_teks_ubah' => 'Simpan', 'kedua_teks' => 'Simpan & Isi Rincian', 'kedua_nama' => 'lanjut', 'kedua_nilai' => 'rincian'],
 ]) ?>
 <script type="application/json" id="data-spk"><?= json_encode(array_column($spk ?? [], null, 'id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <script>
@@ -43,10 +48,21 @@ foreach ($semuaGedung ?? [] as $gd) {
     if (!window.perbaruiSelectCari) return;
     formSpk().querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
   };
+  var sinkronPenerima = function () {
+    var form = formSpk();
+    var sel = form.querySelector('select[name="penyedia_id"]');
+    var inp = form.querySelector('[name="penerima_manual"]');
+    if (!sel || !inp) return;
+    var opt = sel.options[sel.selectedIndex];
+    var masyarakat = opt && (opt.getAttribute('data-nama') === 'Masyarakat');
+    var wadah = inp.closest('.fm-field');
+    if (wadah) wadah.style.display = (masyarakat || inp.value) ? '' : 'none';
+  };
   window.bukaSpkBaru = function () {
     formSpk().action = '<?= base_url('spk/simpan') ?>';
     window.bukaFormModal('modal-spk', { nomor: <?= (int) ($nomor_baru ?? 1) ?>, nomor_chip: 'Nomor berikutnya: <?= fmtSpk((int) ($nomor_baru ?? 1)) ?> · otomatis dari server', tanggal: <?= json_encode($tgl_dok_default ?? date('Y-m-d')) ?> });
     sinkronPilihan();
+    sinkronPenerima();
   };
   window.bukaSpkUbah = function (id) {
     var s = dataSpk[id];
@@ -59,6 +75,7 @@ foreach ($semuaGedung ?? [] as $gd) {
       tgl_mulai: s.tgl_mulai || '', tgl_selesai: s.tgl_selesai || ''
     });
     sinkronPilihan();
+    sinkronPenerima();
   };
   // Warisan formulir: memilih penyedia mengisi penandatangan dari master
   // penyedia; mengisi tanggal SPK mengisi tanggal mulai bila masih kosong.
@@ -66,6 +83,7 @@ foreach ($semuaGedung ?? [] as $gd) {
     if (!e.target || !e.target.closest || !e.target.closest('#modal-spk')) return;
     var form = formSpk();
     if (e.target.name === 'penyedia_id') {
+      sinkronPenerima();
       var opt = e.target.options[e.target.selectedIndex];
       var ttd = opt ? opt.getAttribute('data-ttd') : '';
       var inp = form.querySelector('[name="ttd_penyedia"]');

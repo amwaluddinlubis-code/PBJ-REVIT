@@ -60,11 +60,17 @@ class Spk extends BaseController
         $data['sekolah_id'] = $this->sid();
         $data['created_at'] = $data['updated_at'] = waktuDb();
         $this->db()->table('spk')->insert($data);
+        $spkBaruId = (int) $this->db()->insertID();
         $peringatan = $this->peringatanCadangan();
+        $lanjutRincian = (string) $this->request->getPost('lanjut') === 'rincian';
         if ($this->request->isAJAX()) {
-            return $this->response->setJSON(['ok' => true, 'pesan' => 'SPK ' . fmtSpk($data['nomor']) . ' dibuat — buka tombol Detail pada barisnya untuk mengisi rincian.' . $peringatan]);
+            $balas = ['ok' => true, 'pesan' => 'SPK ' . fmtSpk($data['nomor']) . ' dibuat.' . $peringatan];
+            if ($lanjutRincian) {
+                $balas['alih'] = base_url('spk/detail/' . $spkBaruId . '?tambah=1');
+            }
+            return $this->response->setJSON($balas);
         }
-        return redirect()->to('spk/detail/' . $this->db()->insertID())->with('sukses', 'SPK ' . fmtSpk($data['nomor']) . ' dibuat — silakan isi rinciannya.' . $peringatan);
+        return redirect()->to('spk/detail/' . $spkBaruId . ($lanjutRincian ? '?tambah=1' : ''))->with('sukses', 'SPK ' . fmtSpk($data['nomor']) . ' dibuat — silakan isi rinciannya.' . $peringatan);
     }
 
     public function ubah($id)
@@ -94,7 +100,11 @@ class Spk extends BaseController
         $this->db()->table('spk')->where(['id' => (int) $id, 'sekolah_id' => $this->sid()])->update($data);
         $peringatan = $this->peringatanCadangan();
         if ($this->request->isAJAX()) {
-            return $this->response->setJSON(['ok' => true, 'pesan' => 'SPK diperbarui.' . $peringatan]);
+            $balas = ['ok' => true, 'pesan' => 'SPK diperbarui.' . $peringatan];
+            if ((string) $this->request->getPost('lanjut') === 'rincian') {
+                $balas['alih'] = base_url('spk/detail/' . (int) $id . '?tambah=1');
+            }
+            return $this->response->setJSON($balas);
         }
         if ($this->request->getPost('balik') === 'detail') {
             return redirect()->to('spk/detail/' . (int) $id)->with('sukses', 'SPK diperbarui.' . $peringatan);
@@ -350,8 +360,15 @@ class Spk extends BaseController
                 }
             }
         }
+        $negoMap = [];
+        foreach ($db->table('negosiasi')->where('is_deleted', 0)->get()->getResultArray() as $ng) {
+            $negoMap[(int) $ng['bahan_id']] = $ng;
+        }
         foreach ($bahan as &$b) {
             $b['harga_acuan'] = $this->hargaAcuan((int) $b['id']);
+            $ng = $negoMap[(int) $b['id']] ?? null;
+            $b['sumber_acuan'] = $ng && ! empty($ng['harga_nego']) ? 'negosiasi'
+                : ($ng && ! empty($ng['harga_penawaran']) ? 'penawaran' : 'RAB');
             $b['sisa_butuh'] = isset($sisaButuh[(int) $b['id']]) ? max(0, $sisaButuh[(int) $b['id']]) : null;
         }
         unset($b);
@@ -933,6 +950,9 @@ class Spk extends BaseController
         if ($s !== null && ! empty($s['gedung_id'])) {
             $this->tulisPeruntukan($detailId, [['pekerjaan_id' => null, 'gedung_id' => (int) $s['gedung_id'], 'qty' => $qty]]);
         }
+        if ((string) $this->request->getPost('lagi') === '1') {
+            return redirect()->to('spk/detail/' . $spkId . '?tambah=1&pajak=' . $pajak)->with('sukses', $pesan);
+        }
         return redirect()->to('spk/detail/' . $spkId)->with('sukses', $pesan);
     }
 
@@ -1015,18 +1035,91 @@ class Spk extends BaseController
              WHERE d.spk_id IS NULL AND d.sekolah_id = ? AND d.is_deleted = 0 ORDER BY d.id',
             [$this->sid()]
         )->getResultArray();
-        $spk = $this->db()->table('spk')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nomor')->get()->getResultArray();
+        $spk = $this->db()->query(
+            'SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia,
+                    g.nama AS gedung, COALESCE(SUM(d.qty*d.harga),0) AS nilai
+             FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
+             LEFT JOIN gedung g ON g.id = s.gedung_id
+             LEFT JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
+             WHERE s.sekolah_id = ? AND s.is_deleted = 0
+             GROUP BY s.id ORDER BY s.nomor',
+            [$this->sid()]
+        )->getResultArray();
+        foreach ($spk as &$s) {
+            $s['alasan_tidak_layak'] = ($s['status'] ?? '') === 'Batal'
+                ? 'SPK Batal' : $this->rincianTerkunci((int) $s['id']);
+        }
+        unset($s);
         return $this->tampil('spk/belum', ['detail' => $detail, 'spk' => $spk, 'tab_belum' => true], 'Belum Bernomor SPK — Aplikasi PBJ Sekolah');
     }
 
+    /**
+     * Pasang baris belum bernomor ke SPK (satuan lama + massal Paket 2).
+     * Penjaga server: baris & SPK milik sekolah aktif, SPK tidak Batal,
+     * rincian tujuan tidak terkunci (BAST/invoice terbayar), transaksi
+     * + audit; gedung baris yang berbeda dari gedung SPK wajib
+     * dikonfirmasi eksplisit (konfirmasi_gedung) dan peruntukan tidak
+     * diubah diam-diam.
+     */
     public function pasangNomor($detailId)
     {
+        return $this->prosesPasang([(int) $detailId]);
+    }
+
+    public function pasangMassal()
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $this->request->getPost('detail_ids')))));
+        return $this->prosesPasang($ids);
+    }
+
+    private function prosesPasang(array $detailIds)
+    {
+        $balik = redirect()->to('spk?tab=belum');
         $spkId = (int) $this->request->getPost('spk_id');
-        if ($spkId <= 0 || $this->db()->table('spk')->where(['id' => $spkId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->countAllResults() === 0) {
-            return redirect()->to('spk?tab=belum')->with('galat', 'Pilih dulu nomor SPK dari sekolah aktif.');
+        $spk = $spkId > 0 ? $this->db()->table('spk')
+            ->where(['id' => $spkId, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getRowArray() : null;
+        if (! $spk) {
+            return $balik->with('galat', 'Pilih dulu SPK tujuan dari sekolah aktif.');
         }
-        $this->db()->table('spk_detail')->where('id', (int) $detailId)->update(['spk_id' => $spkId, 'updated_at' => waktuDb()]);
-        return redirect()->to('spk?tab=belum')->with('sukses', 'Baris dipasangkan ke SPK.');
+        if (($spk['status'] ?? '') === 'Batal') {
+            return $balik->with('galat', 'SPK ' . fmtSpk((int) $spk['nomor']) . ' berstatus Batal — baris tidak bisa dipasangkan ke SPK yang dibatalkan.');
+        }
+        if ($terkunci = $this->rincianTerkunci($spkId)) {
+            return $balik->with('galat', $terkunci);
+        }
+        if ($detailIds === []) {
+            return $balik->with('galat', 'Centang dulu baris yang akan dipasangkan.');
+        }
+        $baris = $this->db()->table('spk_detail')
+            ->whereIn('id', $detailIds)
+            ->where(['spk_id' => null, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])
+            ->get()->getResultArray();
+        if (count($baris) !== count($detailIds)) {
+            return $balik->with('galat', 'Sebagian baris tidak ditemukan di sekolah aktif atau sudah bernomor — muat ulang halaman lalu coba lagi.');
+        }
+        $bedaGedung = 0;
+        foreach ($baris as $b) {
+            if (! empty($b['gedung_id']) && ! empty($spk['gedung_id'])
+                && (int) $b['gedung_id'] !== (int) $spk['gedung_id']) {
+                $bedaGedung++;
+            }
+        }
+        if ($bedaGedung > 0 && (string) $this->request->getPost('konfirmasi_gedung') !== '1') {
+            return $balik->with('galat', $bedaGedung . ' baris bergedung berbeda dari gedung SPK tujuan — periksa peruntukannya, lalu konfirmasi pemasangan secara eksplisit.');
+        }
+        $total = 0.0;
+        foreach ($baris as $b) {
+            $total += (float) $b['qty'] * (float) $b['harga'];
+        }
+        $db = $this->db();
+        $db->transBegin();
+        $db->table('spk_detail')->whereIn('id', $detailIds)
+            ->where(['spk_id' => null, 'sekolah_id' => $this->sid(), 'is_deleted' => 0])
+            ->update(['spk_id' => $spkId, 'updated_at' => waktuDb()]);
+        $db->transCommit();
+        $this->catatAudit('spk', $spkId, 'pasang-belum-bernomor',
+            count($baris) . ' baris belum bernomor (' . rp($total) . ') dipasangkan ke SPK ' . fmtSpk((int) $spk['nomor']) . '.');
+        return $balik->with('sukses', count($baris) . ' baris (' . rp($total) . ') dipasangkan ke SPK ' . fmtSpk((int) $spk['nomor']) . '.');
     }
 
     private function ambilForm(): array

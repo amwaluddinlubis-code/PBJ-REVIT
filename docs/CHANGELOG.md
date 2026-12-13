@@ -2,6 +2,29 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyederhanaan Belanja Paket 2 (pemangkasan langkah)
+
+- **SPK Baru 4 isian inti** (Penyedia ketik-cari, Paket Pekerjaan,
+  Gedung Tujuan, Tanggal SPK) + chip nomor; Penyedia Baru,
+  penandatangan, tanggal mulai/selesai, dan koreksi nomor di
+  lipatan **Lanjutan**; Nama Penerima hanya tampil untuk penyedia
+  Masyarakat. **Simpan & Isi Rincian** langsung membuka Detail SPK
+  dengan modal Tambah Baris siap.
+- **Tambah Baris: Simpan & Tambah Lagi** (modal terbuka kembali,
+  PPN mengikuti baris sebelumnya) + chip satuan/sisa kebutuhan/
+  harga acuan beserta sumbernya dan total baris hidup.
+- **Belum Bernomor pasang massal per kelompok**: satu SPK tujuan
+  berlabel lengkap, centang/pilih semua hasil saring, konfirmasi
+  jumlah + total + nilai SPK sebelum→sesudah; penjaga server
+  kepemilikan sekolah, SPK Batal, rincian terkunci, beda gedung
+  wajib konfirmasi, transaksi + audit.
+- **Survei/Negosiasi**: bilah Simpan lengket + chip saring +
+  penanda kotor/peringatan belum disimpan + termurah/hemat hidup
+  + **Simpan & Lanjut Negosiasi / Buat SPK**; keadaan kosong
+  Negosiasi menaut ke Survei.
+- **Invoice: Simpan & Catat Bayar** berantai ke modal Jurnal
+  terisi invoice baru + pratinjau bruto→neto.
+
 ## 13 Desember 2026 — Penyederhanaan Belanja Paket 1 (keselamatan & kejelasan)
 
 - **Buat BAP/BAST membuka modal terisi awal** (nomor surat label

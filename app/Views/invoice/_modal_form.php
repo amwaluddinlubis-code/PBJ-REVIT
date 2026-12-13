@@ -41,7 +41,7 @@ foreach ($spk['list'] ?? [] as $s) {
     ],
     'catatan_html' => '<div id="info-warisan-invoice" class="kecil-teks" style="margin-top:10px">Pilih SPK untuk melihat tanggal SPK, BAP, dan BAST yang diwarisi.</div>'
         . '<details class="fm-lipat" style="margin-top:10px"><summary id="judul-tidak-layak">Tidak bisa di-invoice</summary><ul id="daftar-tidak-layak" class="kecil-teks" style="margin:8px 0 0;padding-left:18px"></ul></details>',
-    'tombol' => ['simpan_teks' => 'Simpan', 'hapus_teks' => 'Hapus'],
+    'tombol' => ['simpan_teks' => 'Simpan', 'hapus_teks' => 'Hapus', 'kedua_teks' => 'Simpan & Catat Bayar', 'kedua_nama' => 'lanjut', 'kedua_nilai' => 'bayar'],
 ]) ?>
 <script type="application/json" id="data-invoice"><?= json_encode(array_column($inv ?? [], null, 'id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <script type="application/json" id="data-warisan-spk"><?= json_encode($spk['warisan'] ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

@@ -38,8 +38,28 @@ class Negosiasi extends BaseController
             $b['penawaran'] = $nego[$b['id']]['harga_penawaran'] ?? $b['terpilih'];
             $b['nego'] = $nego[$b['id']]['harga_nego'] ?? null;
         }
+        unset($b);
+        // Chip saring (Paket 2); bawaan 'terpilih' bila ada harga terpilih.
+        $hitung = ['semua' => count($bahan), 'terpilih' => 0, 'belum-nego' => 0, 'sudah-nego' => 0];
+        foreach ($bahan as $b) {
+            $hitung['terpilih'] += $b['terpilih'] !== null ? 1 : 0;
+            $hitung['belum-nego'] += ($b['terpilih'] !== null && $b['nego'] === null) ? 1 : 0;
+            $hitung['sudah-nego'] += $b['nego'] !== null ? 1 : 0;
+        }
+        $saring = (string) $this->request->getGet('saring');
+        if (! isset($hitung[$saring])) {
+            $saring = $hitung['terpilih'] > 0 ? 'terpilih' : 'semua';
+        }
+        $bahanTampil = array_values(array_filter($bahan, static fn ($b) => match ($saring) {
+            'terpilih' => $b['terpilih'] !== null,
+            'belum-nego' => $b['terpilih'] !== null && $b['nego'] === null,
+            'sudah-nego' => $b['nego'] !== null,
+            default => true,
+        }));
         return $this->tampil('negosiasi/index', [
-            'identitas' => $identitas, 'bahan' => $bahan,
+            'identitas' => $identitas, 'bahan' => $bahanTampil,
+            'saring' => $saring, 'hitung_saring' => $hitung,
+            'jml_terpilih' => $hitung['terpilih'],
         ], 'Negosiasi — Aplikasi PBJ Sekolah');
     }
 
@@ -63,9 +83,15 @@ class Negosiasi extends BaseController
                     'Harga nego ' . $nama . ' (' . rp($nego) . ') melebihi harga penawaran (' . rp($tawar) . ') — hasil negosiasi tidak boleh lebih mahal dari penawaran.');
             }
         }
+        $milik = array_flip(array_map('intval', array_column(
+            $db->table('bahan')->select('id')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray(), 'id'
+        )));
         $db->transStart();
         foreach ($penawaran as $bahanId => $nilai) {
             $bid = (int) $bahanId;
+            if (! isset($milik[$bid])) {
+                continue; // isolasi sekolah
+            }
             $data = [
                 'harga_penawaran' => ($nilai === '' || $nilai === null) ? null : (int) $nilai,
                 'harga_nego' => (isset($negoIn[$bid]) && $negoIn[$bid] !== '') ? (int) $negoIn[$bid] : null,
@@ -79,6 +105,10 @@ class Negosiasi extends BaseController
             }
         }
         $db->transComplete();
+        $this->catatAudit('negosiasi', null, 'simpan', 'Hasil negosiasi disimpan (' . count($penawaran) . ' bahan).');
+        if ((string) $this->request->getPost('lanjut') === 'spk') {
+            return redirect()->to('spk')->with('sukses', 'Hasil negosiasi disimpan — harga nego menjadi acuan SPK. Buat SPK dari Register SPK.');
+        }
         return redirect()->to('survei?tab=negosiasi')->with('sukses', 'Hasil negosiasi disimpan. Harga ini menjadi acuan pertama saat mengisi SPK Detail.');
     }
 

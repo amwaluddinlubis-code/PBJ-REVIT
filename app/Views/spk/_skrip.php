@@ -44,6 +44,20 @@ window.bukaTambahBaris = function () {
   // tampil koma desimal sama seperti kolom QTY, parser desimalIndo).
   var pilih = document.getElementById('pilihBahan');
   if (!pilih) return; // rincian terkunci: modal Tambah Baris tidak dirender
+  var angkaIndo = function (v) {
+    v = String(v || '').replace(/[^0-9,.-]/g, '');
+    if (v.indexOf(',') > -1) v = v.replace(/\./g, '').replace(',', '.');
+    return parseFloat(v) || 0;
+  };
+  var segarTotalBaris = function () {
+    var opt = pilih.options[pilih.selectedIndex];
+    var acuan = opt ? Number(opt.getAttribute('data-harga') || 0) : 0;
+    var hargaIsi = angkaIndo(document.getElementById('hargaIsi').value);
+    var qty = angkaIndo(document.getElementById('qtyIsi').value);
+    var total = Math.round(qty * (hargaIsi || acuan));
+    document.getElementById('total-baris-hidup').textContent =
+      'Total baris: Rp ' + total.toLocaleString('id-ID');
+  };
   pilih.addEventListener('change', function () {
     var opt = this.options[this.selectedIndex];
     var h = opt.getAttribute('data-harga');
@@ -51,6 +65,29 @@ window.bukaTambahBaris = function () {
     var sisa = opt.getAttribute('data-sisa');
     var qty = document.getElementById('qtyIsi');
     if (qty && sisa !== null && sisa !== '') qty.value = String(sisa).replace('.', ',');
+    var chip = document.getElementById('chip-acuan-baris');
+    if (chip) {
+      chip.hidden = !opt.value;
+      chip.textContent = opt.value
+        ? ('Satuan ' + (opt.getAttribute('data-satuan') || '—')
+          + (sisa ? ' · sisa kebutuhan ' + String(sisa).replace('.', ',') : '')
+          + ' · acuan Rp ' + Number(h || 0).toLocaleString('id-ID')
+          + ' (' + (opt.getAttribute('data-sumber') || 'RAB') + ')')
+        : '';
+    }
+    segarTotalBaris();
   });
+  ['qtyIsi', 'hargaIsi'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', segarTotalBaris);
+  });
+  // Rantai Simpan & Isi Rincian / Simpan & Tambah Lagi (?tambah=1):
+  // modal langsung terbuka, PPN mengikuti baris sebelumnya.
+  var q = new URLSearchParams(window.location.search);
+  if (q.get('tambah') === '1') {
+    window.bukaTambahBaris();
+    var pajak = document.getElementById('pajakIsi');
+    if (pajak && q.get('pajak') === '1') pajak.checked = true;
+  }
 })();
 </script>

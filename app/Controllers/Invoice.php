@@ -167,6 +167,9 @@ class Invoice extends BaseController
         }
         $db->transCommit();
         $this->catatAudit('invoice', $invoiceId, $id > 0 ? 'ubah' : 'buat', 'Invoice urut ' . (int) $data['nomor_urut'] . ' (bruto ' . rp((float) $data['nilai']) . ') ' . ($id > 0 ? 'diperbarui' : 'dicatat') . '.');
+        if ((string) $this->request->getPost('lanjut') === 'bayar') {
+            return $this->balasForm(true, 'Invoice tersimpan — lanjut catat pembayaran.', base_url('invoice/jurnal?invoice=' . $invoiceId));
+        }
         return $this->balasForm(true, $id > 0 ? 'Invoice diperbarui.' : 'Invoice dicatat.');
     }
 
