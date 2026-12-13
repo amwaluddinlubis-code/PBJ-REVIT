@@ -34,13 +34,24 @@ class Penerimaan extends BaseController
             ->orderBy('tanggal')->orderBy('id')->get()->getResultArray();
 
         $fisik = $this->persenFisik();
+        // Paket 1 Keuangan: satu aturan tanggal bawaan + label asal,
+        // tahap tersisa pertama (bukan selalu Tahap 1), kanal penerimaan
+        // terakhir, dan saldo kanal per tanggal untuk pratinjau modal.
+        [$tglBawaan, $tglAsal] = $this->tanggalBawaanKeuangan();
+        $target1 = round($pagu * 0.7);
+        $target2 = round($pagu * 0.3);
+        $tahapTersisa = $per[1] < $target1 ? 1 : 2;
+        $kanalTerakhir = $daftar !== [] ? (string) (end($daftar)['kanal'] ?? 'bank') : 'bank';
 
         return $this->tampil('penerimaan/index', [
             'pagu' => $pagu,
-            'target1' => round($pagu * 0.7), 'target2' => round($pagu * 0.3),
+            'target1' => $target1, 'target2' => $target2,
             'terima1' => $per[1], 'terima2' => $per[2], 'terimaLain' => $per['lain'],
             'daftar' => $daftar, 'fisik' => $fisik,
-            'tgl_bayar_default' => $this->tanggalBulanBekerja(),
+            'tgl_bayar_default' => $tglBawaan, 'tgl_bayar_asal' => $tglAsal,
+            'tahap_tersisa' => $tahapTersisa, 'kanal_terakhir' => $kanalTerakhir,
+            'saldo_bank_per_tanggal' => $this->saldoPerTanggal('bank'),
+            'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
         ] + $this->batasBuku(), 'Penerimaan Dana Bantuan — Aplikasi PBJ Sekolah');
     }
 

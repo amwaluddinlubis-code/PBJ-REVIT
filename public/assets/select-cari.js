@@ -159,6 +159,7 @@ window.inisiasiSelectCari = function (akar) {
       segarkan();
       tutup();
       tombol.focus();
+      if (window.tandaiKotorDariPengguna) window.tandaiKotorDariPengguna(sel);
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     }
 

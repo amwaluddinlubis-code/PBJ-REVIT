@@ -206,8 +206,22 @@ class BukuKas extends BaseController
         $bt = $this->bulanTerbuka();
         $ringkasTerbuka = null;
         $belumBayarBulan = 0;
+        // Paket 2 Keuangan: dasar pratinjau Tutup Buku terpandu — saldo
+        // bank/tunai Bulan Terbuka + bunga/pajak bunga/biaya yang sudah
+        // tercatat otomatis bulan ini (tidak dihitung dua kali).
+        $saldoBankTerbuka = 0.0;
+        $saldoTunaiTerbuka = 0.0;
+        $otomatisTercatat = ['bunga_bank' => false, 'pajak_bunga' => false, 'biaya_bank' => false];
         if ($bt !== null && $diBku) {
             [$sa, $br, $sk] = $this->susunBulan('bku', $bt['ym']);
+            [, , $saldoBankTerbuka] = $this->susunBulan('bank', $bt['ym']);
+            [, , $saldoTunaiTerbuka] = $this->susunBulan('tunai', $bt['ym']);
+            foreach (array_keys($otomatisTercatat) as $katOtomatis) {
+                $otomatisTercatat[$katOtomatis] = (int) $this->db()->query(
+                    'SELECT COUNT(*) j FROM kas_transaksi WHERE sekolah_id = ? AND kategori = ? AND is_deleted = 0 AND tanggal LIKE ?',
+                    [$this->sid(), $katOtomatis, $bt['ym'] . '%']
+                )->getRow()->j > 0;
+            }
             $ringkasTerbuka = [
                 'saldo_awal' => $sa, 'saldo_akhir' => $sk, 'jumlah_baris' => count($br),
                 'total_masuk' => array_sum(array_column($br, 'masuk')),
@@ -297,6 +311,7 @@ class BukuKas extends BaseController
         )->getResultArray() as $p) {
             $opsiPekerjaanUpah[(int) $p['id']] = $p['nama_gedung'] . ' — ' . $p['nama'];
         }
+        [$tglBawaanKas, $tglAsalKas] = $this->tanggalBawaanKeuangan();
         return $this->tampil('bukukas/index', [
             'buku' => $buku, 'nama_buku' => $this->namaBuku($buku), 'bulan' => $bulan,
             'label_saldo_awal' => $this->labelSaldoAwal($buku, $bulan), 'tgl_saldo_awal' => $bulan . '-01',
@@ -305,7 +320,18 @@ class BukuKas extends BaseController
             'opsi_gedung_upah' => $opsiGedungUpah, 'opsi_pekerjaan_upah' => $opsiPekerjaanUpah,
             'saldo_awal' => $saldoAwal, 'baris' => $baris, 'saldo_akhir' => $saldoAkhir,
             'manual' => $manual, 'manual_panel' => $manualPanel, 'pilihan_koreksi' => $pilihanKoreksi,
-            'tgl_bayar_default' => $this->tanggalBulanBekerja(),
+            // Paket 1+2 Keuangan: satu aturan tanggal bawaan + label
+            // asal, saldo kanal per tanggal untuk pratinjau modal
+            // Kas/Tarik Tunai, dasar pratinjau Tutup Buku, dan penanda
+            // No. Bukti sementara (belum snapshot beku).
+            'tgl_bayar_default' => $tglBawaanKas,
+            'tgl_bayar_asal' => $tglAsalKas,
+            'saldo_bank_per_tanggal' => $this->saldoPerTanggal('bank'),
+            'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
+            'saldo_bank_terbuka' => $saldoBankTerbuka,
+            'saldo_tunai_terbuka' => $saldoTunaiTerbuka,
+            'otomatis_tercatat' => $otomatisTercatat,
+            'nomor_sementara' => $this->snapshotBulan($bulan) === null,
             'buku_terbuka' => $bt, 'ringkas_terbuka' => $ringkasTerbuka,
             'daftar_tutup' => $diBku ? $this->petaTutupBuku() : [], 'belum_bayar_bulan' => $belumBayarBulan,
             'spj_belum_lengkap' => $diBku ? $this->bulanTanpaSnapshot() : [],
@@ -847,10 +873,12 @@ class BukuKas extends BaseController
         $bulan = (string) ($this->request->getGet('bulan') ?? '');
         $tertutup = $this->petaTutupBuku();
         if (! preg_match('/^\d{4}-\d{2}$/', $bulan)) {
-            $bulan = $tertutup !== [] ? sprintf('%04d-%02d', (int) end($tertutup)['tahun'], (int) array_key_last($tertutup)) : date('Y-m');
+            // Bawaan bulan tertutup terakhir; belum ada yang tertutup =
+            // kosong (keadaan kosong berpanduan), bukan bulan kalender.
+            $bulan = $tertutup !== [] ? sprintf('%04d-%02d', (int) end($tertutup)['tahun'], (int) array_key_last($tertutup)) : '';
         }
-        $snap = $this->snapshotBulan($bulan);
-        [$thn, $bln] = array_map('intval', explode('-', $bulan));
+        $snap = $bulan !== '' ? $this->snapshotBulan($bulan) : null;
+        [$thn, $bln] = $bulan !== '' ? array_map('intval', explode('-', $bulan)) : [0, 0];
         $tutup = $tertutup[$bln] ?? null;
         if ($tutup !== null && (int) $tutup['tahun'] !== $thn) {
             $tutup = null;

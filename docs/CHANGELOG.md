@@ -2,6 +2,31 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyederhanaan Keuangan Paket 1+2
+
+- **Satu aturan tanggal bawaan form Keuangan** (Penerimaan, Kas/
+  Tarik Tunai, Setor, Upah) + label asal: hari ini bila di Bulan
+  Terbuka, selain itu pencatatan terakhir di Bulan Terbuka;
+  rentang pemilih Upah selalu sah walau lantai melewati Bulan
+  Terbuka.
+- **Setor per baris kewajiban** terwarisi jenis/masa/jumlah, masa
+  jadi pemilih kewajiban (bukan teks bebas; Lanjutan berpemilih
+  bulan untuk setoran di luar daftar); **Catat per tahap
+  penerimaan** terwarisi tahap tersisa + kekurangan + kanal
+  terakhir.
+- Panel catat/tabel buku terbuka bawaan, **Tutup Buku terlipat**;
+  cacat render tab SPJ diperbaiki (keadaan kosong tanpa bulan
+  kalender); **Kosongkan/Buka Kembali** ke zona bahaya terlipat;
+  tanda kotor hanya dari ketikan user; **No. Bukti sementara**
+  berlabel sementara sampai snapshot beku.
+- **Pratinjau bruto/pungut/bersih + saldo kanal** pada modal
+  Upah/Setor/Kas/Tarik Tunai/Penerimaan; **Tutup Buku terpandu**
+  selisih langsung + konfirmasi saldo akhir sesudah bunga/pajak
+  bunga/biaya bank otomatis.
+- Penjaga tidak berubah: Bulan Terbuka berurutan, lantai tanggal,
+  saldo kanal tidak minus, masa pajak, snapshot SPJ beku, buka
+  kembali admin beralasan, peran + audit + isolasi sekolah.
+
 ## 13 Desember 2026 — Penyederhanaan Belanja Paket 2 (pemangkasan langkah)
 
 - **SPK Baru 4 isian inti** (Penyedia ketik-cari, Paket Pekerjaan,

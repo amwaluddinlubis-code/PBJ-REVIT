@@ -47,10 +47,15 @@ class Setor extends BaseController
                 $setorSisa += (float) $s['jumlah'];
             }
         }
+        // Paket 1+2 Keuangan: satu aturan tanggal bawaan + label asal
+        // (bukan tanggal 1 Bulan Terbuka sebelum kewajiban) dan saldo
+        // bank per tanggal untuk pratinjau modal Setor.
+        [$tglBawaan, $tglAsal] = $this->tanggalBawaanKeuangan();
         return $this->tampil('setor/index', [
             'baris' => $baris, 'setor' => $setor,
             'sisa' => $sisa, 'setor_sisa' => $setorSisa,
-            'tgl_bayar_default' => $this->tanggalBulanBekerja(),
+            'tgl_bayar_default' => $tglBawaan, 'tgl_bayar_asal' => $tglAsal,
+            'saldo_bank_per_tanggal' => $this->saldoPerTanggal('bank'),
         ] + $this->batasBuku(), 'Bukti Setor & Pajak — Aplikasi PBJ Sekolah');
     }
 

@@ -51,6 +51,21 @@ class TestableBaseController extends BaseController
         return $this->tanggalBawaanDari($warisan, $bt, $hariIni, $lantai, $labelWarisan);
     }
 
+    public function pubTanggalBawaanKeuanganDari(?array $bt, string $hariIni, ?string $terakhirDiBulanTerbuka, ?string $lantai = null, string $labelLantai = 'pencatatan terakhir'): array
+    {
+        return $this->tanggalBawaanKeuanganDari($bt, $hariIni, $terakhirDiBulanTerbuka, $lantai, $labelLantai);
+    }
+
+    public function pubRentangTanggalKeuanganDari(?array $bt, ?string $lantai = null): array
+    {
+        return $this->rentangTanggalKeuanganDari($bt, $lantai);
+    }
+
+    public function pubPratinjauTutupBukuDari(array $dasar, array $isian, array $sudahAda): array
+    {
+        return $this->pratinjauTutupBukuDari($dasar, $isian, $sudahAda);
+    }
+
     public function pubPajakPembelian(float $nilai, float $ppnTermasuk): array
     {
         return $this->pajakPembelian($nilai, $ppnTermasuk);

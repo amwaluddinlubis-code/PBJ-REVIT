@@ -14,7 +14,7 @@
         <input type="month" name="bulan" value="<?= esc($bulan) ?>">
         <button type="submit" class="kecil abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Tampilkan</button>
       </form>
-      <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=' . $buku . '&bulan=' . $bulan) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Bulan Ini</a>
+      <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=' . $buku . '&bulan=' . $bulan) ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak <?= esc($namaBulan($bulan)) ?></a>
     </div>
   </div>
 </details>
@@ -24,8 +24,9 @@
      (perilaku tutup bersama form-modal.js lewat data-form-modal). -->
 <?= modal_info('modal-info-bukukas', 'Informasi Pembukuan', '<p style="margin-top:0;text-align:left">Pembukuan menurut Juknis Revitalisasi SMP 2026. Isi buku tergabung otomatis dari pembayaran invoice (sesuai kanal pembayarannya — tunai atau bank), pembayaran upah (tunai), bukti setor ke kas negara, dan transaksi manual (dicatat di tab Buku Kas Umum). Baris pembayaran dan baris pungut/setor pajak dicatat terpisah — pungutan pajak tampil sebagai baris penerimaan tersendiri dan dirangkum di Buku Pajak (saldo = pajak belum disetor). Buku ditutup setiap akhir bulan. Baris pada bulan terbuka dapat diubah lewat tombol <strong>Ubah</strong> (transaksi manual, jurnal pembayaran, pembayaran upah); baris pungut pajak adalah turunan pembayaran dan mengikuti perubahan pembayarannya.</p>') ?>
 
-<details class="panel panel-lipat" data-lipat-id="bukukas-bulan">
-  <summary><?= esc($nama_buku) ?> — Bulan <?= esc($namaBulan($bulan)) ?></summary>
+<details class="panel panel-lipat" data-lipat-id="bukukas-bulan-v2" open>
+  <summary><?= esc($nama_buku) ?> — Bulan <?= esc($namaBulan($bulan)) ?><?= ! empty($nomor_sementara) ? ' <span class="lencana kuning">No. Bukti sementara</span>' : '' ?></summary>
+  <?php if (! empty($nomor_sementara)): ?><p class="kecil-teks" style="margin-top:0">Nomor bukti bulan ini masih <strong>sementara</strong> (urut pencatatan) dan baru beku sesudah Tutup Buku — jangan dirujuk sebagai nomor resmi.</p><?php endif; ?>
 
   <?php
   // Tabel buku bulan ini: saldo awal, mutasi dengan saldo berjalan, saldo akhir.
@@ -66,7 +67,9 @@
           }
       }
       $barisBuku[] = ['sel' => [
-          (string) ($e['nomor'] ?? ''),
+          ! empty($nomor_sementara)
+              ? ['html' => esc((string) ($e['nomor'] ?? '')) . ' <span class="kecil-teks">(sementara)</span>']
+              : (string) ($e['nomor'] ?? ''),
           (string) tgl($e['tanggal'] ?? null),
           ['html' => esc($e['uraian']) . ' <span class="kecil-teks">(' . ($labelSumber[$e['sumber']] ?? 'bukti setor') . ')</span>'],
           ['teks' => $e['masuk'] > 0 ? rp($e['masuk']) : '—', 'angka' => true],
@@ -89,7 +92,7 @@
       'cari' => 'Cari transaksi…',
       'paginasi' => 25,
       'kolom' => [
-          ['judul' => 'No. Bukti'],
+          ['judul' => ! empty($nomor_sementara) ? 'No. Bukti (sementara)' : 'No. Bukti'],
           ['judul' => 'Tanggal'],
           ['judul' => 'Uraian'],
           ['judul' => 'Penerimaan', 'angka' => true],
@@ -104,7 +107,7 @@
 
 <?php if ($buku === 'bku'): ?>
 <?php // Panel pencatatan + Tutup Buku hanya di tab Buku Kas Umum (satu fitur satu rumah); tab lain menampilkan bukunya saja. ?>
-<details class="panel panel-lipat" data-lipat-id="bukukas-catat-transaksi-manual" data-bulk-akar x-data="komponenBulk('form-bulk-kas','ids-kas')">
+<details class="panel panel-lipat" data-lipat-id="bukukas-catat-transaksi-manual-v2" open data-bulk-akar x-data="komponenBulk('form-bulk-kas','ids-kas')">
   <summary>Catat Transaksi Kas Manual</summary>
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
@@ -116,13 +119,6 @@
       <span id="ids-kas"></span>
       <button type="button" class="bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} transaksi kas terpilih dari buku?')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
     </form>
-    <details class="aksi-lanjutan" style="margin-left:auto">
-      <summary class="tombol kecil abu">Aksi lanjutan</summary>
-      <form method="post" action="<?= base_url('buku-kas/kosongkan') ?>" data-konfirmasi="Kosongkan transaksi kas manual sekolah ini? Semua <?= count($manual_panel) ?> transaksi kas yang dicatat manual akan dihapus (hapus lunak). Baris buku dari jurnal pembayaran, upah, bukti setor, dan penerimaan dana tidak ikut terhapus — dikelola di modul masing-masing." data-konfirmasi-judul="Kosongkan Transaksi Kas Manual" data-konfirmasi-tombol="Ya, Kosongkan" style="margin-top:8px">
-        <?= csrf_field() ?>
-        <button type="submit" class="bahaya-garis kecil" title="Kosongkan Transaksi Manual"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Transaksi</button>
-      </form>
-    </details>
     <?php endif; ?>
   </div>
   <p class="kecil-teks">Pembayaran invoice, pembayaran upah, penerimaan dana, dan penyetoran pajak/sisa dana tidak dicatat di sini — sudah masuk buku secara otomatis dari modulnya masing-masing: <a href="<?= base_url('penerimaan-dana') ?>">Penerimaan Dana</a> · <a href="<?= base_url('bukti-setor') ?>">Bukti Setor &amp; Pajak</a> · <a href="<?= base_url('invoice/jurnal') ?>">Jurnal Pembayaran</a> · <a href="<?= base_url('upah') ?>">Pembayaran Upah</a>. Panel ini hanya untuk transaksi kas lain-lain di luar modul tersebut.</p>
@@ -157,10 +153,16 @@
       'baris' => $barisManual,
   ]);
   ?>
+  <details class="zona-bahaya-lipat"><summary>Zona bahaya — Kosongkan</summary><div style="margin-top:10px">
+    <form method="post" action="<?= base_url('buku-kas/kosongkan') ?>" data-konfirmasi="Kosongkan transaksi kas manual sekolah ini? Semua <?= count($manual_panel) ?> transaksi kas yang dicatat manual akan dihapus (hapus lunak). Baris buku dari jurnal pembayaran, upah, bukti setor, dan penerimaan dana tidak ikut terhapus — dikelola di modul masing-masing." data-konfirmasi-judul="Kosongkan Transaksi Kas Manual" data-konfirmasi-tombol="Ya, Kosongkan">
+      <?= csrf_field() ?>
+      <button type="submit" class="bahaya-garis" title="Kosongkan Transaksi Manual"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Transaksi</button>
+    </form>
+  </div></details>
   <?php endif; ?>
 </details>
 
-<details class="panel panel-lipat" data-lipat-id="bukukas-tutup-buku" id="panel-tutup-buku" open>
+<details class="panel panel-lipat" data-lipat-id="bukukas-tutup-buku-v2" id="panel-tutup-buku">
   <summary>Tutup Buku Bulanan</summary>
 
   <?php if ($buku_terbuka !== null): ?>
@@ -180,19 +182,71 @@
   <?php if (! empty($spj_belum_lengkap)): ?>
   <p class="kecil-teks">Perhatian: SPJ bulan <?= esc(implode(', ', array_map(static fn ($ym) => bulanTahun($ym), $spj_belum_lengkap))) ?> belum lengkap (belum ada snapshot bukti) — lihat menu <a href="<?= base_url('buku-kas?buku=spj') ?>">SPJ Bulanan</a>.</p>
   <?php endif; ?>
-  <form method="post" action="<?= base_url('buku-kas/tutup') ?>" data-konfirmasi="Tutup buku <?= esc($buku_terbuka['label']) ?> dengan saldo akhir <?= rp($ringkas_terbuka['saldo_akhir']) ?>? Sesudah ditutup, transaksi bulan ini tidak bisa dicatat/diubah/dihapus lagi dan pencatatan berikutnya masuk bulan berikutnya." data-konfirmasi-judul="Tutup Buku <?= esc($buku_terbuka['label']) ?>" data-konfirmasi-tombol="Ya, Tutup Buku">
+  <form id="form-tutup-buku" method="post" action="<?= base_url('buku-kas/tutup') ?>" data-konfirmasi="Tutup buku <?= esc($buku_terbuka['label'], 'attr') ?> dengan saldo akhir <?= rp($ringkas_terbuka['saldo_akhir']) ?> (sebelum bunga/biaya otomatis)? Sesudah ditutup, transaksi bulan ini tidak bisa dicatat/diubah/dihapus lagi dan pencatatan berikutnya masuk bulan berikutnya." data-konfirmasi-judul="Tutup Buku <?= esc($buku_terbuka['label'], 'attr') ?>" data-konfirmasi-tombol="Ya, Tutup Buku">
     <?= csrf_field() ?>
-    <p class="kecil-teks" style="margin:8px 0 6px"><strong>Daftar periksa rekonsiliasi (wajib diisi, 0 bila tidak ada):</strong> bunga, pajak bunga &amp; biaya bank yang dinyatakan dicatat otomatis sebagai transaksi kas bertanggal akhir bulan ini bila belum tercatat (bunga &amp; pajak bunga sebagai Penerimaan kanal bank).</p>
+    <p class="kecil-teks" style="margin:8px 0 6px"><strong>Tutup buku terpandu:</strong> 1) isi saldo koran &amp; kas fisik, 2) isi bunga/pajak bunga/biaya bank bulan ini (0 bila tidak ada — dicatat otomatis bertanggal akhir bulan bila belum tercatat), 3) periksa selisih langsung + saldo akhir sesudah pencatatan otomatis di bawah, jelaskan selisih bila ada, lalu tutup.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-      <label class="kecil-teks">Saldo rekening koran bank (Rp)<br><input type="text" name="saldo_koran" inputmode="numeric" required placeholder="0" style="max-width:190px"></label>
-      <label class="kecil-teks">Kas fisik hasil opname (Rp)<br><input type="text" name="kas_fisik" inputmode="numeric" required placeholder="0" style="max-width:190px"></label>
-      <label class="kecil-teks">Bunga bank bulan ini (Rp)<br><input type="text" name="bunga_bank" inputmode="numeric" required placeholder="0" style="max-width:170px"></label>
-      <label class="kecil-teks">Pajak bunga bank bulan ini (Rp)<br><input type="text" name="pajak_bunga" inputmode="numeric" placeholder="0" style="max-width:190px"></label>
-      <label class="kecil-teks">Biaya bank bulan ini (Rp)<br><input type="text" name="biaya_bank" inputmode="numeric" required placeholder="0" style="max-width:170px"></label>
-      <label class="kecil-teks">Penjelasan selisih (bila ada)<br><input type="text" name="penjelasan_rekon" placeholder="opsional" style="max-width:240px"></label>
+      <label class="kecil-teks">1 · Saldo rekening koran bank (Rp)<br><input type="text" name="saldo_koran" data-uang inputmode="numeric" required placeholder="0" style="max-width:190px"></label>
+      <label class="kecil-teks">1 · Kas fisik hasil opname (Rp)<br><input type="text" name="kas_fisik" data-uang inputmode="numeric" required placeholder="0" style="max-width:190px"></label>
+      <label class="kecil-teks">2 · Bunga bank bulan ini (Rp)<?= ! empty($otomatis_tercatat['bunga_bank']) ? ' — sudah tercatat' : '' ?><br><input type="text" name="bunga_bank" data-uang inputmode="numeric" required placeholder="0" style="max-width:170px"></label>
+      <label class="kecil-teks">2 · Pajak bunga bank bulan ini (Rp)<?= ! empty($otomatis_tercatat['pajak_bunga']) ? ' — sudah tercatat' : '' ?><br><input type="text" name="pajak_bunga" data-uang inputmode="numeric" placeholder="0" style="max-width:190px"></label>
+      <label class="kecil-teks">2 · Biaya bank bulan ini (Rp)<?= ! empty($otomatis_tercatat['biaya_bank']) ? ' — sudah tercatat' : '' ?><br><input type="text" name="biaya_bank" data-uang inputmode="numeric" required placeholder="0" style="max-width:170px"></label>
+      <label class="kecil-teks">3 · Penjelasan selisih (wajib bila ada selisih)<br><input type="text" name="penjelasan_rekon" placeholder="cth. setoran dalam perjalanan" style="max-width:240px"></label>
       <button type="submit" title="Tutup Buku <?= esc($buku_terbuka['label'], 'attr') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kunci') ?></span> Tutup Buku</button>
     </div>
+    <div id="pratinjau-tutup-buku" class="pratinjau-uang" aria-live="polite"></div>
   </form>
+  <script>
+  // Pratinjau Tutup Buku terpandu (Paket 2 Keuangan): selisih
+  // rekonsiliasi langsung + saldo akhir SESUDAH bunga/pajak
+  // bunga/biaya otomatis (yang sudah tercatat tidak dihitung dua
+  // kali, cermin pratinjauTutupBukuDari server); teks konfirmasi
+  // diperbarui memakai saldo akhir sesudah itu. Server menghitung
+  // ulang + membekukan snapshot saat tutup.
+  (function () {
+    var form = document.getElementById('form-tutup-buku');
+    var kotak = document.getElementById('pratinjau-tutup-buku');
+    if (!form || !kotak) return;
+    var dasar = {
+      saldoAkhir: <?= json_encode((float) $ringkas_terbuka['saldo_akhir']) ?>,
+      saldoBank: <?= json_encode((float) ($saldo_bank_terbuka ?? 0)) ?>,
+      saldoTunai: <?= json_encode((float) ($saldo_tunai_terbuka ?? 0)) ?>,
+      sudah: <?= json_encode($otomatis_tercatat ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+      label: <?= json_encode($buku_terbuka['label'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>
+    };
+    function angka(nama) {
+      var el = form.querySelector('input[name="' + nama + '"]');
+      return { nilai: parseFloat(String(el ? el.value : '').replace(/[^\d]/g, '')) || 0, terisi: !!(el && String(el.value).trim() !== '') };
+    }
+    function rpJs(n) { return Math.round(n).toLocaleString('id-ID'); }
+    function baris(label, nilai, kelas) { return '<div class="baris-uang' + (kelas ? ' ' + kelas : '') + '"><span>' + label + '</span><strong>' + nilai + '</strong></div>'; }
+    function segarkan() {
+      var koran = angka('saldo_koran'), fisik = angka('kas_fisik');
+      var bunga = angka('bunga_bank').nilai, pajak = angka('pajak_bunga').nilai, biaya = angka('biaya_bank').nilai;
+      var tambahan = (dasar.sudah.bunga_bank ? 0 : bunga) + (dasar.sudah.pajak_bunga ? 0 : pajak) - (dasar.sudah.biaya_bank ? 0 : biaya);
+      var saldoAkhirSesudah = dasar.saldoAkhir + tambahan;
+      var saldoBankSesudah = dasar.saldoBank + tambahan;
+      var selisihBank = koran.terisi ? koran.nilai - saldoBankSesudah : null;
+      var selisihTunai = fisik.terisi ? fisik.nilai - dasar.saldoTunai : null;
+      kotak.innerHTML = baris('Saldo akhir sebelum bunga/biaya otomatis', rpJs(dasar.saldoAkhir))
+        + baris('Bunga + pajak bunga − biaya bank otomatis' + (tambahan === 0 ? ' (tidak ada tambahan baru)' : ''), rpJs(tambahan))
+        + baris('Saldo akhir sesudah bunga/biaya otomatis', rpJs(saldoAkhirSesudah), 'neto')
+        + baris('Selisih bank (koran − saldo bank sesudah otomatis)', selisihBank === null ? 'isi saldo koran dulu' : rpJs(selisihBank), selisihBank !== null && selisihBank !== 0 ? 'minus' : '')
+        + baris('Selisih tunai (kas fisik − saldo kas tunai)', selisihTunai === null ? 'isi kas fisik dulu' : rpJs(selisihTunai), selisihTunai !== null && selisihTunai !== 0 ? 'minus' : '')
+        + ((selisihBank !== null && selisihBank !== 0) || (selisihTunai !== null && selisihTunai !== 0)
+          ? '<p class="peringatan-pratinjau">Ada selisih rekonsiliasi — isi penjelasan selisih sebelum menutup buku.</p>' : '');
+      var penjelasan = form.querySelector('input[name="penjelasan_rekon"]');
+      if (penjelasan) penjelasan.required = (selisihBank !== null && selisihBank !== 0) || (selisihTunai !== null && selisihTunai !== 0);
+      form.setAttribute('data-konfirmasi', 'Tutup buku ' + dasar.label + ' dengan saldo akhir ' + rpJs(saldoAkhirSesudah)
+        + ' (sesudah bunga/pajak bunga/biaya bank otomatis dicatat'
+        + (selisihBank !== null ? '; selisih bank ' + rpJs(selisihBank) : '')
+        + (selisihTunai !== null ? '; selisih tunai ' + rpJs(selisihTunai) : '')
+        + ')? Sesudah ditutup, transaksi bulan ini tidak bisa dicatat/diubah/dihapus lagi dan pencatatan berikutnya masuk bulan berikutnya.');
+    }
+    form.addEventListener('input', segarkan);
+    segarkan();
+  })();
+  </script>
   <?php else: ?>
   <p style="margin-top:0">Seluruh bulan tahun anggaran ini sudah ditutup. Pencatatan uang tidak diterima lagi; buka kembali buku (admin) bila memang perlu koreksi.</p>
   <?php endif; ?>
@@ -202,13 +256,6 @@
   <?php
   $barisTutup = [];
   foreach ($daftar_tutup as $b => $t) {
-      $aksi = '<span class="kecil-teks">—</span>';
-      if ($saya_admin) {
-          $aksi = '<form class="inline" method="post" action="' . base_url('buku-kas/buka-kembali/' . $t['id']) . '" data-konfirmasi="Buka kembali buku bulan ini? Bulan ini dan bulan-bulan sesudahnya kembali terbuka dan harus ditutup ulang berurutan." data-konfirmasi-judul="Buka Kembali Buku" data-konfirmasi-tombol="Ya, Buka Kembali">'
-              . csrf_field()
-              . '<input type="text" name="alasan" placeholder="Alasan (wajib)" required style="max-width:190px"> '
-              . '<button class="kecil abu" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('putar') . '</span> Buka Kembali</button></form>';
-      }
       $rekon = '—';
       if (($t['saldo_koran'] ?? null) !== null) {
           $rekon = 'koran ' . rp($t['saldo_koran']) . ' · selisih bank ' . rp($t['selisih_bank'] ?? 0)
@@ -225,7 +272,6 @@
           ['teks' => rp($t['saldo_akhir']), 'angka' => true],
           $rekon,
           (string) ($t['ditutup_oleh'] ?? '—') . ' · ' . (string) tglWaktu($t['ditutup_pada'] ?? null),
-          ['html' => $aksi],
       ]];
   }
   echo tabel_bantu([
@@ -239,11 +285,23 @@
           ['judul' => 'Saldo Akhir', 'angka' => true],
           ['judul' => 'Rekonsiliasi'],
           ['judul' => 'Ditutup Oleh'],
-          ['judul' => ''],
       ],
       'baris' => $barisTutup,
   ]);
   ?>
+  <?php if ($saya_admin): ?>
+  <details class="zona-bahaya-lipat"><summary>Zona bahaya — Buka Kembali Buku (admin, wajib alasan)</summary>
+    <p class="kecil-teks">Membuka kembali satu bulan membuka bulan itu dan bulan-bulan sesudahnya; semuanya harus ditutup ulang berurutan dan snapshot SPJ-nya dibatalkan.</p>
+    <?php foreach ($daftar_tutup as $b => $t): ?>
+    <form method="post" action="<?= base_url('buku-kas/buka-kembali/' . $t['id']) ?>" data-konfirmasi="Buka kembali buku <?= esc($namaBulan(sprintf('%04d-%02d', (int) $t['tahun'], (int) $b)), 'attr') ?>? Bulan ini dan bulan-bulan sesudahnya kembali terbuka dan harus ditutup ulang berurutan." data-konfirmasi-judul="Buka Kembali Buku" data-konfirmasi-tombol="Ya, Buka Kembali" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px">
+      <?= csrf_field() ?>
+      <strong><?= esc($namaBulan(sprintf('%04d-%02d', (int) $t['tahun'], (int) $b))) ?></strong>
+      <input type="text" name="alasan" placeholder="Alasan (wajib)" required style="max-width:260px">
+      <button class="kecil abu" type="submit"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('putar') ?></span> Buka Kembali</button>
+    </form>
+    <?php endforeach; ?>
+  </details>
+  <?php endif; ?>
   <?php endif; ?>
 </details>
 <?php else: ?>
@@ -257,8 +315,8 @@
     'aksi' => base_url('buku-kas/simpan'),
     'lebar' => 720,
     'kolom' => [
-        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
-        ['nama' => 'uraian', 'label' => 'Uraian', 'jenis' => 'teks', 'wajib' => true, 'penuh' => true, 'placeholder' => 'cth. Penerimaan dana bantuan tahap 1'],
+        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Bawaan: ' . ($tgl_bayar_asal ?? '') . ' · Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'uraian', 'label' => 'Uraian', 'jenis' => 'teks', 'wajib' => true, 'penuh' => true, 'placeholder' => 'cth. Pengembalian kelebihan bayar toko'],
         ['nama' => 'kategori', 'label' => 'Kategori', 'jenis' => 'pilihan', 'opsi' => [
             'lainnya' => 'Lainnya',
             'koreksi' => 'Koreksi bulan tertutup (jurnal balik)',
@@ -266,9 +324,10 @@
         ['nama' => 'koreksi_ref', 'label' => 'Transaksi Asal (bulan tertutup)', 'jenis' => 'pilihan', 'opsi' => $pilihan_koreksi ?? [], 'penuh' => true, 'petunjuk' => 'Wajib untuk kategori Koreksi — jurnal balik tercatat sebagai lawan transaksi asal di bulan terbuka.'],
         ['nama' => 'jenis', 'label' => 'Jenis', 'jenis' => 'pilihan', 'opsi' => ['masuk' => 'Uang masuk', 'keluar' => 'Uang keluar']],
         ['nama' => 'kanal', 'label' => 'Kanal', 'jenis' => 'pilihan', 'opsi' => ['bank' => 'Bank', 'tunai' => 'Tunai']],
-        ['nama' => 'jumlah', 'label' => 'Jumlah (Rp)', 'jenis' => 'uang', 'wajib' => true, 'placeholder' => '750000000'],
+        ['nama' => 'jumlah', 'label' => 'Jumlah (Rp)', 'jenis' => 'uang', 'wajib' => true, 'placeholder' => 'cth. 5.000.000'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'placeholder' => 'opsional'],
     ],
+    'catatan_html' => '<div id="pratinjau-kas" class="pratinjau-uang" hidden></div>',
     'tombol' => ['hapus' => false, 'simpan_teks' => 'Catat Transaksi'],
 ]) ?>
 
@@ -277,11 +336,12 @@
     'judul' => 'Tarik Tunai dari Bank',
     'aksi' => base_url('buku-kas/tarik-tunai'),
     'kolom' => [
-        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Buku terbuka: ' . ($buku_label ?? '')],
-        ['nama' => 'jumlah', 'label' => 'Jumlah (Rp)', 'jenis' => 'uang', 'wajib' => true, 'placeholder' => '100000000'],
+        ['nama' => 'tanggal', 'label' => 'Tanggal', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $buku_min ?? '', 'max' => $buku_max ?? '', 'petunjuk' => 'Bawaan: ' . ($tgl_bayar_asal ?? '') . ' · Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'jumlah', 'label' => 'Jumlah (Rp)', 'jenis' => 'uang', 'wajib' => true, 'placeholder' => 'cth. 10.000.000'],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'penuh' => true, 'placeholder' => 'opsional'],
     ],
     'catatan' => 'Satu kali simpan mencatat kedua sisi sekaligus: bank keluar dan tunai masuk sebesar jumlah yang sama pada tanggal yang sama — tidak perlu lagi mencatat dua transaksi manual.',
+    'catatan_html' => '<div id="pratinjau-tarik" class="pratinjau-uang" hidden></div>',
     'tombol' => ['hapus' => false, 'simpan_teks' => 'Tarik Tunai'],
 ]) ?>
 <?php endif; ?>
@@ -290,18 +350,77 @@
 // Jembatan modal kas: tanggal bawaan mengikuti Bulan Terbuka, lalu
 // sinkronkan widget select-cari sesudah modal dibuka.
 function bukaKasBaru() {
-  window.bukaFormModal('modal-kas', { tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
+  window.bukaFormModal('modal-kas', { tanggal: <?= json_encode($tgl_bayar_default ?? '') ?> });
   var m = document.getElementById('modal-kas');
   if (m && window.perbaruiSelectCari) {
     m.querySelectorAll('select[data-select-cari]').forEach(function (sel) { window.perbaruiSelectCari(sel); });
   }
   segarkanKoreksiKas();
+  segarkanPratinjauKas();
 }
 // Jembatan modal Tarik Tunai dari Bank: tanggal bawaan Bulan Terbuka.
 function bukaTarikTunai() {
-  window.bukaFormModal('modal-tarik-tunai', { tanggal: <?= json_encode($tgl_bayar_default ?? date('Y-m-d')) ?> });
+  window.bukaFormModal('modal-tarik-tunai', { tanggal: <?= json_encode($tgl_bayar_default ?? '') ?> });
+  segarkanPratinjauTarik();
 }
 <?php endif; ?>
+// Pratinjau saldo kanal modal Kas + Tarik Tunai (Paket 2 Keuangan):
+// saldo kanal pada tanggal terpilih dan sesudah transaksi; minus
+// ditandai merah sebelum simpan (server tetap menolak saldo minus).
+var saldoBankKas = <?= json_encode($saldo_bank_per_tanggal ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+var saldoTunaiKas = <?= json_encode($saldo_tunai_per_tanggal ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+function saldoKanalDari(daftar, iso) { var s = 0; for (var i = 0; i < daftar.length; i++) { if (daftar[i].tanggal <= iso) s = daftar[i].saldo; else break; } return s; }
+function rpKasJs(n) { return Math.round(n).toLocaleString('id-ID'); }
+function barisUangKas(label, nilai, kelas) { return '<div class="baris-uang' + (kelas ? ' ' + kelas : '') + '"><span>' + label + '</span><strong>' + rpKasJs(nilai) + '</strong></div>'; }
+function segarkanPratinjauKas() {
+  var m = document.getElementById('modal-kas');
+  var kotak = document.getElementById('pratinjau-kas');
+  if (!m || !kotak) return;
+  var inpJml = m.querySelector('input[name="jumlah"]');
+  var jumlah = parseFloat(String(inpJml ? inpJml.value : '').replace(/[^\d]/g, '')) || 0;
+  if (jumlah <= 0) { kotak.hidden = true; kotak.innerHTML = ''; return; }
+  var selJenis = m.querySelector('select[name="jenis"]');
+  var selKanal = m.querySelector('select[name="kanal"]');
+  var inpTgl = m.querySelector('input[name="tanggal"]');
+  var jenis = selJenis ? selJenis.value : 'masuk';
+  var kanal = selKanal ? selKanal.value : 'bank';
+  var namaKanal = kanal === 'tunai' ? 'kas tunai' : 'bank';
+  var awal = inpTgl && inpTgl.value ? saldoKanalDari(kanal === 'tunai' ? saldoTunaiKas : saldoBankKas, inpTgl.value) : 0;
+  var sesudah = awal + (jenis === 'keluar' ? -jumlah : jumlah);
+  kotak.innerHTML = barisUangKas((jenis === 'keluar' ? 'Keluar dari ' : 'Masuk ke ') + namaKanal, jumlah)
+    + barisUangKas('Saldo ' + namaKanal + ' pada tanggal transaksi', awal)
+    + barisUangKas('Saldo ' + namaKanal + ' sesudah transaksi', sesudah, 'neto' + (sesudah < 0 ? ' minus' : ''))
+    + (sesudah < 0 ? '<p class="peringatan-pratinjau">Saldo ' + namaKanal + ' menjadi minus — server akan menolak transaksi ini pada tanggal tersebut.</p>' : '');
+  kotak.hidden = false;
+}
+function segarkanPratinjauTarik() {
+  var m = document.getElementById('modal-tarik-tunai');
+  var kotak = document.getElementById('pratinjau-tarik');
+  if (!m || !kotak) return;
+  var inpJml = m.querySelector('input[name="jumlah"]');
+  var jumlah = parseFloat(String(inpJml ? inpJml.value : '').replace(/[^\d]/g, '')) || 0;
+  if (jumlah <= 0) { kotak.hidden = true; kotak.innerHTML = ''; return; }
+  var inpTgl = m.querySelector('input[name="tanggal"]');
+  var iso = inpTgl ? inpTgl.value : '';
+  var bankAwal = iso ? saldoKanalDari(saldoBankKas, iso) : 0;
+  var tunaiAwal = iso ? saldoKanalDari(saldoTunaiKas, iso) : 0;
+  var bankSesudah = bankAwal - jumlah;
+  kotak.innerHTML = barisUangKas('Ditarik dari bank ke kas tunai', jumlah)
+    + barisUangKas('Saldo bank sesudah tarik', bankSesudah, bankSesudah < 0 ? 'minus' : '')
+    + barisUangKas('Saldo kas tunai sesudah tarik', tunaiAwal + jumlah, 'neto')
+    + (bankSesudah < 0 ? '<p class="peringatan-pratinjau">Saldo bank menjadi minus — server akan menolak penarikan ini pada tanggal tersebut.</p>' : '');
+  kotak.hidden = false;
+}
+document.addEventListener('input', function (e) {
+  if (!e.target || !e.target.closest) return;
+  if (e.target.closest('#modal-kas')) segarkanPratinjauKas();
+  if (e.target.closest('#modal-tarik-tunai')) segarkanPratinjauTarik();
+});
+document.addEventListener('change', function (e) {
+  if (!e.target || !e.target.closest) return;
+  if (e.target.closest('#modal-kas')) segarkanPratinjauKas();
+  if (e.target.closest('#modal-tarik-tunai')) segarkanPratinjauTarik();
+});
 // Kategori Koreksi: tampilkan pemilih transaksi asal; memilih asal
 // mengisi jumlah & arah lawan (server tetap menentukan arah akhir).
 // Berlaku untuk modal Catat maupun modal Ubah transaksi kas.
@@ -385,9 +504,10 @@ $gridUpahUbah = '<div style="margin-top:4px"><table style="border-collapse:colla
     . '<th style="text-align:left;padding:0 8px 4px 0">Jenis Tenaga</th><th style="text-align:left;padding:0 8px 4px 0">Orang-Hari (OH)</th>'
     . '<th style="text-align:left;padding:0 8px 4px 0">Tarif</th><th style="text-align:right;padding:0 0 4px">Total</th></tr></thead><tbody>'
     . $barisJenisUbah
-    . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
+    . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan (bruto)</strong></td>'
     . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="total-ubah-upah-semua">0</strong></td></tr>'
-    . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">Ubah OH/tarif per jenis lalu simpan; kosongkan OH untuk menghapus baris jenis itu dari transaksi. Total = OH × Tarif.</p></div>';
+    . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">Ubah OH/tarif per jenis lalu simpan; kosongkan OH untuk menghapus baris jenis itu dari transaksi. Total = OH × Tarif.</p>'
+    . '<div id="pratinjau-ubah-upah" class="pratinjau-uang" hidden></div></div>';
 ?>
 <?= form_modal([
     'id' => 'modal-upah-ubah',
@@ -429,6 +549,12 @@ foreach ($peta_upah as $g) {
         'lantai' => (string) ($g['lantai'] ?? ''),
         'keterangan' => (string) ($g['keterangan'] ?? ''),
     ];
+    $bersihLama = 0.0;
+    foreach ($g['baris'] ?? [] as $u) {
+        $tarifLama = (float) $u['tarif'];
+        $bersihLama += (float) $u['jumlah'] - ($tarifLama > 450000 ? round(($tarifLama - 450000) * 0.05 * (float) $u['orang_hari']) : 0);
+    }
+    $d['bersih_lama'] = $bersihLama;
     foreach (['pekerja', 'tukang'] as $kunciJenis) {
         $r = $g[$kunciJenis] ?? null;
         $d['oh_' . $kunciJenis] = $r !== null ? vol((float) $r['orang_hari'], 2) : '';
@@ -454,6 +580,7 @@ function bukaUbahKas(jenis, id) {
     var info = document.getElementById('info-bayar-ubah');
     if (info) info.textContent = d.info || '';
   }
+  if (jenis === 'upah') window.__bersihLamaUbahUpah = d.bersih_lama || 0;
   window.bukaFormModal(modalId, d);
   var m = document.getElementById(modalId);
   // Lantai tanggal per baris untuk form Ubah pembayaran/upah: pemilih
@@ -462,8 +589,9 @@ function bukaUbahKas(jenis, id) {
   if (m && d.lantai) {
     var inpTgl = m.querySelector('input[name="tanggal"]');
     if (inpTgl) {
-      // Lantai tanggal dibaca kalender tanggal.js dari min ini.
-      inpTgl.min = d.lantai;
+      // Lantai tanggal dibaca kalender tanggal.js dari min ini;
+      // dijepit max Bulan Terbuka agar rentang tidak mustahil.
+      inpTgl.min = (inpTgl.max && d.lantai > inpTgl.max) ? inpTgl.max : d.lantai;
     }
   }
   if (m && window.perbaruiSelectCari) {
@@ -491,9 +619,35 @@ function hitungTotalUpahUbah() {
   });
   var selSemua = document.getElementById('total-ubah-upah-semua');
   if (selSemua) selSemua.textContent = rpUpahUbah(semua);
+  // Pratinjau bruto/PPh 21/bersih + saldo tunai sesudah ubah
+  // (saldo pada tanggal + bersih lama - bersih baru).
+  var kotak = document.getElementById('pratinjau-ubah-upah');
+  if (kotak) {
+    if (semua <= 0) { kotak.hidden = true; kotak.innerHTML = ''; }
+    else {
+      var pph = 0;
+      ['pekerja', 'tukang'].forEach(function (k) {
+        var ohEl = m.querySelector('input[name="oh_' + k + '"]');
+        var tfEl = m.querySelector('input[name="tarif_' + k + '"]');
+        var oh = parseFloat(String(ohEl ? ohEl.value : '').replace(',', '.')) || 0;
+        var tarif = parseFloat(String(tfEl ? tfEl.value : '').replace(/[^\d]/g, '')) || 0;
+        if (tarif > 450000) pph += Math.round((tarif - 450000) * 0.05 * oh);
+      });
+      var bersih = semua - pph;
+      var inpTgl = m.querySelector('input[name="tanggal"]');
+      var awal = inpTgl && inpTgl.value ? saldoKanalDari(saldoTunaiKas, inpTgl.value) : 0;
+      var sesudah = awal + (window.__bersihLamaUbahUpah || 0) - bersih;
+      kotak.innerHTML = barisUangKas('Total upah (bruto)', semua)
+        + barisUangKas('PPh 21 dipungut', pph)
+        + barisUangKas('Bersih keluar kas tunai', bersih)
+        + barisUangKas('Saldo kas tunai sesudah ubah', sesudah, 'neto' + (sesudah < 0 ? ' minus' : ''))
+        + (sesudah < 0 ? '<p class="peringatan-pratinjau">Saldo kas tunai menjadi minus — server akan menolak perubahan ini.</p>' : '');
+      kotak.hidden = false;
+    }
+  }
 }
 document.addEventListener('input', function (e) {
   if (!e.target || !e.target.closest || !e.target.closest('#modal-upah-ubah')) return;
-  if (/^(oh_|tarif_)/.test(e.target.name || '')) hitungTotalUpahUbah();
+  if (/^(oh_|tarif_|tanggal$)/.test(e.target.name || '')) hitungTotalUpahUbah();
 });
 </script>

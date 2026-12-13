@@ -1371,6 +1371,108 @@ abstract class BaseController extends Controller
         return $this->tanggalBawaanDari($warisan, $this->bulanTerbuka(), date('Y-m-d'), $lantai, $labelWarisan);
     }
 
+    /**
+     * SATU aturan tanggal bawaan form Keuangan (Paket 1, 13 Des 2026):
+     * hari ini bila jatuh di Bulan Terbuka; selain itu tanggal
+     * pencatatan terakhir DI Bulan Terbuka (bukan hari ini mentah di
+     * luar Bulan Terbuka, bukan tanggal 1 yang bisa mendahului
+     * kewajiban/peristiwa yang dicatat); belum ada pencatatan di Bulan
+     * Terbuka -> awal Bulan Terbuka. Lantai (pencatatan terakhir untuk
+     * upah/jurnal) menaikkan bawaan bila di dalam Bulan Terbuka; lantai
+     * yang melewati akhir Bulan Terbuka (data lama sesudah bulan
+     * terbuka) dijepit akhir bulan + asal menyebut keadaannya —
+     * rentang pemilih tetap sah dan penjaga lantai server tidak
+     * dilonggarkan. Mengembalikan [tanggal, asal]. Fungsi murni.
+     */
+    protected function tanggalBawaanKeuanganDari(?array $bt, string $hariIni, ?string $terakhirDiBulanTerbuka, ?string $lantai = null, string $labelLantai = 'pencatatan terakhir'): array
+    {
+        if ($bt === null) {
+            $tgl = $hariIni;
+            $asal = 'hari ini';
+        } elseif (substr($hariIni, 0, 7) === ($bt['ym'] ?? '')) {
+            $tgl = $hariIni;
+            $asal = 'hari ini, di Bulan Terbuka ' . ($bt['label'] ?? '');
+        } elseif ($terakhirDiBulanTerbuka !== null && $terakhirDiBulanTerbuka !== ''
+            && substr($terakhirDiBulanTerbuka, 0, 7) === ($bt['ym'] ?? '')) {
+            $tgl = $terakhirDiBulanTerbuka;
+            $asal = 'pencatatan terakhir di Bulan Terbuka ' . ($bt['label'] ?? '') . ' (' . tgl($terakhirDiBulanTerbuka) . ')';
+        } else {
+            $tgl = (string) ($bt['awal'] ?? $hariIni);
+            $asal = 'awal Bulan Terbuka ' . ($bt['label'] ?? '') . ' (belum ada pencatatan bulan ini)';
+        }
+        if ($lantai !== null && $lantai !== '' && $tgl < $lantai) {
+            if ($bt !== null && $lantai > (string) $bt['akhir']) {
+                $tgl = (string) $bt['akhir'];
+                $asal = $labelLantai . ' (' . tgl($lantai) . ') berada sesudah Bulan Terbuka ' . ($bt['label'] ?? '')
+                    . ' — tanggal dijepit akhir bulan; tutup buku berurutan sampai bulan pencatatan itu sebelum mencatat lagi';
+            } else {
+                $tgl = $lantai;
+                $asal = 'tidak sebelum ' . $labelLantai . ' (' . tgl($lantai) . ')';
+            }
+        }
+        return [$tgl, trim($asal)];
+    }
+
+    /** Tanggal bawaan form Keuangan + label asal dari data hidup. */
+    protected function tanggalBawaanKeuangan(?string $lantai = null, string $labelLantai = 'pencatatan terakhir'): array
+    {
+        $bt = $this->bulanTerbuka();
+        $terakhir = null;
+        if ($bt !== null) {
+            foreach ($this->daftarTanggalPencatatan() as $d) {
+                $t = (string) ($d['tanggal'] ?? '');
+                if (substr($t, 0, 7) === $bt['ym'] && ($terakhir === null || $t > $terakhir)) {
+                    $terakhir = $t;
+                }
+            }
+        }
+        return $this->tanggalBawaanKeuanganDari($bt, date('Y-m-d'), $terakhir, $lantai, $labelLantai);
+    }
+
+    /**
+     * Rentang pemilih tanggal form Keuangan yang selalu sah (min <=
+     * max): Bulan Terbuka penuh, dinaikkan lantainya bila lantai di
+     * dalam Bulan Terbuka. Lantai sesudah akhir Bulan Terbuka tidak
+     * membuat rentang mustahil (min > max) — rentang tetap Bulan
+     * Terbuka dan label asal tanggal bawaan menjelaskan keadaannya;
+     * penjaga lantai server tetap menolak simpan yang melanggar.
+     * Mengembalikan [min, max]. Fungsi murni.
+     */
+    protected function rentangTanggalKeuanganDari(?array $bt, ?string $lantai = null): array
+    {
+        if ($bt === null) {
+            return ['', ''];
+        }
+        $min = (string) $bt['awal'];
+        if ($lantai !== null && $lantai !== '' && $lantai > $min && $lantai <= (string) $bt['akhir']) {
+            $min = $lantai;
+        }
+        return [$min, (string) $bt['akhir']];
+    }
+
+    /**
+     * Pratinjau Tutup Buku (Paket 2, 13 Des 2026): saldo akhir SESUDAH
+     * bunga/pajak bunga/biaya bank otomatis dicatat (yang sudah
+     * tercatat bulan ini tidak dihitung dua kali — sama seperti
+     * tutupBuku()) + selisih rekonsiliasi langsung terhadap saldo
+     * koran/kas fisik yang dinyatakan. Murni tampilan/konfirmasi;
+     * angka tutup buku server tidak berubah. Fungsi murni.
+     */
+    protected function pratinjauTutupBukuDari(array $dasar, array $isian, array $sudahAda): array
+    {
+        $tambahan = (! empty($sudahAda['bunga_bank']) ? 0.0 : (float) ($isian['bunga_bank'] ?? 0))
+            + (! empty($sudahAda['pajak_bunga']) ? 0.0 : (float) ($isian['pajak_bunga'] ?? 0))
+            - (! empty($sudahAda['biaya_bank']) ? 0.0 : (float) ($isian['biaya_bank'] ?? 0));
+        $saldoBankSesudah = (float) ($dasar['saldo_bank'] ?? 0) + $tambahan;
+        return [
+            'tambahan_otomatis' => $tambahan,
+            'saldo_akhir_sesudah' => (float) ($dasar['saldo_akhir'] ?? 0) + $tambahan,
+            'saldo_bank_sesudah' => $saldoBankSesudah,
+            'selisih_bank' => (float) ($isian['saldo_koran'] ?? 0) - $saldoBankSesudah,
+            'selisih_tunai' => (float) ($isian['kas_fisik'] ?? 0) - (float) ($dasar['saldo_tunai'] ?? 0),
+        ];
+    }
+
     /** Tanggal pembayaran (jurnal) terakhir yang tercatat di sekolah aktif. */
     protected function tanggalPembayaranTerakhir(): ?string
     {

@@ -5813,3 +5813,5 @@ html.gelap details.zona-bahaya-lipat>summary{color:#ff9d9d}
 html.gelap .pratinjau-uang{background:rgba(255,255,255,.05)}
 .pratinjau-uang .baris-uang{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
 .pratinjau-uang .baris-uang.neto{border-top:1px solid var(--ui-border-strong);margin-top:6px;padding-top:8px;font-weight:700}
+.pratinjau-uang .baris-uang.minus{color:var(--ui-danger);font-weight:700}
+.pratinjau-uang .peringatan-pratinjau{margin:6px 0 0;color:var(--ui-danger);font-weight:600}

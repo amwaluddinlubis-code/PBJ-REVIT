@@ -127,7 +127,11 @@
 // dibersihkan saat form dikirim (kirim AJAX modal pun memicu event submit).
 // Form GET, form cari topbar, dan form ber-atribut data-tanpa-peringatan
 // tidak dilacak; centang/radio tidak menandai kotor agar form massal tidak
-// memicu peringatan palsu.
+// memicu peringatan palsu. Paket 1 Keuangan: tanda kotor HANYA dari
+// ketikan/pilihan user — event sintetis pengisian otomatis JS (modal
+// dibuka terisi lalu dibatalkan) tidak menandai; widget pilihan user
+// yang mengirim event sintetis (select-cari, kalender tanggal) memanggil
+// window.tandaiKotorDariPengguna(el) secara eksplisit.
 (function () {
   const kotor = new Set();
   const layak = function (form) {
@@ -135,12 +139,16 @@
       && !form.classList.contains('cari')
       && !form.hasAttribute('data-tanpa-peringatan');
   };
-  const tandai = function (e) {
-    const el = e.target;
+  const tandaiEl = function (el) {
     if (!el || !el.form || !layak(el.form)) return;
     const jenis = (el.type || '').toLowerCase();
     if (el.tagName === 'INPUT' && ['checkbox', 'radio', 'hidden', 'submit', 'button', 'file'].includes(jenis)) return;
     kotor.add(el.form);
+  };
+  window.tandaiKotorDariPengguna = tandaiEl;
+  const tandai = function (e) {
+    if (!e.isTrusted) return;
+    tandaiEl(e.target);
   };
   document.addEventListener('input', tandai);
   document.addEventListener('change', tandai);

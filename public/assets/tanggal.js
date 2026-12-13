@@ -178,6 +178,7 @@
   function tetapkan(st, iso) {
     st.abaikan = true;
     st.inp.value = iso;
+    if (window.tandaiKotorDariPengguna) window.tandaiKotorDariPengguna(st.inp);
     st.inp.dispatchEvent(new Event('input', { bubbles: true }));
     st.inp.dispatchEvent(new Event('change', { bubbles: true }));
     st.abaikan = false;

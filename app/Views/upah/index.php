@@ -18,8 +18,14 @@
 </details>
 <?= modal_info('modal-info-catat-upah', 'Informasi Catat Pembayaran Upah', '<p style="margin-top:0;text-align:left">Isi baris Pekerja dan/atau Tukang (orang-hari × tarif); total per baris dan total keseluruhan terhitung otomatis. Pembayaran upah ikut terhitung dalam kontrol pagu total anggaran. PPh 21 mengikuti Juknis Revitalisasi: upah harian sampai dengan 450.000 per hari tidak dipotong; di atasnya dipotong 5% dari kelebihan per hari (batas kumulatif 4.500.000 dalam 22 hari kerja per bulan perlu dicek manual).</p>') ?>
 
+<?php if ($transaksi === []): ?>
+<div class="panel">
+  <h2>Riwayat Pembayaran Upah</h2>
+  <p style="margin:0">Belum ada pembayaran upah tercatat — catat lewat tombol <strong>Catat Pembayaran</strong> di atas; riwayat, PPh 21, dan bersih keluar kas tampil di sini sesudahnya.</p>
+</div>
+<?php else: ?>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-upah','ids-upahbayar')">
-  <h2>Riwayat Pembayaran Upah — Total <?= rp($total) ?> · PPh 21 <?= rp($total_pph21) ?> · Bersih <?= rp($total - $total_pph21) ?></h2>
+  <h2>Riwayat Pembayaran Upah — Total (bruto) <?= rp($total) ?> · PPh 21 dipungut <?= rp($total_pph21) ?> · Bersih keluar kas <?= rp($total - $total_pph21) ?></h2>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
     <form id="form-bulk-upah" method="post" action="<?= base_url('upah/hapus-massal') ?>" data-konfirmasi-judul="Hapus Catatan Upah Terpilih" data-konfirmasi-tombol="Ya, Hapus" style="display:inline">
       <?= csrf_field() ?>
@@ -68,12 +74,9 @@
           ['teks' => rp((float) $t['jumlah']), 'angka' => true],
           ['teks' => (float) $t['pph21'] > 0 ? rp((float) $t['pph21']) : '—', 'angka' => true],
           ['teks' => rp((float) $t['bersih']), 'angka' => true],
-          ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaDetailUpah(' . (int) $t['kunci'] . ')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button> '
+          ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaDetailUpah(' . (int) $t['kunci'] . ')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> '
               . tombol_hapus(base_url('upah/' . $t['kunci'] . '/hapus'), 'Hapus transaksi pembayaran upah ini?')],
       ]];
-  }
-  if ($transaksi === []) {
-      $barisUpah[] = ['sel' => [['teks' => 'Belum ada pembayaran upah tercatat.', 'colspan' => 9]]];
   }
   echo tabel_bantu([
       'cari' => 'Cari pembayaran upah…',
@@ -84,21 +87,22 @@
           ['judul' => 'Keterangan'],
           ['judul' => 'Pekerja (OH)', 'angka' => true],
           ['judul' => 'Tukang (OH)', 'angka' => true],
-          ['judul' => 'Jumlah', 'angka' => true],
-          ['judul' => 'PPh 21', 'angka' => true],
-          ['judul' => 'Bersih', 'angka' => true],
+          ['judul' => 'Jumlah (bruto)', 'angka' => true],
+          ['judul' => 'PPh 21 dipungut', 'angka' => true],
+          ['judul' => 'Bersih keluar kas', 'angka' => true],
           ['judul' => 'Aksi'],
       ],
       'baris' => $barisUpah,
   ]);
   ?>
-  <div class="zona-bahaya"><strong>Zona bahaya</strong>
+  <details class="zona-bahaya-lipat"><summary>Zona bahaya — Kosongkan</summary><div style="margin-top:10px">
     <form method="post" action="<?= base_url('upah/kosongkan') ?>" data-konfirmasi="Kosongkan riwayat pembayaran upah sekolah ini? Semua <?= (int) ($total_baris ?? 0) ?> catatan akan dihapus (hapus lunak)." data-konfirmasi-judul="Kosongkan Riwayat Upah" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="tombol bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Riwayat Upah</button>
     </form>
-  </div>
+  </div></details>
 </div>
+<?php endif; ?>
 
 <details class="panel panel-lipat" data-lipat-id="upah-master-tarif-upah-per-oh">
   <summary>Master Tarif Upah (per OH)</summary>
@@ -161,9 +165,10 @@ $buatGridUpah = static function (string $prefix, string $catatan) use ($tarifMas
         . '<th style="text-align:left;padding:0 8px 4px 0">Jenis Tenaga</th><th style="text-align:left;padding:0 8px 4px 0">Orang-Hari (OH)</th>'
         . '<th style="text-align:left;padding:0 8px 4px 0">Tarif</th><th style="text-align:right;padding:0 0 4px">Total</th></tr></thead><tbody>'
         . $barisJenis
-        . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan</strong></td>'
+        . '<tr><td colspan="3" style="padding:6px 8px 0 0;text-align:right"><strong>Total Keseluruhan (bruto)</strong></td>'
         . '<td style="padding:6px 0 0;text-align:right;white-space:nowrap"><strong id="' . $prefix . '-semua">0</strong></td></tr>'
-        . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">' . $catatan . '</p></div>';
+        . '</tbody></table><p class="kecil-teks" style="margin:6px 0 0">' . $catatan . '</p>'
+        . '<div id="pratinjau-' . $prefix . '" class="pratinjau-uang" hidden></div></div>';
 };
 $gridUpah = $buatGridUpah('total-upah', 'Baris dengan orang-hari kosong dilewati; total per baris = OH × Tarif.');
 $gridDetailUpah = $buatGridUpah('total-detail-upah', 'Ubah OH/tarif per jenis lalu simpan; kosongkan OH untuk menghapus baris jenis itu dari transaksi, isi OH pada jenis yang belum ada untuk menambahkannya.');
@@ -174,7 +179,7 @@ $gridDetailUpah = $buatGridUpah('total-detail-upah', 'Ubah OH/tarif per jenis la
     'aksi' => base_url('upah/simpan'),
     'lebar' => 720,
     'kolom' => [
-        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $tgl_lantai_bayar ?? ($buku_min ?? ''), 'max' => $buku_max ?? '', 'petunjuk' => 'Mulai pencatatan terakhir ' . tgl($tgl_lantai_bayar ?? null) . ' · Buku terbuka: ' . ($buku_label ?? '')],
+        ['nama' => 'tanggal', 'label' => 'Tanggal Bayar', 'jenis' => 'tanggal', 'wajib' => true, 'min' => $tgl_min_bayar ?? ($buku_min ?? ''), 'max' => $tgl_max_bayar ?? ($buku_max ?? ''), 'petunjuk' => 'Bawaan: ' . ($tgl_bayar_asal ?? '') . ' · tidak sebelum pencatatan terakhir ' . tgl($tgl_lantai_bayar ?? null) . ' · Buku terbuka: ' . ($buku_label ?? '')],
         ['nama' => 'keterangan', 'label' => 'Keterangan', 'jenis' => 'teks', 'placeholder' => 'mis. Upah pasang pondasi minggu ke-3'],
     ],
     'catatan_html' => $gridUpah,
@@ -191,6 +196,7 @@ foreach ($transaksi as $t) {
         'id' => (int) $t['kunci'], 'tanggal' => (string) $t['tanggal'],
         'keterangan' => (string) ($t['keterangan'] ?? ''),
         'lantai' => (string) ($t['lantai'] ?? ''),
+        'bersih_lama' => (float) ($t['bersih'] ?? 0),
     ];
     foreach (['pekerja' => 'Pekerja', 'tukang' => 'Tukang'] as $kunci => $jenis) {
         $r = $t[$kunci];
@@ -202,7 +208,7 @@ foreach ($transaksi as $t) {
 ?>
 <?= form_modal([
     'id' => 'modal-upah-detail',
-    'judul' => 'Detail Pembayaran Upah',
+    'judul' => 'Ubah Pembayaran Upah',
     'aksi' => base_url('upah/perbarui-grup'),
     'lebar' => 720,
     'kolom' => [
@@ -232,6 +238,40 @@ foreach ($transaksi as $t) {
 function rpUpah(n) { return Math.round(n).toLocaleString('id-ID'); }
 function angkaOh(v) { return parseFloat(String(v || '').replace(',', '.')) || 0; }
 function angkaTarif(v) { return parseFloat(String(v || '').replace(/[^\d]/g, '')) || 0; }
+// Pratinjau bruto/pungut/bersih + saldo tunai (Paket 2 Keuangan):
+// PPh 21 cermin pph21UpahHarian server (tarif > 450.000/hari dipotong
+// 5% dari kelebihan per hari, dibulatkan per baris jenis); bersih
+// keluar kas tunai. Modal Ubah: saldo sesudah = saldo pada tanggal +
+// bersih lama - bersih baru. Server menghitung ulang saat simpan.
+var saldoTunaiUpah = <?= json_encode($saldo_tunai_per_tanggal ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+function saldoTunaiDari(iso) { var s = 0; for (var i = 0; i < saldoTunaiUpah.length; i++) { if (saldoTunaiUpah[i].tanggal <= iso) s = saldoTunaiUpah[i].saldo; else break; } return s; }
+function pph21Baris(tarif, oh) { return tarif > 450000 ? Math.round((tarif - 450000) * 0.05 * oh) : 0; }
+function segarkanPratinjauUpah(modalId, kotakId, bersihLama) {
+  var m = document.getElementById(modalId);
+  var kotak = document.getElementById(kotakId);
+  if (!m || !kotak) return;
+  var bruto = 0, pph = 0;
+  ['pekerja', 'tukang'].forEach(function (k) {
+    var ohEl = m.querySelector('input[name="oh_' + k + '"]');
+    var tfEl = m.querySelector('input[name="tarif_' + k + '"]');
+    var oh = angkaOh(ohEl ? ohEl.value : ''), tarif = angkaTarif(tfEl ? tfEl.value : '');
+    bruto += oh * tarif; pph += pph21Baris(tarif, oh);
+  });
+  if (bruto <= 0) { kotak.hidden = true; kotak.innerHTML = ''; return; }
+  var bersih = bruto - pph;
+  var inpTgl = m.querySelector('input[name="tanggal"]');
+  var iso = inpTgl ? inpTgl.value : '';
+  var awal = iso ? saldoTunaiDari(iso) : 0;
+  var sesudah = awal + (bersihLama || 0) - bersih;
+  function baris(label, nilai, kelas) { return '<div class="baris-uang' + (kelas ? ' ' + kelas : '') + '"><span>' + label + '</span><strong>' + rpUpah(nilai) + '</strong></div>'; }
+  kotak.innerHTML = baris('Total upah (bruto)', bruto)
+    + baris('PPh 21 dipungut', pph)
+    + baris('Bersih keluar kas tunai', bersih)
+    + baris('Saldo kas tunai pada tanggal bayar', awal)
+    + baris('Saldo kas tunai sesudah bayar', sesudah, 'neto' + (sesudah < 0 ? ' minus' : ''))
+    + (sesudah < 0 ? '<p class="peringatan-pratinjau">Saldo kas tunai menjadi minus — server akan menolak pembayaran ini; tarik tunai dari bank lebih dulu.</p>' : '');
+  kotak.hidden = false;
+}
 function hitungTotalUpah() {
   var m = document.getElementById('modal-upah');
   if (!m) return;
@@ -246,6 +286,7 @@ function hitungTotalUpah() {
   });
   var selSemua = document.getElementById('total-upah-semua');
   if (selSemua) selSemua.textContent = rpUpah(semua);
+  segarkanPratinjauUpah('modal-upah', 'pratinjau-total-upah', 0);
 }
 function sinkronSelectUpah(idModal) {
   var m = document.getElementById(idModal);
@@ -280,24 +321,33 @@ function hitungTotalDetailUpah() {
   });
   var selSemua = document.getElementById('total-detail-upah-semua');
   if (selSemua) selSemua.textContent = rpUpah(semua);
+  var bersihLama = window.__bersihLamaUpah || 0;
+  segarkanPratinjauUpah('modal-upah-detail', 'pratinjau-total-detail-upah', bersihLama);
 }
 function bukaDetailUpah(kunci) {
   var d = dataDetailUpah[kunci];
   if (!d) return;
+  window.__bersihLamaUpah = d.bersih_lama || 0;
   window.bukaFormModal('modal-upah-detail', d);
   var m = document.getElementById('modal-upah-detail');
   if (m && d.lantai) {
     var inpTgl = m.querySelector('input[name="tanggal"]');
     if (inpTgl) {
-      // Lantai tanggal dibaca kalender tanggal.js dari min ini.
-      inpTgl.min = d.lantai;
+      // Lantai tanggal dibaca kalender tanggal.js dari min ini;
+      // dijepit max Bulan Terbuka agar rentang tidak mustahil.
+      inpTgl.min = (inpTgl.max && d.lantai > inpTgl.max) ? inpTgl.max : d.lantai;
     }
   }
   sinkronSelectUpah('modal-upah-detail');
   hitungTotalDetailUpah();
 }
 document.addEventListener('input', function (e) {
-  if (!e.target || !e.target.closest || !/^(oh_|tarif_)/.test(e.target.name || '')) return;
+  if (!e.target || !e.target.closest || !/^(oh_|tarif_|tanggal$)/.test(e.target.name || '')) return;
+  if (e.target.closest('#modal-upah')) hitungTotalUpah();
+  if (e.target.closest('#modal-upah-detail')) hitungTotalDetailUpah();
+});
+document.addEventListener('change', function (e) {
+  if (!e.target || e.target.name !== 'tanggal' || !e.target.closest) return;
   if (e.target.closest('#modal-upah')) hitungTotalUpah();
   if (e.target.closest('#modal-upah-detail')) hitungTotalDetailUpah();
 });

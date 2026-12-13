@@ -7,20 +7,25 @@
 <details class="panel panel-lipat" data-lipat-id="spj-panel" open>
   <summary>SPJ Bulanan — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-spj-bulanan', 'Informasi SPJ bulanan') ?></summary>
 
-  <form method="get" action="<?= base_url('buku-kas') ?>"><input type="hidden" name="buku" value="spj"> style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+  <?php if ($daftar_tutup !== []): ?>
+  <form method="get" action="<?= base_url('buku-kas') ?>" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <input type="hidden" name="buku" value="spj">
     <select name="bulan" data-select-cari style="text-align:left">
       <?php foreach ($daftar_tutup as $b => $t): $ym = sprintf('%04d-%02d', (int) $t['tahun'], (int) $b); ?>
         <option value="<?= esc($ym) ?>"<?= $ym === $bulan ? ' selected' : '' ?>><?= esc($namaBulan($ym)) ?></option>
       <?php endforeach; ?>
-      <?php if ($daftar_tutup === []): ?><option value="<?= esc($bulan) ?>"><?= esc($namaBulan($bulan)) ?></option><?php endif; ?>
     </select>
     <button type="submit" class="kecil abu"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('mata') ?></span> Tampilkan</button>
-    <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=bku&bulan=' . $bulan) ?>" target="_blank" title="Cetak BKU Bulan Ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BKU</a>
+    <a class="tombol abu" href="<?= base_url('buku-kas/cetak?buku=bku&bulan=' . $bulan) ?>" target="_blank" title="Cetak BKU <?= esc($namaBulan($bulan), 'attr') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BKU <?= esc($namaBulan($bulan)) ?></a>
   </form>
+  <?php else: ?>
+  <p style="margin:0">Belum ada bulan yang ditutup, jadi belum ada SPJ. Tutup dulu buku bulan berjalan di tab <a href="<?= base_url('buku-kas') ?>">Buku Kas Umum</a> (panel Tutup Buku Bulanan) — SPJ bulan itu terbentuk dari snapshot buktinya dan tampil di sini.</p>
+  <?php endif; ?>
 </details>
 <?= modal_info('modal-info-spj-bulanan', 'Informasi SPJ Bulanan', '<p style="margin-top:0;text-align:left">Surat Pertanggungjawaban (SPJ) per bulan tertutup: daftar bukti dari snapshot beku Buku Kas Umum beserta rujukan dokumen asalnya. Bulan yang ditutup sebelum snapshot diterapkan ditandai belum lengkap — buka kembali &amp; tutup ulang bulan itu (admin) agar snapshotnya terbentuk.</p>') ?>
 
-<?php if ($tutup === null): ?>
+<?php if ($daftar_tutup === []): ?>
+<?php elseif ($tutup === null): ?>
 <div class="panel"><p style="margin:0"><strong>Belum ada SPJ untuk bulan <?= esc($namaBulan($bulan)) ?>.</strong> SPJ terbentuk dari snapshot Buku Kas Umum saat buku bulan itu ditutup. Tutup dulu bukunya di menu <a href="<?= base_url('buku-kas') ?>">Buku Kas</a> (panel Tutup Buku Bulanan), lalu kembali ke halaman ini dan pilih bulan tersebut di atas.</p></div>
 <?php elseif (! $snapshot_ada): ?>
 <div class="panel peringatan-kuning" role="alert"><p style="margin:0"><strong>SPJ <?= esc($namaBulan($bulan)) ?> belum lengkap:</strong> bulan ini ditutup sebelum snapshot diterapkan sehingga daftar buktinya belum beku. Buka kembali buku bulan ini (admin) lalu tutup ulang agar snapshot &amp; nomor buktinya terbentuk.</p></div>
@@ -44,7 +49,7 @@
           (string) ($e['kanal'] === 'tunai' ? 'Tunai' : 'Bank'),
           ['teks' => $e['masuk'] > 0 ? rp($e['masuk']) : '—', 'angka' => true],
           ['teks' => $e['keluar'] > 0 ? rp($e['keluar']) : '—', 'angka' => true],
-          ['html' => '<a class="tombol kecil abu" href="' . base_url($ts['url']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('jurnal') . '</span> ' . $ts['label'] . '</a>'],
+          ['html' => '<a href="' . base_url($ts['url']) . '">' . esc($ts['label']) . '</a>'],
       ]];
   }
   if ($baris === []) {

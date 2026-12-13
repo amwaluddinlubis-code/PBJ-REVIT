@@ -51,6 +51,9 @@ class Upah extends BaseController
             $t['lantai'] = min($t['tanggal'], $lantai !== '' ? $lantai : $t['tanggal']);
         }
         unset($t);
+        $lantaiBayar = $this->lantaiTanggalBayar();
+        [$tglBawaanUpah, $tglAsalUpah] = $this->tanggalBawaanKeuangan($lantaiBayar);
+        [$tglMinUpah, $tglMaxUpah] = $this->rentangTanggalKeuanganDari($this->bulanTerbuka(), $lantaiBayar);
         return $this->tampil('upah/index', [
             'transaksi' => $transaksi, 'total_baris' => count($daftar),
             'total' => $total, 'total_pph21' => $totalPph21,
@@ -62,8 +65,15 @@ class Upah extends BaseController
                 "SELECT DISTINCT penerima FROM upah_bayar WHERE sekolah_id = ? AND is_deleted = 0 AND penerima IS NOT NULL AND TRIM(penerima) <> '' ORDER BY penerima",
                 [$this->sid()]
             )->getResultArray(), 'penerima'),
-            'tgl_bayar_default' => $this->tanggalBayarRekomendasi(),
-            'tgl_lantai_bayar' => $this->lantaiTanggalBayar(),
+            // Paket 1+2 Keuangan: satu aturan tanggal bawaan berlantai
+            // pencatatan terakhir + label asal, rentang pemilih yang
+            // selalu sah (lantai sesudah Bulan Terbuka tidak membuat
+            // min > max), dan saldo tunai per tanggal untuk pratinjau
+            // bruto/PPh 21/bersih modal.
+            'tgl_bayar_default' => $tglBawaanUpah, 'tgl_bayar_asal' => $tglAsalUpah,
+            'tgl_lantai_bayar' => $lantaiBayar,
+            'tgl_min_bayar' => $tglMinUpah, 'tgl_max_bayar' => $tglMaxUpah,
+            'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
         ] + $this->batasBuku(), 'Pembayaran Upah');
     }
 
