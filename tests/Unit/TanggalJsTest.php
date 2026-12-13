@@ -46,6 +46,19 @@ class TanggalJsTest extends CIUnitTestCase
         $this->assertStringContainsString('.kalender-pop', $css);
         $this->assertStringContainsString('.tanggal-bungkus .tanggal-tampil', $css);
         $this->assertStringNotContainsString('.tanggal-pilih', $css);
+
+        // Regresi modal Jurnal 13 Des 2026: aturan tombol global
+        // presisi label (padding 5px 18px) dan tombol nonaktif
+        // blanket WAJIB mengecualikan tombol kalender, kalau tidak
+        // sel tanggal melebar oval tumpah keluar panel.
+        foreach (['kalender-tanggal', 'kalender-nav', 'kalender-hari-ini', 'tmbl-kalender'] as $kelas) {
+            $this->assertStringContainsString(":not(.{$kelas})", $css, "pengecualian .{$kelas} hilang dari aturan tombol global");
+        }
+        $this->assertStringContainsString('grid-template-columns: repeat(7, minmax(0, 1fr))', $css);
+        // Kartu form modal rata kiri agar petunjuk/info sejajar field.
+        $this->assertMatchesRegularExpression('/\.fm-kartu\s*\{[^}]*text-align:\s*left/s', $css);
+        // Label invoice setanggal dd/mm/yyyy sama pemilih tanggal.
+        $this->assertSame('0001 (18/05/2026)', fmtInvoice(1, '2026-05-18'));
     }
 
     public function testFungsiMurniTanggalLewatNode(): void

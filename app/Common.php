@@ -381,8 +381,9 @@ if (! function_exists('fmtSpk')) {
 if (! function_exists('fmtInvoice')) {
     /**
      * Nomor urut invoice untuk DITAMPILKAN: 4 digit berawalan nol
-     * diikuti tanggal invoice dalam kurung — '0001 (18-05-2026)'
-     * (keputusan Wilda 1 Des 2026; tanggal dd-mm-yyyy). Bila tanggal
+     * diikuti tanggal invoice dalam kurung — '0001 (18/05/2026)'
+     * (keputusan Wilda 1 Des 2026; tanggal dd/mm/yyyy sama tgl()/
+     * pemilih tanggal, disamakan 13 Des 2026). Bila tanggal
      * tidak tersedia/kosong/tidak valid, tampil nomornya saja ('0001')
      * tanpa kurung kosong. Data tersimpan tetap integer.
      */
@@ -393,7 +394,7 @@ if (! function_exists('fmtInvoice')) {
             return $no;
         }
         $t = strtotime((string) $tgl);
-        return $t === false ? $no : $no . ' (' . date('d-m-Y', $t) . ')';
+        return $t === false ? $no : $no . ' (' . date('d/m/Y', $t) . ')';
     }
 }
 

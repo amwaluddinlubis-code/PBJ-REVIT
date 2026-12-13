@@ -2,6 +2,20 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Perbaikan pemilih tanggal modal Jurnal
+
+- Sel kalender tidak lagi tumpah keluar panel: tombol kalender
+  dikecualikan dari aturan tombol global presisi label dan tombol
+  nonaktif blanket; kisi 7 kolom sejajar header hari, tanggal
+  nonaktif pudar transparan, terpilih biru solid.
+- Panel kalender membuka ke sisi beruang lebih lega (ke atas bila
+  ruang bawah modal tidak muat) dan tetap di dalam layar.
+- Ikon tombol kalender kontras (permukaan terang + ikon aksen,
+  varian gelap terang); petunjuk field dan baris info modal form
+  rata kiri sejajar field.
+- Label invoice bertanggal disamakan dd/mm/yyyy
+  (`0001 (18/05/2026)`) di seluruh aplikasi.
+
 ## 13 Desember 2026 — Penyelarasan tombol aksi: satu ikon, label singkat, warna per jenis aksi
 
 - Semua tombol/link aksi di seluruh halaman kini memakai tepat

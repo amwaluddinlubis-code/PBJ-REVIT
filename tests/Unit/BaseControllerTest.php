@@ -85,7 +85,7 @@ class BaseControllerTest extends CIUnitTestCase
     {
         // Koreksi Wilda 1 Des 2026: keterangan manual menjadi uraian
         // baris pembayaran apa adanya — "Pembayaran Invoice 0001
-        // (08-05-2026) (SPK 010) · Dibayar pembelian kayu untuk
+        // (08/05/2026) (SPK 010) · Dibayar pembelian kayu untuk
         // bowplank" cukup menjadi "Dibayar pembelian kayu untuk
         // bowplank". Keterangan kosong/persis isian otomatis memakai
         // uraian berawalan seperti sebelumnya.
@@ -98,11 +98,11 @@ class BaseControllerTest extends CIUnitTestCase
             $this->ctrl->pubUraianBayarInvoice('Dibayar pembelian kayu untuk bowplank', $rincian, 1, '2026-05-08', 10, 'UD. Yogi. S')
         );
         $this->assertSame(
-            'Pembayaran Invoice 0001 (08-05-2026) (SPK 010) — UD. Yogi. S',
+            'Pembayaran Invoice 0001 (08/05/2026) (SPK 010) — UD. Yogi. S',
             $this->ctrl->pubUraianBayarInvoice('', $rincian, 1, '2026-05-08', 10, 'UD. Yogi. S')
         );
         $this->assertSame(
-            'Pembayaran Invoice 0001 (08-05-2026) (SPK 010) — UD. Yogi. S · ' . $otomatis,
+            'Pembayaran Invoice 0001 (08/05/2026) (SPK 010) — UD. Yogi. S · ' . $otomatis,
             $this->ctrl->pubUraianBayarInvoice($otomatis, $rincian, 1, '2026-05-08', 10, 'UD. Yogi. S')
         );
         // Tanpa penyedia dan tanpa tanggal invoice: awalan tetap utuh.

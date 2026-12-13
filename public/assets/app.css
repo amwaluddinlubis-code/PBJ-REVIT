@@ -4944,6 +4944,7 @@ table.tabel-acuan td.angka {
 .fm-kartu {
   padding: 0;
   overflow: hidden;
+  text-align: left;
   --fm-latar: var(--ui-surface-raised);
 }
 
@@ -5010,7 +5011,26 @@ html.gelap .fm-kepala {
   justify-content: center;
   padding: 0 9px;
   cursor: pointer;
-  color: var(--ui-text-2);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-stroke-strong);
+  color: var(--ui-accent);
+  box-shadow: none;
+}
+
+.tmbl-kalender:hover:not(:disabled) {
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+}
+
+html.gelap .tmbl-kalender {
+  background: rgba(9, 104, 246, .18);
+  border-color: rgba(143, 193, 255, .45);
+  color: #8fc1ff;
+}
+
+html.gelap .tmbl-kalender:hover:not(:disabled) {
+  background: rgba(9, 104, 246, .3);
+  color: #b9d9ff;
 }
 
 .tmbl-kalender:disabled {
@@ -5058,6 +5078,7 @@ html.gelap .fm-kepala {
   width: 32px;
   height: 32px;
   padding: 0;
+  border: 1px solid transparent;
   border-radius: var(--ui-radius-pill);
   background: transparent;
   color: var(--ui-text-2);
@@ -5079,7 +5100,7 @@ html.gelap .fm-kepala {
 .kalender-hari,
 .kalender-minggu {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
 }
 
@@ -5093,7 +5114,10 @@ html.gelap .fm-kepala {
 
 .kalender-tanggal {
   height: 34px;
+  min-width: 0;
+  width: 100%;
   padding: 0;
+  border: 1px solid transparent;
   border-radius: var(--ui-radius-pill);
   background: transparent;
   color: var(--ui-text);
@@ -5123,6 +5147,8 @@ html.gelap .fm-kepala {
 
 .kalender-tanggal:disabled {
   opacity: .32;
+  background: transparent;
+  color: var(--ui-text-3);
   cursor: not-allowed;
 }
 
@@ -5136,6 +5162,7 @@ html.gelap .fm-kepala {
 
 .kalender-hari-ini {
   background: transparent;
+  border: 1px solid transparent;
   color: var(--ui-accent);
   box-shadow: none;
   padding: 4px 12px;
@@ -5143,6 +5170,10 @@ html.gelap .fm-kepala {
 
 .kalender-hari-ini:hover:not(:disabled) {
   background: var(--ui-accent-soft);
+}
+
+html.gelap .kalender-hari-ini {
+  color: #8fc1ff;
 }
 
 .kalender-hari-ini:disabled {
@@ -5560,7 +5591,7 @@ html.gelap .tombol-info{background:rgba(9,104,246,.22);color:#8fc1ff;border-colo
 .grup-font{display:inline-flex;align-items:center}
 .cip-top{display:inline-flex;align-items:center}
 html.gelap .cip-top{background:rgba(9,104,246,.22);color:#cfe5ff}
-body:not(.login) button:not(.kecil):not(.tombol-info),body:not(.login) .tombol:not(.kecil){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:0;padding:5px 18px;line-height:1.5;white-space:nowrap}
+body:not(.login) button:not(.kecil):not(.tombol-info):not(.kalender-tanggal):not(.kalender-nav):not(.kalender-hari-ini):not(.tmbl-kalender),body:not(.login) .tombol:not(.kecil){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:0;padding:5px 18px;line-height:1.5;white-space:nowrap}
 body:not(.login) .tombol .ikon-tombol,body:not(.login) button .ikon-tombol{vertical-align:0}
 /* 11: kontras teks kecil + breadcrumb */
 .kecil-teks{font-size:var(--ui-text-xs);color:var(--ui-text-2,#475569)}
@@ -5637,10 +5668,10 @@ html.gelap .kpi .keterangan,html.gelap small{color:#b8c4d6}
 /* Checkbox gelap tidak menyilaukan: kotak native ikut skema gelap. */
 html.gelap input[type="checkbox"]{color-scheme:dark;accent-color:#5b9dff}
 /* Tombol nonaktif kontras jelas terang+gelap (bukan sekadar pudar). */
-body:not(.login) button[disabled],body:not(.login) .tombol[disabled]{opacity:1;filter:none;background:#e8edf3;color:#475569;border-color:#cbd5e1;box-shadow:none;cursor:not-allowed}
-body:not(.login) button[disabled]:hover,body:not(.login) .tombol[disabled]:hover{background:#e8edf3;box-shadow:none}
-html.gelap body:not(.login) button[disabled],html.gelap body:not(.login) .tombol[disabled]{opacity:1;background:#22334f;color:#b8c4d6;border-color:#3a4f6e}
-html.gelap body:not(.login) button[disabled]:hover,html.gelap body:not(.login) .tombol[disabled]:hover{background:#22334f}
+body:not(.login) button[disabled]:not(.kalender-tanggal):not(.kalender-nav):not(.kalender-hari-ini):not(.tmbl-kalender),body:not(.login) .tombol[disabled]{opacity:1;filter:none;background:#e8edf3;color:#475569;border-color:#cbd5e1;box-shadow:none;cursor:not-allowed}
+body:not(.login) button[disabled]:not(.kalender-tanggal):not(.kalender-nav):not(.kalender-hari-ini):not(.tmbl-kalender):hover,body:not(.login) .tombol[disabled]:hover{background:#e8edf3;box-shadow:none}
+html.gelap body:not(.login) button[disabled]:not(.kalender-tanggal):not(.kalender-nav):not(.kalender-hari-ini):not(.tmbl-kalender),html.gelap body:not(.login) .tombol[disabled]{opacity:1;background:#22334f;color:#b8c4d6;border-color:#3a4f6e}
+html.gelap body:not(.login) button[disabled]:not(.kalender-tanggal):not(.kalender-nav):not(.kalender-hari-ini):not(.tmbl-kalender):hover,html.gelap body:not(.login) .tombol[disabled]:hover{background:#22334f}
 /* Zona bahaya destruktif di bawah tabel: bantalan + tint merah tipis. */
 .zona-bahaya:not(.panel){padding:10px 12px;border-radius:12px}
 .zona-bahaya{background:rgba(166,30,30,.04)}

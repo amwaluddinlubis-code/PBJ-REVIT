@@ -340,12 +340,18 @@
     var lebar = popup.offsetWidth, tinggi = popup.offsetHeight;
     var maksKiri = window.innerWidth / z - lebar - 8;
     popup.style.left = Math.max(8, Math.min(kiri, maksKiri)) + 'px';
-    if (window.innerHeight / z - bawah < tinggi + 8 && atas > tinggi + 8) {
-      popup.style.top = 'auto';
-      popup.style.bottom = (window.innerHeight / z - atas + 4) + 'px';
+    // Buka ke sisi beruang lebih lega: di modal dekat kaki layar
+    // panel di bawah menutupi keterangan + tombol, jadi bila ruang
+    // bawah tidak muat dan ruang atas lebih lega, buka ke atas
+    // (dijepit tetap di dalam layar).
+    var ruangBawah = window.innerHeight / z - bawah;
+    var ruangAtas = atas;
+    popup.style.bottom = 'auto';
+    if (ruangBawah < tinggi + 8 && ruangAtas > ruangBawah) {
+      popup.style.top = Math.max(8, atas - tinggi - 4) + 'px';
     } else {
-      popup.style.bottom = 'auto';
-      popup.style.top = (bawah + 4) + 'px';
+      popup.style.top = Math.min(bawah + 4,
+        Math.max(8, window.innerHeight / z - tinggi - 8)) + 'px';
     }
   }
 
