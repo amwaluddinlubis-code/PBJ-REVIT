@@ -142,7 +142,10 @@ class DetailSpkGuiTest extends CIUnitTestCase
         $this->assertStringContainsString('tanpa pekerja &amp; peruntukan', $ringkasan);
         $this->assertStringContainsString('lengkap, untuk internal', $ringkasan);
         $this->assertStringContainsString('isi penyedia dulu', $ringkasan);
-        $this->assertStringContainsString('md:grid-cols-3', $ringkasan);
+        // Informasi SPK dua kolom label : nilai.
+        $this->assertStringContainsString('info-spk', $ringkasan);
+        $this->assertStringContainsString('info-label">Tanggal SPK', $ringkasan);
+        $this->assertStringContainsString('info-label">Periode Pelaksanaan', $ringkasan);
 
         // Dua jalur BAP berjudul jelas; sekaligus tidak di subkartu
         // Invoice; invoice hanya pada tahapnya; tanggal bawaan aman.

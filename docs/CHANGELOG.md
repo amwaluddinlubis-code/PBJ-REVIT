@@ -2,6 +2,13 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Informasi SPK dua kolom
+
+- Panel Ringkasan detail SPK: fakta kepala SPK kini dua grid —
+  grid pertama label, grid kedua nilai — berurutan Tanggal SPK,
+  Periode Pelaksanaan, Status, Penyedia, Gedung Tujuan, Nilai
+  Paket, dengan titik dua sejajar.
+
 ## 13 Desember 2026 — Penjaga sisa peringatan tanggal (pageshow)
 
 - Peringatan kuning tanggal terima barang (detail SPK) dan

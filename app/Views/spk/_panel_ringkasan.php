@@ -1,5 +1,5 @@
 <?php
-/* Partial spk/detail: panel ringkasan SPK (desain ulang 26 Nov 2026) — fakta kepala SPK dalam kisi + Ubah SPK lewat modal helper form_modal (_modal_ubah_spk). Keterangan status = tahap kini turunan $alur (audit GUI 13 Des 2026), selaras stepper Progres. Tindak lanjut analisis kerapian 13 Des 2026: kisi tiga kolom seimbang, status satu lencana utuh, satu penunjuk langkah berikutnya, sublabel beda Cetak Penyedia/Pengingat, Cetak Penyedia nonaktif bila penyedia belum diisi. */
+/* Partial spk/detail: panel ringkasan SPK (desain ulang 26 Nov 2026) — fakta kepala SPK dalam kisi + Ubah SPK lewat modal helper form_modal (_modal_ubah_spk). Keterangan status = tahap kini turunan $alur (audit GUI 13 Des 2026), selaras stepper Progres. Tindak lanjut analisis kerapian 13 Des 2026: informasi dua kolom label : nilai, status satu lencana utuh, satu penunjuk langkah berikutnya, sublabel beda Cetak Penyedia/Pengingat, Cetak Penyedia nonaktif bila penyedia belum diisi. */
 $statusSpkKini = statusSpk($s);
 $penyediaKosong = trim((string) ($s['penyedia'] ?? '')) === '' && trim((string) ($s['penerima_manual'] ?? '')) === '';
 if ($statusSpkKini === 'Batal') {
@@ -49,13 +49,13 @@ $dataUbahSpk = esc(json_encode([
 <details class="panel panel-lipat" data-lipat-id="spk-detail-spk-nomor" open>
   <summary>SPK Nomor <?= fmtSpk($s['nomor']) ?> — <?= esc($s['paket'] ?? '') ?></summary>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-2" style="margin-top:4px">
-    <div><span class="kecil-teks">Tanggal SPK</span><br><strong><?= esc(tgl($s['tanggal'] ?? null)) ?></strong></div>
-    <div><span class="kecil-teks">Periode Pelaksanaan</span><br><strong><?= esc(tgl($s['tgl_mulai'] ?? null)) ?> s.d. <?= esc(tgl($s['tgl_selesai'] ?? null)) ?></strong></div>
-    <div><span class="kecil-teks">Status</span><br><span class="lencana <?= kelasStatusSpk($statusSpkKini) ?>"><?= esc($statusSpkKini) ?> · <?= esc($keteranganStatus) ?></span></div>
-    <div><span class="kecil-teks">Penyedia</span><br><?php if (trim((string) ($s['penyedia'] ?? '')) !== ''): ?><strong><?= esc($s['penyedia']) ?></strong><?php if (! empty($s['penerima_manual'])): ?> <span class="lencana abu">penyedia Masyarakat</span><?php endif; ?><br><span class="kecil-teks">Tanda tangan: <?= esc($s['ttd_penyedia'] ?? '—') ?></span><?php else: ?><strong>— belum diisi</strong><br><span class="kecil-teks">Klik Ubah SPK untuk melengkapi penyedia.</span><?php endif; ?></div>
-    <div><span class="kecil-teks">Gedung Tujuan</span><br><strong><?= ! empty($gabungan) ? 'Gabungan beberapa gedung' : esc(($gedung_spk ?? null) ?: '—') ?></strong></div>
-    <div><span class="kecil-teks">Nilai Paket</span><br><strong><?= rp($nilai_paket) ?></strong> <span class="kecil-teks">(<?= count($detail) ?> rincian)</span></div>
+  <div class="info-spk">
+    <div class="info-baris"><span class="info-label">Tanggal SPK</span><strong><?= esc(tgl($s['tanggal'] ?? null)) ?></strong></div>
+    <div class="info-baris"><span class="info-label">Periode Pelaksanaan</span><strong><?= esc(tgl($s['tgl_mulai'] ?? null)) ?> s.d. <?= esc(tgl($s['tgl_selesai'] ?? null)) ?></strong></div>
+    <div class="info-baris"><span class="info-label">Status</span><span><span class="lencana <?= kelasStatusSpk($statusSpkKini) ?>"><?= esc($statusSpkKini) ?> · <?= esc($keteranganStatus) ?></span></span></div>
+    <div class="info-baris"><span class="info-label">Penyedia</span><span><?php if (trim((string) ($s['penyedia'] ?? '')) !== ''): ?><strong><?= esc($s['penyedia']) ?></strong><?php if (! empty($s['penerima_manual'])): ?> <span class="lencana abu">penyedia Masyarakat</span><?php endif; ?><span class="kecil-teks info-sub">Tanda tangan: <?= esc($s['ttd_penyedia'] ?? '—') ?></span><?php else: ?><strong>— belum diisi</strong><span class="kecil-teks info-sub">Klik Ubah SPK untuk melengkapi penyedia.</span><?php endif; ?></span></div>
+    <div class="info-baris"><span class="info-label">Gedung Tujuan</span><strong><?= ! empty($gabungan) ? 'Gabungan beberapa gedung' : esc(($gedung_spk ?? null) ?: '—') ?></strong></div>
+    <div class="info-baris"><span class="info-label">Nilai Paket</span><span><strong><?= rp($nilai_paket) ?></strong> <span class="kecil-teks">(<?= count($detail) ?> rincian)</span></span></div>
   </div>
   <div class="langkah-berikutnya">
     <span><?= esc($langkahBerikutnya['teks']) ?></span>

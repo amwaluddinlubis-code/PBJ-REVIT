@@ -5589,6 +5589,16 @@ html.gelap .stepper-tahap.kini .stepper-isi strong{color:#8fc1ff}
 /* Penunjuk satu langkah berikutnya di panel Ringkasan. */
 .langkah-berikutnya{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 14px;border-radius:var(--ui-radius-sm);background:var(--ui-accent-soft);color:var(--ui-text)}
 .langkah-berikutnya .tombol{margin-left:auto}
+/* Informasi SPK dua grid rapi seperti tabel tanpa border:
+   grid pertama label, grid kedua nilai, baris berpadding seragam
+   dengan belang sangat lembut agar mudah ditelusuri mata. */
+.info-spk{display:grid;margin-top:4px}
+.info-spk .info-baris{display:grid;grid-template-columns:13rem 1fr;column-gap:6px;align-items:center;padding:7px 12px;border-radius:var(--ui-radius-sm)}
+.info-spk .info-baris:nth-child(even){background:var(--ui-accent-soft)}
+.info-spk .info-label{color:var(--ui-text-3)}
+.info-spk .info-label::after{content:" :"}
+.info-spk .info-sub{display:block}
+@media (max-width:480px){.info-spk .info-baris{grid-template-columns:9.5rem 1fr;padding:7px 8px}}
 /* Subkartu jalur di panel BAP/BAST/Invoice. */
 .subkartu-spk{border:1px solid var(--ui-border-strong);border-radius:var(--ui-radius-sm);padding:12px 14px;margin-bottom:12px}
 .subkartu-spk>h3{margin:0 0 4px;font-size:var(--ui-text-base)}
