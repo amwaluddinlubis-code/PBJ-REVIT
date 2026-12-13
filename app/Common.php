@@ -491,6 +491,51 @@ if (! function_exists('statusSpk')) {
     }
 }
 
+if (! function_exists('daftarTahapRantaiSpk')) {
+    /** Daftar tahap rantai dokumen SPK (kunci => label chip saring). */
+    function daftarTahapRantaiSpk(): array
+    {
+        return [
+            'belum-bap'     => 'Belum BAP',
+            'belum-bast'    => 'Belum BAST',
+            'belum-invoice' => 'Belum Invoice',
+            'belum-bayar'   => 'Belum Bayar',
+            'selesai'       => 'Selesai',
+            'batal'         => 'Batal',
+        ];
+    }
+}
+
+if (! function_exists('tahapRantaiSpk')) {
+    /**
+     * Tahap kini rantai SPK -> BAP -> BAST -> Invoice -> Jurnal dari
+     * hitungan query pemanggil: jumlah (rincian), terbap, bast_jml,
+     * bap_belum_bast, inv_total, inv_belum_bayar (+ status penanda
+     * Batal). Tahap = bolongan PERTAMA rantai, jadi invoice yang
+     * sudah terbayar tetapi BAP-nya belum mencakup semua rincian
+     * tetap 'Belum BAP' (bukan Selesai) — sama seperti stepper
+     * Detail SPK. Mengembalikan ['kunci' => ..., 'label' => ...].
+     */
+    function tahapRantaiSpk(array $s): array
+    {
+        $daftar = daftarTahapRantaiSpk();
+        if (($s['status'] ?? null) === 'Batal') {
+            $kunci = 'batal';
+        } elseif ((int) ($s['jumlah'] ?? 0) === 0 || (int) ($s['terbap'] ?? 0) < (int) ($s['jumlah'] ?? 0)) {
+            $kunci = 'belum-bap';
+        } elseif ((int) ($s['bast_jml'] ?? 0) === 0 || (int) ($s['bap_belum_bast'] ?? 0) > 0) {
+            $kunci = 'belum-bast';
+        } elseif ((int) ($s['inv_total'] ?? 0) === 0) {
+            $kunci = 'belum-invoice';
+        } elseif ((int) ($s['inv_belum_bayar'] ?? 0) > 0) {
+            $kunci = 'belum-bayar';
+        } else {
+            $kunci = 'selesai';
+        }
+        return ['kunci' => $kunci, 'label' => $daftar[$kunci]];
+    }
+}
+
 if (! function_exists('kelasStatusSpk')) {
     /** Kelas lencana (.lencana.*) untuk status turunan statusSpk(). */
     function kelasStatusSpk(string $status): string

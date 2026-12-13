@@ -91,6 +91,6 @@ final class BelanjaPaket2Test extends CIUnitTestCase
         $this->assertStringContainsString("'kedua_teks' => 'Simpan & Catat Bayar'", $modal);
         $inv = $this->berkas('app/Controllers/Invoice.php');
         $this->assertStringContainsString("'lanjut') === 'bayar'", $inv);
-        $this->assertStringContainsString("invoice/jurnal?invoice=' . \$invoiceId", $inv);
+        $this->assertStringContainsString("invoice?tab=jurnal&invoice=' . \$invoiceId", $inv);
     }
 }

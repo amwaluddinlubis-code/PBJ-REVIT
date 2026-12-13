@@ -136,7 +136,7 @@
       <p class="kecil-teks" style="margin:10px 0 0">Rantai SPK ini <strong>sudah selesai</strong>: BAP, BAST, Invoice, dan pembayaran tercatat. Tinggal cetak berkasnya.</p>
     <?php elseif (! empty($tuntas['invoice'])): ?>
       <p style="margin:10px 0 0">Invoice menunggu pembayaran.<?php if (! empty($tuntas['pajak'])): ?> DPP <?= rp($tuntas['pajak']['dpp']) ?> · PPN <?= rp($tuntas['pajak']['ppn']) ?> · PPh 22 <?= rp($tuntas['pajak']['pph22']) ?> · bersih diterima penyedia <strong><?= rp($tuntas['pajak']['dibayar']) ?></strong>.<?php endif; ?></p>
-      <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Bayar</a></p>
+      <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice?tab=jurnal&invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Bayar</a></p>
       <p class="kecil-teks">Semua pembayaran invoice dicatat di satu tempat: Jurnal Pembayaran. Di sana tersedia pilihan kanal, pemeriksaan saldo, pajak, pagu, dan tarik tunai otomatis.</p>
     <?php endif; ?>
   </div>

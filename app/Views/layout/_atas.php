@@ -33,7 +33,7 @@ if ($segJejak !== []) {
         'material'          => ['Material', 'Buku Material'],
         'penerimaan-dana'   => ['Keuangan', 'Penerimaan Dana'],
         'keuangan'          => ['Keuangan', 'Workspace Keuangan'],
-        'invoice'           => ['Keuangan', 'Invoice'],
+        'invoice'           => ['Keuangan', 'Invoice & Pembayaran'],
         'buku-kas'          => ['Keuangan', 'Buku Kas (BKU)'],
         'bukti-setor'       => ['Keuangan', 'Bukti Setor & Pajak'],
         'upah'              => ['Keuangan', 'Pembayaran Upah'],
@@ -49,7 +49,6 @@ if ($segJejak !== []) {
         'panduan'           => [null, 'Panduan Penggunaan'],
     ];
     $petaSubJejak = [
-        'invoice/jurnal'        => 'Jurnal Pembayaran',
         'lpj/rab-gabungan'      => 'RAB Gabungan',
         'pengaturan/akses-menu' => 'Akses Menu',
         'gedung/boq'            => 'BOQ',

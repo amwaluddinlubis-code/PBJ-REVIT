@@ -142,7 +142,7 @@
     </form>
     <?php endif; ?>
   </div>
-  <p class="kecil-teks">Pembayaran invoice, pembayaran upah, penerimaan dana, dan penyetoran pajak/sisa dana tidak dicatat di sini — sudah masuk buku secara otomatis dari modulnya masing-masing: <a href="<?= base_url('penerimaan-dana') ?>">Penerimaan Dana</a> · <a href="<?= base_url('bukti-setor') ?>">Bukti Setor &amp; Pajak</a> · <a href="<?= base_url('invoice/jurnal') ?>">Jurnal Pembayaran</a> · <a href="<?= base_url('upah') ?>">Pembayaran Upah</a>. Panel ini hanya untuk transaksi kas lain-lain di luar modul tersebut.</p>
+  <p class="kecil-teks">Pembayaran invoice, pembayaran upah, penerimaan dana, dan penyetoran pajak/sisa dana tidak dicatat di sini — sudah masuk buku secara otomatis dari modulnya masing-masing: <a href="<?= base_url('penerimaan-dana') ?>">Penerimaan Dana</a> · <a href="<?= base_url('bukti-setor') ?>">Bukti Setor &amp; Pajak</a> · <a href="<?= base_url('invoice?tab=jurnal') ?>">Jurnal Pembayaran</a> · <a href="<?= base_url('upah') ?>">Pembayaran Upah</a>. Panel ini hanya untuk transaksi kas lain-lain di luar modul tersebut.</p>
 
   <?php if ($manual_panel !== []): ?>
   <?php

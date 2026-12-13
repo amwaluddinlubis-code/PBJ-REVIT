@@ -34,7 +34,7 @@ if ($statusSpkKini === 'Batal') {
     $langkahBerikutnya = ['teks' => 'Berikutnya: buat invoice untuk SPK ini.', 'tombol' => ['label' => 'Ke Panel Invoice', 'href' => '#panel-bap-bast']];
 } elseif ((int) ($alur['invoice']['belum_bayar'] ?? 0) > 0) {
     $idInvBelumBayar = (int) ($alur['invoice']['invoice_belum_bayar_id'] ?? 0);
-    $langkahBerikutnya = ['teks' => 'Berikutnya: catat pembayaran invoice di Jurnal Pembayaran.', 'tombol' => ['label' => 'Catat Pembayaran', 'href' => base_url('invoice/jurnal' . ($idInvBelumBayar > 0 ? '?invoice=' . $idInvBelumBayar : ''))]];
+    $langkahBerikutnya = ['teks' => 'Berikutnya: catat pembayaran invoice di Jurnal Pembayaran.', 'tombol' => ['label' => 'Catat Pembayaran', 'href' => base_url('invoice?tab=jurnal' . ($idInvBelumBayar > 0 ? '&invoice=' . $idInvBelumBayar : ''))]];
 } else {
     $langkahBerikutnya = ['teks' => 'Rantai SPK ini selesai: BAP, BAST, Invoice, dan pembayaran tercatat — tinggal cetak berkasnya.', 'tombol' => null];
 }
@@ -65,6 +65,47 @@ $dataUbahSpk = esc(json_encode([
     <a class="tombol kecil<?= $langkahBerikutnya['tombol']['label'] === 'Catat Pembayaran' ? '' : ' abu' ?>" href="<?= esc($langkahBerikutnya['tombol']['href'], 'attr') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg($langkahBerikutnya['tombol']['label'] === 'Catat Pembayaran' ? 'uang' : 'panah') ?></span> <?= esc($langkahBerikutnya['tombol']['label']) ?></a>
     <?php endif; ?>
   </div>
+  <?php if ($statusSpkKini !== 'Batal'): ?>
+  <?php /* Chip aksi langsung kepala halaman (Belanja Paket 3): Bayar
+     menuju tab Jurnal dengan invoice belum bayar terpilih; Dokumen
+     Buat/Ubah/Cetak BAP/BAST/Invoice mengikuti tahap rantai
+     sebenarnya (bolongan pertama), memakai modal/endpoint yang sama
+     dengan panel BAP & BAST di bawah — penjaga server tidak berubah. */ ?>
+  <div class="chip-aksi-kepala" aria-label="Aksi langsung tahap rantai">
+    <span class="label-chip">Bayar</span>
+    <?php $idInvChip = (int) ($alur['invoice']['invoice_belum_bayar_id'] ?? 0); ?>
+    <?php if ($idInvChip > 0): ?>
+    <a class="tombol kecil" href="<?= base_url('invoice?tab=jurnal&invoice=' . $idInvChip) ?>" title="Catat pembayaran invoice terpilih di tab Jurnal Pembayaran"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Bayar</a>
+    <?php elseif ((int) ($alur['invoice']['jumlah'] ?? 0) > 0): ?>
+    <a class="tombol kecil abu" href="<?= base_url('invoice?tab=jurnal') ?>" title="Lihat jurnal pembayaran SPK ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Bayar: Lunas</a>
+    <?php else: ?>
+    <button type="button" class="tombol kecil abu" disabled title="Bayar tersedia sesudah invoice dibuat (rantai BAP-BAST-Invoice dulu)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Bayar: menunggu invoice</button>
+    <?php endif; ?>
+    <span class="label-chip">Dokumen</span>
+    <?php if (! empty($modal_buat_bap)): ?>
+    <button type="button" class="tombol kecil" onclick="bukaBuatDokumen('modal-buat-bap-<?= (int) $s['id'] ?>')" title="Buat BAP dari rincian yang belum ter-BAP"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat BAP</button>
+    <?php endif; ?>
+    <?php foreach ($daftar_bap ?? [] as $bChip): ?>
+    <button type="button" class="tombol kecil abu" onclick="bukaModalBap('modal-bap-<?= (int) $bChip['id'] ?>', <?= esc(json_encode(['id' => (int) $bChip['id'], 'nomor_urut' => (int) $bChip['nomor_urut'], 'tanggal' => (string) (! empty($bChip['tanggal']) ? $bChip['tanggal'] : ($bChip['tanggal_bawaan'] ?? '')), 'pemeriksa_barang' => (string) ($bChip['pemeriksa_barang'] ?? '')], JSON_UNESCAPED_UNICODE), 'attr') ?>)" title="Ubah BAP urut <?= (int) $bChip['nomor_urut'] ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAP<?= count($daftar_bap) > 1 ? ' ' . (int) $bChip['nomor_urut'] : '' ?></button>
+    <a class="tombol kecil abu" href="<?= base_url('dokumen/cetak-bap/' . $bChip['id']) ?>" target="_blank" title="Cetak BAP urut <?= (int) $bChip['nomor_urut'] ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAP<?= count($daftar_bap) > 1 ? ' ' . (int) $bChip['nomor_urut'] : '' ?></a>
+    <?php if (empty($bast_per_bap[(int) $bChip['id']])): ?>
+    <button type="button" class="tombol kecil" onclick="bukaBuatDokumen('modal-buat-bast-<?= (int) $bChip['id'] ?>')" title="Buat BAST tertaut BAP urut <?= (int) $bChip['nomor_urut'] ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat BAST</button>
+    <?php endif; ?>
+    <?php endforeach; ?>
+    <?php $semuaBastChip = $bast_umum ?? []; foreach ($bast_per_bap ?? [] as $daftarBs) { $semuaBastChip = array_merge($semuaBastChip, $daftarBs); } ?>
+    <?php foreach ($semuaBastChip as $bsChip): ?>
+    <button type="button" class="tombol kecil abu" onclick="bukaModalBap('modal-bast-<?= (int) $bsChip['id'] ?>', <?= esc(json_encode(['id' => (int) $bsChip['id'], 'nomor_urut' => (int) $bsChip['nomor_urut'], 'tanggal' => (string) (! empty($bsChip['tanggal']) ? $bsChip['tanggal'] : ($bsChip['tanggal_bawaan'] ?? ''))], JSON_UNESCAPED_UNICODE), 'attr') ?>)" title="Ubah BAST urut <?= (int) $bsChip['nomor_urut'] ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah BAST<?= count($semuaBastChip) > 1 ? ' ' . (int) $bsChip['nomor_urut'] : '' ?></button>
+    <a class="tombol kecil abu" href="<?= base_url('dokumen/cetak-bast/' . $bsChip['id']) ?>" target="_blank" title="Cetak BAST urut <?= (int) $bsChip['nomor_urut'] ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak BAST<?= count($semuaBastChip) > 1 ? ' ' . (int) $bsChip['nomor_urut'] : '' ?></a>
+    <?php endforeach; ?>
+    <?php if ($semuaBastChip !== [] && empty($tuntas['invoice'])): ?>
+    <button type="button" class="tombol kecil" onclick="bukaInvoiceSpkIni()" title="Buat invoice sebesar sisa nilai BAST"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat Invoice</button>
+    <?php endif; ?>
+    <?php if (! empty($tuntas['invoice'])): ?>
+    <button type="button" class="tombol kecil abu" onclick="bukaInvoiceUbah(<?= (int) $tuntas['invoice']['id'] ?>)" title="Ubah invoice SPK ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah Invoice</button>
+    <a class="tombol kecil abu" href="<?= base_url('invoice/cetak/' . $tuntas['invoice']['id']) ?>" target="_blank" title="Cetak invoice SPK ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Invoice</a>
+    <?php endif; ?>
+  </div>
+  <?php endif; ?>
   <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">
     <button type="button" class="tombol abu" onclick="bukaFormModal('modal-ubah-spk', <?= $dataUbahSpk ?>)"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('pensil') ?></span> Ubah SPK</button>
     <span class="tombol-berlabel">

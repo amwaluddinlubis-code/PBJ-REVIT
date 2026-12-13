@@ -16,7 +16,7 @@
   <?php elseif ($tuntas['invoice']): ?>
     <p style="margin-top:0">Invoice urut <?= (int) $tuntas['invoice']['nomor_urut'] ?> sebesar <strong><?= rp($tuntas['invoice']['nilai']) ?></strong> menunggu pembayaran.
     <?php if ($tuntas['pajak']): ?>DPP <?= rp($tuntas['pajak']['dpp']) ?> · PPN <?= rp($tuntas['pajak']['ppn']) ?> · PPh 22 <?= rp($tuntas['pajak']['pph22']) ?> · bersih diterima penyedia <strong><?= rp($tuntas['pajak']['dibayar']) ?></strong>.<?php endif; ?></p>
-    <p><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Bayar</a></p>
+    <p><a class="tombol" href="<?= base_url('invoice?tab=jurnal&invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Bayar</a></p>
     <p class="kecil-teks">Pembayaran invoice dicatat di Jurnal Pembayaran agar pemeriksaan saldo, pajak, pagu, dan kanal memakai satu alur.</p>
   <?php else: ?>
     <p class="kecil-teks" style="margin-top:0">SPK ini sudah mempunyai BAP/BAST tetapi belum ada invoice — <a href="<?= base_url('invoice/baru?spk=' . $s['id']) ?>">buat invoice-nya sekarang</a> (formulir Register Invoice langsung memilih SPK ini); BAP/BAST dikelola dari halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>

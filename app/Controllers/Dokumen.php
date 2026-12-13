@@ -128,6 +128,41 @@ class Dokumen extends BaseController
                 $invoicePerBast[(int) $r['bast_id']] = true;
             }
         }
+        // Daftar kerja (Belanja Paket 3): SPK yang dokumennya belum
+        // lengkap di atas, yang lengkap di bawah/terlipat. Lengkap =
+        // ada rincian, semua rincian ter-BAP, tiap BAP ber-BAST, tidak
+        // ada BAST umum belum tertaut, dan tanggal BAP/BAST terisi.
+        foreach ($spk as &$sRow) {
+            $alasan = [];
+            if ((int) $sRow['jumlah_detail'] === 0) {
+                $alasan[] = 'belum ada rincian';
+            } elseif ((int) $sRow['jumlah_terbap'] < (int) $sRow['jumlah_detail']) {
+                $alasan[] = 'belum semua rincian ter-BAP';
+            }
+            foreach ($bap[$sRow['id']] ?? [] as $bRow) {
+                if (empty($bastPerBap[$bRow['id']])) {
+                    $alasan[] = 'BAP urut ' . (int) $bRow['nomor_urut'] . ' belum ber-BAST';
+                }
+                if (empty($bRow['tanggal'])) {
+                    $alasan[] = 'tanggal BAP urut ' . (int) $bRow['nomor_urut'] . ' belum diisi';
+                }
+                foreach ($bastPerBap[$bRow['id']] ?? [] as $bsRow) {
+                    if (empty($bsRow['tanggal'])) {
+                        $alasan[] = 'tanggal BAST urut ' . (int) $bsRow['nomor_urut'] . ' belum diisi';
+                    }
+                }
+            }
+            foreach ($bastUmum[$sRow['id']] ?? [] as $bsRow) {
+                $alasan[] = 'BAST urut ' . (int) $bsRow['nomor_urut'] . ' belum tertaut BAP';
+                if (empty($bsRow['tanggal'])) {
+                    $alasan[] = 'tanggal BAST urut ' . (int) $bsRow['nomor_urut'] . ' belum diisi';
+                }
+            }
+            $sRow['dokumen_lengkap'] = $alasan === [];
+            $sRow['dokumen_alasan'] = $alasan;
+        }
+        unset($sRow);
+        usort($spk, static fn ($a, $b) => [$a['dokumen_lengkap'], (int) $a['nomor']] <=> [$b['dokumen_lengkap'], (int) $b['nomor']]);
         return $this->tampil('dokumen/index', [
             'spk' => $spk, 'bap' => $bap, 'bap_items' => $bapItems,
             'bast_per_bap' => $bastPerBap, 'bast_umum' => $bastUmum, 'bast_items' => $bastItems,

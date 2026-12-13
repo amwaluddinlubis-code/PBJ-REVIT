@@ -15,7 +15,7 @@ $invoiceSudahBayar = (int) ($alur['invoice']['sudah_bayar'] ?? 0);
 $invoiceBelumBayarId = (int) ($alur['invoice']['invoice_belum_bayar_id'] ?? 0);
 $adaBast = $jumlahBast > 0;
 $tautanInvoice = $invoiceBelumBayarId > 0
-    ? 'invoice/jurnal?invoice=' . $invoiceBelumBayarId
+    ? 'invoice?tab=jurnal&invoice=' . $invoiceBelumBayarId
     : ($jumlahInvoice === 0 && $adaBast ? 'invoice/baru?spk=' . (int) $s['id'] : 'invoice');
 $tahapSpk = [
     [
@@ -54,7 +54,7 @@ $tahapSpk = [
         'keterangan' => $jumlahInvoice === 0
             ? 'Menunggu invoice'
             : ($invoiceBelumBayar > 0 ? $invoiceBelumBayar . ' invoice menunggu pembayaran' : $invoiceSudahBayar . ' invoice sudah dibayar'),
-        'tautan' => base_url($invoiceBelumBayarId > 0 ? 'invoice/jurnal?invoice=' . $invoiceBelumBayarId : 'invoice/jurnal'),
+        'tautan' => base_url($invoiceBelumBayarId > 0 ? 'invoice?tab=jurnal&invoice=' . $invoiceBelumBayarId : 'invoice?tab=jurnal'),
         'label_tautan' => 'Lihat pembayaran',
     ],
 ];

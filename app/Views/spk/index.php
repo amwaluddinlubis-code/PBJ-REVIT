@@ -28,6 +28,15 @@
 </div>
 <?php endif; ?>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-spk','ids-spk')">
+<?php /* Chip saring tahap rantai (Belanja Paket 3): tautan server
+   ?tahap= — hitungan dari seluruh register; cari/paginasi/CSV
+   bekerja atas baris hasil saring yang dirender. */ ?>
+<nav class="chip-saring" aria-label="Saring tahap rantai SPK" style="margin-bottom:10px">
+  <a href="<?= base_url('spk') ?>"<?= ($tahap_pilih ?? '') === '' ? ' class="aktif" aria-current="page"' : '' ?>>Semua (<?= (int) ($jml_spk_total ?? count($spk)) ?>)</a>
+  <?php foreach (daftarTahapRantaiSpk() as $kunciTahap => $labelTahap): ?>
+  <a href="<?= base_url('spk?tahap=' . $kunciTahap) ?>"<?= ($tahap_pilih ?? '') === $kunciTahap ? ' class="aktif" aria-current="page"' : '' ?>><?= esc($labelTahap) ?> (<?= (int) ($hitung_tahap[$kunciTahap] ?? 0) ?>)</a>
+  <?php endforeach; ?>
+</nav>
 <?php
 $barisSpk = [];
 foreach ($spk as $s) {
@@ -49,12 +58,15 @@ foreach ($spk as $s) {
         (string) (tgl($s['tgl_mulai'] ?? null) . ' s.d. ' . tgl($s['tgl_selesai'] ?? null)),
         ['teks' => (string) (int) $s['jumlah'], 'angka' => true],
         ['teks' => rp($s['nilai']), 'angka' => true],
-        ['html' => '<span class="lencana ' . kelasStatusSpk($statusTurunan) . '" style="font-weight:700;border:1px solid currentColor">' . esc($statusTurunan) . '</span>'],
+        ['html' => '<span class="lencana ' . kelasStatusSpk($statusTurunan) . '" style="font-weight:700;border:1px solid currentColor">' . esc($statusTurunan) . '</span>'
+            . (! empty($s['tahap']) && $s['tahap']['kunci'] !== 'batal' ? ' <span class="lencana ' . ($s['tahap']['kunci'] === 'selesai' ? 'hijau' : 'kuning') . '" title="Tahap kini rantai SPK-BAP-BAST-Invoice-Jurnal">' . esc($s['tahap']['label']) . '</span>' : '')],
         ['html' => '<button type="button" class="tombol kecil abu" onclick="bukaSpkUbah(' . (int) $s['id'] . ')"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil') . '</span> Ubah</button> <a class="tombol kecil abu" href="' . base_url('spk/detail/' . $s['id']) . '"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</a>' . $aksiStatus],
     ]];
 }
 if ($spk === []) {
-    $barisSpk[] = ['sel' => [['teks' => 'Belum ada SPK terdaftar — buat lewat SPK Manual atau salah satu sumber di panel Buat SPK di atas; hasilnya masuk ke register ini.', 'colspan' => 10]]];
+    $barisSpk[] = ['sel' => [['teks' => ($tahap_pilih ?? '') !== ''
+        ? 'Tidak ada SPK pada tahap ' . daftarTahapRantaiSpk()[$tahap_pilih] . ' — pilih chip Semua untuk melihat seluruh register.'
+        : 'Belum ada SPK terdaftar — buat lewat SPK Manual atau salah satu sumber di panel Buat SPK di atas; hasilnya masuk ke register ini.', 'colspan' => 10]]];
 }
 echo tabel_bantu([
     'cari' => $spk === [] ? false : 'Cari SPK (nomor, penyedia, paket)…',
@@ -79,7 +91,7 @@ echo tabel_bantu([
       <?= csrf_field() ?>
       <span id="ids-spk"></span>
       <button type="button" class="tombol bahaya-garis" :disabled="terpilih.length === 0" @click="kirim('Hapus {n} SPK terpilih? Rincian barangnya menjadi belum bernomor.')"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Terpilih (<span x-text="terpilih.length">0</span>)</button>
-    </form><form method="post" action="<?= base_url('spk/kosongkan') ?>" data-konfirmasi="Kosongkan register SPK sekolah ini? Semua <?= count($spk) ?> SPK aktif akan dihapus (hapus lunak) dan rincian barangnya menjadi belum bernomor." data-konfirmasi-judul="Kosongkan Register SPK" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
+    </form><form method="post" action="<?= base_url('spk/kosongkan') ?>" data-konfirmasi="Kosongkan register SPK sekolah ini? Semua <?= (int) ($jml_spk_total ?? count($spk)) ?> SPK aktif akan dihapus (hapus lunak) dan rincian barangnya menjadi belum bernomor." data-konfirmasi-judul="Kosongkan Register SPK" data-konfirmasi-tombol="Ya, Kosongkan" style="display:inline">
       <?= csrf_field() ?>
       <button type="submit" class="tombol kecil bahaya-garis"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Kosongkan Register SPK</button>
     </form></div></details>

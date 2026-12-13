@@ -5852,3 +5852,13 @@ html.gelap .mk-kartu table.tabel-kebutuhan tr:nth-child(even) td{background:#162
 html.gelap .mk-kartu table.tabel-kebutuhan tr.total td{background:#1d3355;color:#fff}
 html.gelap .mk-kartu table.tabel-kebutuhan tr.negatif td{background:rgba(217,45,32,.18)}
 html.gelap .fm-kaki .tombol.abu,html.gelap .mk-kartu .tombol.abu{background:#22334f;color:#e7edf5;border-color:#3d5578}
+
+/* Belanja Paket 3: chip saring tahap berupa tautan server (Register
+   SPK) + chip aksi kepala Detail SPK. Token --ui-* agar dark terbaca. */
+.chip-saring a{border:1px solid var(--ui-border-strong);background:var(--ui-surface-soft);color:var(--ui-text-2);border-radius:999px;padding:4px 12px;font-size:var(--ui-text-xs);font-weight:600;text-decoration:none}
+.chip-saring a:hover{color:var(--ui-text)}
+.chip-saring a.aktif{background:var(--ui-accent);border-color:var(--ui-accent);color:#fff}
+html.gelap .chip-saring a{background:#15243a;color:#b8c4d6}
+html.gelap .chip-saring a.aktif{background:var(--ui-accent);color:#fff}
+.chip-aksi-kepala{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+.chip-aksi-kepala .label-chip{font-size:var(--ui-text-xs);font-weight:700;color:var(--ui-text-2);text-transform:uppercase;letter-spacing:.04em}

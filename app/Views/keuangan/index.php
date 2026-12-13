@@ -3,7 +3,7 @@
 // belum bergerak, daftar Perlu Tindak Lanjut beraksi langsung
 // terwarisi, KPI, kartu pekerjaan berstatus. Pencatatan tetap di
 // modul pemiliknya — tombol di sini pintu masuk terisi awal.
-$tautanJurnal = 'invoice/jurnal' . (! empty($invoice_terpilih) ? '?invoice=' . (int) $invoice_terpilih : '');
+$tautanJurnal = 'invoice?tab=jurnal' . (! empty($invoice_terpilih) ? '&invoice=' . (int) $invoice_terpilih : '');
 $boleh = static fn (string $kunci): bool => ($aksesMenu[$kunci] ?? true) !== false;
 $tindak = [];
 if (! empty($invoice_belum) && $boleh('invoice')) {

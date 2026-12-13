@@ -69,6 +69,14 @@ seharusnya berhak, periksa pembagian peran di halaman Manajemen User.
 - Admin dapat mengatur ulang sandi pengguna; pengguna itu akan diminta mengganti
   sandi lagi saat masuk berikutnya.
 
+Invoice dan Jurnal Pembayaran kini **dua tab satu halaman**
+(`invoice` / `invoice?tab=jurnal`; rute lama `invoice/jurnal`
+redirect ke tab Jurnal). Kunci akses menu lama `jurnal` tidak lagi
+di katalog, tetapi baris hak lama tetap dihormati: peran yang dulu
+boleh membuka Jurnal tetap bisa membuka halaman induk Invoice
+(hak induk efektif = induk ATAU kunci lama, pola penggabungan tab
+sebelumnya). Pencatatan jurnal tetap bendahara/admin.
+
 ## 5. Invoice terkunci
 
 Invoice yang sudah memiliki jurnal pembayaran aktif **terkunci**: tidak dapat

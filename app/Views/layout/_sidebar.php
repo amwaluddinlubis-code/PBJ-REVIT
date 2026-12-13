@@ -96,7 +96,7 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php $induk('keuangan', 'jurnal', 'Keuangan'); ?>
         <?php if ($bolehMenu('keuangan')): ?><a href="<?= base_url('keuangan') ?>"<?= $aktif('keuangan') ?>>Workspace Keuangan</a><?php endif; ?>
         <?php if ($bolehMenu('penerimaan-dana')): ?><a href="<?= base_url('penerimaan-dana') ?>"<?= $aktif('penerimaan-dana') ?>>Penerimaan Dana</a><?php endif; ?>
-        <?php if ($bolehMenu('invoice')): ?><a href="<?= base_url('invoice') ?>"<?= ($uriPenuh === 'invoice' || $uriPenuh === 'invoice/jurnal') ? ' class="aktif"' : '' ?>>Invoice &amp; Pembayaran</a><?php endif; ?>
+        <?php if ($bolehMenu('invoice')): ?><a href="<?= base_url('invoice') ?>"<?= $aktif('invoice') ?>>Invoice &amp; Pembayaran</a><?php endif; ?>
         <?php if ($bolehMenu('buku-kas')): ?><a href="<?= base_url('buku-kas') ?>"<?= $aktif('buku-kas') ?>>Buku Kas (BKU)</a><?php endif; ?>
         <?php if ($bolehMenu('bukti-setor')): ?><a href="<?= base_url('bukti-setor') ?>"<?= $aktif('bukti-setor') ?>>Bukti Setor &amp; Pajak</a><?php endif; ?>
         <?php if ($bolehMenu('upah')): ?><a href="<?= base_url('upah') ?>"<?= $aktif('upah') ?>>Pembayaran Upah</a><?php endif; ?>

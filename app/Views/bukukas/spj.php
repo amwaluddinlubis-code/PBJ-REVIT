@@ -50,7 +50,7 @@
   <summary>Daftar Bukti SPJ — <?= esc($namaBulan($bulan)) ?></summary>
   <?php
   $tautanSumber = [
-      'invoice' => ['label' => 'Jurnal Pembayaran', 'url' => 'invoice/jurnal'],
+      'invoice' => ['label' => 'Jurnal Pembayaran', 'url' => 'invoice?tab=jurnal'],
       'upah' => ['label' => 'Pembayaran Upah', 'url' => 'upah'],
       'setor' => ['label' => 'Bukti Setor', 'url' => 'bukti-setor'],
       'manual' => ['label' => 'Buku Kas', 'url' => 'buku-kas'],

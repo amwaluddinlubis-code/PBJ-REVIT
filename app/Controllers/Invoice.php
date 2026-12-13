@@ -12,6 +12,11 @@ class Invoice extends BaseController
 
     public function index()
     {
+        // Jurnal Pembayaran kini tab di halaman Invoice (Belanja
+        // Paket 3); rute lama /invoice/jurnal redirect ke tab ini.
+        if ($this->request->getGet('tab') === 'jurnal') {
+            return $this->halamanJurnal();
+        }
         $inv = $this->db()->query(
             'SELECT i.*, s.nomor AS spk_nomor, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia,
                     (SELECT COALESCE(SUM(d.qty*d.harga),0) FROM spk_detail d WHERE d.spk_id = s.id AND d.is_deleted = 0) AS total_spk
@@ -168,7 +173,7 @@ class Invoice extends BaseController
         $db->transCommit();
         $this->catatAudit('invoice', $invoiceId, $id > 0 ? 'ubah' : 'buat', 'Invoice urut ' . (int) $data['nomor_urut'] . ' (bruto ' . rp((float) $data['nilai']) . ') ' . ($id > 0 ? 'diperbarui' : 'dicatat') . '.');
         if ((string) $this->request->getPost('lanjut') === 'bayar') {
-            return $this->balasForm(true, 'Invoice tersimpan — lanjut catat pembayaran.', base_url('invoice/jurnal?invoice=' . $invoiceId));
+            return $this->balasForm(true, 'Invoice tersimpan — lanjut catat pembayaran.', base_url('invoice?tab=jurnal&invoice=' . $invoiceId));
         }
         return $this->balasForm(true, $id > 0 ? 'Invoice diperbarui.' : 'Invoice dicatat.');
     }
@@ -465,7 +470,14 @@ class Invoice extends BaseController
 
     // ---------------- JURNAL PEMBAYARAN ----------------
 
-    public function jurnal()
+    /** Rute lama /invoice/jurnal: redirect ke tab Jurnal (query invoice= diteruskan). */
+    public function jurnalLama()
+    {
+        $invoice = (int) $this->request->getGet('invoice');
+        return redirect()->to('invoice?tab=jurnal' . ($invoice > 0 ? '&invoice=' . $invoice : ''));
+    }
+
+    private function halamanJurnal()
     {
         $baris = $this->db()->query(
             'SELECT p.*, i.nomor_urut, i.no_toko, i.nilai, i.tanggal AS tgl_inv, i.spk_id, s.nomor AS spk_nomor
@@ -543,6 +555,7 @@ class Invoice extends BaseController
             $invoicePilih = 0;
         }
         return $this->tampil('invoice/jurnal', [
+            'tab_jurnal' => true,
             'baris' => $baris, 'belum' => $belum,
             'invoice_pilih' => $invoicePilih, 'pesan_pilih' => $pesanPilih,
             'saldo_tunai_per_tanggal' => $this->saldoPerTanggal('tunai'),
@@ -559,7 +572,7 @@ class Invoice extends BaseController
         if ($this->request->isAJAX()) {
             return $this->response->setJSON(['ok' => $ok, 'pesan' => $pesan]);
         }
-        return redirect()->to('invoice/jurnal')->with($ok ? 'sukses' : 'galat', $pesan);
+        return redirect()->to('invoice?tab=jurnal')->with($ok ? 'sukses' : 'galat', $pesan);
     }
 
     public function jurnalTambah()
@@ -758,10 +771,10 @@ class Invoice extends BaseController
             [(int) $id, $this->sid()]
         )->getRowArray();
         if ($p === null) {
-            return redirect()->to('invoice/jurnal')->with('galat', 'Jurnal pembayaran tidak ditemukan.');
+            return redirect()->to('invoice?tab=jurnal')->with('galat', 'Jurnal pembayaran tidak ditemukan.');
         }
         if ($g = $this->galatBulanTertutup($p['tanggal'] ?: ($p['tgl_inv'] ?? null))) {
-            return redirect()->to('invoice/jurnal')->with('galat', $g);
+            return redirect()->to('invoice?tab=jurnal')->with('galat', $g);
         }
         if ($p) {
             $this->db()->transStart();
@@ -770,6 +783,6 @@ class Invoice extends BaseController
             $this->db()->transComplete();
             $this->catatAudit('pembayaran', (int) $id, 'hapus', 'Jurnal pembayaran dihapus; invoice kembali Belum Bayar.');
         }
-        return redirect()->to('invoice/jurnal')->with('sukses', 'Baris jurnal dihapus; invoice kembali Belum Bayar.');
+        return redirect()->to('invoice?tab=jurnal')->with('sukses', 'Baris jurnal dihapus; invoice kembali Belum Bayar.');
     }
 }

@@ -2,6 +2,27 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Penyederhanaan Belanja Paket 3
+
+- **Register SPK saring tahap rantai**: chip Semua/Belum BAP/Belum
+  BAST/Belum Invoice/Belum Bayar/Selesai/Batal berjumlah; tahap =
+  bolongan pertama rantai (helper `tahapRantaiSpk()`), saring server
+  sehingga cari/paginasi/CSV konsisten; lencana tahap di kolom Status.
+- **Dokumen (BAP & BAST) daftar kerja**: Perlu dilengkapi (beralasan)
+  di atas beraksi Buat/Ubah/Cetak langsung, Sudah lengkap terlipat di
+  bawah; hapus dokumen salah buat tetap bisa sebelum tertaut invoice
+  (BAP ber-BAST: hapus BAST dulu); sel tidak lagi meluber.
+- **Detail SPK chip aksi kepala**: Bayar (ke tab Jurnal, invoice
+  terpilih) + Dokumen Buat/Ubah/Cetak BAP/BAST/Invoice mengikuti
+  tahap sebenarnya, modal/endpoint yang sama dengan panel.
+- **Invoice + Jurnal dua tab satu halaman** (Register Invoice |
+  Jurnal Pembayaran); rute lama `/invoice/jurnal` redirect ke tab
+  Jurnal dengan `invoice=` diteruskan, sidebar satu item, breadcrumb
+  induk, hak akses lama `jurnal` tetap membuka induk `invoice`
+  (katalog keluar, warisan induk ATAU kunci lama). Endpoint POST
+  jurnal dan semua penjaga (urutan rantai, nomor server, Bulan
+  Terbuka) tidak berubah.
+
 ## 13 Desember 2026 — Penyederhanaan Keuangan Paket 3
 
 - **Workspace Keuangan**: strip saldo Bank/Tunai/Total berlabel

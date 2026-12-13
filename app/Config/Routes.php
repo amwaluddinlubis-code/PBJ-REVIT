@@ -106,7 +106,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('invoice/hapus-massal', 'Invoice::hapusMassal');
     $routes->post('invoice/kosongkan', 'Invoice::kosongkan');
     $routes->get('invoice/cetak/(:num)', 'Invoice::cetak/$1');
-    $routes->get('invoice/jurnal', 'Invoice::jurnal');
+    $routes->get('invoice/jurnal', 'Invoice::jurnalLama'); // lama: redirect ke tab Jurnal
     $routes->post('invoice/jurnal-tambah', 'Invoice::jurnalTambah');
     $routes->post('invoice/jurnal-ubah', 'Invoice::jurnalUbah');
     $routes->post('invoice/jurnal-hapus/(:num)', 'Invoice::jurnalHapus/$1');

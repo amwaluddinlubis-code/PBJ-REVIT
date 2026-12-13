@@ -225,7 +225,7 @@ class Dashboard extends BaseController
             $tindakLanjut[] = [
                 'jenis' => 'Invoice belum dibayar',
                 'uraian' => 'Invoice No. ' . fmtInvoice($r['nomor_urut'], $r['tanggal'] ?? null) . ' (SPK ' . fmtSpk($r['spk_nomor']) . ') senilai ' . $this->rp($r['nilai']),
-                'umur' => $umur($r['tanggal']), 'tautan' => 'invoice/jurnal',
+                'umur' => $umur($r['tanggal']), 'tautan' => 'invoice?tab=jurnal',
             ];
         }
         // Pajak masa lampau yang belum disetor.

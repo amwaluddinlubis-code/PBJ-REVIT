@@ -11,19 +11,45 @@ class Spk extends BaseController
         if ($this->request->getGet('tab') === 'belum') {
             return $this->tabBelumBernomor();
         }
+        // Hitungan tahap rantai (BAP/BAST) untuk chip saring tahap:
+        // tahapRantaiSpk() menentukan bolongan pertama rantai.
         $spk = $this->db()->query(
-            'SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai, ' . $this->kolomStatusSpk() . '
+            'SELECT s.*, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS penyedia, COUNT(d.id) AS jumlah, COALESCE(SUM(d.qty*d.harga),0) AS nilai, ' . $this->kolomStatusSpk() . ',
+                    (SELECT COUNT(*) FROM bap_detail bd JOIN bap bp ON bp.id = bd.bap_id AND bp.is_deleted = 0
+                      WHERE bp.spk_id = s.id AND bd.is_deleted = 0) AS terbap,
+                    (SELECT COUNT(*) FROM bast bs WHERE bs.spk_id = s.id AND bs.is_deleted = 0) AS bast_jml,
+                    (SELECT COUNT(*) FROM bap bp WHERE bp.spk_id = s.id AND bp.is_deleted = 0
+                      AND NOT EXISTS (SELECT 1 FROM bast bs WHERE bs.bap_id = bp.id AND bs.is_deleted = 0)) AS bap_belum_bast
              FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
              LEFT JOIN spk_detail d ON d.spk_id = s.id AND d.is_deleted = 0
              WHERE s.sekolah_id = ? AND s.is_deleted = 0
              GROUP BY s.id ORDER BY s.nomor',
             [$this->sid()]
         )->getResultArray();
+        // Saring tahap di server SEBELUM render: hitungan chip dari
+        // seluruh register, baris yang dirender hanya tahap terpilih
+        // — cari/paginasi/CSV klien bekerja atas hasil saring yang
+        // sama persis (tidak ada baris tersembunyi yang ikut CSV).
+        $hitungTahap = array_fill_keys(array_keys(daftarTahapRantaiSpk()), 0);
+        foreach ($spk as &$sRow) {
+            $sRow['tahap'] = tahapRantaiSpk($sRow);
+            $hitungTahap[$sRow['tahap']['kunci']]++;
+        }
+        unset($sRow);
+        $tahapPilih = (string) $this->request->getGet('tahap');
+        if (! isset($hitungTahap[$tahapPilih])) {
+            $tahapPilih = '';
+        }
+        $spkTampil = $tahapPilih === '' ? $spk
+            : array_values(array_filter($spk, static fn ($r) => $r['tahap']['kunci'] === $tahapPilih));
         // Data untuk modal form SPK (baru & ubah) di halaman register —
         // daftar penyedia + nomor berikutnya, sama seperti Spk::baru().
         $this->penyediaMasyarakatId();
         return $this->tampil('spk/index', [
-            'spk'           => $spk,
+            'spk'           => $spkTampil,
+            'tahap_pilih'   => $tahapPilih,
+            'hitung_tahap'  => $hitungTahap,
+            'jml_spk_total' => count($spk),
             'penyedia'      => $this->db()->table('penyedia')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray(),
             'nomor_baru'    => $this->nomorSpkBerikutnya(),
             'cadangan'      => $this->pencadanganPagu(),
@@ -398,7 +424,7 @@ class Spk extends BaseController
             ['kunci' => 'pemeriksaan', 'label' => 'Hasil pemeriksaan barang/jasa (BAP)', 'ada' => $hitung('SELECT COUNT(*) AS j FROM bap WHERE spk_id = ? AND is_deleted = 0') > 0, 'manual' => false, 'jangkar' => '#panel-bap-bast', 'label_tautan' => 'Isi di panel BAP & BAST'],
             ['kunci' => 'bast', 'label' => 'Berita Acara Serah Terima (BAST)', 'ada' => $hitung('SELECT COUNT(*) AS j FROM bast WHERE spk_id = ? AND is_deleted = 0') > 0, 'manual' => false, 'jangkar' => '#panel-bap-bast', 'label_tautan' => 'Isi di panel BAP & BAST'],
             ['kunci' => 'invoice', 'label' => 'Invoice / tagihan penyedia', 'ada' => $hitung('SELECT COUNT(*) AS j FROM invoice WHERE spk_id = ? AND is_deleted = 0') > 0, 'manual' => false, 'tautan' => 'invoice', 'label_tautan' => 'Buka Register Invoice'],
-            ['kunci' => 'pembayaran', 'label' => 'Bukti pembayaran (jurnal pembayaran)', 'ada' => $hitung('SELECT COUNT(*) AS j FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0 WHERE i.spk_id = ? AND p.is_deleted = 0') > 0, 'manual' => false, 'tautan' => 'invoice/jurnal', 'label_tautan' => 'Buka Jurnal Pembayaran'],
+            ['kunci' => 'pembayaran', 'label' => 'Bukti pembayaran (jurnal pembayaran)', 'ada' => $hitung('SELECT COUNT(*) AS j FROM pembayaran p JOIN invoice i ON i.id = p.invoice_id AND i.is_deleted = 0 WHERE i.spk_id = ? AND p.is_deleted = 0') > 0, 'manual' => false, 'tautan' => 'invoice?tab=jurnal', 'label_tautan' => 'Buka Jurnal Pembayaran'],
             ['kunci' => 'kuitansi', 'label' => 'Kuitansi/faktur fisik dari penyedia (ditandatangani + stempel; bermaterai bila nilai kuitansi ≥ 5 juta)', 'ada' => $manual['kuitansi'] ?? false, 'manual' => true],
         ];
         // Panel Tuntaskan SPK (Ide A): status rantai BAP/BAST/Invoice/Bayar
@@ -737,7 +763,7 @@ class Spk extends BaseController
         if (! $inv) {
             return redirect()->to('spk/detail/' . (int) $id)->with('galat', 'Tidak ada invoice yang menunggu pembayaran untuk SPK ini.');
         }
-        return redirect()->to('invoice/jurnal?invoice=' . (int) $inv['id'])
+        return redirect()->to('invoice?tab=jurnal&invoice=' . (int) $inv['id'])
             ->with('sukses', 'Silakan catat pembayaran di Jurnal Pembayaran.');
 
         /* Jalur lama dipertahankan di bawah hanya untuk menjaga riwayat kode;

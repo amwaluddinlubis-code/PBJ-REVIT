@@ -13,7 +13,8 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
   <?php
   // Tabel utama dirender helper tabel_bantu; sel BAP & BAST yang kompleks
   // dibangun sebagai string HTML (tombol Ubah/Cetak + form Buat persis sama).
-  $barisDok = [];
+  $barisBelum = [];
+  $barisLengkap = [];
   foreach ($spk as $s) {
       $selBapBast = '';
       if ((int) $s['jumlah_detail'] === 0) {
@@ -55,24 +56,46 @@ $ikonPensil = '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('pensil'
           $selBapBast .= ($pisah ? ' <span class="kecil-teks">|</span> ' : '')
               . ' <button type="button" class="tombol kecil" onclick="bukaBuatDokumen(\'modal-buat-bap-' . (int) $s['id'] . '\')">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('tambah') . '</span> Buat BAP</button>';
       }
-      $barisDok[] = ['sel' => [
+      $lengkap = ! empty($s['dokumen_lengkap']);
+      $selKeadaan = $lengkap
+          ? '<span class="lencana hijau" style="font-weight:700;border:1px solid currentColor">Lengkap</span>'
+          : '<span class="lencana kuning" style="font-weight:700;border:1px solid currentColor">Perlu dilengkapi</span>'
+            . '<span class="kecil-teks" style="display:block;margin-top:3px">' . esc(implode('; ', $s['dokumen_alasan'] ?? [])) . '</span>';
+      $barisIni = ['sel' => [
           ['html' => '<a href="' . base_url('spk/detail/' . $s['id']) . '">' . fmtSpk($s['nomor']) . '</a>'],
           ['html' => esc($s['paket'] ?? '—') . ' · <span class="kecil-teks">' . esc($s['penyedia'] ?? '—') . '</span>'],
-          ['html' => $selBapBast, 'gaya' => 'white-space:nowrap'],
+          ['html' => $selKeadaan],
+          ['html' => $selBapBast],
           ['html' => '<a class="tombol kecil abu" href="' . base_url('dokumen/cetak-spk/' . $s['id']) . '" target="_blank" title="Cetak SPK untuk Penyedia (tanpa informasi pekerja/peruntukan)">' . $ikonCetak . ' Cetak Penyedia</a> <a class="tombol kecil abu" href="' . base_url('dokumen/cetak-spk/' . $s['id'] . '?cetak=pengingat') . '" target="_blank" title="Cetak SPK Pengingat internal (lengkap dengan peruntukan + tenaga)">' . $ikonCetak . ' Cetak Pengingat</a>'],
       ]];
+      if ($lengkap) { $barisLengkap[] = $barisIni; } else { $barisBelum[] = $barisIni; }
   }
+  // Daftar kerja: yang belum lengkap di atas beraksi langsung
+  // (Buat/Ubah/Cetak/Hapus terbatas), yang lengkap terlipat di bawah.
+  $kolomDok = [
+      ['judul' => 'SPK'],
+      ['judul' => 'Paket / Penyedia'],
+      ['judul' => 'Keadaan'],
+      ['judul' => 'BAP & BAST'],
+      ['judul' => 'Cetak SPK'],
+  ];
+  echo '<h2 style="margin:14px 0 8px">Perlu dilengkapi (' . count($barisBelum) . ')</h2>';
   echo tabel_bantu([
       'cari' => 'Cari SPK / paket / penyedia…',
       'paginasi' => 10,
-      'kolom' => [
-          ['judul' => 'SPK'],
-          ['judul' => 'Paket / Penyedia'],
-          ['judul' => 'BAP & BAST'],
-          ['judul' => 'Cetak SPK'],
-      ],
-      'baris' => $barisDok,
+      'kolom' => $kolomDok,
+      'baris' => $barisBelum !== [] ? $barisBelum
+          : [['sel' => [['teks' => 'Semua SPK dokumennya sudah lengkap — tidak ada pekerjaan BAP/BAST yang menunggu.', 'colspan' => 5]]]],
   ]);
+  echo '<details class="panel-lipat" style="margin-top:14px"><summary>Sudah lengkap (' . count($barisLengkap) . ')</summary>';
+  echo tabel_bantu([
+      'cari' => 'Cari SPK lengkap…',
+      'paginasi' => 10,
+      'kolom' => $kolomDok,
+      'baris' => $barisLengkap !== [] ? $barisLengkap
+          : [['sel' => [['teks' => 'Belum ada SPK yang dokumen BAP/BAST-nya lengkap.', 'colspan' => 5]]]],
+  ]);
+  echo '</details>';
   ?>
 </div>
 

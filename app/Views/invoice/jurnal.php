@@ -6,6 +6,7 @@
    penjaga Bulan Terbuka, peran, audit, dan saldo sesudah ubah tetap
    di controller). Form hapus baris jurnal tetap POST biasa. Tabel
    dirender tabel_bantu. */ ?>
+<?= $this->include('invoice/_tab') ?>
 <?php if (! empty($pesan_pilih)): ?><div class="peringatan-kuning" style="margin-bottom:12px"><?= esc($pesan_pilih) ?></div><?php endif; ?>
 <div class="panel">
   <h2>Catat Pembayaran</h2>

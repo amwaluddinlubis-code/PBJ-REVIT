@@ -1,6 +1,7 @@
 <?php /* Register Invoice: tabel helper tabel_bantu + modal form_modal
    (partial invoice/_modal_form). Baris merah + ⚠ = nilai invoice tidak
    sama dengan total SPK terkait. */ ?>
+<?= $this->include('invoice/_tab') ?>
 <?php $ringkas = $ringkas_keuangan ?? ['jumlah_invoice' => count($inv), 'belum_bayar' => 0, 'total' => 0, 'sisa' => 0]; ?>
 <div class="panel" aria-label="Workspace keuangan ringkas" style="margin-bottom:12px">
   <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
@@ -10,7 +11,7 @@
       <p class="kecil-teks" style="margin:2px 0 0">Invoice dicatat di sini; arus kas keluar dicatat lewat Jurnal Pembayaran.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="tombol" href="<?= base_url('invoice/jurnal') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</a>
+      <a class="tombol" href="<?= base_url('invoice?tab=jurnal') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('uang') ?></span> Catat Pembayaran</a>
       <a class="tombol abu" href="<?= base_url('keuangan') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('grid') ?></span> Workspace Keuangan</a>
     </div>
   </div>
@@ -24,7 +25,6 @@
   </div>
 </div>
 <div class="aksi md:col-span-2" style="margin:0 0 12px"><button type="button" class="tombol" onclick="bukaInvoiceBaru()"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Invoice Baru</button>
-<a class="tombol abu" href="<?= base_url('invoice/jurnal') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('jurnal') ?></span> Jurnal Pembayaran</a>
 <a class="tombol abu" href="<?= base_url('dokumen') ?>"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('kembali') ?></span> Dokumen BAP &amp; BAST</a></div>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-invoice','ids-invoice')">
 <?php
@@ -51,7 +51,7 @@ foreach ($inv as $i) {
         $selInv[] = ['teks' => rp($i['total_spk']) . ($beda ? ' ⚠' : ''), 'angka' => true];
     }
     $selInv[] = ['html' => '<span class="lencana ' . ($i['status'] === 'Sudah Bayar' ? 'hijau' : 'kuning') . '" style="font-weight:700;border:1px solid currentColor">' . esc($i['status']) . '</span>'];
-    $selInv[] = ['html' => ($i['status'] !== 'Sudah Bayar' ? '<a class="tombol kecil" href="' . base_url('invoice/jurnal?invoice=' . (int) $i['id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('uang') . '</span> Bayar</a> ' : '') . '<button type="button" class="tombol kecil abu" onclick="bukaInvoiceUbah(' . (int) $i['id'] . ')">' . $ikonPensil . ' Ubah</button> <a class="tombol kecil abu" href="' . base_url('invoice/cetak/' . $i['id']) . '" target="_blank">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('cetak') . '</span> Cetak</a>'];
+    $selInv[] = ['html' => ($i['status'] !== 'Sudah Bayar' ? '<a class="tombol kecil" href="' . base_url('invoice?tab=jurnal&invoice=' . (int) $i['id']) . '">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('uang') . '</span> Bayar</a> ' : '') . '<button type="button" class="tombol kecil abu" onclick="bukaInvoiceUbah(' . (int) $i['id'] . ')">' . $ikonPensil . ' Ubah</button> <a class="tombol kecil abu" href="' . base_url('invoice/cetak/' . $i['id']) . '" target="_blank">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('cetak') . '</span> Cetak</a>'];
     $barisInv[] = ['class' => $beda ? 'negatif' : '', 'sel' => $selInv];
 }
 $kolomInv = [

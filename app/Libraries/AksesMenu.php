@@ -51,7 +51,7 @@ class AksesMenu
             'Keuangan' => [
                 'keuangan'        => 'Workspace Keuangan',
                 'penerimaan-dana' => 'Penerimaan Dana',
-                'invoice'         => 'Invoice & Jurnal Pembayaran',
+                'invoice'         => 'Invoice & Pembayaran (termasuk tab Jurnal Pembayaran)',
                 'buku-kas'        => 'Buku Kas (BKU, termasuk tab SPJ Bulanan)',
                 'bukti-setor'     => 'Bukti Setor & Pajak',
                 'upah'            => 'Pembayaran Upah',
@@ -107,7 +107,7 @@ class AksesMenu
         // baris hak lama tetap dihormati — peran yang dulu boleh
         // membuka halaman lama tetap bisa membuka tabnya di halaman
         // induk (hak induk efektif = induk ATAU kunci lama).
-        $warisan = ['belum-bernomor' => 'spk', 'sisa-bahan' => 'material', 'validasi-harga' => 'bahan', 'negosiasi' => 'survei', 'acuan' => 'analisa'];
+        $warisan = ['jurnal' => 'invoice', 'belum-bernomor' => 'spk', 'sisa-bahan' => 'material', 'validasi-harga' => 'bahan', 'negosiasi' => 'survei', 'acuan' => 'analisa'];
         foreach ($baris as $r) {
             $induk = $warisan[$r['menu']] ?? null;
             if ($induk !== null && (int) $r['boleh'] === 1) {
