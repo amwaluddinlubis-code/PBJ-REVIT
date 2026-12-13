@@ -6,6 +6,7 @@
   <label>Tanggal <input type="date" name="tanggal" value="<?= esc(old('tanggal', $i['tanggal'] ?? '')) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>"><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
   <label>SPK
     <select name="spk_id" id="pilihSpk" required data-select-cari data-placeholder="— pilih SPK —">
+      <option value="">— pilih SPK —</option>
       <?php foreach ($spk['list'] as $s): $w = $spk['warisan'][(int) $s['id']] ?? []; ?>
         <option value="<?= (int) $s['id'] ?>" data-total="<?= (int) $s['total'] ?>" data-sisa="<?= (int) ($w['sisa'] ?? 0) ?>" data-bast-tanggal="<?= esc($w['bast']['tanggal'] ?? '') ?>" data-status="<?= esc($s['status'] ?? 'Aktif', 'attr') ?>"<?= (old('spk_id', $i['spk_id'] ?? '') == $s['id']) ? ' selected' : '' ?>>SPK <?= fmtSpk($s['nomor']) ?> — <?= esc($s['paket'] ?? '') ?> (total <?= rp((float) $s['total']) ?>)</option>
       <?php endforeach; ?>
@@ -51,11 +52,22 @@
     if (spkSendiri !== '' && String(spkSendiri) === String(spkId)) sisa += nilaiSendiri;
     return sisa;
   }
+  function isoDariInput(inp) {
+    // Nilai input asli selalu ISO yyyy-mm-dd (tanggal.js; tampilan
+    // dd/mm/yyyy adalah pendamping tanpa name) — pola yang sama
+    // dengan isoDariInput Jurnal Pembayaran. Nilai tampilan
+    // dd/mm/yyyy atau dd-mm-yyyy tetap dikonversi dulu agar
+    // perbandingan dengan data-bast-tanggal (ISO) tidak meleset.
+    var v = inp && inp.value ? String(inp.value).trim() : '';
+    var m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(v);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return v;
+  }
   function saring() {
     var sel = document.getElementById('pilihSpk');
     var tglInv = document.querySelector('input[name="tanggal"]');
     if (!sel) return;
-    var tgl = tglInv ? tglInv.value : '';
+    var tgl = isoDariInput(tglInv);
     Array.prototype.forEach.call(sel.options, function (opt) {
       if (!opt.value) return;
       var bastTgl = opt.getAttribute('data-bast-tanggal') || '';
@@ -82,8 +94,6 @@
   if (sel) sel.addEventListener('change', function () { tampil(true); });
   var tglInv = document.querySelector('input[name="tanggal"]');
   if (tglInv) tglInv.addEventListener('change', saring);
-  var selStatus = document.querySelector('select[name="status"]');
-  if (selStatus) selStatus.addEventListener('change', segarkanTanggalBayar);
   saring();
   tampil(false);
 })();

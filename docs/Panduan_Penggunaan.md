@@ -471,7 +471,7 @@ Menu **Keuangan → Workspace Keuangan** adalah halaman ringkas untuk memantau i
 
 **BAP & BAST diwarisi dari SPK.** Formulir invoice tidak lagi meminta memilih BAP/BAST: memilih SPK menampilkan keterangan warisannya (tanggal SPK, BAP terakhir, dan BAST milik BAP itu beserta tanggal dan nilainya), dan aplikasi menentukan BAP/BAST-nya sendiri di server. **Nilai invoice terisi otomatis sebesar sisa nilai BAST** (nilai BAST dikurangi invoice yang sudah ada) — boleh diubah untuk invoice sebagian, tetapi tidak boleh melebihi sisa.
 
-**SPK yang bisa di-invoice dibatasi.** Pemilih SPK hanya mengaktifkan SPK yang **sudah punya BAST**, yang **tanggal BAST-nya tidak sesudah tanggal invoice**, dan yang **sisa nilai BAST-nya belum habis** — SPK yang nilainya sudah habis ter-invoice tidak muncul lagi. SPK berstatus **Batal** juga tidak bisa di-invoice baru. Aturan yang sama ditegakkan di server, bukan hanya di pemilih.
+**SPK yang bisa di-invoice dibatasi.** Pemilih SPK hanya mengaktifkan SPK yang **sudah punya BAST**, yang **tanggal BAST-nya tidak sesudah tanggal invoice**, dan yang **sisa nilai BAST-nya belum habis** — SPK yang nilainya sudah habis ter-invoice tidak muncul lagi. SPK berstatus **Batal** juga tidak bisa di-invoice baru. Pembatasan ini berlaku sejak formulir dibuka dan mengikuti setiap perubahan tanggal invoice. Aturan yang sama ditegakkan di server, bukan hanya di pemilih.
 
 **Tanggal invoice mengikuti Bulan Terbuka** (Bab 3): tanggal bawaan formulir mengarah ke bulan terbuka, dan tanggal di bulan tertutup ditolak.
 

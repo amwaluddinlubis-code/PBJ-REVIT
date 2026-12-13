@@ -61,6 +61,31 @@ class TanggalJsTest extends CIUnitTestCase
         $this->assertSame('0001 (18/05/2026)', fmtInvoice(1, '2026-05-18'));
     }
 
+    public function testSaringSpkInvoiceMembandingkanTanggalIso(): void
+    {
+        // Sapuan tanggal 13 Des 2026: saringSpk() modal Invoice dan
+        // saring() form mandiri membandingkan data-bast-tanggal
+        // (ISO) dengan tanggal invoice lewat isoDariInput (pola
+        // Jurnal Pembayaran) — nilai tampilan dd/mm/yyyy tidak
+        // boleh dibandingkan mentah, kalau tidak SPK ber-BAST
+        // bulan lalu ikut nonaktif.
+        $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        foreach (['app/Views/invoice/_modal_form.php', 'app/Views/invoice/form.php'] as $berkas) {
+            $isi = (string) file_get_contents($root . $berkas);
+            $this->assertStringContainsString('function isoDariInput(inp)', $isi, "{$berkas} kehilangan isoDariInput");
+            $this->assertStringContainsString('var tgl = isoDariInput(tglInv);', $isi, "{$berkas} tidak memakai isoDariInput untuk saring SPK");
+            $this->assertStringContainsString('bastTgl <= tgl', $isi, "{$berkas} kehilangan aturan BAST tidak sesudah tanggal invoice");
+        }
+        // Form mandiri: rujukan fungsi tak terdefinisi membuat
+        // saring() awal tidak pernah jalan (semua SPK tampil bisa
+        // dipilih saat halaman dibuka).
+        $form = (string) file_get_contents($root . 'app/Views/invoice/form.php');
+        $this->assertStringNotContainsString('segarkanTanggalBayar', $form);
+        // Opsi kosong wajib ada: tanpa itu SPK pertama terpilih
+        // bawaan peramban dan bebas dari saring kelayakan.
+        $this->assertStringContainsString('<option value="">— pilih SPK —</option>', $form);
+    }
+
     public function testFungsiMurniTanggalLewatNode(): void
     {
         $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;

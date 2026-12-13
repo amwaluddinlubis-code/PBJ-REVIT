@@ -64,13 +64,24 @@ foreach ($spk['list'] ?? [] as $s) {
     if (sedangUbah && String(sedangUbah.spk_id) === String(spkId)) sisa += Number(sedangUbah.nilai || 0);
     return sisa;
   }
+  function isoDariInput(inp) {
+    // Nilai input asli selalu ISO yyyy-mm-dd (tanggal.js; tampilan
+    // dd/mm/yyyy adalah pendamping tanpa name) — pola yang sama
+    // dengan isoDariInput Jurnal Pembayaran. Nilai tampilan
+    // dd/mm/yyyy atau dd-mm-yyyy tetap dikonversi dulu agar
+    // perbandingan dengan data-bast-tanggal (ISO) tidak meleset.
+    var v = inp && inp.value ? String(inp.value).trim() : '';
+    var m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(v);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return v;
+  }
   function saringSpk() {
     var m = document.getElementById('modal-invoice');
     if (!m) return;
     var sel = m.querySelector('select[name="spk_id"]');
     var tglInv = m.querySelector('input[name="tanggal"]');
     if (!sel) return;
-    var tgl = tglInv ? tglInv.value : '';
+    var tgl = isoDariInput(tglInv);
     Array.prototype.forEach.call(sel.options, function (opt) {
       if (!opt.value) return;
       var bastTgl = opt.getAttribute('data-bast-tanggal') || '';
