@@ -2,6 +2,17 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Menu Semua Gedung
+
+- **Semua Gedung** tepat di bawah Kelola Gedung: halaman hanya-baca
+  akumulasi gedung **didanai** sekolah aktif ber-tab Ringkasan, BOQ
+  Pekerjaan, Kebutuhan Bahan, Kebutuhan Upah, Realisasi, dan LPJ
+  Gabungan. Total = jumlah baris per gedung didanai (nilai BOQ dari
+  `gedung.nilai_boq` beku, persen fisik gabungan dari realisasi
+  gabungan), rincian per gedung tetap terlihat dan tertaut ke gedung
+  asal; gedung tidak didanai/sekolah lain tidak ikut. Hak akses
+  mengikuti kunci `gedung`.
+
 ## 13 Desember 2026 — Penyederhanaan Material Paket 3 (Validasi Harga)
 
 - **Validasi Harga satu daftar gabungan**: semua kode bermasalah

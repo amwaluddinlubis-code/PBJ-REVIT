@@ -67,7 +67,8 @@ $svg = static fn (string $k): string => ikonSvg($k);
       <?php endif; ?>
       <?php if ($grupAda['gedung']): ?>
       <?php $induk('gedung', 'gedung', 'Pembangunan Gedung'); ?>
-        <?php if ($bolehMenu('gedung')): ?><a href="<?= base_url('gedung') ?>"<?= $aktif('gedung') ?>>Kelola Gedung</a><?php endif; ?>
+        <?php if ($bolehMenu('gedung')): ?><a href="<?= base_url('gedung') ?>"<?= $uriPenuh === 'gedung' ? ' class="aktif"' : '' ?>>Kelola Gedung</a><?php endif; ?>
+        <?php if ($bolehMenu('gedung')): ?><a href="<?= base_url('gedung/semua') ?>"<?= str_starts_with($uriPenuh, 'gedung/semua') ? ' class="aktif"' : '' ?>>Semua Gedung</a><?php endif; ?>
         <?php if ($bolehMenu('gedung')): ?>
         <?php foreach ($semuaGedung ?? [] as $g): ?>
           <a href="<?= base_url('gedung/' . $g['id']) ?>"<?= ($seg === 'gedung' && (explode('/', $uriPenuh)[1] ?? '') === (string) $g['id']) ? ' class="aktif"' : '' ?>><?= esc($g['nama']) ?><?php if (isset($g['persen_fisik'])): ?><span class="hitung"><?= persen((float) $g['persen_fisik']) ?>%</span><?php endif; ?></a>

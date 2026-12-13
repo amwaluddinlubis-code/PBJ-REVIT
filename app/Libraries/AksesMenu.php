@@ -33,7 +33,7 @@ class AksesMenu
                 'biaya-non-gedung' => 'Biaya Non-Gedung',
             ],
             'Pembangunan Gedung' => [
-                'gedung'           => 'Kelola Gedung & BOQ',
+                'gedung'           => 'Kelola Gedung, Semua Gedung & BOQ',
                 'foto-progres'     => 'Foto Progres',
                 'kurva-s'          => 'Kurva S',
                 'laporan-kemajuan' => 'Laporan Kemajuan',

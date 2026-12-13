@@ -52,6 +52,7 @@ if ($segJejak !== []) {
         'lpj/rab-gabungan'      => 'RAB Gabungan',
         'pengaturan/akses-menu' => 'Akses Menu',
         'gedung/boq'            => 'BOQ',
+        'gedung/semua'          => 'Semua Gedung',
     ];
     $judulBersih = trim(str_replace(' — Aplikasi PBJ Sekolah', '', (string) ($judul ?? '')));
     if ($judulBersih === 'Aplikasi PBJ Sekolah') {

@@ -228,6 +228,8 @@ Di bawah panel utama tampil juga **verifikasi anggaran**: total BOQ gedung aktif
 
 Menu **Pembangunan Gedung → Kelola Gedung** (atau klik nama gedung di menu samping). Setiap gedung dapat ditambah, diubah namanya, dan dihapus (menghapus gedung ikut menandai BOQ dan realisasinya).
 
+Tepat di bawahnya ada menu **Semua Gedung**: halaman hanya-baca akumulasi **gedung yang didanai** sekolah aktif, seperti halaman gedung tetapi angkanya gabungan. Tabnya **Ringkasan** (per gedung + total: nilai BOQ beku, nilai analisa, realisasi dan persen fisik gabungan, kebutuhan bahan/upah, nilai SPK, invoice terbayar, upah dibayar), **BOQ Pekerjaan** (semua pekerjaan gedung didanai berkolom gedung asal), **Kebutuhan Bahan** dan **Kebutuhan Upah** (gabungan dengan rincian per gedung), **Realisasi** (kemajuan per pekerjaan + riwayat terakhir), dan **LPJ Gabungan** (rekap per gedung + total, tautan LPJ/cetak per gedung dan RAB Gabungan gedung didanai). Gedung yang tidak didanai tidak ikut dihitung. Mengubah data tetap dilakukan di gedung asal lewat tautan nama gedung; bila belum ada gedung didanai, halaman menampilkan panduan menandainya di Kelola Gedung. Hak aksesnya mengikuti menu Kelola Gedung.
+
 Halaman detail gedung mempunyai empat tab:
 
 ### Tab BOQ Pekerjaan

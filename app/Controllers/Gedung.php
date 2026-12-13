@@ -136,6 +136,181 @@ class Gedung extends BaseController
         return redirect()->to('gedung')->with('sukses', $nilai === 1 ? 'Gedung ditandai sebagai didanai — ikut dihitung di verifikasi & rekap sekolah.' : 'Gedung ditandai TIDAK didanai — tidak dihitung di verifikasi & rekap sekolah, tetapi datanya tetap tersimpan.');
     }
 
+    /**
+     * Semua Gedung: halaman hanya-baca akumulasi gedung DIDANAI sekolah
+     * aktif (keputusan AMWAL 13 Des 2026) — seperti detail gedung tetapi
+     * angka gabungan, rincian per gedung tetap terlihat agar tertelusur.
+     * Gedung tidak didanai dan gedung sekolah lain tidak pernah ikut.
+     */
+    public function semua($tab = 'ringkasan')
+    {
+        return $this->tampil('gedung/semua', $this->dataSemuaGedung((string) $tab), 'Semua Gedung');
+    }
+
+    /** Data akumulasi Semua Gedung (dipisah agar dapat diuji). */
+    protected function dataSemuaGedung(string $tab): array
+    {
+        $tab = in_array($tab, ['ringkasan', 'boq', 'bahan', 'upah', 'realisasi', 'lpj'], true) ? $tab : 'ringkasan';
+        $db = $this->db();
+        $gedung = $this->semuaGedungDidanai();
+        $ids = array_map(static fn ($g) => (int) $g['id'], $gedung);
+        $namaGedung = [];
+        foreach ($gedung as $g) {
+            $namaGedung[(int) $g['id']] = (string) $g['nama'];
+        }
+
+        // Rekap per gedung didanai; total halaman = jumlah baris ini.
+        foreach ($gedung as &$g) {
+            $gid = (int) $g['id'];
+            $g['jml_pekerjaan'] = (int) $db->table('pekerjaan')->where(['gedung_id' => $gid, 'is_deleted' => 0])->countAllResults();
+            $g['boq_asli'] = (float) $g['nilai_boq'];
+            $g['nilai_analisa'] = $this->totalBoqGedung($gid);
+            $g['perubahan'] = $g['nilai_analisa'] - $g['boq_asli'];
+            $g['nilai_realisasi'] = $this->nilaiRealisasiGedung($gid);
+            $g['persen_fisik'] = $g['boq_asli'] > 0 ? min(100, $g['nilai_realisasi'] / $g['boq_asli'] * 100) : 0;
+            if (in_array($tab, ['ringkasan', 'lpj'], true)) {
+                $nilaiBahan = 0.0;
+                foreach ($this->kebutuhanBahan($gid)['tertaut'] as $b) {
+                    $nilaiBahan += (float) $b['qty_butuh'] * $this->hargaAcuan((int) $b['bahan_id']);
+                }
+                $g['nilai_kebutuhan_bahan'] = $nilaiBahan;
+                $nilaiUpah = 0.0;
+                foreach ($this->kebutuhanUpah($gid) as $u) {
+                    $nilaiUpah += (float) $u['orang_hari'] * (float) $u['tarif'];
+                }
+                $g['nilai_kebutuhan_upah'] = $nilaiUpah;
+                $g['nilai_spk'] = (float) ($db->query(
+                    'SELECT COALESCE(SUM(d.qty * d.harga), 0) t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.is_deleted = 0',
+                    [$gid]
+                )->getRowArray()['t'] ?? 0);
+                $g['invoice_terbayar'] = (float) ($db->query(
+                    "SELECT COALESCE(SUM(i.nilai), 0) t FROM invoice i JOIN spk s ON s.id = i.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND i.status = 'Sudah Bayar' AND i.is_deleted = 0",
+                    [$gid]
+                )->getRowArray()['t'] ?? 0);
+                $g['upah_dibayar'] = (float) ($db->table('upah_bayar')->selectSum('jumlah')
+                    ->where(['sekolah_id' => $this->sid(), 'gedung_id' => $gid, 'is_deleted' => 0])->get()->getRowArray()['jumlah'] ?? 0);
+            }
+        }
+        unset($g);
+
+        $total = [
+            'jml_gedung' => count($gedung),
+            'jml_pekerjaan' => array_sum(array_column($gedung, 'jml_pekerjaan')),
+            'boq_asli' => array_sum(array_column($gedung, 'boq_asli')),
+            'nilai_analisa' => array_sum(array_column($gedung, 'nilai_analisa')),
+            'nilai_realisasi' => array_sum(array_column($gedung, 'nilai_realisasi')),
+            'nilai_kebutuhan_bahan' => array_sum(array_column($gedung, 'nilai_kebutuhan_bahan')),
+            'nilai_kebutuhan_upah' => array_sum(array_column($gedung, 'nilai_kebutuhan_upah')),
+            'nilai_spk' => array_sum(array_column($gedung, 'nilai_spk')),
+            'invoice_terbayar' => array_sum(array_column($gedung, 'invoice_terbayar')),
+            'upah_dibayar' => array_sum(array_column($gedung, 'upah_dibayar')),
+        ];
+        $total['perubahan'] = $total['nilai_analisa'] - $total['boq_asli'];
+        $total['persen_fisik'] = $total['boq_asli'] > 0 ? min(100, $total['nilai_realisasi'] / $total['boq_asli'] * 100) : 0;
+
+        $data = ['tab' => $tab, 'gedung' => $gedung, 'total' => $total, 'nama_gedung' => $namaGedung];
+
+        if ($ids !== [] && $tab === 'boq') {
+            $in = implode(',', $ids);
+            $data['pekerjaan'] = $db->query(
+                "SELECT p.*, g.nama AS nama_gedung FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id
+                 WHERE p.gedung_id IN ($in) AND p.is_deleted = 0 AND g.sekolah_id = ? AND g.didanai = 1 AND g.is_deleted = 0
+                 ORDER BY g.urutan, g.id, p.urutan, p.id",
+                [$this->sid()]
+            )->getResultArray();
+            foreach ($data['pekerjaan'] as &$pk) {
+                $pk['vol_berjalan'] = $this->volBerjalan($pk);
+                $pk['harga_berjalan'] = $this->hargaBerjalan($pk);
+                $pk['jumlah_berjalan'] = $pk['vol_berjalan'] * $pk['harga_berjalan'];
+            }
+            unset($pk);
+        } elseif ($ids !== [] && $tab === 'bahan') {
+            // Agregat per bahan + rincian qty per gedung asal.
+            $gabung = [];
+            $takTertaut = [];
+            foreach ($gedung as $g) {
+                $kb = $this->kebutuhanBahan((int) $g['id']);
+                foreach ($kb['tertaut'] as $b) {
+                    $bid = (int) $b['bahan_id'];
+                    if (! isset($gabung[$bid])) {
+                        $gabung[$bid] = $b + ['per_gedung' => []];
+                    } else {
+                        $gabung[$bid]['qty_butuh'] += (float) $b['qty_butuh'];
+                        $gabung[$bid]['dikonversi'] = $gabung[$bid]['dikonversi'] || ! empty($b['dikonversi']);
+                        $gabung[$bid]['satuan_beda'] = ($gabung[$bid]['satuan_beda'] ?? false) || ! empty($b['satuan_beda']);
+                    }
+                    $gabung[$bid]['per_gedung'][(int) $g['id']] = (float) $b['qty_butuh'];
+                }
+                foreach ($kb['tak_tertaut'] as $t) {
+                    $takTertaut[$t['nama']] = ($takTertaut[$t['nama']] ?? 0) + (float) $t['qty_butuh'];
+                }
+            }
+            $in = implode(',', $ids);
+            $dipesan = [];
+            foreach ($db->query(
+                "SELECT d.bahan_id, SUM(d.qty) q FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
+                 WHERE s.gedung_id IN ($in) AND s.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0 GROUP BY d.bahan_id",
+                [$this->sid()]
+            )->getResultArray() as $r) {
+                $dipesan[(int) $r['bahan_id']] = (float) $r['q'];
+            }
+            foreach ($gabung as $bid => &$b) {
+                $b['harga'] = $this->hargaAcuan($bid);
+                $b['dipesan'] = $dipesan[$bid] ?? 0;
+            }
+            unset($b);
+            $tertaut = array_values($gabung);
+            usort($tertaut, static fn ($a, $b) => $b['qty_butuh'] <=> $a['qty_butuh']);
+            $data['kebutuhan'] = ['tertaut' => $tertaut, 'tak_tertaut' => $takTertaut];
+        } elseif ($ids !== [] && $tab === 'upah') {
+            $gabung = [];
+            foreach ($gedung as $g) {
+                foreach ($this->kebutuhanUpah((int) $g['id']) as $u) {
+                    $j = $u['jenis'];
+                    if (! isset($gabung[$j])) {
+                        $gabung[$j] = $u + ['per_gedung' => []];
+                    } else {
+                        $gabung[$j]['orang_hari'] += (float) $u['orang_hari'];
+                    }
+                    $gabung[$j]['per_gedung'][(int) $g['id']] = (float) $u['orang_hari'];
+                }
+            }
+            $dibayar = [];
+            foreach ($db->table('upah_bayar')->select('jenis_tenaga, SUM(orang_hari) oh, SUM(jumlah) jml')
+                         ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->whereIn('gedung_id', $ids)
+                         ->groupBy('jenis_tenaga')->get()->getResultArray() as $r) {
+                $dibayar[$r['jenis_tenaga']] = $r;
+            }
+            $rows = array_values($gabung);
+            usort($rows, static fn ($a, $b) => $b['orang_hari'] <=> $a['orang_hari']);
+            $data['kebutuhan_upah'] = $rows;
+            $data['upah_dibayar'] = $dibayar;
+        } elseif ($ids !== [] && $tab === 'realisasi') {
+            $in = implode(',', $ids);
+            $data['pekerjaan'] = $db->query(
+                "SELECT p.*, g.nama AS nama_gedung, COALESCE(SUM(r.volume), 0) AS volume_terealisasi
+                 FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id
+                 LEFT JOIN realisasi r ON r.pekerjaan_id = p.id AND r.is_deleted = 0
+                 WHERE p.gedung_id IN ($in) AND p.is_deleted = 0 AND g.sekolah_id = ? AND g.didanai = 1 AND g.is_deleted = 0
+                 GROUP BY p.id ORDER BY g.urutan, g.id, p.urutan, p.id",
+                [$this->sid()]
+            )->getResultArray();
+            foreach ($data['pekerjaan'] as &$pk) {
+                $pk['vol_berjalan'] = $this->volBerjalan($pk);
+            }
+            unset($pk);
+            $data['riwayat'] = $db->query(
+                "SELECT r.*, p.nama AS nama_pekerjaan, g.nama AS nama_gedung, g.id AS gedung_id
+                 FROM realisasi r JOIN pekerjaan p ON p.id = r.pekerjaan_id JOIN gedung g ON g.id = p.gedung_id
+                 WHERE p.gedung_id IN ($in) AND r.is_deleted = 0 AND p.is_deleted = 0 AND g.sekolah_id = ? AND g.didanai = 1 AND g.is_deleted = 0
+                 ORDER BY r.tanggal DESC, r.id DESC LIMIT 30",
+                [$this->sid()]
+            )->getResultArray();
+        }
+
+        return $data;
+    }
+
     public function detail($id, $tab = 'boq')
     {
         $g = $this->ambilGedung((int) $id);
