@@ -2,6 +2,36 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Audit GUI halaman detail SPK (semua usulan)
+
+- **Stepper Progres SPK**: lima tahap horizontal berstatus visual
+  (selesai bercentang, tahap kini tersorot, menunggu abu) menggantikan
+  daftar vertikal; akar masalah render vertikalnya adalah
+  `public/assets/tailwind.css` hasil build lama yang belum memuat
+  `md:grid-cols-5` (juga `gap-2`, `gap-x-5`, `gap-y-2`,
+  `md:grid-cols-3`) — utilitas yang hilang ditambahkan dan sumber
+  build `input.css` kini tersimpan di repo agar rebuild reproduksibel.
+- **Satu aksi utama per keadaan** di panel BAP/BAST/Invoice: belum
+  ada BAP primernya **Buat BAP+BAST+Invoice Sekaligus** (+ Buat BAP
+  sekunder), ada BAP belum BAST primernya Buat BAST, ada BAST belum
+  invoice primernya + Buat Invoice, invoice belum bayar primernya
+  Catat Bayar; **Cetak SPJ Lengkap** nonaktif berketerangan sebelum
+  ada BAP; baris BAP/BAST berlabel tahap Pemeriksaan/Serah Terima.
+- **Urutan panel mengikuti alur**: Ringkasan → Progres → Baris Barang
+  (formulir Tambah Baris menyatu di bawah tabel) → Peruntukan →
+  Tenaga Kerja → BAP/BAST/Invoice → Ceklis berprogres x/9 di judul →
+  Ketentuan Juknis terlipat; **Batalkan SPK** pindah ke zona bahaya
+  di akhir halaman, tombol cetak berlabel **Cetak Penyedia** /
+  **Cetak Pengingat**.
+- Perapian: fragmen subjudul "/ SPK Nomor …" dihilangkan, kotak edit
+  qty memakai koma desimal sama seperti tampilan (parser
+  `desimalIndo()` sudah menerimanya), peringatan kuning bila tanggal
+  terima barang lebih awal dari tanggal SPK, keterangan status
+  menampilkan tahap kini (mis. "menunggu BAP"), judul Peruntukan
+  berlabel (kosong) dan terlipat bila kosong, kotak cari + Ekspor
+  CSV tenaga hanya tampil bila baris > 10. Logika, angka, endpoint,
+  dan nama field tidak berubah.
+
 ## 13 Desember 2026 — Perbaikan migrasi 000041: errno 121
 
 - Migrasi 000041 gagal di MariaDB dengan errno 121 "Duplicate key

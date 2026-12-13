@@ -1,0 +1,21 @@
+/* Sumber build public/assets/tailwind.css (Tailwind v4 + palet IDDS).
+   Membangun ulang dari akar repo:
+     npx @tailwindcss/cli -i input.css -o public/assets/tailwind.css
+   WAJIB dibangun ulang setiap menambah kelas utilitas Tailwind baru di
+   view — berkas hasil build hanya memuat utilitas yang terpakai saat
+   build terakhir. Kelas yang belum ter-build tidak error, hanya
+   diam-diam tidak berlaku (kasus md:grid-cols-5 panel Progres SPK,
+   audit GUI 13 Des 2026). */
+@import "tailwindcss";
+@source "app/Views";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  --color-red-500: var(--ina-red-500);
+  --color-green-600: var(--ina-green-600);
+  --color-blue-50: var(--ina-blue-50);
+  --color-blue-600: var(--ina-blue-600);
+  --color-blue-700: var(--ina-blue-700);
+}

@@ -1,8 +1,8 @@
-<?php /* Partial spk/detail: panel baris barang SPK (register detail + ubah/hapus). */ ?>
+<?php /* Partial spk/detail: panel baris barang SPK (register detail + ubah/hapus) + formulir Tambah Baris menyatu di bawah tabel (audit GUI 13 Des 2026). */ ?>
 <details class="panel panel-lipat" data-lipat-id="spk-detail-baris-barang-spk" id="panel-barang" open>
   <summary>Baris Barang SPK</summary>
 <?php if ($detail === []): ?>
-  <p style="margin-top:0"><strong>SPK ini belum mempunyai rincian.</strong> Tambahkan lewat formulir Tambah Rincian di bawah halaman ini, atau buat SPK-nya dari <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a> / <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> agar rinciannya terisi otomatis. Tanpa rincian, BAP belum bisa dibuat dari halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
+  <p style="margin-top:0"><strong>SPK ini belum mempunyai rincian.</strong> Tambahkan lewat formulir Tambah Baris Barang di bawah tabel ini, atau buat SPK-nya dari <a href="<?= base_url('rencana-belanja') ?>">Rencana Belanja</a> / <a href="<?= base_url('rencana-mingguan') ?>">Rencana Mingguan</a> agar rinciannya terisi otomatis. Tanpa rincian, BAP belum bisa dibuat dari halaman <a href="<?= base_url('dokumen') ?>">Dokumen</a>.</p>
 <?php endif; ?>
 <?php if (! empty($rincian_terkunci)): ?>
   <p style="margin-top:0"><strong>Rincian terkunci.</strong> <?= esc($rincian_terkunci) ?></p>
@@ -22,7 +22,7 @@
     <td>
       <form class="inline" id="form-ubah-detail-<?= (int) $d['id'] ?>" method="post" action="<?= base_url('spk/detail-ubah/' . $d['id']) ?>">
         <?= csrf_field() ?>
-        <input type="number" name="qty" step="0.001" value="<?= esc($d['qty']) ?>" style="width:80px"<?= ! empty($rincian_terkunci) ? ' disabled' : '' ?>>
+        <input type="text" inputmode="decimal" name="qty" value="<?= esc(number_format((float) $d['qty'], 2, ',', '')) ?>" style="width:80px;text-align:right"<?= ! empty($rincian_terkunci) ? ' disabled' : '' ?>>
         <input type="text" inputmode="numeric" data-uang name="harga" step="1" value="<?= esc($d['harga']) ?>" style="width:110px"<?= ! empty($rincian_terkunci) ? ' disabled' : '' ?>>
         <label class="kecil-teks"><input type="checkbox" name="pajak" value="1" style="width:auto"<?= $d['pajak'] ? ' checked' : '' ?><?= ! empty($rincian_terkunci) ? ' disabled' : '' ?>> kena PPN</label>
       </form>
@@ -36,6 +36,9 @@
     </td>
   </tr>
   <?php endforeach; ?>
-  <tr class="baris-total"><th colspan="5" style="text-align:right">TOTAL</th><th class="angka"><?= rp($grand) ?></th><th class="angka"><?= rp($grandPpn) ?></th><th colspan="2"></th></tr>
+  <tr class="baris-total"><th colspan="<?= ! empty($gabungan) ? 6 : 5 ?>" style="text-align:right">TOTAL</th><th class="angka"><?= rp($grand) ?></th><th class="angka"><?= rp($grandPpn) ?></th><th colspan="2"></th></tr>
 </table>
+<?php if (empty($rincian_terkunci)): ?>
+<?= $this->include('spk/_panel_tambah') ?>
+<?php endif; ?>
 </details>

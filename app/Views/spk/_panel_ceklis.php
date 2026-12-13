@@ -1,5 +1,16 @@
-<?php /* Partial spk/detail: panel Ceklis Kelengkapan Dokumen Bukti Belanja. Tabel dirender helper tabel_bantu(). */ ?><details class="panel panel-lipat" data-lipat-id="spk-detail-ceklis-kelengkapan-dokumen-bukti-belanja">
-  <summary>Ceklis Kelengkapan Dokumen Bukti Belanja<?= tombol_info('modal-info-ceklis-dokumen', 'Informasi ceklis kelengkapan dokumen') ?></summary>
+<?php
+/* Partial spk/detail: panel Ceklis Kelengkapan Dokumen Bukti Belanja.
+   Tabel dirender helper tabel_bantu(). Judul panel membawa progres
+   x/y agar kelengkapan terlihat saat terlipat (audit GUI 13 Des 2026);
+   item surat pemesanan (SPK ini) terpenuhi turunan dari controller. */
+$ceklisAda = 0;
+foreach ($ceklis as $cHitung) {
+    if (! empty($cHitung['ada'])) {
+        $ceklisAda++;
+    }
+}
+?><details class="panel panel-lipat" data-lipat-id="spk-detail-ceklis-kelengkapan-dokumen-bukti-belanja">
+  <summary>Ceklis Kelengkapan Dokumen Bukti Belanja (<?= $ceklisAda ?>/<?= count($ceklis) ?>)<?= tombol_info('modal-info-ceklis-dokumen', 'Informasi ceklis kelengkapan dokumen') ?></summary>
 <?php
 $barisCeklis = [];
 foreach ($ceklis as $c) {

@@ -5553,3 +5553,28 @@ html.gelap .zona-bahaya{background:rgba(217,45,32,.08);border-color:rgba(255,157
 .sisa-negatif{color:#b42318;font-weight:700}
 html.gelap .sisa-negatif{color:#ff9d9d}
 html.gelap tr.negatif td{background:rgba(217,45,32,.14)}
+
+/* ===== Stepper Progres SPK (audit GUI detail SPK 13 Des 2026) =====
+   Lima tahap horizontal: selesai (centang hijau), kini (sorot aksen),
+   menunggu (abu). Token --ui-*; hijau mengikuti lencana.hijau. */
+.stepper-spk{display:flex;gap:0;margin:0;padding:0;list-style:none}
+.stepper-tahap{flex:1 1 0;min-width:0;position:relative;display:flex;gap:10px;padding-right:14px}
+/* Garis penghubung antar tahap, di belakang bulatan. */
+.stepper-tahap::before{content:"";position:absolute;top:14px;left:30px;right:2px;height:2px;background:var(--ui-border-strong)}
+.stepper-tahap:last-child::before{display:none}
+.stepper-tahap.selesai::before{background:var(--ina-green-600,#288034)}
+.stepper-bulat{flex:0 0 auto;width:28px;height:28px;border-radius:var(--ui-radius-pill);display:inline-flex;align-items:center;justify-content:center;font-size:var(--ui-text-sm);font-weight:700;position:relative;z-index:1;background:var(--ui-surface);border:2px solid var(--ui-border-strong);color:var(--ui-text-3)}
+.stepper-tahap.selesai .stepper-bulat{background:var(--ina-green-600,#288034);border-color:var(--ina-green-600,#288034);color:#fff}
+.stepper-tahap.kini .stepper-bulat{background:var(--ui-accent);border-color:var(--ui-accent);color:#fff;box-shadow:0 0 0 4px var(--ui-accent-ring)}
+.stepper-isi{display:flex;flex-direction:column;gap:1px;min-width:0;padding-top:3px}
+.stepper-isi strong{font-size:var(--ui-text-sm);color:var(--ui-text)}
+.stepper-tahap.menunggu .stepper-isi strong{color:var(--ui-text-3)}
+.stepper-tahap.kini .stepper-isi strong{color:var(--ui-accent)}
+.stepper-isi a{font-size:var(--ui-text-xs)}
+@media (max-width:760px){
+  .stepper-spk{flex-direction:column;gap:14px}
+  .stepper-tahap::before{top:30px;left:13px;right:auto;width:2px;height:calc(100% - 16px)}
+}
+html.gelap .stepper-tahap.selesai .stepper-bulat{background:rgba(18,183,106,.28);border-color:rgba(18,183,106,.6);color:#7ee2a0}
+html.gelap .stepper-tahap.selesai::before{background:rgba(18,183,106,.55)}
+html.gelap .stepper-tahap.kini .stepper-isi strong{color:#8fc1ff}

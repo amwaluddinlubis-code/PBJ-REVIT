@@ -26,7 +26,9 @@ $barisTenaga[] = ['total' => [
     ['teks' => '', 'colspan' => 2],
 ]];
 echo tabel_bantu([
-    'cari' => 'Cari tenaga…',
+    // Kotak cari + Ekspor CSV (dipasang paginasi.js bersama data-cari)
+    // hanya untuk tabel panjang; baris sedikit cukup dibaca langsung.
+    'cari' => count($tenaga) > 10 ? 'Cari tenaga…' : false,
     'kolom' => [
         ['judul' => 'Jenis Tenaga'],
         ['judul' => 'Keahlian'],

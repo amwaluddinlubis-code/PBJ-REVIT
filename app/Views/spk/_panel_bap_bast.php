@@ -5,11 +5,26 @@
   <?php if ($detail === []): ?>
   <p><strong>SPK ini belum mempunyai rincian</strong> — BAP belum bisa dibuat. Tambahkan rincian lebih dulu lewat panel Tambah Rincian di halaman ini.</p>
   <?php else: ?>
+    <?php
+    // Satu aksi utama per keadaan (audit GUI 13 Des 2026): belum ada
+    // BAP -> primernya Buat BAP+BAST+Invoice Sekaligus di bawah;
+    // ada BAP belum ber-BAST -> primernya Buat BAST; selain itu
+    // + Buat BAP yang menjadi primer.
+    $adaBapTanpaBast = false;
+    foreach ($daftar_bap ?? [] as $bCek) {
+        if (empty($bast_per_bap[(int) $bCek['id']])) {
+            $adaBapTanpaBast = true;
+            break;
+        }
+    }
+    $bapPrimer = ($daftar_bap ?? []) !== [] && ! $adaBapTanpaBast;
+    $bastPrimerDipakai = false;
+    ?>
     <?php if (($jml_terbap ?? 0) < count($detail)): ?>
     <form method="post" action="<?= base_url('dokumen/bap-buat/' . $s['id']) ?>" style="margin-bottom:12px">
       <?= csrf_field() ?>
       <input type="hidden" name="balik" value="spk">
-      <button type="submit" class="tombol">+ Buat BAP</button>
+      <button type="submit" class="tombol<?= $bapPrimer ? '' : ' abu' ?>">+ Buat BAP</button>
       <span class="kecil-teks">Membuat BAP baru dari rincian SPK (<?= (int) ($jml_terbap ?? 0) ?> dari <?= count($detail) ?> rincian sudah ter-BAP). Tanggal &amp; kondisi dilengkapi sesudahnya lewat Ubah BAP.</span>
     </form>
     <?php endif; ?>
@@ -21,6 +36,7 @@
     <?php foreach ($daftar_bap ?? [] as $b): $itemsB = $items_per_bap[(int) $b['id']] ?? []; ?>
     <div style="border:1px solid var(--ta-garis);border-radius:10px;padding:12px 14px;margin-bottom:12px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="lencana biru">Pemeriksaan (BAP)</span>
         <strong>BAP urut <?= (int) $b['nomor_urut'] ?></strong>
         <span class="kecil-teks"><?= esc($b['surat']) ?></span>
         <?php if (! empty($b['tanggal'])): ?><span><?= esc(tgl($b['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
@@ -32,7 +48,7 @@
       </div>
       <?php foreach ($bast_per_bap[(int) $b['id']] ?? [] as $bs): ?>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--ta-garis)">
-        <span aria-hidden="true">→</span>
+        <span class="lencana hijau">Serah Terima (BAST)</span>
         <strong>BAST urut <?= (int) $bs['nomor_urut'] ?></strong>
         <span class="kecil-teks"><?= esc($bs['surat']) ?></span>
         <?php if (! empty($bs['tanggal'])): ?><span><?= esc(tgl($bs['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
@@ -46,7 +62,8 @@
       <form method="post" action="<?= base_url('dokumen/bast-buat/' . $b['id']) ?>" style="margin-top:10px">
         <?= csrf_field() ?>
         <input type="hidden" name="balik" value="spk">
-        <button type="submit" class="tombol kecil">+ Buat BAST untuk BAP ini</button>
+        <?php $bastPrimer = ! $bastPrimerDipakai; $bastPrimerDipakai = true; ?>
+        <button type="submit" class="tombol kecil<?= $bastPrimer ? '' : ' abu' ?>">+ Buat BAST untuk BAP ini</button>
         <span class="kecil-teks">BAST dibuat tertaut ke BAP urut <?= (int) $b['nomor_urut'] ?>; tanggal serah terima dilengkapi lewat Ubah BAST.</span>
       </form>
       <?php endif; ?>
@@ -56,6 +73,7 @@
     <?php foreach ($bast_umum ?? [] as $bs): ?>
     <div style="border:1px solid var(--ta-garis);border-radius:10px;padding:12px 14px;margin-bottom:12px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="lencana hijau">Serah Terima (BAST)</span>
         <strong>BAST urut <?= (int) $bs['nomor_urut'] ?></strong>
         <span class="kecil-teks"><?= esc($bs['surat']) ?> · belum tertaut BAP</span>
         <?php if (! empty($bs['tanggal'])): ?><span><?= esc(tgl($bs['tanggal'])) ?></span><?php else: ?><span style="background:#fef3c7;color:#92400e;padding:1px 8px;border-radius:99px;font-size:11px">tanggal belum diisi</span><?php endif; ?>
@@ -94,15 +112,16 @@
       <form method="post" action="<?= base_url('spk/tuntaskan/' . $s['id']) ?>" style="margin-top:10px">
         <?= csrf_field() ?>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-          <label>Tanggal terima barang (untuk BAP, BAST &amp; Invoice)<br><input type="date" name="tanggal_terima" value="<?= esc($tuntas['tgl_terima']) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>" required><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
-          <button class="tombol" type="submit" title="Buat BAP + BAST + Invoice Sekaligus" aria-label="Buat BAP + BAST + Invoice Sekaligus"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> BAP+BAST+Invoice</button>
+          <label>Tanggal terima barang (untuk BAP, BAST &amp; Invoice)<br><input type="date" name="tanggal_terima" id="tanggal-terima-spk" value="<?= esc($tuntas['tgl_terima']) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>" required><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
+          <button class="tombol" type="submit" title="Buat BAP + BAST + Invoice Sekaligus" aria-label="Buat BAP + BAST + Invoice Sekaligus"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat BAP+BAST+Invoice Sekaligus</button>
         </div>
+        <p class="peringatan-kuning" id="awas-tanggal-terima"<?= (! empty($s['tanggal']) && ! empty($tuntas['tgl_terima']) && $tuntas['tgl_terima'] < $s['tanggal']) ? '' : ' hidden' ?> style="margin:10px 0 0">Tanggal terima barang lebih awal dari tanggal SPK (<?= esc(tgl($s['tanggal'] ?? null)) ?>) — tetap boleh disimpan bila memang begitu kejadiannya.</p>
         <p class="kecil-teks">Satu klik membuat BAP (semua rincian, kondisi Cukup), BAST yang tertaut ke BAP itu, dan Invoice senilai total SPK <?= rp($nilai_paket) ?> — ketiganya bertanggal terima yang sama. Tanggal dan kondisi tetap bisa diubah belakangan dari halaman Dokumen.</p>
       </form>
     <?php endif; ?>
   </div>
 
-  <p style="margin-bottom:0"><a class="tombol abu" href="<?= base_url('dokumen/cetak-spj/' . $s['id']) ?>" target="_blank">Cetak SPJ Lengkap (SPK + BAP + BAST + Invoice)</a>
+  <p style="margin-bottom:0"><?php if (($tuntas['jml_bap'] ?? 0) > 0): ?><a class="tombol abu" href="<?= base_url('dokumen/cetak-spj/' . $s['id']) ?>" target="_blank">Cetak SPJ Lengkap (SPK + BAP + BAST + Invoice)</a><?php else: ?><button type="button" class="tombol abu" disabled title="Cetak SPJ Lengkap tersedia sesudah BAP dibuat">Cetak SPJ Lengkap (SPK + BAP + BAST + Invoice)</button> <span class="kecil-teks">tersedia sesudah BAP dibuat</span><?php endif; ?>
   <?php foreach ($template_spk ?? [] as $tpl): ?>
     <a class="tombol abu" href="<?= base_url('template-laporan/render/' . $tpl['id'] . '?spk=' . $s['id']) ?>" title="Render SPK ini dari Template Laporan (.xlsx)">Unduh dari Template: <?= esc($tpl['nama']) ?></a>
   <?php endforeach; ?></p>
@@ -203,6 +222,18 @@ $tabelBast .= '</table></div><p class="kecil-teks" style="margin:8px 0 0">Jumlah
 <?php endforeach; ?>
 
 <script>
+// Peringatan kuning (tidak memblokir) bila tanggal terima barang
+// form sekaligus lebih awal dari tanggal SPK.
+(function () {
+  var inp = document.getElementById('tanggal-terima-spk');
+  var awas = document.getElementById('awas-tanggal-terima');
+  if (!inp || !awas) return;
+  var tglSpk = <?= json_encode((string) ($s['tanggal'] ?? '')) ?>;
+  function periksa() { awas.hidden = !(tglSpk && inp.value && inp.value < tglSpk); }
+  inp.addEventListener('input', periksa);
+  inp.addEventListener('change', periksa);
+  periksa();
+})();
 // Jembatan modal BAP/BAST: sesudah form_modal membuka (form.reset
 // mengembalikan pilihan kondisi/spesifikasi ke nilai tersimpan),
 // sinkronkan ulang widget select-cari.
