@@ -2,6 +2,52 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 13 Desember 2026 — Analisis GUI detail SPK: kerapian, kemudahan, efisiensi, fungsi (semua temuan)
+
+- **Stepper Progres**: label tahap kini di bawah bulatan dan garis
+  penghubung hanya sebaris bulatan — tidak lagi melintasi/mencoret
+  label; tautan tahap seragam berawalan "Lihat" (termasuk
+  "Lihat pembayaran").
+- **Penunjuk langkah berikutnya** satu baris di panel Ringkasan
+  (lengkapi penyedia → tambah baris → buat BAP → BAST → Invoice →
+  catat pembayaran → selesai) dengan satu tombol menuju tempat
+  mengerjakannya; Ringkasan berkisi tiga kolom seimbang, status
+  satu lencana utuh ("Aktif · menunggu BAP"), sublabel beda
+  **Cetak Penyedia** (tanpa pekerja & peruntukan; nonaktif +
+  keterangan "isi penyedia dulu" bila penyedia belum diisi) vs
+  **Cetak Pengingat** (lengkap, untuk internal).
+- **Panel BAP/BAST/Invoice dua jalur berjudul jelas**: subkartu
+  **Jalur bertahap** (pemeriksaan/serah terima/penagihan tidak
+  bersamaan) dan **Jalur sekaligus** (diterima, diperiksa, ditagih
+  hari yang sama; primer tetap Buat BAP+BAST+Invoice Sekaligus,
+  tombolnya sejajar kotak input tanggal terima); formulir
+  sekaligus tidak lagi berada di subkartu Invoice, dan subkartu
+  Invoice hanya tampil pada tahapnya (ada BAST/invoice). Tanggal
+  terima bawaan tidak lebih awal dari tanggal SPK (tanggal SPK
+  bila di dalam Bulan Terbuka, selain itu awal Bulan Terbuka),
+  sehingga peringatan kuning tidak tampil sebelum pengguna
+  memilih tanggal sendiri. Label cetak menjadi **Cetak SPJ
+  (Surat Pertanggungjawaban) Lengkap**.
+- **Baris Barang**: tambah baris lewat **formulir modal** (tombol
+  **+ Tambah Baris** primer; Bahan combobox ketik-cari, Qty/Harga
+  rata kanan, Kena PPN checkbox, catatan harga acuan; endpoint
+  dan perilaku simpan sama), baris tabel tampil ringkas dengan
+  **mode edit per baris** (Ubah membuka input qty/harga/PPN +
+  Simpan/Batal di baris itu), kolom Kode hanya tampil bila ada
+  baris berkode, Hapus baris merah garis tepi.
+- **Perapian lain**: panah tautan ceklis menjadi ↑ (panel BAP di
+  atas ceklis), ceklis tanpa kotak cari/Ekspor CSV/paginasi
+  dengan kolom proporsional, total tabel Tenaga sejajar kolomnya
+  dan keterangan identik ditampilkan sekali di bawah tabel,
+  Ketentuan Juknis (Petunjuk Teknis) menjadi daftar poin,
+  singkatan OH/SPJ/Juknis/pagu diperluas pada pemakaian pertama,
+  target ikon "?" minimal 32px + bantuan "?" di panel Baris
+  Barang dan Ketentuan Juknis, nama sekolah di sidebar
+  membungkus tidak terpotong elipsis. **Keadaan lipat panel
+  Peruntukan dan Ketentuan Juknis diatur ulang sekali** (id lipat
+  baru) agar bawaan terlipat berlaku lagi. Logika bisnis, angka,
+  endpoint, dan nama field tidak berubah.
+
 ## 13 Desember 2026 — Audit GUI halaman detail SPK (semua usulan)
 
 - **Stepper Progres SPK**: lima tahap horizontal berstatus visual

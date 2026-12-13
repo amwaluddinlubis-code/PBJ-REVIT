@@ -1,9 +1,9 @@
-<?php /* Partial spk/detail: panel BAP & BAST — pengisian lengkap di halaman ini (desain ulang 26 Nov 2026). Buat BAP/BAST memakai endpoint Dokumen dengan balik=spk; Ubah BAP/BAST lewat modal helper form_modal (simpan AJAX ke Dokumen::bapSimpan/bastSimpan). Aturan: satu BAP hanya satu BAST. */ ?>
+<?php /* Partial spk/detail: panel BAP & BAST — pengisian lengkap di halaman ini (desain ulang 26 Nov 2026). Buat BAP/BAST memakai endpoint Dokumen dengan balik=spk; Ubah BAP/BAST lewat modal helper form_modal (simpan AJAX ke Dokumen::bapSimpan/bastSimpan). Aturan: satu BAP hanya satu BAST. Tindak lanjut analisis kerapian 13 Des 2026: dua jalur terpisah berjudul jelas — Jalur bertahap dan Jalur sekaligus (formulir sekaligus tidak lagi di subkartu Invoice); subkartu Invoice hanya tampil pada tahapnya (ada BAST/invoice); tanggal terima bawaan tidak lebih awal dari tanggal SPK. */ ?>
 <details class="panel panel-lipat" data-lipat-id="spk-detail-bap-bast" id="panel-bap-bast" open>
   <summary>BAP, BAST &amp; Invoice — Pemeriksaan, Serah Terima &amp; Penagihan<?= tombol_info('modal-info-bap-bast', 'Informasi BAP, BAST & invoice') ?></summary>
 
   <?php if ($detail === []): ?>
-  <p><strong>SPK ini belum mempunyai rincian</strong> — BAP belum bisa dibuat. Tambahkan rincian lebih dulu lewat panel Tambah Rincian di halaman ini.</p>
+  <p><strong>SPK ini belum mempunyai rincian</strong> — BAP belum bisa dibuat. Tambahkan rincian lebih dulu lewat tombol + Tambah Baris di panel Baris Barang halaman ini.</p>
   <?php else: ?>
     <?php
     // Satu aksi utama per keadaan (audit GUI 13 Des 2026): belum ada
@@ -20,6 +20,9 @@
     $bapPrimer = ($daftar_bap ?? []) !== [] && ! $adaBapTanpaBast;
     $bastPrimerDipakai = false;
     ?>
+    <div class="subkartu-spk">
+      <h3>Jalur bertahap</h3>
+      <p class="kecil-teks" style="margin-top:0">Dipakai bila pemeriksaan (BAP), serah terima (BAST), dan penagihan (Invoice) <strong>tidak bersamaan</strong> — buat satu per satu mengikuti kejadiannya.</p>
     <?php if (($jml_terbap ?? 0) < count($detail)): ?>
     <form method="post" action="<?= base_url('dokumen/bap-buat/' . $s['id']) ?>" style="margin-bottom:12px">
       <?= csrf_field() ?>
@@ -34,7 +37,7 @@
     <?php endif; ?>
 
     <?php foreach ($daftar_bap ?? [] as $b): $itemsB = $items_per_bap[(int) $b['id']] ?? []; ?>
-    <div style="border:1px solid var(--ta-garis);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+    <div class="subkartu-spk" style="margin-bottom:10px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <span class="lencana biru">Pemeriksaan (BAP)</span>
         <strong>BAP urut <?= (int) $b['nomor_urut'] ?></strong>
@@ -71,7 +74,7 @@
     <?php endforeach; ?>
 
     <?php foreach ($bast_umum ?? [] as $bs): ?>
-    <div style="border:1px solid var(--ta-garis);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+    <div class="subkartu-spk" style="margin-bottom:10px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <span class="lencana hijau">Serah Terima (BAST)</span>
         <strong>BAST urut <?= (int) $bs['nomor_urut'] ?></strong>
@@ -84,10 +87,42 @@
       </div>
     </div>
     <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+
+  <?php if (($tuntas['jml_bap'] ?? 0) === 0 && $detail !== []): ?>
+  <?php
+  // Tanggal terima bawaan: tanggal SPK bila berada di dalam Bulan
+  // Terbuka, selain itu awal Bulan Terbuka (dijepit akhir bulan) —
+  // tidak pernah lebih awal dari tanggal SPK, jadi peringatan
+  // kuning tidak tampil sebelum pengguna memilih tanggal sendiri.
+  $tglTerimaBawaan = (string) ($tuntas['tgl_terima'] ?? '');
+  if (! empty($s['tanggal'])) {
+      $tglTerimaBawaan = max((string) ($buku_min ?? ''), (string) $s['tanggal']);
+      if (! empty($buku_max) && $tglTerimaBawaan > $buku_max) {
+          $tglTerimaBawaan = (string) $buku_max;
+      }
+  }
+  ?>
+  <div class="subkartu-spk">
+    <h3>Jalur sekaligus</h3>
+    <p class="kecil-teks" style="margin-top:0">Dipakai bila barang diterima, diperiksa, dan ditagih <strong>pada hari yang sama</strong> — BAP, BAST, dan Invoice dibuat satu klik bertanggal terima yang sama.</p>
+      <form method="post" action="<?= base_url('spk/tuntaskan/' . $s['id']) ?>" style="margin-top:10px">
+        <?= csrf_field() ?>
+        <div class="baris-tanggal-aksi">
+          <label><span>Tanggal terima barang (untuk BAP, BAST &amp; Invoice)</span><input type="date" name="tanggal_terima" id="tanggal-terima-spk" value="<?= esc($tglTerimaBawaan) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>" required></label>
+          <button class="tombol" type="submit" title="Buat BAP + BAST + Invoice Sekaligus" aria-label="Buat BAP + BAST + Invoice Sekaligus"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat BAP+BAST+Invoice Sekaligus</button>
+        </div>
+        <p class="kecil-teks" style="margin:6px 0 0">Buku terbuka: <?= esc($buku_label ?? '') ?></p>
+        <p class="peringatan-kuning" id="awas-tanggal-terima"<?= (! empty($s['tanggal']) && ! empty($tglTerimaBawaan) && $tglTerimaBawaan < $s['tanggal']) ? '' : ' hidden' ?> style="margin:10px 0 0">Tanggal terima barang lebih awal dari tanggal SPK (<?= esc(tgl($s['tanggal'] ?? null)) ?>) — tetap boleh disimpan bila memang begitu kejadiannya.</p>
+        <p class="kecil-teks">Satu klik membuat BAP (semua rincian, kondisi Cukup), BAST yang tertaut ke BAP itu, dan Invoice senilai total SPK <?= rp($nilai_paket) ?> — ketiganya bertanggal terima yang sama. Tanggal dan kondisi tetap bisa diubah belakangan dari halaman Dokumen.</p>
+      </form>
+  </div>
   <?php endif; ?>
 
   <?php $adaBast = ! empty($bast_per_bap) || ! empty($bast_umum); ?>
-  <div style="border:1px solid var(--ta-garis);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+  <?php if ($adaBast || ! empty($tuntas['invoice'])): ?>
+  <div class="subkartu-spk">
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <strong>Invoice</strong>
       <?php if (! empty($tuntas['invoice'])): ?>
@@ -98,8 +133,6 @@
       <?php elseif ($adaBast): ?>
         <span class="kecil-teks">belum dibuat — nilai terisi otomatis sebesar sisa nilai BAST</span>
         <span style="margin-left:auto"><button type="button" class="tombol kecil" style="min-width:124px" onclick="bukaInvoiceSpkIni()">+ Buat Invoice</button></span>
-      <?php else: ?>
-        <span class="kecil-teks">dibuat sesudah BAST terbit</span>
       <?php endif; ?>
     </div>
     <?php if (! empty($tuntas['invoice']) && $tuntas['invoice']['status'] === 'Sudah Bayar'): ?>
@@ -108,20 +141,11 @@
       <p style="margin:10px 0 0">Invoice menunggu pembayaran.<?php if (! empty($tuntas['pajak'])): ?> DPP <?= rp($tuntas['pajak']['dpp']) ?> · PPN <?= rp($tuntas['pajak']['ppn']) ?> · PPh 22 <?= rp($tuntas['pajak']['pph22']) ?> · bersih diterima penyedia <strong><?= rp($tuntas['pajak']['dibayar']) ?></strong>.<?php endif; ?></p>
       <p style="margin-top:10px"><a class="tombol" href="<?= base_url('invoice/jurnal?invoice=' . (int) $tuntas['invoice']['id']) ?>" title="Catat Pembayaran di Jurnal" aria-label="Catat Pembayaran di Jurnal"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('jurnal') ?></span> Catat Bayar</a></p>
       <p class="kecil-teks">Semua pembayaran invoice dicatat di satu tempat: Jurnal Pembayaran. Di sana tersedia pilihan kanal, pemeriksaan saldo, pajak, pagu, dan tarik tunai otomatis.</p>
-    <?php elseif (($tuntas['jml_bap'] ?? 0) === 0 && $detail !== []): ?>
-      <form method="post" action="<?= base_url('spk/tuntaskan/' . $s['id']) ?>" style="margin-top:10px">
-        <?= csrf_field() ?>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-          <label>Tanggal terima barang (untuk BAP, BAST &amp; Invoice)<br><input type="date" name="tanggal_terima" id="tanggal-terima-spk" value="<?= esc($tuntas['tgl_terima']) ?>" min="<?= esc($buku_min ?? '') ?>" max="<?= esc($buku_max ?? '') ?>" required><span class="kecil-teks" style="display:block">Buku terbuka: <?= esc($buku_label ?? '') ?></span></label>
-          <button class="tombol" type="submit" title="Buat BAP + BAST + Invoice Sekaligus" aria-label="Buat BAP + BAST + Invoice Sekaligus"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Buat BAP+BAST+Invoice Sekaligus</button>
-        </div>
-        <p class="peringatan-kuning" id="awas-tanggal-terima"<?= (! empty($s['tanggal']) && ! empty($tuntas['tgl_terima']) && $tuntas['tgl_terima'] < $s['tanggal']) ? '' : ' hidden' ?> style="margin:10px 0 0">Tanggal terima barang lebih awal dari tanggal SPK (<?= esc(tgl($s['tanggal'] ?? null)) ?>) — tetap boleh disimpan bila memang begitu kejadiannya.</p>
-        <p class="kecil-teks">Satu klik membuat BAP (semua rincian, kondisi Cukup), BAST yang tertaut ke BAP itu, dan Invoice senilai total SPK <?= rp($nilai_paket) ?> — ketiganya bertanggal terima yang sama. Tanggal dan kondisi tetap bisa diubah belakangan dari halaman Dokumen.</p>
-      </form>
     <?php endif; ?>
   </div>
+  <?php endif; ?>
 
-  <p style="margin-bottom:0"><?php if (($tuntas['jml_bap'] ?? 0) > 0): ?><a class="tombol abu" href="<?= base_url('dokumen/cetak-spj/' . $s['id']) ?>" target="_blank">Cetak SPJ Lengkap (SPK + BAP + BAST + Invoice)</a><?php else: ?><button type="button" class="tombol abu" disabled title="Cetak SPJ Lengkap tersedia sesudah BAP dibuat">Cetak SPJ Lengkap (SPK + BAP + BAST + Invoice)</button> <span class="kecil-teks">tersedia sesudah BAP dibuat</span><?php endif; ?>
+  <p style="margin-bottom:0"><?php if (($tuntas['jml_bap'] ?? 0) > 0): ?><a class="tombol abu" href="<?= base_url('dokumen/cetak-spj/' . $s['id']) ?>" target="_blank">Cetak SPJ (Surat Pertanggungjawaban) Lengkap (SPK + BAP + BAST + Invoice)</a><?php else: ?><button type="button" class="tombol abu" disabled title="Cetak SPJ Lengkap tersedia sesudah BAP dibuat">Cetak SPJ (Surat Pertanggungjawaban) Lengkap (SPK + BAP + BAST + Invoice)</button> <span class="kecil-teks">tersedia sesudah BAP dibuat</span><?php endif; ?>
   <?php foreach ($template_spk ?? [] as $tpl): ?>
     <a class="tombol abu" href="<?= base_url('template-laporan/render/' . $tpl['id'] . '?spk=' . $s['id']) ?>" title="Render SPK ini dari Template Laporan (.xlsx)">Unduh dari Template: <?= esc($tpl['nama']) ?></a>
   <?php endforeach; ?></p>

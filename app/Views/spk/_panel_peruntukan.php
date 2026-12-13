@@ -1,5 +1,5 @@
 <?php /* Partial spk/detail: panel Peruntukan Bahan — rincian bahan yang digabung tetap tercatat per pekerjaan/gedung untuk audit dan acuan keluar-masuk material (keputusan Wilda 29 Nov 2026); tampil pada Cetak Pengingat (Internal). */ ?>
-<details class="panel panel-lipat" data-lipat-id="spk-detail-peruntukan-bahan"<?= ! empty($peruntukan) ? ' open' : '' ?>>
+<details class="panel panel-lipat" data-lipat-id="spk-detail-peruntukan-bahan-v2"<?= ! empty($peruntukan) ? ' open' : '' ?>>
   <summary>Peruntukan Bahan per Pekerjaan/Gedung<?= empty($peruntukan) ? ' (kosong)' : '' ?><?= tombol_info('modal-info-peruntukan-bahan', 'Informasi peruntukan bahan') ?></summary>
 <?php if (! empty($peruntukan)): ?>
 <?php

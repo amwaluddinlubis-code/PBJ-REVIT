@@ -58,18 +58,24 @@ class DetailSpkGuiTest extends CIUnitTestCase
             $this->assertGreaterThan($posisi, $baru, "Urutan panel {$penanda} tidak mengikuti alur");
             $posisi = $baru;
         }
-        // Tambah Baris tidak lagi panel terpisah di detail.php.
-        $this->assertStringNotContainsString('_panel_tambah', $detail);
+        // Modal Tambah Baris dirender di detail.php di luar panel
+        // (keputusan Wilda 13 Des 2026), bukan panel terpisah.
+        $this->assertStringContainsString("include('spk/_panel_tambah')", $detail);
         $this->assertStringContainsString('Batalkan SPK', $detail);
 
         $barang = (string) file_get_contents($root . 'app/Views/spk/_panel_barang.php');
-        $this->assertStringContainsString("include('spk/_panel_tambah')", $barang);
+        $this->assertStringContainsString('+ Tambah Baris', $barang);
+        $this->assertStringContainsString('bukaTambahBaris()', $barang);
         // Kotak edit qty koma desimal sama seperti tampilan kolom QTY.
         $this->assertStringContainsString("number_format((float) \$d['qty'], 2, ',', '')", $barang);
 
         $tambah = (string) file_get_contents($root . 'app/Views/spk/_panel_tambah.php');
         $this->assertStringNotContainsString('panel-lipat', $tambah);
         $this->assertStringContainsString('Tambah Baris Barang', $tambah);
+        $this->assertStringContainsString('modal-tambah-baris', $tambah);
+        $this->assertStringContainsString("base_url('spk/detail-tambah/'", $tambah);
+        $this->assertStringContainsString('data-select-cari', $tambah);
+        $this->assertStringContainsString('type="checkbox" name="pajak"', $tambah);
     }
 
     public function testSatuAksiUtamaDanLabelCetak(): void
@@ -106,6 +112,74 @@ class DetailSpkGuiTest extends CIUnitTestCase
         $this->assertStringContainsString('count($ceklis)', $ceklis);
 
         $ketentuan = (string) file_get_contents($root . 'app/Views/spk/_panel_ketentuan.php');
-        $this->assertStringNotContainsString('panel-lipat" data-lipat-id="spk-detail-ketentuan-juknis-revitalisasi-untuk-paket" open', $ketentuan);
+        $this->assertStringContainsString('data-lipat-id="spk-detail-ketentuan-juknis-v2"', $ketentuan);
+        $this->assertStringNotContainsString('data-lipat-id="spk-detail-ketentuan-juknis-v2" open', $ketentuan);
+    }
+
+    public function testKerapianEfisiensiDanModalTambahBaris(): void
+    {
+        $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+
+        // Stepper: garis hanya sebaris bulatan, label di bawahnya;
+        // tautan tahap seragam "Lihat".
+        $alur = (string) file_get_contents($root . 'app/Views/spk/_panel_alur.php');
+        $this->assertStringContainsString('stepper-kepala', $alur);
+        $this->assertStringContainsString('stepper-garis', $alur);
+        $this->assertStringContainsString('Lihat pembayaran', $alur);
+        $this->assertStringNotContainsString('Buka Jurnal Pembayaran', $alur);
+        $appCss = (string) file_get_contents($root . 'public/assets/app.css');
+        $this->assertStringContainsString('.stepper-tahap{flex:1 1 0;min-width:0;display:flex;flex-direction:column', $appCss);
+        $this->assertStringNotContainsString('.stepper-tahap::before', $appCss);
+        $this->assertStringContainsString('.baris-tanggal-aksi', $appCss);
+        $this->assertStringContainsString('button.bahaya-garis', $appCss);
+        $this->assertStringContainsString('.tombol-info{width:32px;height:32px}', $appCss);
+
+        // Ringkasan: langkah berikutnya, lencana utuh, sublabel cetak,
+        // Cetak Penyedia nonaktif bila penyedia kosong.
+        $ringkasan = (string) file_get_contents($root . 'app/Views/spk/_panel_ringkasan.php');
+        $this->assertStringContainsString('langkah-berikutnya', $ringkasan);
+        $this->assertStringContainsString('Berikutnya: lengkapi penyedia', $ringkasan);
+        $this->assertStringContainsString('tanpa pekerja &amp; peruntukan', $ringkasan);
+        $this->assertStringContainsString('lengkap, untuk internal', $ringkasan);
+        $this->assertStringContainsString('isi penyedia dulu', $ringkasan);
+        $this->assertStringContainsString('md:grid-cols-3', $ringkasan);
+
+        // Dua jalur BAP berjudul jelas; sekaligus tidak di subkartu
+        // Invoice; invoice hanya pada tahapnya; tanggal bawaan aman.
+        $bapBast = (string) file_get_contents($root . 'app/Views/spk/_panel_bap_bast.php');
+        $this->assertStringContainsString('Jalur bertahap', $bapBast);
+        $this->assertStringContainsString('Jalur sekaligus', $bapBast);
+        $this->assertStringContainsString('baris-tanggal-aksi', $bapBast);
+        $this->assertStringContainsString('$tglTerimaBawaan', $bapBast);
+        $this->assertStringContainsString('if ($adaBast || ! empty($tuntas[\'invoice\']))', $bapBast);
+        $this->assertStringContainsString('Cetak SPJ (Surat Pertanggungjawaban) Lengkap', $bapBast);
+        $this->assertLessThan(
+            strpos($bapBast, 'Jalur sekaligus'),
+            strpos($bapBast, 'Jalur bertahap')
+        );
+
+        // Mode edit per baris + kolom Kode bersyarat + Hapus garis tepi.
+        $barang = (string) file_get_contents($root . 'app/Views/spk/_panel_barang.php');
+        $this->assertStringContainsString('data-baris-detail', $barang);
+        $this->assertStringContainsString('data-ubah-baris', $barang);
+        $this->assertStringContainsString('$adaKode', $barang);
+        $this->assertStringContainsString('bahaya-garis', $barang);
+        $this->assertStringContainsString("base_url('spk/detail-ubah/'", $barang);
+        $this->assertStringContainsString("base_url('spk/detail-hapus/'", $barang);
+
+        // Ceklis panah atas + tanpa cari/paginasi; tenaga keterangan
+        // seragam sekali + OH diperluas; lipat id versi baru.
+        $ceklis = (string) file_get_contents($root . 'app/Views/spk/_panel_ceklis.php');
+        $this->assertStringContainsString("' ↑</a>'", $ceklis);
+        $this->assertStringContainsString("'cari' => false", $ceklis);
+        $this->assertStringContainsString("'paginasi' => false", $ceklis);
+        $tenaga = (string) file_get_contents($root . 'app/Views/spk/_panel_tenaga.php');
+        $this->assertStringContainsString('$ketSeragam', $tenaga);
+        $this->assertStringContainsString('OH = orang-hari', $tenaga);
+        $peruntukan = (string) file_get_contents($root . 'app/Views/spk/_panel_peruntukan.php');
+        $this->assertStringContainsString('spk-detail-peruntukan-bahan-v2', $peruntukan);
+        $ketentuan = (string) file_get_contents($root . 'app/Views/spk/_panel_ketentuan.php');
+        $this->assertStringContainsString('Juknis (Petunjuk Teknis)', $ketentuan);
+        $this->assertStringContainsString('<ul', $ketentuan);
     }
 }

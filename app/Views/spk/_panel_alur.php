@@ -46,7 +46,7 @@ $tahapSpk = [
             ? ($adaBast ? 'Belum dibuat' : 'Menunggu BAST')
             : $jumlahInvoice . ' invoice · ' . $invoiceBelumBayar . ' belum dibayar',
         'tautan' => base_url($tautanInvoice),
-        'label_tautan' => $invoiceBelumBayarId > 0 ? 'Buka invoice untuk dibayar' : ($jumlahInvoice === 0 && $adaBast ? 'Buat invoice' : 'Lihat invoice'),
+        'label_tautan' => 'Lihat invoice',
     ],
     [
         'nama' => 'Pembayaran',
@@ -55,7 +55,7 @@ $tahapSpk = [
             ? 'Menunggu invoice'
             : ($invoiceBelumBayar > 0 ? $invoiceBelumBayar . ' invoice menunggu pembayaran' : $invoiceSudahBayar . ' invoice sudah dibayar'),
         'tautan' => base_url($invoiceBelumBayarId > 0 ? 'invoice/jurnal?invoice=' . $invoiceBelumBayarId : 'invoice/jurnal'),
-        'label_tautan' => 'Buka Jurnal Pembayaran',
+        'label_tautan' => 'Lihat pembayaran',
     ],
 ];
 $indeksKini = null;
@@ -72,7 +72,7 @@ foreach ($tahapSpk as $i => $t) {
     <?php foreach ($tahapSpk as $i => $t): ?>
     <?php $keadaan = $t['selesai'] ? 'selesai' : ($i === $indeksKini ? 'kini' : 'menunggu'); ?>
     <li class="stepper-tahap <?= $keadaan ?>"<?= $keadaan === 'kini' ? ' aria-current="step"' : '' ?>>
-      <span class="stepper-bulat" aria-hidden="true"><?= $t['selesai'] ? '✓' : (string) ($i + 1) ?></span>
+      <span class="stepper-kepala"><span class="stepper-bulat" aria-hidden="true"><?= $t['selesai'] ? '✓' : (string) ($i + 1) ?></span><span class="stepper-garis" aria-hidden="true"></span></span>
       <span class="stepper-isi">
         <strong><?= esc($t['nama']) ?></strong>
         <span class="kecil-teks"><?= esc($t['keterangan']) ?></span>

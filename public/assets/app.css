@@ -5558,23 +5558,66 @@ html.gelap tr.negatif td{background:rgba(217,45,32,.14)}
    Lima tahap horizontal: selesai (centang hijau), kini (sorot aksen),
    menunggu (abu). Token --ui-*; hijau mengikuti lencana.hijau. */
 .stepper-spk{display:flex;gap:0;margin:0;padding:0;list-style:none}
-.stepper-tahap{flex:1 1 0;min-width:0;position:relative;display:flex;gap:10px;padding-right:14px}
-/* Garis penghubung antar tahap, di belakang bulatan. */
-.stepper-tahap::before{content:"";position:absolute;top:14px;left:30px;right:2px;height:2px;background:var(--ui-border-strong)}
-.stepper-tahap:last-child::before{display:none}
-.stepper-tahap.selesai::before{background:var(--ina-green-600,#288034)}
-.stepper-bulat{flex:0 0 auto;width:28px;height:28px;border-radius:var(--ui-radius-pill);display:inline-flex;align-items:center;justify-content:center;font-size:var(--ui-text-sm);font-weight:700;position:relative;z-index:1;background:var(--ui-surface);border:2px solid var(--ui-border-strong);color:var(--ui-text-3)}
+/* Label tahap di BAWAH bulatan; garis penghubung hanya sebaris
+   bulatan (.stepper-kepala) sehingga tidak pernah melintasi label
+   (temuan analisis kerapian 13 Des 2026). */
+.stepper-tahap{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px;padding-right:14px}
+.stepper-tahap:last-child{padding-right:0}
+.stepper-kepala{display:flex;align-items:center}
+.stepper-garis{flex:1 1 auto;height:2px;margin:0 8px;background:var(--ui-border-strong)}
+.stepper-tahap:last-child .stepper-garis{display:none}
+.stepper-tahap.selesai .stepper-garis{background:var(--ina-green-600,#288034)}
+.stepper-bulat{flex:0 0 auto;width:28px;height:28px;border-radius:var(--ui-radius-pill);display:inline-flex;align-items:center;justify-content:center;font-size:var(--ui-text-sm);font-weight:700;background:var(--ui-surface);border:2px solid var(--ui-border-strong);color:var(--ui-text-3)}
 .stepper-tahap.selesai .stepper-bulat{background:var(--ina-green-600,#288034);border-color:var(--ina-green-600,#288034);color:#fff}
 .stepper-tahap.kini .stepper-bulat{background:var(--ui-accent);border-color:var(--ui-accent);color:#fff;box-shadow:0 0 0 4px var(--ui-accent-ring)}
-.stepper-isi{display:flex;flex-direction:column;gap:1px;min-width:0;padding-top:3px}
+.stepper-isi{display:flex;flex-direction:column;gap:1px;min-width:0}
 .stepper-isi strong{font-size:var(--ui-text-sm);color:var(--ui-text)}
 .stepper-tahap.menunggu .stepper-isi strong{color:var(--ui-text-3)}
 .stepper-tahap.kini .stepper-isi strong{color:var(--ui-accent)}
 .stepper-isi a{font-size:var(--ui-text-xs)}
 @media (max-width:760px){
   .stepper-spk{flex-direction:column;gap:14px}
-  .stepper-tahap::before{top:30px;left:13px;right:auto;width:2px;height:calc(100% - 16px)}
+  .stepper-tahap{flex-direction:row;gap:10px;padding-right:0}
+  .stepper-garis{display:none}
+  .stepper-isi{padding-top:3px}
 }
 html.gelap .stepper-tahap.selesai .stepper-bulat{background:rgba(18,183,106,.28);border-color:rgba(18,183,106,.6);color:#7ee2a0}
-html.gelap .stepper-tahap.selesai::before{background:rgba(18,183,106,.55)}
+html.gelap .stepper-tahap.selesai .stepper-garis{background:rgba(18,183,106,.55)}
 html.gelap .stepper-tahap.kini .stepper-isi strong{color:#8fc1ff}
+
+/* ===== Detail SPK: tindak lanjut analisis kerapian/efisiensi 13 Des 2026 ===== */
+/* Penunjuk satu langkah berikutnya di panel Ringkasan. */
+.langkah-berikutnya{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 14px;border-radius:var(--ui-radius-sm);background:var(--ui-accent-soft);color:var(--ui-text)}
+.langkah-berikutnya .tombol{margin-left:auto}
+/* Subkartu jalur di panel BAP/BAST/Invoice. */
+.subkartu-spk{border:1px solid var(--ui-border-strong);border-radius:var(--ui-radius-sm);padding:12px 14px;margin-bottom:12px}
+.subkartu-spk>h3{margin:0 0 4px;font-size:var(--ui-text-base)}
+/* Tombol cetak ber-sublabel kecil (beda Penyedia vs Pengingat). */
+.tombol-berlabel{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:top}
+.tombol-berlabel small{font-size:var(--ui-text-2xs);color:var(--ui-text-3)}
+/* Hapus baris: merah garis tepi, tidak lebih dominan dari aksi utama. */
+button.bahaya-garis,.tombol.bahaya-garis{background:var(--ui-surface);color:var(--ui-danger);border:1px solid var(--ui-danger);box-shadow:none}
+button.bahaya-garis:hover,.tombol.bahaya-garis:hover{background:rgba(166,30,30,.07)}
+html.gelap button.bahaya-garis,html.gelap .tombol.bahaya-garis{background:transparent;color:#ff9d9d;border-color:rgba(255,157,157,.55)}
+html.gelap button.bahaya-garis:hover,html.gelap .tombol.bahaya-garis:hover{background:rgba(217,45,32,.12)}
+/* Mode edit per baris tabel Baris Barang: input hanya tampil saat
+   baris dalam mode edit (tombol Ubah), baris tampil ringkas. */
+tr[data-baris-detail] .edit-saja{display:none}
+tr[data-baris-detail].mode-edit .edit-saja{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+tr[data-baris-detail].mode-edit .tampil-saja{display:none}
+tr[data-baris-detail] td{vertical-align:middle}
+/* Ceklis: kolom proporsional, tidak melebar beruang kosong. */
+table.tabel-ceklis-spk{table-layout:fixed;width:100%}
+/* Target sentuh ikon "?" judul panel minimal 32px. */
+.tombol-info{width:32px;height:32px}
+/* Nama sekolah sidebar membungkus (maks. dua baris), tidak elipsis:
+   pemilih sekolah (label select-cari) dan kartu pengguna. */
+body:not(.login) .samping .sc-label{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.profil .siapa small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+
+/* Baris input tanggal + tombol aksi sejajar satu baris (Jalur
+   sekaligus detail SPK): label di atas inputnya, tombol sejajar
+   kotak inputnya (tinggi sama), menumpuk rapi di layar sempit. */
+.baris-tanggal-aksi{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.baris-tanggal-aksi label{display:flex;flex-direction:column;gap:4px}
+.baris-tanggal-aksi input[type="date"],.baris-tanggal-aksi .tombol{min-height:38px}

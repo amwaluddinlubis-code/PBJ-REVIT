@@ -1,23 +1,49 @@
-<?php /* Partial spk/detail: formulir Tambah Baris Barang, menyatu di
-   dalam panel Baris Barang di bawah tabelnya (audit GUI 13 Des 2026;
-   sebelumnya panel lipat terpisah). Di-include _panel_barang hanya
-   bila rincian tidak terkunci. */ ?>
-  <h3 style="margin:16px 0 8px">Tambah Baris Barang</h3>
-  <form class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3" method="post" action="<?= base_url('spk/detail-tambah/' . $s['id']) ?>">
-    <?= csrf_field() ?>
-    <label>Bahan
-      <select name="bahan_id" id="pilihBahan" required data-select-cari data-placeholder="— pilih bahan —">
-        <option value="">— pilih bahan —</option>
-        <?php foreach ($bahan as $b): ?>
-          <option value="<?= (int) $b['id'] ?>" data-harga="<?= (int) $b['harga_acuan'] ?>" data-sisa="<?= $b['sisa_butuh'] === null ? '' : esc(polos($b['sisa_butuh'], 3)) ?>"><?= esc($b['kode']) ?> — <?= esc($b['nama']) ?> (<?= esc($b['satuan'] ?? '') ?>)<?= $b['sisa_butuh'] !== null ? ' · sisa kebutuhan ' . esc(des2((float) $b['sisa_butuh'])) : '' ?></option>
-        <?php endforeach; ?>
-      </select>
-    </label>
-    <label>Qty <input type="text" inputmode="decimal" name="qty" id="qtyIsi" placeholder="0,00" required></label>
-    <label>Harga Satuan (kosongkan = harga acuan) <input type="text" inputmode="numeric" data-uang name="harga" step="1" id="hargaIsi" placeholder="otomatis"></label>
-    <label>Kena PPN
-      <select data-select-cari name="pajak"><option value="0">Tidak</option><option value="1">Ya</option></select>
-    </label>
-    <div class="aksi md:col-span-2"><button type="submit">Tambah Baris</button></div>
-  </form>
-  <p class="kecil-teks">Harga acuan diambil berjenjang: harga negosiasi → harga penawaran → harga RAB.</p>
+<?php
+/* Partial spk/detail: modal Tambah Baris Barang (keputusan Wilda
+   13 Des 2026, menggantikan formulir di bawah tabel). Pola modal
+   mk-lapik + data-form-modal yang sama dengan modal lain (tutup
+   lewat Batal, klik latar, Escape — form-modal.js), tetapi form
+   POST biasa (tanpa data-fm-form) ke endpoint yang sama
+   spk/detail-tambah dengan nama field yang sama, sehingga perilaku
+   simpan (redirect + pesan) tidak berubah. Dirender di detail.php
+   di luar panel agar tetap tampil; dibuka bukaTambahBaris()
+   (_skrip.php) dari tombol + Tambah Baris di panel Baris Barang,
+   hanya dirender bila rincian tidak terkunci. */
+?>
+<div id="modal-tambah-baris" class="mk-lapik" hidden data-form-modal>
+  <div class="mk-kartu fm-kartu" role="dialog" aria-modal="true" aria-labelledby="modal-tambah-baris-judul" style="max-width:640px;width:94vw">
+    <div class="fm-kepala"><h3 id="modal-tambah-baris-judul">Tambah Baris Barang</h3></div>
+    <form id="form-tambah-baris" method="post" action="<?= base_url('spk/detail-tambah/' . $s['id']) ?>" data-tanpa-peringatan>
+      <?= csrf_field() ?>
+      <div class="fm-isi">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-4">
+          <div class="fm-field md:col-span-2"><div class="fm-kotak-field">
+            <select name="bahan_id" id="pilihBahan" required data-select-cari data-placeholder="Ketik untuk mencari bahan…">
+              <option value="">— pilih bahan —</option>
+              <?php foreach ($bahan as $b): ?>
+                <option value="<?= (int) $b['id'] ?>" data-harga="<?= (int) $b['harga_acuan'] ?>" data-sisa="<?= $b['sisa_butuh'] === null ? '' : esc(polos($b['sisa_butuh'], 3)) ?>"><?= esc($b['kode']) ?> — <?= esc($b['nama']) ?> (<?= esc($b['satuan'] ?? '') ?>)<?= $b['sisa_butuh'] !== null ? ' · sisa kebutuhan ' . esc(des2((float) $b['sisa_butuh'])) : '' ?></option>
+              <?php endforeach; ?>
+            </select>
+            <label class="fm-label" for="pilihBahan">Bahan <span class="fm-wajib" aria-hidden="true">*</span></label>
+          </div></div>
+          <div class="fm-field"><div class="fm-kotak-field">
+            <input type="text" inputmode="decimal" name="qty" id="qtyIsi" placeholder="0,00" required style="text-align:right">
+            <label class="fm-label" for="qtyIsi">Qty <span class="fm-wajib" aria-hidden="true">*</span></label>
+          </div></div>
+          <div class="fm-field"><div class="fm-kotak-field">
+            <input type="text" inputmode="numeric" data-uang name="harga" step="1" id="hargaIsi" placeholder="otomatis">
+            <label class="fm-label" for="hargaIsi">Harga Satuan (kosongkan = harga acuan)</label>
+          </div></div>
+          <div class="fm-field md:col-span-2">
+            <label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pajak" value="1" style="width:auto"> Kena PPN</label>
+          </div>
+        </div>
+        <p class="kecil-teks" style="margin:12px 0 2px">Harga acuan diambil berjenjang: harga negosiasi → harga penawaran → harga RAB.</p>
+      </div>
+      <div class="fm-kaki">
+        <button type="button" data-fm-tutup>Batal</button>
+        <button type="submit" class="tombol">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>

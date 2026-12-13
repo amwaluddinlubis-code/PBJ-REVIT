@@ -21,7 +21,7 @@ foreach ($ceklis as $c) {
             . '<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="ada" value="1" ' . ($c['ada'] ? 'checked' : '') . ' onchange="this.form.submit()"> Sudah ada (fisik)</label>'
             . '</form>';
     } elseif (! empty($c['jangkar'])) {
-        $penanda = '<a class="kecil-teks" href="' . esc($c['jangkar'], 'attr') . '">' . esc($c['label_tautan'] ?? 'Isi di panel') . ' ↓</a>';
+        $penanda = '<a class="kecil-teks" href="' . esc($c['jangkar'], 'attr') . '">' . esc($c['label_tautan'] ?? 'Isi di panel') . ' ↑</a>';
     } elseif (! empty($c['tautan'])) {
         $penanda = '<a class="kecil-teks" href="' . base_url($c['tautan']) . '">' . esc($c['label_tautan'] ?? 'Buka modulnya') . ' →</a>';
     } else {
@@ -34,14 +34,18 @@ foreach ($ceklis as $c) {
     ]];
 }
 echo tabel_bantu([
-    'cari' => 'Cari dokumen…',
+    // Tabel ceklis pendek (9 baris): tanpa kotak cari/Ekspor CSV
+    // dan tanpa paginasi, kolom proporsional (tabel-ceklis-spk).
+    'cari' => false,
+    'paginasi' => false,
+    'class' => 'tabel-ceklis-spk',
     'kolom' => [
-        ['judul' => 'Status', 'lebar' => '60px'],
+        ['judul' => 'Status', 'lebar' => '110px'],
         ['judul' => 'Dokumen'],
-        ['judul' => 'Penanda', 'lebar' => '170px'],
+        ['judul' => 'Penanda', 'lebar' => '200px'],
     ],
     'baris' => $barisCeklis,
 ]);
 ?>
 </details>
-<?= modal_info('modal-info-ceklis-dokumen', 'Informasi Ceklis Kelengkapan Dokumen', '<p style="margin-top:0;text-align:left">Menurut Juknis, pengadaan di luar SIPLah dibuktikan dengan dokumen perencanaan, hasil pembandingan, hasil negosiasi, surat pemesanan, hasil pemeriksaan barang, dan BAST. Status modul terisi otomatis; dokumen fisik ditandai manual.</p>') ?>
+<?= modal_info('modal-info-ceklis-dokumen', 'Informasi Ceklis Kelengkapan Dokumen', '<p style="margin-top:0;text-align:left">Menurut Juknis (Petunjuk Teknis), pengadaan di luar SIPLah dibuktikan dengan dokumen perencanaan, hasil pembandingan, hasil negosiasi, surat pemesanan, hasil pemeriksaan barang, dan BAST. Status modul terisi otomatis; dokumen fisik ditandai manual.</p>') ?>
