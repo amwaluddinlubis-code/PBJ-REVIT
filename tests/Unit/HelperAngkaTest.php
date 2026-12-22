@@ -69,9 +69,11 @@ class HelperAngkaTest extends CIUnitTestCase
     public function testPersenPerubahanKecilTidakJadiNol(): void
     {
         // Kasus audit Dashboard: -47.054 dari BOQ 641.840.000 terbaca (0,0%).
-        $this->assertSame('0,01', persenPerubahan(-47054, 641840000));
-        $this->assertSame('<0,01', persenPerubahan(1000, 641840000));
-        $this->assertSame('1,4', persenPerubahan(14, 1000));
+        $this->assertSame('−0,01', persenPerubahan(-47054, 641840000));
+        $this->assertSame('+<0,01', persenPerubahan(1000, 641840000));
+        $this->assertSame('+1,4', persenPerubahan(14, 1000));
+        // Tanda ikut nilai (audit Dashboard 22 Des 2026): −3.417.103 tampil (−0,5%).
+        $this->assertSame('−0,5', persenPerubahan(-3417103, 641840000));
         $this->assertSame('0,0', persenPerubahan(0, 1000));
         $this->assertSame('0,0', persenPerubahan(5, 0));
     }

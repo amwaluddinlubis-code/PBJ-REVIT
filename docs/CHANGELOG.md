@@ -2,6 +2,19 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Perbaikan Dashboard Audit PC
+
+- Enam kartu KPI Dashboard satu grid proporsional 3x2 (empat kartu
+  4x1 tanpa cadangan), tidak ada kartu bawah jauh lebih lebar dan
+  kosong; ikon Pagu Tersedia dibedakan (target) dari Sisa Anggaran.
+- Panel Perlu Perhatian berikon peringatan dan jumlah item
+  "Perlu Perhatian (n)" (Kurva S disamakan).
+- Persen perubahan bertanda mengikuti nominal: −3.417.103 tampil
+  (−0,5%), bukan (0,5%).
+- Label Pencadangan SPK Aktif diluruskan menjadi Pencadangan SPK
+  Belum Terbayar (SPK Aktif + Menunggu Bayar) di Dashboard dan
+  Register SPK. Angka dan logika pagu tidak berubah.
+
 ## 22 Desember 2026 — Kolom Gedung Semua Gedung Rapi
 
 - Isi kolom Gedung tab BOQ Pekerjaan Semua Gedung disusun rapi:

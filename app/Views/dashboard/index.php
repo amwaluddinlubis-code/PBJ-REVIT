@@ -9,18 +9,16 @@
     <a class="tombol hero-utama" href="<?= base_url('impor') ?>" title="Impor Dokumen" aria-label="Impor Dokumen"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('impor') ?></span>Impor</a>
   </div>
 </section>
-<div class="kartu-kpi">
+<div class="kartu-kpi dash-kpi<?= ! empty($cadangan) ? ' enam' : ' empat' ?>">
   <div class="kpi"><?= ikonKpi('uang') ?><div class="label">Total RAB</div><div class="nilai"><?= rp($totalRab) ?></div></div>
   <div class="kpi"><?= ikonKpi('spk') ?><div class="label">Total SPK Terdaftar</div><div class="nilai"><?= rp($totalSpk) ?></div></div>
   <div class="kpi"><?= ikonKpi('centang') ?><div class="label">Realisasi Dibayar (bersih PPh 22)</div><div class="nilai"><?= rp($realisasi) ?></div></div>
   <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Sisa Anggaran</div><div class="nilai"><?= rp($sisa) ?></div></div>
-</div>
 <?php if (! empty($cadangan)): ?>
-<div class="kartu-kpi ringkas dash-cadangan">
-  <div class="kpi"><?= ikonKpi('kunci') ?><div class="label">Pencadangan SPK Aktif</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div><div class="keterangan">Nilai SPK aktif yang belum terbayar — mengurangi pagu yang boleh dipakai SPK baru.</div></div>
-  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Pagu Tersedia untuk SPK Baru</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div><div class="keterangan">Pagu anggaran − sudah terbayar − pencadangan. Berbeda dari Sisa Anggaran di atas, yang dihitung dari Total RAB gedung, bukan pagu.</div></div>
-</div>
+  <div class="kpi"><?= ikonKpi('kunci') ?><div class="label">Pencadangan SPK Belum Terbayar</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div><div class="keterangan">Nilai SPK Aktif dan Menunggu Bayar yang belum terbayar — mengurangi pagu yang boleh dipakai SPK baru.</div></div>
+  <div class="kpi"><?= ikonKpi('target') ?><div class="label">Pagu Tersedia untuk SPK Baru</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div><div class="keterangan">Pagu anggaran − sudah terbayar − pencadangan. Berbeda dari Sisa Anggaran di atas, yang dihitung dari Total RAB gedung, bukan pagu.</div></div>
 <?php endif; ?>
+</div>
 
 <?php if (! empty($tindakLanjut)): ?>
 <?php /* Satu tempat saja: panel "Langkah berikutnya" yang mengulang baris
@@ -56,7 +54,8 @@
 
 <?php if ($tanpaSpk->j > 0 || $invoiceCek || $sisaNegatif || ! empty($tahap2JatuhTempo) || ! empty($pecahCek) || ! empty($masterKonflik) || ($tanpaHarga ?? 0) > 0 || ($tanpaTarif ?? 0) > 0): ?>
 <div class="peringatan">
-  <h2>Perlu perhatian</h2>
+  <?php $jmlPerhatian = (! empty($tahap2JatuhTempo) ? 1 : 0) + ($tanpaSpk->j > 0 ? 1 : 0) + count($invoiceCek) + count($sisaNegatif) + count($pecahCek ?? []) + (($tanpaHarga ?? 0) > 0 ? 1 : 0) + (($tanpaTarif ?? 0) > 0 ? 1 : 0) + count($masterKonflik ?? []); ?>
+  <h2 class="judul-perhatian"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('peringatan') ?></span> Perlu Perhatian (<?= $jmlPerhatian ?>)</h2>
   <ul>
     <?php if (! empty($tahap2JatuhTempo)): ?>
       <li>Kemajuan fisik rata-rata sudah <strong><?= persen((float) $fisikRata) ?>%</strong> (≥ 50%) tetapi <strong>dana tahap 2 (30%) belum diterima</strong> —

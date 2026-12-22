@@ -370,6 +370,8 @@ if (! function_exists('ikonSvg')) {
       'masuk'  => '<path d="M12 3v10m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>',
       'keluar-uang' => '<path d="M12 13V3m0 0L8 7m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>',
       'kunci'  => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+      'target' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+      'peringatan' => '<path d="M12 3 2.5 20h19z"/><path d="M12 9.5V14M12 17h.01"/>',
     ];
         }
         return '<svg viewBox="0 0 24 24">' . ($ikon[$kunci] ?? '') . '</svg>';
@@ -432,13 +434,17 @@ if (! function_exists('persenPerubahan')) {
             return '0,0';
         }
         $p = abs((float) $nilai) / $dasar * 100;
+        // Tanda ikut nilai: perubahan negatif tampil '−0,5', bukan
+        // '0,5' di samping nominal bertanda minus (audit Dashboard
+        // 22 Des 2026).
+        $tanda = (float) $nilai < 0 ? '−' : ((float) $nilai > 0 ? '+' : '');
         if ($p >= 0.05) {
-            return persen($p);
+            return $tanda . persen($p);
         }
         if ($p >= 0.005) {
-            return number_format($p, 2, ',', '.');
+            return $tanda . number_format($p, 2, ',', '.');
         }
-        return $p > 0 ? '<0,01' : '0,0';
+        return $p > 0 ? $tanda . '<0,01' : '0,0';
     }
 }
 

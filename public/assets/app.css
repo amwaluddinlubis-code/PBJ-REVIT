@@ -5929,3 +5929,14 @@ html.gelap body .kartu-kpi .kpi:has(> .kpi-ikon)::before,
 html.gelap body .kartu-kpi.ringkas.dash-cadangan .kpi:has(> .kpi-ikon)::before {
   display: none;
 }
+
+/* Dashboard KPI proporsional (22 Des 2026): enam kartu satu grid
+   3x2 (empat kartu 4x1 bila tanpa cadangan), tidak ada kartu bawah
+   jauh lebih lebar/kosong; responsif 2 lalu 1 kolom. */
+body .kartu-kpi.dash-kpi.enam{grid-template-columns:repeat(3,minmax(0,1fr))}
+body .kartu-kpi.dash-kpi.empat{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){body .kartu-kpi.dash-kpi.enam,body .kartu-kpi.dash-kpi.empat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){body .kartu-kpi.dash-kpi.enam,body .kartu-kpi.dash-kpi.empat{grid-template-columns:minmax(0,1fr)}}
+.judul-perhatian{display:flex;align-items:center;gap:7px}
+.judul-perhatian .ikon-tombol{color:#b96f00}
+html.gelap .judul-perhatian .ikon-tombol{color:#f2cf8a}

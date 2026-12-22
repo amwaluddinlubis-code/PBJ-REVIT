@@ -43,7 +43,7 @@ $jmlKolom = 6 + ($resmi ? 2 : 0) + ($resmi && ! $total ? 1 : 0);
   <?php endif; ?>
   <?php if (! empty($peringatanDeviasi)): ?>
   <div class="peringatan">
-    <h2>Perlu perhatian</h2>
+    <h2 class="judul-perhatian"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('peringatan') ?></span> Perlu Perhatian (1)</h2>
     <p style="margin:0">Deviasi kumulatif mencapai <strong><?= persen((float) $deviasiTerkini) ?>%</strong> (≤ -10%) pada minggu ke-<?= (int) $mingguTerkini ?>. Disarankan mengajukan <a href="<?= base_url('revisi-pekerjaan') ?>">BA Revisi Pekerjaan</a> agar target kembali realistis.</p>
   </div>
   <?php endif; ?>

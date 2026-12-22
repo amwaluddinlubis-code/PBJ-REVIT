@@ -23,8 +23,8 @@
 <div class="kartu-kpi ringkas" style="margin:0 0 12px">
   <div class="kpi"><?= ikonKpi('uang') ?><div class="label">Total Anggaran</div><div class="nilai"><?= rp($cadangan['anggaran']) ?></div></div>
   <div class="kpi"><?= ikonKpi('centang') ?><div class="label">Sudah Terbayar</div><div class="nilai"><?= rp($cadangan['terbayar']) ?></div></div>
-  <div class="kpi"><?= ikonKpi('kunci') ?><div class="label">Pencadangan SPK Aktif</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div></div>
-  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Pagu Tersedia</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('kunci') ?><div class="label">Pencadangan SPK Belum Terbayar</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('target') ?><div class="label">Pagu Tersedia</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div></div>
 </div>
 <?php endif; ?>
 <div class="panel" data-bulk-akar x-data="komponenBulk('form-bulk-spk','ids-spk')">
