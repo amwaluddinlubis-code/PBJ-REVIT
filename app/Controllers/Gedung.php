@@ -347,7 +347,7 @@ class Gedung extends BaseController
             $gid = (int) $r['gedung_id'];
             if (! isset($g['gedung_list'][$gid])) {
                 $g['gedung_list'][$gid] = [
-                    'id' => $gid, 'nama' => (string) $r['nama_gedung'],
+                    'id' => $gid, 'nama' => (string) $r['nama_gedung'], 'pekerjaan_id' => (int) $r['id'],
                     'vol_berjalan' => 0.0, 'harga_berjalan' => (float) $r['harga_berjalan'],
                     'jumlah_berjalan' => 0.0,
                 ];

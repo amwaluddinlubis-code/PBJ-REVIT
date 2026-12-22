@@ -14,11 +14,12 @@ $tabs = [
     'lpj'       => 'LPJ Gabungan',
 ];
 $tautGedung = static fn (array $g, string $sub = ''): string =>
-    '<a href="' . base_url('gedung/' . (int) $g['id'] . $sub) . '">' . esc($g['nama']) . '</a>';
-$rincianPerGedung = static function (array $perGedung) use ($nama_gedung): string {
+    '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $g['id'] . $sub) . '" title="Lihat detail gedung ' . esc($g['nama'], 'attr') . '">' . esc($g['nama']) . '</a>';
+$rincianPerGedung = static function (array $perGedung, string $sub = '') use ($nama_gedung): string {
     $bagian = [];
     foreach ($perGedung as $gid => $qty) {
-        $bagian[] = esc($nama_gedung[$gid] ?? ('Gedung #' . $gid)) . ' ' . des2((float) $qty);
+        $nama = $nama_gedung[$gid] ?? ('Gedung #' . $gid);
+        $bagian[] = '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $gid . $sub) . '" title="Lihat detail gedung ' . esc($nama, 'attr') . '">' . esc($nama) . '</a> ' . des2((float) $qty);
     }
     return implode(' · ', $bagian);
 };
@@ -123,8 +124,8 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
       $gabungan = ! empty($p['gabungan']);
       $selGedung = $gabungan
           ? '<span class="lencana biru" title="' . esc(implode(', ', array_column($p['gedung_list'], 'nama')), 'attr') . '">' . (int) $p['jml_gedung'] . ' gedung</span> '
-              . implode(' · ', array_map(static fn ($gl) => '<a href="' . base_url('gedung/' . (int) $gl['id'] . '/boq') . '">' . esc($gl['nama']) . '</a> ' . vol((float) $gl['vol_berjalan']), $p['gedung_list']))
-          : '<a href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/boq') . '">' . esc($p['nama_gedung']) . '</a>';
+              . implode(' · ', array_map(static fn ($gl) => '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $gl['id'] . '/boq') . '#pekerjaan-' . (int) ($gl['pekerjaan_id'] ?? 0) . '" title="Detail kebutuhan pekerjaan ini untuk gedung ' . esc($gl['nama'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) ($gl['pekerjaan_id'] ?? 0) . ', this); return false;">' . esc($gl['nama']) . '</a> ' . vol((float) $gl['vol_berjalan']), $p['gedung_list']))
+          : '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/boq') . '#pekerjaan-' . (int) $p['id'] . '" title="Detail kebutuhan pekerjaan ini untuk gedung ' . esc($p['nama_gedung'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) $p['id'] . ', this); return false;">' . esc($p['nama_gedung']) . '</a>';
       $selHarga = ($p['harga_min'] ?? $p['harga_berjalan']) !== ($p['harga_max'] ?? $p['harga_berjalan'])
           ? rp((float) $p['harga_min']) . '–' . rp((float) $p['harga_max']) . ' <span class="kecil-teks">(beda per gedung)</span>'
           : rp((float) $p['harga_berjalan']);
@@ -158,7 +159,7 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
       'baris' => $baris,
   ]);
   ?></div>
-  <p class="kecil-teks">Hanya-baca. Pekerjaan dengan Bab, nama, kode analisa, dan satuan yang sama di beberapa gedung digabung menjadi satu baris (volume dan jumlah dijumlahkan, rincian volume per gedung tetap terlihat); tombol <strong>Detail</strong> membuka kebutuhan bahan dan tenaga kerja gabungannya. Mengubah volume atau pekerjaan dilakukan di BOQ gedung asal lewat tautan nama gedung.</p>
+  <p class="kecil-teks">Hanya-baca. Pekerjaan dengan Bab, nama, kode analisa, dan satuan yang sama di beberapa gedung digabung menjadi satu baris (volume dan jumlah dijumlahkan, rincian volume per gedung tetap terlihat); tombol <strong>Detail</strong> membuka kebutuhan bahan dan tenaga kerja gabungannya. Mengubah volume atau pekerjaan dilakukan di BOQ gedung asal; klik nama gedung untuk melihat detail kebutuhan pekerjaan itu pada gedung tersebut saja (modal sama seperti tombol Detail gabungan).</p>
 </div>
 <?= $this->include('gedung/_modal_detail_pekerjaan') ?>
 
@@ -181,7 +182,7 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
               'class' => 'nama-bungkus', 'title' => (string) $b['nama']],
           ['teks' => des2((float) $b['qty_butuh']), 'angka' => true],
           (string) $b['satuan'],
-          ['html' => $rincianPerGedung($b['per_gedung'] ?? []), 'class' => 'nama-bungkus'],
+          ['html' => $rincianPerGedung($b['per_gedung'] ?? [], '/bahan'), 'class' => 'nama-bungkus'],
           ['teks' => rp((float) $b['harga']), 'angka' => true],
           ['teks' => rp($nilai), 'angka' => true],
           ...($adaDipesan ? [
@@ -229,7 +230,7 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
       $baris[] = ['sel' => [
           (string) $u['jenis'],
           ['teks' => des2((float) $u['orang_hari']), 'angka' => true],
-          ['html' => $rincianPerGedung($u['per_gedung'] ?? []), 'class' => 'nama-bungkus'],
+          ['html' => $rincianPerGedung($u['per_gedung'] ?? [], '/upah'), 'class' => 'nama-bungkus'],
           ['teks' => rp((float) $u['tarif']), 'angka' => true],
           ['teks' => rp($nilai), 'angka' => true],
           ['teks' => $byr ? des2((float) $byr['oh']) : '—', 'angka' => true],
@@ -265,7 +266,7 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
   foreach ($pekerjaan ?? [] as $p) {
       $persen = (float) $p['vol_berjalan'] > 0 ? min(100, (float) $p['volume_terealisasi'] / (float) $p['vol_berjalan'] * 100) : 0;
       $baris[] = ['sel' => [
-          ['html' => '<a href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/realisasi') . '">' . esc($p['nama_gedung']) . '</a>', 'class' => 'nama-bungkus'],
+          ['html' => '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/realisasi') . '" title="Lihat realisasi gedung ' . esc($p['nama_gedung'], 'attr') . '">' . esc($p['nama_gedung']) . '</a>', 'class' => 'nama-bungkus'],
           ['html' => esc($p['nama']) . (! empty($p['bab']) ? ' <span class="kecil-teks">(' . esc($p['bab']) . ')</span>' : ''), 'class' => 'nama-bungkus', 'title' => (string) $p['nama']],
           ['teks' => vol((float) $p['vol_berjalan']) . ' ' . ($p['satuan'] ?? ''), 'angka' => true],
           ['teks' => vol((float) $p['volume_terealisasi']), 'angka' => true],
@@ -293,7 +294,7 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
   foreach ($riwayat ?? [] as $r) {
       $barisRiwayat[] = ['sel' => [
           (string) tgl($r['tanggal']),
-          ['html' => '<a href="' . base_url('gedung/' . (int) $r['gedung_id'] . '/realisasi') . '">' . esc($r['nama_gedung']) . '</a>', 'class' => 'nama-bungkus'],
+          ['html' => '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $r['gedung_id'] . '/realisasi') . '" title="Lihat realisasi gedung ' . esc($r['nama_gedung'], 'attr') . '">' . esc($r['nama_gedung']) . '</a>', 'class' => 'nama-bungkus'],
           (string) $r['nama_pekerjaan'],
           ['teks' => vol((float) $r['volume']), 'angka' => true],
           (string) ($r['keterangan'] ?? ''),

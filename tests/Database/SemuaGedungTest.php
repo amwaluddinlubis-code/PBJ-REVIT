@@ -82,6 +82,13 @@ class SemuaGedungTest extends PbjDatabaseTestCase
         $this->assertTrue($boq['pekerjaan'][0]['gabungan']);
         $this->assertSame(2, $boq['pekerjaan'][0]['jml_gedung']);
         $this->assertSame(15.0, (float) $boq['pekerjaan'][0]['vol_berjalan']);
+        // Nama gedung penyumbang membawa id pekerjaan asal untuk modal
+        // detail per gedung (klik nama gedung, format modal sama).
+        $this->assertCount(2, $boq['pekerjaan'][0]['gedung_list']);
+        foreach ($boq['pekerjaan'][0]['gedung_list'] as $gl) {
+            $this->assertGreaterThan(0, (int) $gl['pekerjaan_id']);
+            $this->assertContains((int) $gl['pekerjaan_id'], $boq['pekerjaan'][0]['ids']);
+        }
     }
 
     /**

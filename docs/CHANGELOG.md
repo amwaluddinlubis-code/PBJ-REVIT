@@ -2,6 +2,16 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Nama Gedung BOQ Semua Gedung Jadi Tautan Modal Detail
+
+- Nama gedung penyumbang pada tab BOQ Pekerjaan Semua Gedung (baris
+  gabungan maupun tunggal) kini tautan yang membuka modal detail
+  kebutuhan bahan dan tenaga kerja pekerjaan itu untuk gedung
+  tersebut saja — bentuk modal sama persis dengan tombol Detail
+  gabungan, tanpa pindah halaman. Rincian per gedung pada tab
+  Kebutuhan Bahan/Upah tertaut ke tab kebutuhan gedung asal;
+  Ringkasan/LPJ/Realisasi tetap tertaut ke detail gedung asal.
+
 ## 22 Desember 2026 — BOQ Semua Gedung Digabung per Pekerjaan Kembar
 
 - Tab BOQ Pekerjaan menu Semua Gedung menggabungkan pekerjaan yang
