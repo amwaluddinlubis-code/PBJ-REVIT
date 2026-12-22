@@ -2,6 +2,14 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Lebar Kolom Cetak Buku Material
+
+- Tabel Rincian Mutasi per Bahan dan Ringkasan Saldo Akhir laporan
+  cetak Buku Material berlebar kolom tetap proporsional
+  (`table-layout: fixed` + colgroup): No sempit, Tanggal dan Dokumen
+  pas satu baris, Masuk/Keluar/Sisa sama lebar rata kanan,
+  Keterangan paling lebar membungkus rapi. Angka tidak berubah.
+
 ## 22 Desember 2026 — Cetak Buku Material Mudah Dipahami
 
 - Laporan cetak Buku Material didesain ulang: kepala berisi periode

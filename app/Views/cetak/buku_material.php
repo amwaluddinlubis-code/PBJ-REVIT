@@ -12,6 +12,13 @@
   .ttd-buku .peran { min-height: 2.3em; }
   .ttd-buku .ruang { height: 70px; }
   .tempat-tanggal { text-align: right; margin-top: 26px; }
+  /* Lebar kolom tetap (A4 potret, isi ±178mm): No sempit, Tanggal/Dokumen
+     pas satu baris, Masuk/Keluar/Sisa sama lebar untuk angka terbesar,
+     Keterangan paling lebar dan membungkus. */
+  table.tabel-mutasi, table.tabel-ringkasan-saldo { table-layout: fixed; }
+  table.tabel-mutasi td, table.tabel-ringkasan-saldo td { overflow-wrap: break-word; }
+  table.tabel-mutasi td.tanggal, table.tabel-mutasi td.dokumen,
+  table.tabel-mutasi td.angka, table.tabel-ringkasan-saldo td.angka { white-space: nowrap; }
   @media print { .grup-bahan { break-inside: auto; } .kepala-grup { break-after: avoid; } }
 </style></head><body>
 <?= view('cetak/_gaya') ?>
@@ -31,7 +38,8 @@
 <?php else: ?>
 
 <h2 class="bagian">Ringkasan Saldo Akhir per Bahan</h2>
-<table class="baris">
+<table class="baris tabel-ringkasan-saldo">
+  <colgroup><col style="width:5%"><col style="width:10%"><col style="width:22%"><col style="width:10%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:14%"></colgroup>
   <thead><tr>
     <th>No</th><th>Kode</th><th>Bahan</th><th>Satuan</th>
     <th class="angka">Total Masuk</th><th class="angka">Total Keluar</th><th class="angka">Sisa Akhir</th><th>Keterangan</th>
@@ -55,7 +63,8 @@
 <h2 class="bagian">Rincian Mutasi per Bahan</h2>
 <?php foreach ($perBahan as $grup): ?>
 <div class="grup-bahan">
-<table class="baris">
+<table class="baris tabel-mutasi">
+  <colgroup><col style="width:5%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:31%"></colgroup>
   <thead>
   <tr><th colspan="7" class="kepala-grup" style="text-align:left"><?= esc($grup['bahan']['kode']) ?> — <?= esc($grup['bahan']['nama']) ?> (satuan: <?= esc($grup['bahan']['satuan'] ?? '') ?>)</th></tr>
   <tr>
@@ -84,8 +93,8 @@
   ?>
   <tr>
     <td class="tengah"><?= $no++ ?></td>
-    <td><?= esc(tgl($r['tanggal'] ?? null)) ?></td>
-    <td><?= esc($dokumen) ?></td>
+    <td class="tanggal"><?= esc(tgl($r['tanggal'] ?? null)) ?></td>
+    <td class="dokumen"><?= esc($dokumen) ?></td>
     <td class="angka"><?= $masuk ? $fmt($r['masuk']) : '—' ?></td>
     <td class="angka"><?= (float) $r['keluar'] > 0 ? $fmt($r['keluar']) : '—' ?></td>
     <td class="angka"><?= $fmt($r['sisa']) ?></td>
