@@ -129,10 +129,11 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
           (string) ($p['satuan'] ?? ''),
           ['teks' => rp((float) $p['harga_berjalan']), 'angka' => true],
           ['teks' => rp((float) $p['jumlah_berjalan']), 'angka' => true],
+          ['html' => '<button type="button" class="tombol kecil abu" title="Detail kebutuhan bahan dan tenaga kerja" aria-label="Detail kebutuhan bahan dan tenaga kerja — ' . esc($p['nama'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) $p['id'] . ', this)"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button>'],
       ]];
   }
   $baris[] = ['total' => [
-      ['teks' => 'TOTAL BOQ BERJALAN SEMUA GEDUNG DIDANAI', 'colspan' => 7],
+      ['teks' => 'TOTAL BOQ BERJALAN SEMUA GEDUNG DIDANAI', 'colspan' => 8],
       ['teks' => rp($totalJumlah), 'angka' => true],
   ], 'class' => 'total'];
   echo tabel_bantu([
@@ -143,12 +144,14 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
           ['judul' => 'Gedung'], ['judul' => 'Bab'], ['judul' => 'Pekerjaan'], ['judul' => 'Kode Analisa'],
           ['judul' => 'Volume Berjalan', 'angka' => true], ['judul' => 'Satuan'],
           ['judul' => 'Harga Berjalan (Rp)', 'angka' => true], ['judul' => 'Jumlah Berjalan (Rp)', 'angka' => true],
+          ['judul' => 'Aksi'],
       ],
       'baris' => $baris,
   ]);
   ?></div>
-  <p class="kecil-teks">Hanya-baca. Mengubah volume atau pekerjaan dilakukan di BOQ gedung asal lewat tautan nama gedung.</p>
+  <p class="kecil-teks">Hanya-baca. Tombol <strong>Detail</strong> per baris membuka rincian kebutuhan bahan dan tenaga kerja pekerjaan itu (volume berjalan &times; koefisien AHSP). Mengubah volume atau pekerjaan dilakukan di BOQ gedung asal lewat tautan nama gedung.</p>
 </div>
+<?= $this->include('gedung/_modal_detail_pekerjaan') ?>
 
 <?php elseif ($tabAktif === 'bahan'): ?>
 <div class="panel">

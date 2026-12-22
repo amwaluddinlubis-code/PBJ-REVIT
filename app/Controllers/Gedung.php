@@ -211,6 +211,7 @@ class Gedung extends BaseController
         $data = ['tab' => $tab, 'gedung' => $gedung, 'total' => $total, 'nama_gedung' => $namaGedung];
 
         if ($ids !== [] && $tab === 'boq') {
+            $data['url_detail_pekerjaan'] = base_url('gedung/semua/boq/detail/__ID__');
             $in = implode(',', $ids);
             $data['pekerjaan'] = $db->query(
                 "SELECT p.*, g.nama AS nama_gedung FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id
@@ -311,6 +312,166 @@ class Gedung extends BaseController
         return $data;
     }
 
+    /**
+     * Detail kebutuhan bahan & tenaga kerja satu pekerjaan BOQ Semua
+     * Gedung (tombol mata per baris, keputusan AMWAL 22 Des 2026):
+     * fragmen HTML modal hanya-baca. Isolasi: sekolah aktif DAN gedung
+     * didanai — pekerjaan gedung tidak didanai/sekolah lain 404.
+     */
+    public function detailKebutuhanSemua($id)
+    {
+        return $this->fragmenDetailKebutuhan((int) $id, true);
+    }
+
+    /** Detail yang sama dari BOQ gedung asal (sekolah aktif saja). */
+    public function detailKebutuhan($id)
+    {
+        return $this->fragmenDetailKebutuhan((int) $id, false);
+    }
+
+    private function fragmenDetailKebutuhan(int $id, bool $wajibDidanai)
+    {
+        $d = $this->dataDetailKebutuhanPekerjaan($id, $wajibDidanai);
+        if ($d === null) {
+            return $this->response->setStatusCode(404)
+                ->setBody('<p class="kecil-teks" style="margin:0">Pekerjaan tidak ditemukan pada sekolah aktif'
+                    . ($wajibDidanai ? ' / gedung didanai' : '') . '.</p>');
+        }
+        return view('gedung/_detail_kebutuhan_pekerjaan', ['d' => $d]);
+    }
+
+    /**
+     * Data detail kebutuhan satu pekerjaan dari komponen AHSP analisanya:
+     * kebutuhan total = volume berjalan x koefisien, jumlah = kebutuhan x
+     * harga satuan komponen. Tarif tenaga memakai tarif efektif yang sama
+     * dengan harga berjalan (terbesar antara tarif komponen dan Master
+     * Upah, lihat petaHargaAhsp()) agar total analisa per satuan cocok
+     * dengan harga berjalan; selisih (harga BA Revisi / pembulatan /
+     * tanpa komponen) dinyatakan di 'catatan'. Hanya-baca.
+     */
+    protected function dataDetailKebutuhanPekerjaan(int $id, bool $wajibDidanai): ?array
+    {
+        $db = $this->db();
+        $p = $db->query(
+            'SELECT p.*, g.nama AS nama_gedung FROM pekerjaan p JOIN gedung g ON g.id = p.gedung_id
+             WHERE p.id = ? AND p.is_deleted = 0 AND g.sekolah_id = ? AND g.is_deleted = 0'
+            . ($wajibDidanai ? ' AND g.didanai = 1' : ''),
+            [$id, $this->sid()]
+        )->getRowArray();
+        if ($p === null) {
+            return null;
+        }
+        $vol = $this->volBerjalan($p);
+        $hargaBerjalan = $this->hargaBerjalan($p);
+
+        // Analisa pekerjaan: analisa_id sekolah aktif, cadangannya kode
+        // analisa sekolah aktif (urutan yang sama dengan hargaBerjalan()).
+        $analisa = null;
+        if (! empty($p['analisa_id'])) {
+            $analisa = $db->table('analisa')
+                ->where(['id' => (int) $p['analisa_id'], 'sekolah_id' => $this->sid(), 'is_deleted' => 0])
+                ->get()->getRowArray();
+        }
+        if ($analisa === null && trim((string) ($p['kode_analisa'] ?? '')) !== '') {
+            $analisa = $db->table('analisa')
+                ->where(['kode' => $p['kode_analisa'], 'sekolah_id' => $this->sid(), 'is_deleted' => 0])
+                ->get()->getRowArray();
+        }
+
+        $kelompok = ['bahan' => [], 'upah' => [], 'alat' => []];
+        if ($analisa !== null) {
+            $upahMasterHapus = $db->table('upah_master')->select('id, jenis')
+                ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 1])->get()->getResultArray();
+            $komp = $db->query(
+                "SELECT ak.*, b.nama AS nama_master, b.kode AS kode_master, b.satuan AS satuan_master,
+                        b.is_deleted AS master_terhapus,
+                        CASE WHEN ak.jenis = 'upah' THEN GREATEST(COALESCE(ak.tarif, 0), COALESCE(
+                            (SELECT MAX(um.tarif) FROM upah_master um WHERE um.id = ak.upah_id AND um.is_deleted = 0),
+                            (SELECT MAX(um2.tarif) FROM upah_master um2 WHERE ak.upah_id IS NULL AND um2.sekolah_id = ? AND um2.jenis = ak.nama AND um2.is_deleted = 0), 0))
+                        ELSE COALESCE(ak.tarif, 0) END AS tarif_efektif
+                 FROM analisa_komponen ak
+                 LEFT JOIN bahan b ON b.id = ak.bahan_id AND b.sekolah_id = ?
+                 WHERE ak.analisa_id = ? AND ak.is_deleted = 0
+                 ORDER BY FIELD(ak.jenis, 'bahan', 'upah', 'alat'), ak.id",
+                [$this->sid(), $this->sid(), (int) $analisa['id']]
+            )->getResultArray();
+            foreach ($komp as $k) {
+                $jenis = in_array($k['jenis'], ['bahan', 'upah', 'alat'], true) ? $k['jenis'] : 'bahan';
+                $koef = (float) $k['koefisien'];
+                $tarif = (float) $k['tarif_efektif'];
+                $masterHapus = ($jenis === 'bahan' && $k['bahan_id'] !== null && (int) ($k['master_terhapus'] ?? 0) === 1)
+                    || ($jenis === 'upah' && array_filter($upahMasterHapus, static fn ($u) =>
+                        ($k['upah_id'] !== null && (int) $u['id'] === (int) $k['upah_id'])
+                        || ($k['upah_id'] === null && $u['jenis'] === $k['nama'])) !== []);
+                $kelompok[$jenis][] = [
+                    'nama' => (string) ($k['nama_master'] ?? $k['nama']),
+                    'kode' => (string) ($k['kode_master'] ?? ''),
+                    'koefisien' => $koef,
+                    'kebutuhan' => $vol * $koef,
+                    'satuan' => (string) ($k['satuan'] ?? ''),
+                    'harga_satuan' => $tarif,
+                    'jumlah' => $vol * $koef * $tarif,
+                    'jumlah_per_satuan' => $koef * $tarif,
+                    'faktor' => ($jenis === 'bahan' && $k['bahan_id'] !== null)
+                        ? $this->faktorSatuan($k['satuan'] ?? null, ['satuan' => $k['satuan_master'] ?? '', 'nama' => $k['nama_master'] ?? $k['nama']])
+                        : 1.0,
+                    'satuan_master' => (string) ($k['satuan_master'] ?? ''),
+                    'master_terhapus' => $masterHapus,
+                ];
+            }
+        }
+
+        $total = [];
+        foreach ($kelompok as $jenis => $baris) {
+            $total[$jenis] = array_sum(array_column($baris, 'jumlah'));
+            $total[$jenis . '_per_satuan'] = array_sum(array_column($baris, 'jumlah_per_satuan'));
+        }
+        $total['analisa'] = $total['bahan'] + $total['upah'] + $total['alat'];
+        $total['analisa_per_satuan'] = $total['bahan_per_satuan'] + $total['upah_per_satuan'] + $total['alat_per_satuan'];
+        $adaKomponen = $kelompok['bahan'] !== [] || $kelompok['upah'] !== [] || $kelompok['alat'] !== [];
+        $selisih = $hargaBerjalan - $total['analisa_per_satuan'];
+
+        if (! $adaKomponen) {
+            $catatan = 'Pekerjaan ini belum mempunyai komponen AHSP, jadi kebutuhan bahan dan tenaga kerjanya belum dapat dirinci. '
+                . 'Harga berjalan memakai ' . (($p['harga_revisi'] ?? null) !== null ? 'harga BA Revisi yang disahkan' : 'harga satuan dokumen BOQ')
+                . '. Lengkapi komponennya di menu Analisa' . ($analisa !== null ? ' pada analisa ' . $analisa['kode'] : ' (pekerjaan ini belum tertaut kode analisa)')
+                . ', lalu detail ini akan terisi otomatis.';
+        } elseif (($p['harga_revisi'] ?? null) !== null && abs($selisih) >= 0.5) {
+            $catatan = 'Harga berjalan pekerjaan ini berasal dari BA Revisi yang disahkan, sehingga berbeda '
+                . rp(abs($selisih)) . ' per satuan dari total analisa komponen di atas.';
+        } elseif (abs($selisih) >= 0.5) {
+            $catatan = 'Total analisa per satuan berbeda ' . rp(abs($selisih)) . ' dari harga berjalan pekerjaan.';
+        } elseif (abs($selisih) > 0.000001) {
+            $catatan = 'Total analisa per satuan cocok dengan harga berjalan (selisih pembulatan di bawah Rp 1).';
+        } else {
+            $catatan = 'Total analisa per satuan cocok persis dengan harga berjalan pekerjaan.';
+        }
+
+        return [
+            'pekerjaan' => [
+                'id' => (int) $p['id'],
+                'nama' => (string) $p['nama'],
+                'gedung_id' => (int) $p['gedung_id'],
+                'nama_gedung' => (string) $p['nama_gedung'],
+                'bab' => (string) ($p['bab'] ?? ''),
+                'kode_analisa' => (string) ($p['kode_analisa'] ?? ''),
+                'analisa_id' => $analisa !== null ? (int) $analisa['id'] : null,
+                'nama_analisa' => $analisa !== null ? (string) $analisa['nama'] : '',
+                'vol_berjalan' => $vol,
+                'satuan' => (string) ($p['satuan'] ?? ''),
+                'harga_berjalan' => $hargaBerjalan,
+                'jumlah_berjalan' => $vol * $hargaBerjalan,
+            ],
+            'bahan' => $kelompok['bahan'],
+            'upah' => $kelompok['upah'],
+            'alat' => $kelompok['alat'],
+            'total' => $total,
+            'selisih_per_satuan' => $selisih,
+            'ada_komponen' => $adaKomponen,
+            'catatan' => $catatan,
+        ];
+    }
+
     public function detail($id, $tab = 'boq')
     {
         $g = $this->ambilGedung((int) $id);
@@ -324,6 +485,7 @@ class Gedung extends BaseController
         $data['persen_fisik'] = (float) $g['nilai_boq'] > 0 ? min(100, $data['nilai_realisasi'] / (float) $g['nilai_boq'] * 100) : 0;
 
         if ($tab === 'boq') {
+            $data['url_detail_pekerjaan'] = base_url('gedung/pekerjaan/__ID__/detail-kebutuhan');
             $data['pekerjaan'] = $db->table('pekerjaan')->where(['gedung_id' => $g['id'], 'is_deleted' => 0])->orderBy('urutan')->orderBy('id')->get()->getResultArray();
             foreach ($data['pekerjaan'] as &$pk) {
                 $pk['harga_berjalan'] = $this->hargaBerjalan($pk);

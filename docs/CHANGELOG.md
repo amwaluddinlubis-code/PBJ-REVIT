@@ -2,6 +2,21 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Tombol Detail BOQ Semua Gedung
+
+- **Tombol Detail berikon mata** di kolom Aksi tiap baris tab BOQ
+  Pekerjaan menu Semua Gedung — dan tombol yang sama di BOQ gedung
+  asal — membuka modal hanya-baca rincian kebutuhan bahan dan tenaga
+  kerja pekerjaan itu: kepala gedung/bab/pekerjaan/kode analisa/volume
+  berjalan, tab Bahan | Tenaga Kerja (tab Alat hanya bila ada komponen
+  alat) berisi koefisien AHSP, kebutuhan total (volume berjalan ×
+  koefisien), satuan, harga satuan, dan jumlah, ditutup total bahan,
+  total tenaga kerja, dan total analisa yang dicocokkan dengan harga
+  berjalan pekerjaan (selisih harga BA Revisi/pembulatan dinyatakan).
+  Pekerjaan tanpa komponen AHSP tampil kosong berpanduan. Data dari
+  komponen analisa pekerjaan itu, terisolasi sekolah aktif (Semua
+  Gedung: gedung didanai saja); klik latar tidak menutup modal.
+
 ## 13 Desember 2026 — Menu Semua Gedung
 
 - **Semua Gedung** tepat di bawah Kelola Gedung: halaman hanya-baca

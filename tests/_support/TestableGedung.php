@@ -11,4 +11,9 @@ class TestableGedung extends Gedung
     {
         return $this->dataSemuaGedung($tab);
     }
+
+    public function pubDataDetailKebutuhanPekerjaan(int $id, bool $wajibDidanai): ?array
+    {
+        return $this->dataDetailKebutuhanPekerjaan($id, $wajibDidanai);
+    }
 }

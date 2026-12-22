@@ -61,7 +61,8 @@
               (string) ($p['satuan'] ?? ''),
               ['teks' => rp((float) ($p['harga_berjalan'] ?? $p['harga_satuan'])), 'angka' => true],
               ['teks' => rp($vb * (float) ($p['harga_berjalan'] ?? $p['harga_satuan'])), 'angka' => true],
-              ['html' => '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/volume') . '">'
+              ['html' => '<button type="button" class="tombol kecil abu" title="Detail kebutuhan bahan dan tenaga kerja" aria-label="Detail kebutuhan bahan dan tenaga kerja — ' . esc($p['nama'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) $p['id'] . ', this)"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button> '
+                  . '<form class="inline" method="post" action="' . base_url('gedung/pekerjaan/' . $p['id'] . '/volume') . '">'
                   . csrf_field()
                   . '<input type="text" name="volume" value="' . esc(str_replace('.', ',', polos($p['volume'], 4)), 'attr') . '" style="width:76px;display:inline-block;margin:0;padding:4px 7px"> '
                   . '<button class="kecil" type="submit">' . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('simpan') . '</span> Simpan</button></form> '
@@ -133,12 +134,12 @@
           ['judul' => 'Satuan'],
           ['judul' => 'Harga Satuan', 'angka' => true],
           ['judul' => 'Jumlah Berjalan', 'angka' => true],
-          ['judul' => 'Ubah Volume / Hapus', 'lebar' => '210px'],
+          ['judul' => 'Aksi', 'lebar' => '300px'],
       ],
       'baris' => $barisBoq,
   ]);
   ?></div>
-  <p class="kecil-teks">Mengubah volume pekerjaan menghitung ulang kebutuhan bahan &amp; upah gedung ini secara otomatis. Tombol panah di awal judul bab melipat/membuka baris pekerjaan bab itu (subtotal bab tetap terlihat); keadaan lipatan diingat untuk gedung ini.</p>
+  <p class="kecil-teks">Tombol <strong>Detail</strong> per baris membuka modal rincian kebutuhan bahan dan tenaga kerja pekerjaan itu (volume berjalan &times; koefisien AHSP). Mengubah volume pekerjaan menghitung ulang kebutuhan bahan &amp; upah gedung ini secara otomatis. Tombol panah di awal judul bab melipat/membuka baris pekerjaan bab itu (subtotal bab tetap terlihat); keadaan lipatan diingat untuk gedung ini.</p>
   <style>
     tr.unit-terlipat { display: none !important; }
     @media print { tr.unit-terlipat { display: table-row !important; } }

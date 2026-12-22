@@ -80,6 +80,88 @@ class SemuaGedungTest extends PbjDatabaseTestCase
         $this->assertCount(2, $boq['pekerjaan']);
     }
 
+    /**
+     * Detail kebutuhan per pekerjaan (tombol mata BOQ Semua Gedung):
+     * kebutuhan = volume berjalan x koefisien, total bahan/upah/analisa
+     * cocok harga berjalan (tarif upah efektif Master Upah), isolasi
+     * sekolah + gedung didanai, keadaan kosong tanpa komponen AHSP.
+     */
+    public function testDetailKebutuhanPekerjaan(): void
+    {
+        $sid = $this->buatSekolah();
+        $lain = $this->buatSekolah();
+        $gDidanai = $this->buatGedung($sid, 'Gedung Didanai Detail', 1);
+        $gTidak = $this->buatGedung($sid, 'Gedung Tidak Didanai Detail', 0);
+        $gLain = $this->buatGedung($lain, 'Gedung Sekolah Lain Detail', 1);
+
+        $bahan = $this->buatBahan($sid, 'DT-01', 'Semen Detail', 'zak', 50000);
+        $upahMaster = $this->buatUpahMaster($sid, 'Pekerja', 120000);
+        $analisa = $this->buatAnalisa($sid, 'A-DT', [
+            ['bahan', 'Semen Detail', 'zak', 2.0, 50000, $bahan, null],
+            ['upah', 'Pekerja', 'OH', 0.5, 100000, null, $upahMaster],
+            ['alat', 'Molen', 'hari', 0.1, 200000, null, null],
+        ]);
+        // Volume berjalan = volume_revisi 12 (bukan volume awal 10).
+        $p = $this->buatPekerjaan($gDidanai, [
+            'nama' => 'Pekerjaan Detail', 'bab' => 'Pekerjaan Beton',
+            'analisa_id' => $analisa, 'kode_analisa' => 'A-DT',
+            'volume' => 10, 'volume_revisi' => 12, 'harga_satuan' => 999, 'jumlah' => 9990,
+        ]);
+        $pTidak = $this->buatPekerjaan($gTidak, ['analisa_id' => $analisa, 'kode_analisa' => 'A-DT', 'volume' => 3]);
+        $pLain = $this->buatPekerjaan($gLain, ['analisa_id' => $analisa, 'kode_analisa' => 'A-DT', 'volume' => 3]);
+        $pKosong = $this->buatPekerjaan($gDidanai, ['nama' => 'Tanpa Komponen', 'volume' => 4, 'harga_satuan' => 75000]);
+        $pRevisi = $this->buatPekerjaan($gDidanai, [
+            'analisa_id' => $analisa, 'kode_analisa' => 'A-DT',
+            'volume' => 1, 'harga_satuan' => 999, 'harga_revisi' => 200000,
+        ]);
+
+        session()->set('sekolah_id', $sid);
+        $c = new TestableGedung();
+
+        $d = $c->pubDataDetailKebutuhanPekerjaan($p, true);
+        $this->assertNotNull($d);
+        $this->assertSame('Gedung Didanai Detail', $d['pekerjaan']['nama_gedung']);
+        $this->assertSame(12.0, $d['pekerjaan']['vol_berjalan']);
+        // Bahan: 12 x 2 = 24 zak x 50.000.
+        $this->assertCount(1, $d['bahan']);
+        $this->assertSame(24.0, $d['bahan'][0]['kebutuhan']);
+        $this->assertSame(1200000.0, $d['bahan'][0]['jumlah']);
+        // Tenaga: 12 x 0,5 = 6 OH, tarif efektif Master Upah 120.000.
+        $this->assertCount(1, $d['upah']);
+        $this->assertSame(6.0, $d['upah'][0]['kebutuhan']);
+        $this->assertSame(120000.0, $d['upah'][0]['harga_satuan']);
+        $this->assertSame(720000.0, $d['upah'][0]['jumlah']);
+        // Alat ikut total analisa: 12 x 0,1 x 200.000.
+        $this->assertEqualsWithDelta(240000.0, $d['total']['alat'], 0.01);
+        $this->assertSame(1200000.0, $d['total']['bahan']);
+        $this->assertSame(720000.0, $d['total']['upah']);
+        $this->assertEqualsWithDelta(2160000.0, $d['total']['analisa'], 0.01);
+        $this->assertEqualsWithDelta(180000.0, $d['total']['analisa_per_satuan'], 0.01);
+        $this->assertSame(180000.0, $d['pekerjaan']['harga_berjalan']);
+        $this->assertEqualsWithDelta(0.0, $d['selisih_per_satuan'], 0.01);
+
+        // Isolasi: Semua Gedung wajib didanai; sekolah lain selalu tertutup.
+        $this->assertNull($c->pubDataDetailKebutuhanPekerjaan($pTidak, true));
+        $this->assertNotNull($c->pubDataDetailKebutuhanPekerjaan($pTidak, false));
+        $this->assertNull($c->pubDataDetailKebutuhanPekerjaan($pLain, true));
+        $this->assertNull($c->pubDataDetailKebutuhanPekerjaan($pLain, false));
+
+        // Kosong tanpa komponen AHSP: berpanduan, harga dokumen berjalan.
+        $kosong = $c->pubDataDetailKebutuhanPekerjaan($pKosong, true);
+        $this->assertNotNull($kosong);
+        $this->assertFalse($kosong['ada_komponen']);
+        $this->assertSame([], $kosong['bahan']);
+        $this->assertSame([], $kosong['upah']);
+        $this->assertStringContainsString('belum mempunyai komponen AHSP', $kosong['catatan']);
+        $this->assertSame(75000.0, $kosong['pekerjaan']['harga_berjalan']);
+
+        // Harga BA Revisi: selisih dari total analisa dinyatakan.
+        $revisi = $c->pubDataDetailKebutuhanPekerjaan($pRevisi, true);
+        $this->assertNotNull($revisi);
+        $this->assertSame(20000.0, $revisi['selisih_per_satuan']);
+        $this->assertStringContainsString('BA Revisi', $revisi['catatan']);
+    }
+
     public function testKosongBilaBelumAdaGedungDidanai(): void
     {
         $sid = $this->buatSekolah();

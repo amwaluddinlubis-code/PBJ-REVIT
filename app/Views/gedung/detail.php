@@ -21,6 +21,7 @@ $tabAktif = $tab ?? 'boq';
 
 <?php if ($tabAktif === 'boq'): ?>
 <?= $this->include('gedung/_tab_boq') ?>
+<?= $this->include('gedung/_modal_detail_pekerjaan') ?>
 <?= $this->include('gedung/_panel_tambah_pekerjaan') ?>
 <?= $this->include('gedung/_panel_ubah_gedung') ?>
 
