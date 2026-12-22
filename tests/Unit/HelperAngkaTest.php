@@ -21,6 +21,12 @@ class HelperAngkaTest extends CIUnitTestCase
         $this->assertSame(0.0, angkaIndo(null));
         // Titik selalu pemisah ribuan (perilaku lama yang dipertahankan).
         $this->assertSame(85.0, angkaIndo('0.85'));
+        // Regresi harga Tanah Urug SPK 017: 200 -> 200.000 kembali 200.
+        $this->assertSame(200000.0, angkaIndo('200.000'));
+        $this->assertSame(200000.0, angkaIndo('200000'));
+        $this->assertSame(200000.0, angkaIndo('200.000,00'));
+        $this->assertSame(200000.0, angkaIndo('Rp 200.000'));
+        $this->assertSame(1500.5, angkaIndo('1.500,50'));
     }
 
     public function testDesimalIndoKomaDanTitik(): void
@@ -36,8 +42,10 @@ class HelperAngkaTest extends CIUnitTestCase
         $this->assertSame(1500000.0, uangIndo('Rp 1.500.000'));
         $this->assertSame(1500000.0, uangIndo('1500000'));
         $this->assertSame(0.0, uangIndo(''));
-        // Koma desimal ikut terbawa sebagai digit (perilaku lama).
-        $this->assertSame(150050.0, uangIndo('1500,50'));
+        // Sen dibulatkan, bukan terbaca digit ribuan (regresi 22 Des 2026).
+        $this->assertSame(200000.0, uangIndo('200.000,00'));
+        $this->assertSame(200000.0, uangIndo('Rp 200.000'));
+        $this->assertSame(1500.0, uangIndo('1500,49'));
     }
 
     public function testVolMemangkasNolEkor(): void

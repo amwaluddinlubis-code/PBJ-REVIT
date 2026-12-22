@@ -433,7 +433,7 @@ class Invoice extends BaseController
             'bap_id' => $bapId,
             'bast_id' => $bastId,
             // Kosong = otomatis sebesar sisa nilai BAST (diisi prosesSimpan).
-            'nilai' => ($nilai === '' || $nilai === null) ? null : (int) $nilai,
+            'nilai' => ($nilai === '' || $nilai === null) ? null : (int) round(angkaIndo($nilai)),
             'status' => (string) $r->getPost('status') ?: 'Belum Bayar',
         ];
     }

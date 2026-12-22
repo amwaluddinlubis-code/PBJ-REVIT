@@ -947,7 +947,7 @@ class Spk extends BaseController
         $bahanId = (int) $this->request->getPost('bahan_id');
         $qty = desimalIndo(($this->request->getPost('qty') ?: 0));
         $harga = $this->request->getPost('harga');
-        $harga = ($harga === '' || $harga === null) ? $this->hargaAcuan($bahanId) : (int) $harga;
+        $harga = ($harga === '' || $harga === null) ? $this->hargaAcuan($bahanId) : (int) round(angkaIndo($harga));
         $pajak = (int) $this->request->getPost('pajak');
         if ($qty <= 0 || $harga < 0) {
             return redirect()->to('spk/detail/' . $spkId)->with('galat', 'Qty harus lebih dari 0 dan harga tidak boleh negatif.');
@@ -998,7 +998,7 @@ class Spk extends BaseController
             return redirect()->to($kembali)->with('galat', $kunci);
         }
         $qty = desimalIndo(($this->request->getPost('qty') ?: 0));
-        $harga = (int) $this->request->getPost('harga');
+        $harga = (int) round(angkaIndo($this->request->getPost('harga')));
         if ($qty <= 0 || $harga < 0) {
             return redirect()->to($kembali)->with('galat', 'Qty harus lebih dari 0 dan harga tidak boleh negatif.');
         }

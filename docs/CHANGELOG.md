@@ -2,6 +2,18 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Perbaikan Harga Berformat Ribuan
+
+- Harga berformat ribuan tidak lagi terpotong saat disimpan:
+  mengubah harga rincian SPK dari 200 menjadi 200.000 kini tersimpan
+  200.000 (sebelumnya kembali 200 karena input ber-atribut `form=`
+  di luar elemen form melewati pembersihan `uang.js` dan server
+  membaca `(int) "200.000"`). Parser bersama `angkaIndo()`/
+  `uangIndo()` menerima "200.000", "200.000,00", dan "Rp 200.000";
+  semua simpan harga/tarif/nilai (rincian SPK, Master Bahan,
+  kelengkapan, survei, negosiasi, invoice, validasi harga) memakai
+  parser itu, bukan cast mentah.
+
 ## 22 Desember 2026 — Lebar Kolom Cetak Buku Material
 
 - Tabel Rincian Mutasi per Bahan dan Ringkasan Saldo Akhir laporan

@@ -426,7 +426,10 @@ if (! function_exists('angkaIndo')) {
      */
     function angkaIndo($v): float
     {
-        return (float) str_replace(['.', ','], ['', '.'], (string) $v);
+        // Buang label mata uang/spasi ('Rp 200.000' -> '200.000');
+        // tanda minus di depan dipertahankan.
+        $s = preg_replace('/[^0-9.,-]/', '', (string) $v) ?? '';
+        return (float) str_replace(['.', ','], ['', '.'], $s);
     }
 }
 
@@ -445,15 +448,15 @@ if (! function_exists('desimalIndo')) {
 
 if (! function_exists('uangIndo')) {
     /**
-     * Baca rupiah BULAT dari isian berformat: semua selain digit
-     * dibuang ('Rp 1.500.000' → 1500000). Untuk jumlah pembayaran dari
-     * formulir yang memang selalu bulat.
-     * PERHATIAN: koma desimal ikut dibuang sebagai digit — '1500,50'
-     * terbaca 150050. Untuk nilai berdesimal pakai angkaIndo().
+     * Baca rupiah BULAT dari isian berformat Indonesia lewat
+     * angkaIndo() lalu dibulatkan ('Rp 1.500.000' → 1500000,
+     * '200.000,00' → 200000). Untuk jumlah pembayaran dari formulir
+     * yang memang selalu bulat; sen di belakang koma dibulatkan,
+     * bukan ikut terbaca sebagai digit ribuan.
      */
     function uangIndo($v): float
     {
-        return (float) preg_replace('/[^0-9]/', '', (string) $v);
+        return round(angkaIndo($v));
     }
 }
 

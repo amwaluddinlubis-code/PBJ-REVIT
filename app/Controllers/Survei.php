@@ -87,9 +87,9 @@ class Survei extends BaseController
                         $this->hapusLunak('survei_harga', ['id' => $ada['id']]);
                     }
                 } elseif ($ada) {
-                    $db->table('survei_harga')->where('id', $ada['id'])->update(['harga' => (int) $nilai]);
+                    $db->table('survei_harga')->where('id', $ada['id'])->update(['harga' => (int) round(angkaIndo($nilai))]);
                 } else {
-                    $db->table('survei_harga')->insert(['bahan_id' => (int) $bahanId, 'toko' => (int) $toko, 'harga' => (int) $nilai]);
+                    $db->table('survei_harga')->insert(['bahan_id' => (int) $bahanId, 'toko' => (int) $toko, 'harga' => (int) round(angkaIndo($nilai))]);
                 }
             }
         }

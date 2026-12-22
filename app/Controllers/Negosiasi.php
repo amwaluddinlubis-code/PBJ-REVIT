@@ -72,7 +72,7 @@ class Negosiasi extends BaseController
         // isian penawaran, atau harga terpilih survei bila penawaran kosong).
         foreach ($penawaran as $bahanId => $nilai) {
             $bid = (int) $bahanId;
-            $nego = (isset($negoIn[$bid]) && $negoIn[$bid] !== '') ? (int) $negoIn[$bid] : null;
+            $nego = (isset($negoIn[$bid]) && $negoIn[$bid] !== '') ? (int) round(angkaIndo($negoIn[$bid])) : null;
             if ($nego === null) {
                 continue;
             }
@@ -93,8 +93,8 @@ class Negosiasi extends BaseController
                 continue; // isolasi sekolah
             }
             $data = [
-                'harga_penawaran' => ($nilai === '' || $nilai === null) ? null : (int) $nilai,
-                'harga_nego' => (isset($negoIn[$bid]) && $negoIn[$bid] !== '') ? (int) $negoIn[$bid] : null,
+                'harga_penawaran' => ($nilai === '' || $nilai === null) ? null : (int) round(angkaIndo($nilai)),
+                'harga_nego' => (isset($negoIn[$bid]) && $negoIn[$bid] !== '') ? (int) round(angkaIndo($negoIn[$bid])) : null,
             ];
             $ada = $db->table('negosiasi')->where(['bahan_id' => $bid, 'is_deleted' => 0])->get()->getRowArray();
             if ($ada) {

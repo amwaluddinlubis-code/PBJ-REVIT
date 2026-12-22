@@ -30,8 +30,13 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('submit', function (e) {
   if (!e.target.querySelectorAll) return;
-  e.target.querySelectorAll('input[data-uang]').forEach(function (inp) {
-    inp.value = inp.value.replace(/[^\d]/g, '');
+  // form.elements ikut memuat input ber-atribut form="..." di luar
+  // elemen form (mis. harga rincian SPK) — querySelectorAll pada form
+  // melewatkannya sehingga '200.000' terkirim mentah.
+  Array.prototype.forEach.call(e.target.elements || [], function (inp) {
+    if (inp.matches && inp.matches('input[data-uang]')) {
+      inp.value = inp.value.replace(/[^\d]/g, '');
+    }
   });
 }, true);
 document.addEventListener('DOMContentLoaded', function () { window.inisiasiUang(document); });

@@ -146,7 +146,7 @@ class ValidasiHarga extends BaseController
             return $d;
         }
         $kode = trim((string) $this->request->getPost('kode'));
-        $harga = (float) $this->request->getPost('harga');
+        $harga = angkaIndo($this->request->getPost('harga'));
         $data = $this->kumpulkan();
         if (! isset($data['semua'][$kode]) || ! isset($data['semua'][$kode]['harga'][(string) $harga])) {
             return redirect()->to('bahan?tab=validasi')->with('galat', 'Kode atau harga tidak ditemukan pada data pekerjaan.');

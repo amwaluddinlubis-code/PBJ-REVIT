@@ -562,7 +562,7 @@ class Bahan extends BaseController
         $nB = 0;
         $nU = 0;
         foreach ((array) ($this->request->getPost('harga') ?? []) as $id => $nilai) {
-            $nilai = (int) $nilai;
+            $nilai = (int) round(angkaIndo($nilai));
             if ($nilai <= 0) {
                 continue;
             }
@@ -571,7 +571,7 @@ class Bahan extends BaseController
             }
         }
         foreach ((array) ($this->request->getPost('tarif') ?? []) as $id => $nilai) {
-            $nilai = (int) $nilai;
+            $nilai = (int) round(angkaIndo($nilai));
             if ($nilai <= 0) {
                 continue;
             }
@@ -717,7 +717,7 @@ class Bahan extends BaseController
             $perbaikan['satuan'] = $satuanFinal;
         }
         if ($hargaFinal !== null && $hargaFinal !== '') {
-            $perbaikan['harga_rab'] = (int) $hargaFinal;
+            $perbaikan['harga_rab'] = (int) round(angkaIndo($hargaFinal));
         }
         if (count($perbaikan) > 1) {
             $db->table('bahan')->where('id', $utamaId)->update($perbaikan);
@@ -916,7 +916,7 @@ class Bahan extends BaseController
             'kode'       => strtoupper(trim((string) $r->getPost('kode'))),
             'nama'       => trim((string) $r->getPost('nama')),
             'satuan'     => trim((string) $r->getPost('satuan')),
-            'harga_rab'  => (int) $r->getPost('harga_rab'),
+            'harga_rab'  => (int) round(angkaIndo($r->getPost('harga_rab'))),
             'qty_rkb'    => (float) $r->getPost('qty_rkb'),
             'qty_adm'    => (float) $r->getPost('qty_adm'),
             'qty_toilet' => (float) $r->getPost('qty_toilet'),
