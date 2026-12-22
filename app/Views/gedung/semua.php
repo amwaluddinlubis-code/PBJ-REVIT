@@ -15,13 +15,19 @@ $tabs = [
 ];
 $tautGedung = static fn (array $g, string $sub = ''): string =>
     '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $g['id'] . $sub) . '" title="Lihat detail gedung ' . esc($g['nama'], 'attr') . '">' . esc($g['nama']) . '</a>';
+// Rincian per gedung rapi: tiap gedung satu baris kecil sejajar —
+// nama (tautan) kiri, jumlah kanan tabular; lencana jumlah di atas
+// bila lebih dari satu gedung (pola sama kolom Gedung BOQ).
 $rincianPerGedung = static function (array $perGedung, string $sub = '') use ($nama_gedung): string {
     $bagian = [];
     foreach ($perGedung as $gid => $qty) {
         $nama = $nama_gedung[$gid] ?? ('Gedung #' . $gid);
-        $bagian[] = '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $gid . $sub) . '" title="Lihat detail gedung ' . esc($nama, 'attr') . '">' . esc($nama) . '</a> ' . des2((float) $qty);
+        $bagian[] = '<div class="gedung-baris"><a class="taut-gedung" href="' . base_url('gedung/' . (int) $gid . $sub) . '" title="Lihat detail gedung ' . esc($nama, 'attr') . '">' . esc($nama) . '</a><span class="gedung-vol">' . des2((float) $qty) . '</span></div>';
     }
-    return implode(' · ', $bagian);
+    $lencana = count($bagian) > 1
+        ? '<div class="gedung-lencana"><span class="lencana biru">' . count($bagian) . ' gedung</span></div>'
+        : '';
+    return '<div class="gedung-rincian">' . $lencana . implode('', $bagian) . '</div>';
 };
 ?>
 <div style="margin-bottom:12px">
@@ -122,10 +128,13 @@ $rincianPerGedung = static function (array $perGedung, string $sub = '') use ($n
   foreach ($pekerjaan ?? [] as $p) {
       $totalJumlah += (float) $p['jumlah_berjalan'];
       $gabungan = ! empty($p['gabungan']);
+      // Kolom Gedung rapi: lencana jumlah di atas, tiap gedung satu
+      // baris kecil sejajar (nama tautan kiri, volume kanan tabular).
       $selGedung = $gabungan
-          ? '<span class="lencana biru" title="' . esc(implode(', ', array_column($p['gedung_list'], 'nama')), 'attr') . '">' . (int) $p['jml_gedung'] . ' gedung</span> '
-              . implode(' · ', array_map(static fn ($gl) => '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $gl['id'] . '/boq') . '#pekerjaan-' . (int) ($gl['pekerjaan_id'] ?? 0) . '" title="Detail kebutuhan pekerjaan ini untuk gedung ' . esc($gl['nama'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) ($gl['pekerjaan_id'] ?? 0) . ', this); return false;">' . esc($gl['nama']) . '</a> ' . vol((float) $gl['vol_berjalan']), $p['gedung_list']))
-          : '<a class="taut-gedung" href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/boq') . '#pekerjaan-' . (int) $p['id'] . '" title="Detail kebutuhan pekerjaan ini untuk gedung ' . esc($p['nama_gedung'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) $p['id'] . ', this); return false;">' . esc($p['nama_gedung']) . '</a>';
+          ? '<div class="gedung-rincian"><div class="gedung-lencana"><span class="lencana biru" title="' . esc(implode(', ', array_column($p['gedung_list'], 'nama')), 'attr') . '">' . (int) $p['jml_gedung'] . ' gedung</span></div>'
+              . implode('', array_map(static fn ($gl) => '<div class="gedung-baris"><a class="taut-gedung" href="' . base_url('gedung/' . (int) $gl['id'] . '/boq') . '#pekerjaan-' . (int) ($gl['pekerjaan_id'] ?? 0) . '" title="Detail kebutuhan pekerjaan ini untuk gedung ' . esc($gl['nama'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) ($gl['pekerjaan_id'] ?? 0) . ', this); return false;">' . esc($gl['nama']) . '</a><span class="gedung-vol">' . vol((float) $gl['vol_berjalan']) . '</span></div>', $p['gedung_list']))
+              . '</div>'
+          : '<div class="gedung-rincian"><div class="gedung-baris"><a class="taut-gedung" href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/boq') . '#pekerjaan-' . (int) $p['id'] . '" title="Detail kebutuhan pekerjaan ini untuk gedung ' . esc($p['nama_gedung'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) $p['id'] . ', this); return false;">' . esc($p['nama_gedung']) . '</a></div></div>';
       $selHarga = ($p['harga_min'] ?? $p['harga_berjalan']) !== ($p['harga_max'] ?? $p['harga_berjalan'])
           ? rp((float) $p['harga_min']) . '–' . rp((float) $p['harga_max']) . ' <span class="kecil-teks">(beda per gedung)</span>'
           : rp((float) $p['harga_berjalan']);
@@ -151,7 +160,7 @@ $rincianPerGedung = static function (array $perGedung, string $sub = '') use ($n
       'paginasi' => 25,
       'class' => 'satu-baris',
       'kolom' => [
-          ['judul' => 'Gedung'], ['judul' => 'Bab'], ['judul' => 'Pekerjaan'], ['judul' => 'Kode Analisa'],
+          ['judul' => 'Gedung', 'lebar' => '240px'], ['judul' => 'Bab'], ['judul' => 'Pekerjaan'], ['judul' => 'Kode Analisa'],
           ['judul' => 'Volume Berjalan', 'angka' => true], ['judul' => 'Satuan'],
           ['judul' => 'Harga Berjalan (Rp)', 'angka' => true], ['judul' => 'Jumlah Berjalan (Rp)', 'angka' => true],
           ['judul' => 'Aksi'],
@@ -202,7 +211,7 @@ $rincianPerGedung = static function (array $perGedung, string $sub = '') use ($n
       'class' => 'satu-baris',
       'kolom' => [
           ['judul' => 'Kode'], ['judul' => 'Bahan'], ['judul' => 'Kebutuhan', 'angka' => true],
-          ['judul' => 'Satuan'], ['judul' => 'Rincian per Gedung'],
+          ['judul' => 'Satuan'], ['judul' => 'Rincian per Gedung', 'lebar' => '240px'],
           ['judul' => 'Harga Acuan (Rp)', 'angka' => true], ['judul' => 'Nilai Kebutuhan (Rp)', 'angka' => true],
           ...($adaDipesan ? [['judul' => 'Sudah Dipesan*', 'angka' => true], ['judul' => 'Sisa', 'angka' => true]] : []),
       ],
@@ -248,7 +257,7 @@ $rincianPerGedung = static function (array $perGedung, string $sub = '') use ($n
       'class' => 'satu-baris',
       'kolom' => [
           ['judul' => 'Jenis Tenaga'], ['judul' => 'Kebutuhan (OH)', 'angka' => true],
-          ['judul' => 'Rincian per Gedung (OH)'], ['judul' => 'Tarif / OH (Rp)', 'angka' => true],
+          ['judul' => 'Rincian per Gedung (OH)', 'lebar' => '240px'], ['judul' => 'Tarif / OH (Rp)', 'angka' => true],
           ['judul' => 'Nilai Kebutuhan (Rp)', 'angka' => true],
           ['judul' => 'Sudah Dibayar (OH)', 'angka' => true], ['judul' => 'Sudah Dibayar (Rp)', 'angka' => true],
       ],

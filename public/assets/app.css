@@ -5910,6 +5910,15 @@ html.gelap .validasi-lain-isi{background:#16263f;border-color:#3d5578}
 a.taut-gedung{color:var(--ta-biru);font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
 a.taut-gedung:hover{text-decoration-style:solid}
 html.gelap a.taut-gedung{color:#7db8ff}
+/* Kolom Gedung/Rincian per Gedung rapi (22 Des 2026): lencana jumlah
+   di atas, tiap gedung satu baris kecil sejajar — nama tautan kiri
+   membungkus rapi, volume kanan tabular, jarak konsisten. */
+.gedung-rincian{display:flex;flex-direction:column;gap:2px;min-width:190px}
+.gedung-lencana{margin-bottom:3px}
+.gedung-baris{display:flex;justify-content:space-between;align-items:baseline;gap:14px;line-height:1.35}
+.gedung-baris .taut-gedung{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.gedung-vol{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;color:var(--ui-text-2,#475569)}
+html.gelap .gedung-vol{color:#b8c4d6}
 
 /* Ikon KPI eksplisit ikonKpi() (22 Des 2026): tepat SATU ikon per
    kartu — ikon ::before lama (termasuk dash-cadangan yang

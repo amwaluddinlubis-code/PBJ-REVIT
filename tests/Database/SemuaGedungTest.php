@@ -92,6 +92,25 @@ class SemuaGedungTest extends PbjDatabaseTestCase
     }
 
     /**
+     * Kolom Gedung/Rincian per Gedung rapi (22 Des 2026): lencana
+     * jumlah di atas, tiap gedung satu baris kecil sejajar
+     * (gedung-baris: nama tautan kiri, volume kanan tabular),
+     * bukan lagi mengalir dipisah titik tengah.
+     */
+    public function testKolomGedungRapiSatuBarisPerGedung(): void
+    {
+        $view = file_get_contents(APPPATH . 'Views/gedung/semua.php');
+        $this->assertStringContainsString('class="gedung-rincian"', $view);
+        $this->assertStringContainsString('class="gedung-lencana"', $view);
+        $this->assertSame(3, substr_count($view, 'class="gedung-baris"'));
+        $this->assertSame(2, substr_count($view, 'class="gedung-vol"'));
+        $this->assertStringNotContainsString("implode(' · '", $view);
+        $css = file_get_contents(FCPATH . 'assets/app.css');
+        $this->assertStringContainsString('.gedung-baris{display:flex;justify-content:space-between', $css);
+        $this->assertStringContainsString('font-variant-numeric:tabular-nums', $css);
+    }
+
+    /**
      * Detail kebutuhan per pekerjaan (tombol mata BOQ Semua Gedung):
      * kebutuhan = volume berjalan x koefisien, total bahan/upah/analisa
      * cocok harga berjalan (tarif upah efektif Master Upah), isolasi

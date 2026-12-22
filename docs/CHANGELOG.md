@@ -2,6 +2,15 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Kolom Gedung Semua Gedung Rapi
+
+- Isi kolom Gedung tab BOQ Pekerjaan Semua Gedung disusun rapi:
+  lencana "n gedung" di atas, tiap gedung satu baris kecil sejajar
+  (nama tautan modal detail per gedung di kiri membungkus rapi,
+  volume di kanan tabular), lebar kolom 240px. Pola sama untuk
+  kolom Rincian per Gedung tab Kebutuhan Bahan dan Kebutuhan
+  Upah. Terang dan gelap terbaca; angka dan tautan tidak berubah.
+
 ## 22 Desember 2026 — Kebutuhan RAB Paku Biasa Satu Definisi
 
 - Kebutuhan bahan di Sisa Bahan, panel Perlu Perhatian Dashboard,
