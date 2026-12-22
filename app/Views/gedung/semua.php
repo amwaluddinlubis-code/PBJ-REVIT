@@ -120,16 +120,25 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
   $totalJumlah = 0.0;
   foreach ($pekerjaan ?? [] as $p) {
       $totalJumlah += (float) $p['jumlah_berjalan'];
+      $gabungan = ! empty($p['gabungan']);
+      $selGedung = $gabungan
+          ? '<span class="lencana biru" title="' . esc(implode(', ', array_column($p['gedung_list'], 'nama')), 'attr') . '">' . (int) $p['jml_gedung'] . ' gedung</span> '
+              . implode(' · ', array_map(static fn ($gl) => '<a href="' . base_url('gedung/' . (int) $gl['id'] . '/boq') . '">' . esc($gl['nama']) . '</a> ' . vol((float) $gl['vol_berjalan']), $p['gedung_list']))
+          : '<a href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/boq') . '">' . esc($p['nama_gedung']) . '</a>';
+      $selHarga = ($p['harga_min'] ?? $p['harga_berjalan']) !== ($p['harga_max'] ?? $p['harga_berjalan'])
+          ? rp((float) $p['harga_min']) . '–' . rp((float) $p['harga_max']) . ' <span class="kecil-teks">(beda per gedung)</span>'
+          : rp((float) $p['harga_berjalan']);
+      $idDetail = $gabungan ? "'" . implode('-', $p['ids']) . "'" : (string) (int) $p['id'];
       $baris[] = ['sel' => [
-          ['html' => '<a href="' . base_url('gedung/' . (int) $p['gedung_id'] . '/boq') . '">' . esc($p['nama_gedung']) . '</a>', 'class' => 'nama-bungkus'],
+          ['html' => $selGedung, 'class' => 'nama-bungkus'],
           ['teks' => (string) ($p['bab'] ?? ''), 'class' => 'nama-bungkus'],
           ['teks' => (string) $p['nama'], 'class' => 'nama-bungkus'],
           (string) ($p['kode_analisa'] ?? ''),
           ['teks' => vol((float) $p['vol_berjalan']), 'angka' => true],
           (string) ($p['satuan'] ?? ''),
-          ['teks' => rp((float) $p['harga_berjalan']), 'angka' => true],
+          ['html' => $selHarga, 'angka' => true],
           ['teks' => rp((float) $p['jumlah_berjalan']), 'angka' => true],
-          ['html' => '<button type="button" class="tombol kecil abu" title="Detail kebutuhan bahan dan tenaga kerja" aria-label="Detail kebutuhan bahan dan tenaga kerja — ' . esc($p['nama'], 'attr') . '" onclick="bukaDetailPekerjaan(' . (int) $p['id'] . ', this)"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button>'],
+          ['html' => '<button type="button" class="tombol kecil abu" title="Detail kebutuhan bahan dan tenaga kerja' . ($gabungan ? ' gabungan ' . (int) $p['jml_gedung'] . ' gedung' : '') . '" aria-label="Detail kebutuhan bahan dan tenaga kerja — ' . esc($p['nama'], 'attr') . '" onclick="bukaDetailPekerjaan(' . $idDetail . ', this)"><span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button>'],
       ]];
   }
   $baris[] = ['total' => [
@@ -149,7 +158,7 @@ $rincianPerGedung = static function (array $perGedung) use ($nama_gedung): strin
       'baris' => $baris,
   ]);
   ?></div>
-  <p class="kecil-teks">Hanya-baca. Tombol <strong>Detail</strong> per baris membuka rincian kebutuhan bahan dan tenaga kerja pekerjaan itu (volume berjalan &times; koefisien AHSP). Mengubah volume atau pekerjaan dilakukan di BOQ gedung asal lewat tautan nama gedung.</p>
+  <p class="kecil-teks">Hanya-baca. Pekerjaan dengan Bab, nama, kode analisa, dan satuan yang sama di beberapa gedung digabung menjadi satu baris (volume dan jumlah dijumlahkan, rincian volume per gedung tetap terlihat); tombol <strong>Detail</strong> membuka kebutuhan bahan dan tenaga kerja gabungannya. Mengubah volume atau pekerjaan dilakukan di BOQ gedung asal lewat tautan nama gedung.</p>
 </div>
 <?= $this->include('gedung/_modal_detail_pekerjaan') ?>
 

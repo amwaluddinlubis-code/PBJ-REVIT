@@ -225,6 +225,7 @@ class Gedung extends BaseController
                 $pk['jumlah_berjalan'] = $pk['vol_berjalan'] * $pk['harga_berjalan'];
             }
             unset($pk);
+            $data['pekerjaan'] = $this->gabungBoqSemuaGedung($data['pekerjaan']);
         } elseif ($ids !== [] && $tab === 'bahan') {
             // Agregat per bahan + rincian qty per gedung asal.
             $gabung = [];
@@ -313,6 +314,178 @@ class Gedung extends BaseController
     }
 
     /**
+     * Gabung baris BOQ Semua Gedung yang Bab + nama pekerjaan + kode
+     * analisa + satuan sama menjadi satu baris (keputusan AMWAL
+     * 22 Des 2026): volume dan jumlah dijumlah, harga berjalan beda
+     * antar gedung dinyatakan sebagai rentang, daftar gedung
+     * penyumbang + volume tiap gedung tetap terbaca. Baris tanpa
+     * kembaran tidak berubah; total halaman tidak berubah.
+     */
+    protected function gabungBoqSemuaGedung(array $rows): array
+    {
+        $gabung = [];
+        $urutan = [];
+        foreach ($rows as $r) {
+            $kunci = implode('|', array_map(
+                static fn ($v) => mb_strtolower(trim((string) ($v ?? ''))),
+                [$r['bab'] ?? '', $r['nama'] ?? '', $r['kode_analisa'] ?? '', $r['satuan'] ?? '']
+            ));
+            if (! isset($gabung[$kunci])) {
+                $gabung[$kunci] = $r + [
+                    'ids' => [], 'gedung_list' => [], 'harga_min' => (float) $r['harga_berjalan'],
+                    'harga_max' => (float) $r['harga_berjalan'],
+                ];
+                $gabung[$kunci]['vol_berjalan'] = 0.0;
+                $gabung[$kunci]['jumlah_berjalan'] = 0.0;
+                $urutan[] = $kunci;
+            }
+            $g = &$gabung[$kunci];
+            $g['ids'][] = (int) $r['id'];
+            // Kontribusi diagregat per gedung (pekerjaan kembar bisa
+            // berulang di gedung yang sama); lencana menghitung
+            // gedung unik.
+            $gid = (int) $r['gedung_id'];
+            if (! isset($g['gedung_list'][$gid])) {
+                $g['gedung_list'][$gid] = [
+                    'id' => $gid, 'nama' => (string) $r['nama_gedung'],
+                    'vol_berjalan' => 0.0, 'harga_berjalan' => (float) $r['harga_berjalan'],
+                    'jumlah_berjalan' => 0.0,
+                ];
+            }
+            $g['gedung_list'][$gid]['vol_berjalan'] += (float) $r['vol_berjalan'];
+            $g['gedung_list'][$gid]['jumlah_berjalan'] += (float) $r['jumlah_berjalan'];
+            $g['vol_berjalan'] += (float) $r['vol_berjalan'];
+            $g['jumlah_berjalan'] += (float) $r['jumlah_berjalan'];
+            $g['harga_min'] = min($g['harga_min'], (float) $r['harga_berjalan']);
+            $g['harga_max'] = max($g['harga_max'], (float) $r['harga_berjalan']);
+            unset($g);
+        }
+        $hasil = [];
+        foreach ($urutan as $kunci) {
+            $g = $gabung[$kunci];
+            $g['gedung_list'] = array_values($g['gedung_list']);
+            $g['jml_gedung'] = count($g['gedung_list']);
+            $g['gabungan'] = $g['jml_gedung'] > 1;
+            // Harga tampil: sama di semua gedung, atau rata-rata
+            // tertimbang volume (rentang dinyatakan di tampilan).
+            $g['harga_berjalan'] = $g['harga_min'] === $g['harga_max']
+                ? $g['harga_min']
+                : ($g['vol_berjalan'] > 0 ? $g['jumlah_berjalan'] / $g['vol_berjalan'] : $g['harga_max']);
+            $hasil[] = $g;
+        }
+        return $hasil;
+    }
+
+    /**
+     * Detail kebutuhan gabungan beberapa pekerjaan kembar Semua
+     * Gedung: komponen dijumlah per nama+satuan dari detail tiap
+     * gedung (koefisien/harga beda dinyatakan), kontribusi volume
+     * tiap gedung tetap terbaca. Semua id wajib lolos isolasi
+     * sekolah + gedung didanai; satu saja gagal = null (404).
+     */
+    protected function dataDetailKebutuhanGabungan(array $ids): ?array
+    {
+        $details = [];
+        foreach ($ids as $id) {
+            $d = $this->dataDetailKebutuhanPekerjaan((int) $id, true);
+            if ($d === null) {
+                return null;
+            }
+            $details[] = $d;
+        }
+        if ($details === []) {
+            return null;
+        }
+        if (count($details) === 1) {
+            return $details[0];
+        }
+        $volTotal = array_sum(array_map(static fn ($d) => $d['pekerjaan']['vol_berjalan'], $details));
+        $jumlahTotal = array_sum(array_map(static fn ($d) => $d['pekerjaan']['jumlah_berjalan'], $details));
+        $hargaList = array_map(static fn ($d) => $d['pekerjaan']['harga_berjalan'], $details);
+
+        $kelompok = ['bahan' => [], 'upah' => [], 'alat' => []];
+        foreach (array_keys($kelompok) as $jenis) {
+            $peta = [];
+            foreach ($details as $d) {
+                foreach ($d[$jenis] as $k) {
+                    $kunci = mb_strtolower(trim($k['nama'])) . '|' . mb_strtolower(trim($k['satuan']));
+                    if (! isset($peta[$kunci])) {
+                        $peta[$kunci] = $k + ['koef_list' => [], 'harga_list' => []];
+                        $peta[$kunci]['kebutuhan'] = 0.0;
+                        $peta[$kunci]['jumlah'] = 0.0;
+                        $peta[$kunci]['jumlah_per_satuan'] = 0.0;
+                    }
+                    $peta[$kunci]['kebutuhan'] += $k['kebutuhan'];
+                    $peta[$kunci]['jumlah'] += $k['jumlah'];
+                    $peta[$kunci]['koef_list'][] = $k['koefisien'];
+                    $peta[$kunci]['harga_list'][] = $k['harga_satuan'];
+                    $peta[$kunci]['master_terhapus'] = $peta[$kunci]['master_terhapus'] || $k['master_terhapus'];
+                }
+            }
+            foreach ($peta as &$k) {
+                $k['koefisien_beda'] = count(array_unique(array_map(static fn ($v) => round($v, 9), $k['koef_list']))) > 1;
+                $k['harga_beda'] = count(array_unique(array_map(static fn ($v) => round($v, 2), $k['harga_list']))) > 1;
+                // Koefisien gabungan efektif + harga rata-rata tertimbang.
+                $k['koefisien'] = $volTotal > 0 ? $k['kebutuhan'] / $volTotal : $k['koef_list'][0];
+                $k['harga_satuan'] = $k['kebutuhan'] > 0 ? $k['jumlah'] / $k['kebutuhan'] : $k['harga_list'][0];
+                $k['jumlah_per_satuan'] = $volTotal > 0 ? $k['jumlah'] / $volTotal : 0.0;
+                unset($k['koef_list'], $k['harga_list']);
+            }
+            unset($k);
+            $kelompok[$jenis] = array_values($peta);
+        }
+
+        $total = [];
+        foreach ($kelompok as $jenis => $baris) {
+            $total[$jenis] = array_sum(array_column($baris, 'jumlah'));
+            $total[$jenis . '_per_satuan'] = $volTotal > 0 ? $total[$jenis] / $volTotal : 0.0;
+        }
+        $total['analisa'] = $total['bahan'] + $total['upah'] + $total['alat'];
+        $total['analisa_per_satuan'] = $volTotal > 0 ? $total['analisa'] / $volTotal : 0.0;
+        $adaKomponen = $kelompok['bahan'] !== [] || $kelompok['upah'] !== [] || $kelompok['alat'] !== [];
+        $hargaRata = $volTotal > 0 ? $jumlahTotal / $volTotal : max($hargaList);
+        $selisih = $hargaRata - $total['analisa_per_satuan'];
+
+        $pertama = $details[0]['pekerjaan'];
+        return [
+            'pekerjaan' => array_merge($pertama, [
+                'nama_gedung' => implode(', ', array_unique(array_map(static fn ($d) => $d['pekerjaan']['nama_gedung'], $details))),
+                'vol_berjalan' => $volTotal,
+                'harga_berjalan' => $hargaRata,
+                'harga_min' => min($hargaList),
+                'harga_max' => max($hargaList),
+                'jumlah_berjalan' => $jumlahTotal,
+            ]),
+            'gabungan' => true,
+            'kontribusi' => array_values(array_reduce($details, static function (array $acc, array $d): array {
+                $gid = $d['pekerjaan']['gedung_id'];
+                if (! isset($acc[$gid])) {
+                    $acc[$gid] = [
+                        'gedung_id' => $gid,
+                        'nama_gedung' => $d['pekerjaan']['nama_gedung'],
+                        'vol_berjalan' => 0.0,
+                        'harga_berjalan' => $d['pekerjaan']['harga_berjalan'],
+                        'jumlah_berjalan' => 0.0,
+                    ];
+                }
+                $acc[$gid]['vol_berjalan'] += $d['pekerjaan']['vol_berjalan'];
+                $acc[$gid]['jumlah_berjalan'] += $d['pekerjaan']['jumlah_berjalan'];
+                return $acc;
+            }, [])),
+            'bahan' => $kelompok['bahan'],
+            'upah' => $kelompok['upah'],
+            'alat' => $kelompok['alat'],
+            'total' => $total,
+            'selisih_per_satuan' => $selisih,
+            'ada_komponen' => $adaKomponen,
+            'catatan' => $adaKomponen
+                ? 'Kebutuhan gabungan ' . count($details) . ' gedung: komponen dijumlah per nama dan satuan dari detail tiap gedung; '
+                    . 'koefisien/harga yang berbeda antar gedung ditandai dan ditampilkan sebagai nilai efektif gabungan.'
+                : 'Pekerjaan gabungan ini belum mempunyai komponen AHSP, jadi kebutuhan bahan dan tenaga kerjanya belum dapat dirinci.',
+        ];
+    }
+
+    /**
      * Detail kebutuhan bahan & tenaga kerja satu pekerjaan BOQ Semua
      * Gedung (tombol mata per baris, keputusan AMWAL 22 Des 2026):
      * fragmen HTML modal hanya-baca. Isolasi: sekolah aktif DAN gedung
@@ -320,7 +493,17 @@ class Gedung extends BaseController
      */
     public function detailKebutuhanSemua($id)
     {
-        return $this->fragmenDetailKebutuhan((int) $id, true);
+        // Satu id, atau beberapa id dipisah tanda hubung untuk baris gabungan (koma dilarang URI CI4).
+        $ids = array_values(array_filter(array_map('intval', explode('-', (string) $id))));
+        if (count($ids) > 1) {
+            $d = $this->dataDetailKebutuhanGabungan($ids);
+            if ($d === null) {
+                return $this->response->setStatusCode(404)
+                    ->setBody('<p class="kecil-teks" style="margin:0">Pekerjaan tidak ditemukan pada sekolah aktif / gedung didanai.</p>');
+            }
+            return view('gedung/_detail_kebutuhan_pekerjaan', ['d' => $d]);
+        }
+        return $this->fragmenDetailKebutuhan((int) ($ids[0] ?? 0), true);
     }
 
     /** Detail yang sama dari BOQ gedung asal (sekolah aktif saja). */

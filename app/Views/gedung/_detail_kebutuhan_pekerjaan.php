@@ -24,7 +24,12 @@ if ($d['alat'] !== []) {
 <div class="detail-kepala-pekerjaan" style="margin-bottom:12px">
   <p style="margin:0 0 4px"><strong><?= esc($p['nama']) ?></strong></p>
   <p class="kecil-teks" style="margin:0">
+    <?php if (! empty($d['gabungan'])): ?>
+    Gabungan <?= count($d['kontribusi']) ?> gedung:
+    <?php foreach ($d['kontribusi'] as $i => $kb): ?><?= $i > 0 ? ' · ' : '' ?><a href="<?= base_url('gedung/' . (int) $kb['gedung_id'] . '/boq') ?>"><?= esc($kb['nama_gedung']) ?></a> <?= vol($kb['vol_berjalan']) ?><?= trim($p['satuan']) !== '' ? ' ' . esc($p['satuan']) : '' ?><?php endforeach; ?>
+    <?php else: ?>
     Gedung: <a href="<?= base_url('gedung/' . (int) $p['gedung_id'] . '/boq') ?>"><?= esc($p['nama_gedung']) ?></a>
+    <?php endif; ?>
     <?php if (trim($p['bab']) !== ''): ?> · Bab: <?= esc(ltrim($p['bab'], '/ ')) ?><?php endif; ?>
     · Kode Analisa:
     <?php if ($p['analisa_id'] !== null): ?>
@@ -35,7 +40,7 @@ if ($d['alat'] !== []) {
   </p>
   <p class="kecil-teks" style="margin:4px 0 0">
     Volume Berjalan: <strong><?= vol($p['vol_berjalan']) ?><?= trim($p['satuan']) !== '' ? ' ' . esc($p['satuan']) : '' ?></strong>
-    · Harga Berjalan: <strong><?= rp($p['harga_berjalan']) ?></strong>
+    · Harga Berjalan: <strong><?= isset($p['harga_min'], $p['harga_max']) && $p['harga_min'] !== $p['harga_max'] ? rp($p['harga_min']) . '–' . rp($p['harga_max']) . ' (beda per gedung)' : rp($p['harga_berjalan']) ?></strong>
     · Jumlah Berjalan: <strong><?= rp($p['jumlah_berjalan']) ?></strong>
   </p>
 </div>
@@ -63,10 +68,10 @@ if ($d['alat'] !== []) {
     <?php foreach ($tab['baris'] as $k): ?>
     <tr>
       <td class="nama-bungkus"><?= esc($k['nama']) ?><?php if ($k['kode'] !== ''): ?> <span class="kecil-teks">(<?= esc($k['kode']) ?>)</span><?php endif; ?><?php if (! empty($k['master_terhapus'])): ?> <span class="lencana abu" title="Bahan/upah master komponen ini sudah dihapus; komponen tetap dihitung pada harga analisa">master terhapus</span><?php endif; ?></td>
-      <td class="angka"><?= vol($k['koefisien'], 6) ?></td>
+      <td class="angka"><?= vol($k['koefisien'], 6) ?><?php if (! empty($k['koefisien_beda'])): ?> <span class="lencana kuning" title="Koefisien berbeda antar gedung; ditampilkan koefisien efektif gabungan">beda</span><?php endif; ?></td>
       <td class="angka"><?= des2($k['kebutuhan']) ?><?php if (($k['faktor'] ?? 1) != 1 && $k['satuan_master'] !== ''): ?> <span class="kecil-teks">&asymp; <?= des2($k['kebutuhan'] * (float) $k['faktor']) ?> <?= esc($k['satuan_master']) ?></span><?php endif; ?></td>
       <td><?= esc($k['satuan']) ?></td>
-      <td class="angka"><?= rp($k['harga_satuan']) ?></td>
+      <td class="angka"><?= rp($k['harga_satuan']) ?><?php if (! empty($k['harga_beda'])): ?> <span class="lencana kuning" title="Harga satuan berbeda antar gedung; ditampilkan rata-rata tertimbang">beda</span><?php endif; ?></td>
       <td class="angka"><?= rp($k['jumlah']) ?></td>
     </tr>
     <?php endforeach; ?>

@@ -2,6 +2,19 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — BOQ Semua Gedung Digabung per Pekerjaan Kembar
+
+- Tab BOQ Pekerjaan menu Semua Gedung menggabungkan pekerjaan yang
+  Bab, nama, kode analisa, dan satuannya sama di beberapa gedung
+  menjadi satu baris: kolom Gedung menampilkan lencana jumlah
+  gedung + nama dan volume tiap gedung, Volume Berjalan dan Jumlah
+  Berjalan dijumlahkan, harga berjalan yang berbeda antar gedung
+  tampil sebagai rentang. Tombol Detail pada baris gabungan membuka
+  kebutuhan bahan dan tenaga kerja gabungan semua gedung (komponen
+  dijumlah per nama+satuan, koefisien/harga beda ditandai, kontribusi
+  volume per gedung terbaca di kepala modal). Baris tanpa kembaran
+  dan BOQ gedung asal tidak berubah; total halaman tidak berubah.
+
 ## 22 Desember 2026 — Perbaikan Harga Berformat Ribuan
 
 - Harga berformat ribuan tidak lagi terpotong saat disimpan:

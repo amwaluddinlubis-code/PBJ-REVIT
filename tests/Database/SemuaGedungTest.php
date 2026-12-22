@@ -77,7 +77,11 @@ class SemuaGedungTest extends PbjDatabaseTestCase
         $this->assertSame(7.5, (float) $upahData['kebutuhan_upah'][0]['orang_hari']); // (10+5) x 0,5
 
         $boq = $c->pubDataSemuaGedung('boq');
-        $this->assertCount(2, $boq['pekerjaan']);
+        // Dua pekerjaan kembar (Bab/nama/kode/satuan sama) digabung 1 baris.
+        $this->assertCount(1, $boq['pekerjaan']);
+        $this->assertTrue($boq['pekerjaan'][0]['gabungan']);
+        $this->assertSame(2, $boq['pekerjaan'][0]['jml_gedung']);
+        $this->assertSame(15.0, (float) $boq['pekerjaan'][0]['vol_berjalan']);
     }
 
     /**
@@ -160,6 +164,70 @@ class SemuaGedungTest extends PbjDatabaseTestCase
         $this->assertNotNull($revisi);
         $this->assertSame(20000.0, $revisi['selisih_per_satuan']);
         $this->assertStringContainsString('BA Revisi', $revisi['catatan']);
+    }
+
+
+    /**
+     * BOQ Semua Gedung digabung per Bab+pekerjaan+kode analisa+satuan
+     * (22 Des 2026): volume/jumlah dijumlah, harga beda jadi rentang,
+     * baris tanpa kembaran tetap, detail gabungan = jumlah detail
+     * per gedung, isolasi id campuran ditolak.
+     */
+    public function testBoqGabungPekerjaanKembar(): void
+    {
+        $sid = $this->buatSekolah();
+        $g1 = $this->buatGedung($sid, 'Gedung Gabung Satu', 1);
+        $g2 = $this->buatGedung($sid, 'Gedung Gabung Dua', 1);
+        $gTidak = $this->buatGedung($sid, 'Gedung Gabung Tidak Didanai', 0);
+        $bahan = $this->buatBahan($sid, 'GB-01', 'Semen Gabung', 'zak', 50000);
+        $analisa = $this->buatAnalisa($sid, 'A-GB', [
+            ['bahan', 'Semen Gabung', 'zak', 2.0, 50000, $bahan, null],
+            ['upah', 'Pekerja', 'OH', 0.5, 100000, null, null],
+        ]);
+        $isi = ['nama' => 'Pekerjaan Kembar', 'bab' => 'Pekerjaan Beton', 'analisa_id' => $analisa,
+                'kode_analisa' => 'A-GB', 'satuan' => 'm3', 'harga_satuan' => 150000];
+        $p1 = $this->buatPekerjaan($g1, $isi + ['volume' => 10, 'jumlah' => 1500000]);
+        // Gedung dua harga BA Revisi beda: rentang harga tampil.
+        $p2 = $this->buatPekerjaan($g2, $isi + ['volume' => 5, 'jumlah' => 1000000, 'harga_revisi' => 200000]);
+        $pSendiri = $this->buatPekerjaan($g1, ['nama' => 'Pekerjaan Sendiri', 'bab' => 'Lain', 'volume' => 1, 'harga_satuan' => 1000]);
+        $pTidak = $this->buatPekerjaan($gTidak, $isi + ['volume' => 99]);
+
+        session()->set('sekolah_id', $sid);
+        $c = new TestableGedung();
+        $boq = $c->pubDataSemuaGedung('boq')['pekerjaan'];
+        $this->assertCount(2, $boq); // 1 gabungan + 1 sendiri
+        $gab = $boq[0];
+        $this->assertTrue($gab['gabungan']);
+        $this->assertSame([$p1, $p2], $gab['ids']);
+        $this->assertSame(15.0, (float) $gab['vol_berjalan']);
+        $this->assertSame(150000.0, (float) $gab['harga_min']);
+        $this->assertSame(200000.0, (float) $gab['harga_max']);
+        // Jumlah gabungan = 10x150rb + 5x200rb, sama dengan sebelum digabung.
+        $this->assertSame(2500000.0, (float) $gab['jumlah_berjalan']);
+        $this->assertSame([$g1, $g2], array_column($gab['gedung_list'], 'id'));
+        $this->assertFalse($boq[1]['gabungan']);
+        $this->assertSame($pSendiri, (int) $boq[1]['id']);
+
+        // Detail gabungan = jumlah detail per gedung.
+        $d = $c->pubDataDetailKebutuhanGabungan([$p1, $p2]);
+        $this->assertNotNull($d);
+        $this->assertTrue($d['gabungan']);
+        $this->assertCount(2, $d['kontribusi']);
+        $this->assertSame(15.0, $d['pekerjaan']['vol_berjalan']);
+        $this->assertSame(30.0, $d['bahan'][0]['kebutuhan']); // 15 x koef 2
+        $this->assertSame(1500000.0, $d['bahan'][0]['jumlah']);
+        $this->assertSame(7.5, $d['upah'][0]['kebutuhan']);
+        $this->assertSame(750000.0, $d['upah'][0]['jumlah']);
+        $this->assertSame(2250000.0, $d['total']['analisa']);
+        $d1 = $c->pubDataDetailKebutuhanPekerjaan($p1, true);
+        $d2 = $c->pubDataDetailKebutuhanPekerjaan($p2, true);
+        $this->assertEqualsWithDelta(
+            $d1['total']['analisa'] + $d2['total']['analisa'],
+            $d['total']['analisa'],
+            0.01
+        );
+        // Id gedung tidak didanai ikut = ditolak seluruhnya.
+        $this->assertNull($c->pubDataDetailKebutuhanGabungan([$p1, $pTidak]));
     }
 
     public function testKosongBilaBelumAdaGedungDidanai(): void

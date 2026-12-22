@@ -42,10 +42,10 @@ class SemuaGedungMenuTest extends CIUnitTestCase
 
         // Tombol mata Detail per baris BOQ Semua Gedung + BOQ gedung
         // asal, membuka modal bersama hanya-baca (22 Des 2026).
-        $this->assertStringContainsString("'gedung/semua/boq/detail/(:num)', 'Gedung::detailKebutuhanSemua/\$1'", $routes);
+        $this->assertStringContainsString("'gedung/semua/boq/detail/(:segment)', 'Gedung::detailKebutuhanSemua/\$1'", $routes);
         $this->assertStringContainsString("'gedung/pekerjaan/(:num)/detail-kebutuhan', 'Gedung::detailKebutuhan/\$1'", $routes);
         foreach ([$view, (string) file_get_contents($root . 'app/Views/gedung/_tab_boq.php')] as $isiView) {
-            $this->assertStringContainsString('title="Detail kebutuhan bahan dan tenaga kerja"', $isiView);
+            $this->assertStringContainsString('title="Detail kebutuhan bahan dan tenaga kerja', $isiView);
             $this->assertStringContainsString("ikonSvg('mata')", $isiView);
             $this->assertStringContainsString('bukaDetailPekerjaan(', $isiView);
             $this->assertStringContainsString('> Detail</button>', $isiView);
