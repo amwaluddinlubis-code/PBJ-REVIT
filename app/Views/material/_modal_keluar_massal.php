@@ -1,7 +1,8 @@
 <?php
 /* Modal Keluar Massal Buku Material (keputusan AMWAL 13 Des 2026):
-   gedung tujuan + tanggal (+ No. BPB) diisi sekali, baris bahan
-   dinamis tambah/hapus, simpan semua sekaligus transaksional ke
+   gedung tujuan + tanggal (+ No. BPB) + keterangan diisi sekali
+   untuk semua baris (22 Des 2026), baris bahan dinamis satu baris
+   sejajar (bahan + jumlah keluar + hapus), simpan semua sekaligus transaksional ke
    material/simpan-massal (satu baris gagal = semua batal). Penjaga
    sumber/peruntukan per baris dirender JS halaman (sumber BAST/SPK
    FIFO + peruntukan gedung; peringatan merah wajib konfirmasi
@@ -30,7 +31,7 @@ foreach ($bahan_pilih ?? [] as $bMassal) {
       <input type="hidden" name="konfirmasi_penjaga" value="">
       <div class="fm-isi">
         <div class="galat" id="galat-keluar-massal" hidden style="margin-bottom:12px"></div>
-        <p class="kecil-teks" style="margin:0 0 12px">Gedung tujuan dan tanggal diisi <strong>sekali</strong> untuk semua baris; satu baris gagal berarti <strong>semua baris batal</strong>.<?= tombol_info('modal-info-keluar-massal', 'Informasi keluar massal') ?></p>
+        <p class="kecil-teks" style="margin:0 0 12px">Gedung tujuan, tanggal, dan keterangan diisi <strong>sekali</strong> untuk semua baris; satu baris gagal berarti <strong>semua baris batal</strong>.<?= tombol_info('modal-info-keluar-massal', 'Informasi keluar massal') ?></p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-4">
           <div class="fm-field"><div class="fm-kotak-field">
             <label for="massal-tanggal">Tanggal</label>
@@ -51,6 +52,10 @@ foreach ($bahan_pilih ?? [] as $bMassal) {
         </div>
         <div id="rek-massal" style="margin:10px 0 0"><span class="kecil-teks" id="rek-massal-teks"></span> <button type="button" class="kecil" id="rek-massal-pakai" hidden><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('centang') ?></span> Pakai Rekomendasi</button></div>
         <div id="baris-keluar-massal" style="margin-top:14px"></div>
+        <div class="fm-field" style="margin:4px 0 12px"><div class="fm-kotak-field">
+          <label for="massal-keterangan">Keterangan (untuk semua baris)</label>
+          <input type="text" id="massal-keterangan" name="keterangan_bersama" value="">
+        </div></div>
         <button type="button" class="tombol kecil abu" id="tambah-baris-massal" title="Tambah baris bahan"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('tambah') ?></span> Tambah Baris</button>
       </div>
       <div class="fm-kaki">
@@ -59,9 +64,9 @@ foreach ($bahan_pilih ?? [] as $bMassal) {
       </div>
     </form>
     <template id="templat-baris-massal">
-      <div class="baris-massal" style="border:1px solid var(--ta-garis, #d9dee6);border-radius:12px;padding:10px 12px;margin:0 0 10px">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-3" style="align-items:end">
-          <div class="fm-field md:col-span-2"><div class="fm-kotak-field">
+      <div class="baris-massal" style="margin:0 0 10px">
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+          <div class="fm-field" style="flex:1 1 260px;min-width:0"><div class="fm-kotak-field">
             <label>Bahan</label>
             <select name="bahan_id[]" class="massal-bahan">
               <?php foreach ($opsiBahan as $nilaiBahan => $labelBahan): ?>
@@ -73,21 +78,16 @@ foreach ($bahan_pilih ?? [] as $bMassal) {
               <?php endforeach; ?>
             </select>
           </div></div>
-          <div class="fm-field"><div class="fm-kotak-field">
+          <div class="fm-field" style="flex:0 1 150px"><div class="fm-kotak-field">
             <label>Jumlah Keluar</label>
             <input type="text" inputmode="decimal" name="keluar[]" class="massal-qty" value="">
           </div></div>
-          <div class="fm-field"><div class="fm-kotak-field">
-            <label>Keterangan</label>
-            <input type="text" name="keterangan[]" class="massal-keterangan" value="">
-          </div></div>
+          <span class="massal-satuan kecil-teks" style="flex:0 0 auto;min-width:34px;padding-bottom:10px"></span>
+          <button type="button" class="tombol kecil bahaya-garis massal-hapus-baris" title="Hapus baris ini" aria-label="Hapus baris ini" style="flex:0 0 auto;margin-bottom:2px"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span></button>
         </div>
         <div class="penjaga-baris" hidden style="margin-top:8px"></div>
-        <div style="margin-top:8px;text-align:right">
-          <button type="button" class="tombol kecil bahaya-garis massal-hapus-baris" title="Hapus baris ini"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('hapus') ?></span> Hapus Baris</button>
-        </div>
       </div>
     </template>
   </div>
 </div>
-<?= modal_info('modal-info-keluar-massal', 'Informasi Keluar Massal', '<p style="margin-top:0;text-align:left">Tiap baris menampilkan kotak penjaga ringkas: <strong>sumber</strong> bahan (BAST/SPK masuk tertua yang stoknya tersisa), <strong>peruntukan gedungnya</strong> (daftar lengkap di lipatan), dan stok. Baris yang gedung tujuannya bukan peruntukan bahan itu atau jumlahnya melebihi sisa kebutuhan gedung itu diberi <strong>peringatan merah</strong> dan hanya tersimpan sesudah Bapak/Ibu mengonfirmasikannya — keputusan tercatat di Jejak Audit. Tanggal mengikuti rekomendasi bulan masuk bahan pertama yang dipilih (label asal di bawah isian tanggal); ubahan manual tidak ditimpa.</p>') ?>
+<?= modal_info('modal-info-keluar-massal', 'Informasi Keluar Massal', '<p style="margin-top:0;text-align:left">Baris yang bermasalah menampilkan kotak penjaga ringkas di bawahnya: <strong>sumber</strong> bahan (BAST/SPK masuk tertua yang stoknya tersisa), <strong>peruntukan gedungnya</strong> (daftar lengkap di lipatan), dan stok. Baris yang gedung tujuannya bukan peruntukan bahan itu atau jumlahnya melebihi sisa kebutuhan gedung itu diberi <strong>peringatan merah</strong> dan hanya tersimpan sesudah Bapak/Ibu mengonfirmasikannya — keputusan tercatat di Jejak Audit. Tanggal mengikuti rekomendasi bulan masuk bahan pertama yang dipilih (label asal di bawah isian tanggal); ubahan manual tidak ditimpa.</p>') ?>

@@ -2,6 +2,16 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Modal Keluar Massal Disederhanakan
+
+- Tiap baris bahan pada modal Keluar Massal Buku Material kini satu
+  baris sejajar: bahan, jumlah keluar beserta satuannya, dan tombol
+  hapus ikon. Keterangan cukup satu field bersama untuk semua baris
+  (tersimpan sama pada tiap catatan; keterangan per baris lama tetap
+  diterima server). Kotak penjaga sumber/peruntukan hanya tampil di
+  bawah baris yang ada peringatannya; peringatan merah, konfirmasi
+  eksplisit, audit, dan simpan transaksional semua/batal tidak berubah.
+
 ## 22 Desember 2026 — Nama Gedung BOQ Semua Gedung Jadi Tautan Modal Detail
 
 - Nama gedung penyumbang pada tab BOQ Pekerjaan Semua Gedung (baris

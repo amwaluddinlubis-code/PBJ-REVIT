@@ -459,7 +459,8 @@ class Material extends BaseController
     /**
      * Catat keluar BANYAK bahan sekaligus (keputusan AMWAL 13 Des
      * 2026): gedung tujuan + tanggal (+ No. BPB) diisi sekali, baris
-     * bahan dinamis (bahan_id[]/keluar[]/keterangan[]). Transaksional:
+     * bahan dinamis (bahan_id[]/keluar[]; keterangan_bersama satu field
+     * untuk semua baris sejak 22 Des 2026, keterangan[] lama tetap diterima). Transaksional:
      * semua baris divalidasi dulu (bahan milik sekolah aktif, qty > 0,
      * total per bahan <= stok tersedia, sisa kronologis tidak negatif
      * pada tanggalnya — penjaga sama jalur tunggal) dan penjaga
@@ -481,6 +482,7 @@ class Material extends BaseController
         $ids = (array) $this->request->getPost('bahan_id');
         $qtys = (array) $this->request->getPost('keluar');
         $kets = (array) $this->request->getPost('keterangan');
+        $ketBersama = trim((string) $this->request->getPost('keterangan_bersama'));
         $baris = [];
         foreach ($ids as $i => $idMentah) {
             $bahanId = (int) $idMentah;
@@ -489,7 +491,7 @@ class Material extends BaseController
                 continue; // baris kosong diabaikan
             }
             $baris[] = ['nomor' => count($baris) + 1, 'bahan_id' => $bahanId, 'keluar' => $qty,
-                'keterangan' => trim((string) ($kets[$i] ?? '')) ?: null];
+                'keterangan' => ($ketBersama !== '' ? $ketBersama : trim((string) ($kets[$i] ?? ''))) ?: null];
         }
         if ($baris === []) {
             return $this->balasForm(false, 'Isi minimal satu baris bahan yang keluar.');

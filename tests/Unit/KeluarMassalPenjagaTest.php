@@ -108,6 +108,29 @@ class KeluarMassalPenjagaTest extends CIUnitTestCase
         $this->assertStringContainsString('html.gelap .peringatan-merah', $css);
     }
 
+    public function testBarisSatuBarisDanKeteranganBersama(): void
+    {
+        // Sederhana (AMWAL 22 Des 2026): bahan + jumlah keluar +
+        // hapus satu baris sejajar; keterangan satu field bersama.
+        $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $modal = (string) file_get_contents($root . 'app/Views/material/_modal_keluar_massal.php');
+        $view = (string) file_get_contents($root . 'app/Views/material/index.php');
+        $material = (string) file_get_contents($root . 'app/Controllers/Material.php');
+
+        $this->assertStringContainsString('name="keterangan_bersama"', $modal);
+        $this->assertStringContainsString('Keterangan (untuk semua baris)', $modal);
+        $this->assertStringNotContainsString('name="keterangan[]"', $modal);
+        $this->assertStringContainsString('display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap', $modal);
+        $this->assertStringContainsString('class="massal-satuan', $modal);
+        $this->assertStringContainsString('aria-label="Hapus baris ini"', $modal);
+        $this->assertStringNotContainsString('Hapus Baris</button>', $modal);
+        // Penjaga hanya tampil bila ada peringatan.
+        $this->assertStringContainsString("if (!peringatan.length && !kotak.querySelector('.peringatan-kuning')) kotak.hidden = true;", $view);
+        // Server: keterangan bersama berlaku semua baris, lama fallback.
+        $this->assertStringContainsString("getPost('keterangan_bersama')", $material);
+        $this->assertStringContainsString('$ketBersama !==', $material);
+    }
+
     public function testKlikLatarTidakMenutupModal(): void
     {
         $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;

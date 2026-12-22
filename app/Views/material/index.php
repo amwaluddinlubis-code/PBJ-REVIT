@@ -806,8 +806,10 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
     var selB = baris.querySelector('.massal-bahan');
     var kotak = baris.querySelector('.penjaga-baris');
     if (!selB || !kotak) return [];
-    if (!selB.value) { kotak.hidden = true; kotak.innerHTML = ''; return []; }
+    var satEl = baris.querySelector('.massal-satuan');
+    if (!selB.value) { kotak.hidden = true; kotak.innerHTML = ''; if (satEl) satEl.textContent = ''; return []; }
     var op = selB.options[selB.selectedIndex];
+    if (satEl) satEl.textContent = op.dataset.satuan || '';
     var gedungId = selG && selG.value ? selG.value : '';
     var gedungNama = gedungId ? selG.options[selG.selectedIndex].textContent : '';
     var peringatan = window.renderPenjagaBahan(kotak, selB.value, qtyBaris(baris), gedungId, gedungNama,
@@ -825,6 +827,9 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
         kotak.appendChild(pAwas);
       }
     }
+    // Sederhana (22 Des 2026): kotak penjaga hanya tampil bila ada
+    // peringatan merah/kuning; baris aman tetap satu baris bersih.
+    if (!peringatan.length && !kotak.querySelector('.peringatan-kuning')) kotak.hidden = true;
     return peringatan;
   }
   // Satu aturan tanggal bawaan (sama dengan Catat tunggal): awal
@@ -909,7 +914,7 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
       else {
         baru.querySelector('.massal-bahan').value = '';
         baru.querySelector('.massal-qty').value = '';
-        baru.querySelector('.massal-keterangan').value = '';
+        var satReset = baru.querySelector('.massal-satuan'); if (satReset) satReset.textContent = '';
         segarkanSemua();
       }
     });
@@ -939,6 +944,8 @@ window.konfirmasiPenjaga = function (pesan, lanjut) {
     nilaiProgramMassal = isoKini;
     if (inpTgl) inpTgl.value = isoKini;
     wadah.innerHTML = '';
+    var ketBersama = document.getElementById('massal-keterangan');
+    if (ketBersama) ketBersama.value = '';
     tambahBaris();
     tambahBaris();
     galat.hidden = true;
