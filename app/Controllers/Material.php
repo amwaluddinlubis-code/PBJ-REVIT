@@ -754,24 +754,58 @@ class Material extends BaseController
     }
 
     /**
-     * Cetak Buku Material (format resmi 2.8): buku besar yang sama
-     * dengan halaman Material, dikelompokkan per bahan (format resmi
-     * tidak punya kolom nama material — satu buku per bahan — jadi
-     * nama bahan tampil sebagai judul kelompok) dengan kolom persis
-     * format resmi: NO | TANGGAL | NO URUT BPB *) | MATERIAL
-     * (MASUK | SAT | KELUAR | SAT | SISA | SAT) | KETERANGAN.
+     * Cetak Buku Material: ringkasan saldo akhir per bahan + rincian
+     * kronologis per bahan (dokumen BAST untuk masuk, BPB untuk
+     * keluar) — desain ulang 22 Des 2026 supaya mudah dipahami.
      */
     public function cetak()
     {
+        return view('cetak/buku_material', $this->dataCetakBukuMaterial() + [
+            'idn' => $this->sekolahAktif(),
+        ]);
+    }
+
+    /**
+     * Data cetak Buku Material (desain ulang 22 Des 2026 agar mudah
+     * dipahami): per bahan baris kronologis + total masuk/keluar/sisa
+     * akhir (ringkasan = subtotal = rincian, dari buku besar yang
+     * sama), periode transaksi, dan nama penyedia sumber masuk.
+     * Angka/logika stok tidak berubah.
+     */
+    protected function dataCetakBukuMaterial(): array
+    {
+        $penyedia = [];
+        foreach ($this->db()->query(
+            'SELECT s.id, COALESCE(NULLIF(TRIM(s.penerima_manual), ""), p.nama) AS nama
+             FROM spk s LEFT JOIN penyedia p ON p.id = s.penyedia_id
+             WHERE s.sekolah_id = ? AND s.is_deleted = 0',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $penyedia[(int) $r['id']] = $r['nama'];
+        }
         $perBahan = [];
+        $awal = $akhir = null;
         foreach ($this->bukuBesar() as $r) {
-            $perBahan[(int) $r['bahan_id']]['bahan'] = ['kode' => $r['kode'], 'nama' => $r['nama'], 'satuan' => $r['satuan']];
-            $perBahan[(int) $r['bahan_id']]['baris'][] = $r;
+            $bid = (int) $r['bahan_id'];
+            if (! isset($perBahan[$bid])) {
+                $perBahan[$bid] = ['bahan' => ['kode' => $r['kode'], 'nama' => $r['nama'], 'satuan' => $r['satuan']],
+                    'baris' => [], 'total_masuk' => 0.0, 'total_keluar' => 0.0, 'sisa_akhir' => 0.0];
+            }
+            if (! empty($r['otomatis'])) {
+                $r['penyedia'] = $penyedia[(int) ($r['spk_id'] ?? 0)] ?? null;
+            }
+            $perBahan[$bid]['baris'][] = $r;
+            $perBahan[$bid]['total_masuk'] += (float) $r['masuk'];
+            $perBahan[$bid]['total_keluar'] += (float) $r['keluar'];
+            $perBahan[$bid]['sisa_akhir'] = (float) $r['sisa'];
+            if (! empty($r['tanggal'])) {
+                $awal = $awal === null || $r['tanggal'] < $awal ? $r['tanggal'] : $awal;
+                $akhir = $akhir === null || $r['tanggal'] > $akhir ? $r['tanggal'] : $akhir;
+            }
         }
         uasort($perBahan, static fn ($a, $b) => strcmp((string) $a['bahan']['kode'], (string) $b['bahan']['kode']));
-        return view('cetak/buku_material', [
-            'idn' => $this->sekolahAktif(), 'perBahan' => $perBahan,
-        ]);
+        return ['perBahan' => array_values($perBahan), 'periode_awal' => $awal, 'periode_akhir' => $akhir,
+            'tanggal_cetak' => date('Y-m-d')];
     }
 
     /** Rute lama Sisa Bahan: redirect ke tab Sisa Bahan di Buku Material. */

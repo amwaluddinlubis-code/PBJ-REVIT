@@ -2,6 +2,18 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Cetak Buku Material Mudah Dipahami
+
+- Laporan cetak Buku Material didesain ulang: kepala berisi periode
+  transaksi dan tanggal cetak, Ringkasan Saldo Akhir per Bahan
+  (Total Masuk, Total Keluar, Sisa Akhir; bahan habis ditandai),
+  rincian mutasi per bahan dengan satuan sekali di kepala kelompok,
+  kolom Dokumen berlabel BAST untuk masuk (keterangan SPK dan
+  penyedia) dan BPB untuk keluar (keterangan dan gedung tujuan),
+  subtotal tiap bahan, catatan definisi BAST/BPB/SPK, nomor halaman,
+  dan tanda tangan sejajar ber-tempat/tanggal. Angka stok tidak
+  berubah.
+
 ## 22 Desember 2026 — Tombol Detail BOQ Semua Gedung
 
 - **Tombol Detail berikon mata** di kolom Aksi tiap baris tab BOQ
