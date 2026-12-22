@@ -408,6 +408,9 @@ class Bahan extends BaseController
     /** Kosongkan Master Upah sekolah aktif. */
     public function upahKosongkan()
     {
+        if ($d = $this->penjagaPeran([])) {
+            return $d;
+        }
         $ids = array_column($this->db()->table('upah_master')->select('id')
             ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray(), 'id');
         foreach ($ids as $id) {

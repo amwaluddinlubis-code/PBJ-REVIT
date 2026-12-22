@@ -283,6 +283,9 @@ class Impor extends BaseController
     /** Batalkan tahap peninjauan tanpa mengimpor apa pun. */
     public function batal()
     {
+        if ($d = $this->penjagaPeran(['operator'])) {
+            return $d;
+        }
         session()->remove('impor_stage');
         return redirect()->to('/impor')->with('sukses', 'Peninjauan impor dibatalkan — tidak ada data yang diimpor.');
     }
@@ -343,6 +346,9 @@ class Impor extends BaseController
 
     public function proses()
     {
+        if ($d = $this->penjagaPeran(['operator'])) {
+            return $d;
+        }
         $sekolahId = $this->sekolahTujuan();
         if ($sekolahId === null) {
             return redirect()->to('/impor')->with('galat', 'Sekolah tujuan tidak ditemukan.');
@@ -370,6 +376,9 @@ class Impor extends BaseController
     /** Impor dari berkas yang sudah disalin ke folder impor server. */
     public function folder()
     {
+        if ($d = $this->penjagaPeran(['operator'])) {
+            return $d;
+        }
         $sekolahId = $this->sekolahTujuan();
         if ($sekolahId === null) {
             return redirect()->to('/impor')->with('galat', 'Sekolah tujuan tidak ditemukan.');
@@ -385,6 +394,9 @@ class Impor extends BaseController
     /** Impor ulang berkas terakhir yang pernah diunggah. */
     public function ulang()
     {
+        if ($d = $this->penjagaPeran(['operator'])) {
+            return $d;
+        }
         $sekolahId = $this->sekolahTujuan();
         if ($sekolahId === null) {
             return redirect()->to('/impor')->with('galat', 'Sekolah tujuan tidak ditemukan.');
@@ -400,6 +412,9 @@ class Impor extends BaseController
     /** Tautkan satu nama komponen ke bahan master pilihan pengguna. */
     public function tautkan()
     {
+        if ($d = $this->penjagaPeran(['operator'])) {
+            return $d;
+        }
         $nama = (string) $this->request->getPost('nama_komponen');
         $bahanId = (int) $this->request->getPost('bahan_id');
         if ($bahanId <= 0) {
@@ -424,6 +439,9 @@ class Impor extends BaseController
     /** Tautkan massal semua komponen yang saran padanannya berskor >= 80. */
     public function tautkanMassal()
     {
+        if ($d = $this->penjagaPeran(['operator'])) {
+            return $d;
+        }
         [$daftar] = $this->dataTakTertaut();
         $n = 0;
         foreach ($daftar as $d) {

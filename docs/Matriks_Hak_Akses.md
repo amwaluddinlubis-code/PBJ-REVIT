@@ -1,6 +1,6 @@
 # Matriks Hak Akses — Aplikasi Analisa Perencana
 
-- Terakhir diverifikasi: 13 Desember 2026
+- Terakhir diverifikasi: 22 Desember 2026 (audit route, lihat `docs/Audit_Keamanan_Route.md`)
 - Sumber: `app/Libraries/AksesMenu.php`, `app/Filters/AuthFilter.php`, `app/Controllers/*`
   (`penjagaPeran`), `app/Views/layout/main.php`
 

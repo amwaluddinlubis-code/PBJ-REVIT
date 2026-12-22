@@ -11,6 +11,15 @@ Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
   gabungan, tanpa pindah halaman. Rincian per gedung pada tab
   Kebutuhan Bahan/Upah tertaut ke tab kebutuhan gedung asal;
   Ringkasan/LPJ/Realisasi tetap tertaut ke detail gedung asal.
+## 22 Desember 2026 — Audit Keamanan Route
+
+- Seluruh 282 route diperiksa perlindungannya (sesi, CSRF, akses
+  menu per peran, penjaga peran aksi sensitif, isolasi sekolah);
+  rincian di `docs/Audit_Keamanan_Route.md`. Perbaikan: endpoint
+  segmen lama hasil penggabungan tab (belum-bernomor, negosiasi,
+  validasi-harga, acuan, sisa-bahan, spj-bulanan) kini mengikuti
+  penolakan menu induknya; kosongkan Master Upah dan Master
+  Penyedia khusus admin; seluruh aksi impor khusus operator/admin.
 
 ## 22 Desember 2026 — BOQ Semua Gedung Digabung per Pekerjaan Kembar
 

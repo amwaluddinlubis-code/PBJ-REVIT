@@ -273,6 +273,9 @@ class Pengaturan extends BaseController
     /** Kosongkan master penyedia sekolah aktif (yang dipakai SPK dipertahankan). */
     public function penyediaKosongkan()
     {
+        if ($d = $this->penjagaPeran([])) {
+            return $d;
+        }
         $ids = array_map('intval', array_column($this->db()->table('penyedia')->select('id')
             ->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray(), 'id'));
         [$n, $dilewati] = $this->hapusPenyediaBanyak($ids);

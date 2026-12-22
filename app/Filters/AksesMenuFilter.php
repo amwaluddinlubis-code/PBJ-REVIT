@@ -41,6 +41,11 @@ class AksesMenuFilter implements FilterInterface
         if ($pertama === 'sekolah' && $kedua === 'pilih') {
             return;
         }
+        // Segmen lama hasil penggabungan tab: endpoint POST-nya langsung
+        // ke controller (tidak redirect ke tab induk), jadi wajib
+        // dipetakan ke kunci induk agar penolakan menu tidak terlewati.
+        $warisan = ['belum-bernomor' => 'spk', 'sisa-bahan' => 'material', 'validasi-harga' => 'bahan', 'negosiasi' => 'survei', 'acuan' => 'analisa', 'spj-bulanan' => 'buku-kas'];
+        $pertama = $warisan[$pertama] ?? $pertama;
         if (! in_array($pertama, AksesMenu::semuaKunci(), true)) {
             return;
         }
