@@ -41,10 +41,18 @@ class SemuaGedungTest extends PbjDatabaseTestCase
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
+        // SPK Batal tidak ikut nilai SPK maupun qty dipesan (pagu bebas).
+        $spkAktif = $this->buatSpk($sid, 1, $g1);
+        $this->buatSpkDetail($spkAktif, $bahan, 4, 50000);
+        $spkBatal = $this->buatSpk($sid, 2, $g1);
+        $this->db->table('spk')->where('id', $spkBatal)->update(['status' => 'Batal']);
+        $this->buatSpkDetail($spkBatal, $bahan, 100, 50000);
+
         session()->set('sekolah_id', $sid);
         $c = new TestableGedung();
 
         $ringkas = $c->pubDataSemuaGedung('ringkasan');
+        $this->assertSame(200000.0, (float) $ringkas['total']['nilai_spk']);
         $this->assertSame(2, $ringkas['total']['jml_gedung']);
         $this->assertSame([$g1, $g2], array_map(static fn ($g) => (int) $g['id'], $ringkas['gedung']));
         $this->assertSame(3000000.0, (float) $ringkas['total']['boq_asli']);
@@ -63,6 +71,7 @@ class SemuaGedungTest extends PbjDatabaseTestCase
         $this->assertSame(30.0, (float) $b['qty_butuh']); // (10+5) x koef 2
         $this->assertSame(20.0, (float) $b['per_gedung'][$g1]);
         $this->assertSame(10.0, (float) $b['per_gedung'][$g2]);
+        $this->assertSame(4.0, (float) $b['dipesan']); // SPK Batal 100 tak ikut
 
         $upahData = $c->pubDataSemuaGedung('upah');
         $this->assertSame(7.5, (float) $upahData['kebutuhan_upah'][0]['orang_hari']); // (10+5) x 0,5

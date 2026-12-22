@@ -180,7 +180,7 @@ class Gedung extends BaseController
                 }
                 $g['nilai_kebutuhan_upah'] = $nilaiUpah;
                 $g['nilai_spk'] = (float) ($db->query(
-                    'SELECT COALESCE(SUM(d.qty * d.harga), 0) t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 WHERE s.gedung_id = ? AND d.is_deleted = 0',
+                    'SELECT COALESCE(SUM(d.qty * d.harga), 0) t FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 AND s.status <> \'Batal\' WHERE s.gedung_id = ? AND d.is_deleted = 0',
                     [$gid]
                 )->getRowArray()['t'] ?? 0);
                 $g['invoice_terbayar'] = (float) ($db->query(
@@ -249,7 +249,7 @@ class Gedung extends BaseController
             $dipesan = [];
             foreach ($db->query(
                 "SELECT d.bahan_id, SUM(d.qty) q FROM spk_detail d JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0
-                 WHERE s.gedung_id IN ($in) AND s.sekolah_id = ? AND d.bahan_id IS NOT NULL AND d.is_deleted = 0 GROUP BY d.bahan_id",
+                 WHERE s.gedung_id IN ($in) AND s.sekolah_id = ? AND s.status <> 'Batal' AND d.bahan_id IS NOT NULL AND d.is_deleted = 0 GROUP BY d.bahan_id",
                 [$this->sid()]
             )->getResultArray() as $r) {
                 $dipesan[(int) $r['bahan_id']] = (float) $r['q'];
