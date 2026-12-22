@@ -2,6 +2,18 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Kebutuhan RAB Paku Biasa Satu Definisi
+
+- Kebutuhan bahan di Sisa Bahan, panel Perlu Perhatian Dashboard,
+  Master Bahan, dan ekspor Sisa Bahan kini memakai pengenalan yang
+  sama dengan penjaga keluar: komponen BOQ nama setara (mis. "Paku
+  Biasa 12cm" pada bowplank) dan peruntukan SPK manual ikut
+  dihitung lewat satu definisi bersama
+  `petaPeruntukanGabungan()` di BaseController, yang juga dipakai
+  `kebutuhanBahan()`. Paku Biasa terpakai 10 tidak lagi
+  diperingatkan "dari RAB 0" bila kebutuhan bowplank-nya >= 10;
+  kelebihan nyata tetap diperingatkan.
+
 ## 22 Desember 2026 — Ikon Semua Kartu KPI
 
 - Semua kartu KPI di seluruh aplikasi (63 kartu: Register SPK,

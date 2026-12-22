@@ -222,4 +222,14 @@ class TestableBaseController extends BaseController
     {
         return $this->pencadanganPagu();
     }
+
+    public function pubKebutuhanBahan(int $gedungId): array
+    {
+        return $this->kebutuhanBahan($gedungId);
+    }
+
+    public function pubKebutuhanBahanSekolah(): array
+    {
+        return $this->kebutuhanBahanSekolah();
+    }
 }

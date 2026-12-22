@@ -67,6 +67,7 @@ class KeluarMassalPenjagaTest extends CIUnitTestCase
         $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
         $material = (string) file_get_contents($root . 'app/Controllers/Material.php');
         $routes = (string) file_get_contents($root . 'app/Config/Routes.php');
+        $base = (string) file_get_contents($root . 'app/Controllers/BaseController.php');
         $view = (string) file_get_contents($root . 'app/Views/material/index.php');
         $modalMassal = (string) file_get_contents($root . 'app/Views/material/_modal_keluar_massal.php');
 
@@ -114,6 +115,7 @@ class KeluarMassalPenjagaTest extends CIUnitTestCase
         // hapus satu baris sejajar; keterangan satu field bersama.
         $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
         $modal = (string) file_get_contents($root . 'app/Views/material/_modal_keluar_massal.php');
+        $base = (string) file_get_contents($root . 'app/Controllers/BaseController.php');
         $view = (string) file_get_contents($root . 'app/Views/material/index.php');
         $material = (string) file_get_contents($root . 'app/Controllers/Material.php');
 
@@ -159,18 +161,19 @@ class KeluarMassalPenjagaTest extends CIUnitTestCase
         // digabung: kebutuhan = max(BOQ, qty peruntukan SPK).
         $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
         $material = (string) file_get_contents($root . 'app/Controllers/Material.php');
+        $base = (string) file_get_contents($root . 'app/Controllers/BaseController.php');
         $view = (string) file_get_contents($root . 'app/Views/material/index.php');
 
-        $this->assertStringContainsString('peruntukanSpkPerGedung', $material);
-        $this->assertStringContainsString('spk_detail_peruntukan', $material);
-        $this->assertStringContainsString('COALESCE(s.status, "") <> "Batal"', $material);
-        $this->assertStringContainsString('max((float) $rPu[\'butuh\'], (float) $pu[\'qty\'])', $material);
-        $this->assertStringContainsString('max((float) ($info[$gid][$bid][\'butuh\'] ?? 0.0), (float) $pu[\'qty\'])', $material);
+        $this->assertStringContainsString('peruntukanSpkPerGedung', $base);
+        $this->assertStringContainsString('spk_detail_peruntukan', $base);
+        $this->assertStringContainsString('COALESCE(s.status, "") <> "Batal"', $base);
+        $this->assertStringContainsString('petaPeruntukanGabungan', $base);
+        $this->assertStringContainsString('max((float) $gabung[$bid][\'qty_butuh\'], (float) $pu[\'qty\'])', $base);
         $this->assertStringContainsString('label_peruntukan', $material);
         $this->assertStringContainsString('labelPeruntukan', $view);
-        $this->assertStringContainsString('peruntukanBoqPerGedung', $material);
-        $this->assertStringContainsString('gabungPetaPeruntukan', $material);
-        $this->assertStringContainsString("'BOQ: '", $material);
+        $this->assertStringContainsString('peruntukanBoqPerGedung', $base);
+        $this->assertStringContainsString('gabungPetaPeruntukan', $base);
+        $this->assertStringContainsString("'BOQ: '", $base);
 
         // Keluar ke gedung peruntukan SPK dalam sisa: aman.
         $this->assertSame([], peringatanPenjagaKeluar(10.0, 'RKB 3 kopel', ['butuh' => 10.0, 'sisa' => 10.0], 10.0, 10.0, 'kg'));
