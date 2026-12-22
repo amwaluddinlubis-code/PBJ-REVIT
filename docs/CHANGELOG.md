@@ -2,6 +2,19 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Penjaga Keluar Mengenali Komponen BOQ & SPK Manual
+
+- Penjaga Catat Barang Keluar (tunggal, Keluar Massal, Keluar Sisa)
+  kini memeriksa bahan terhadap komponen analisa BOQ gedung tujuan
+  — termasuk pekerjaan bowplank yang komponennya memuat Paku Biasa
+  — walau SPK-nya dibuat manual bukan dari Rencana Belanja.
+  Komponen dikenali ke bahan master lewat tautan bahan_id atau nama
+  setara; peruntukan SPK (rincian pekerjaan/gedung, SPK Batal
+  dikecualikan) ikut digabung, kebutuhan penjaga = nilai terbesar
+  BOQ vs peruntukan SPK. Kotak penjaga menyebut pekerjaan BOQ/SPK
+  peruntukannya; peringatan merah hanya bila bahan tidak termasuk
+  BOQ/peruntukan SPK gedung itu atau jumlah melebihi sisa.
+
 ## 22 Desember 2026 — Toleransi Desimal Sisa Bahan
 
 - Panel Perlu Perhatian Dashboard dan status Sisa Bahan tidak lagi

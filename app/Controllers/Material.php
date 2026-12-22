@@ -132,6 +132,7 @@ class Material extends BaseController
         }
         $kebutuhanGedung = [];
         $petaInfo = [];
+        $peruntukanSpk = $this->gabungPetaPeruntukan($this->peruntukanBoqPerGedung(), $this->peruntukanSpkPerGedung());
         foreach ($gedung as $g) {
             $gid = (int) $g['id'];
             $barisButuh = [];
@@ -142,6 +143,33 @@ class Material extends BaseController
                 $barisButuh[] = ['bahan_id' => $bid, 'kode' => $kb['kode'], 'nama' => $kb['nama'], 'satuan' => $kb['satuan'],
                     'butuh' => (float) $kb['qty_butuh'], 'keluar' => $keluar, 'sisa' => (float) $kb['qty_butuh'] - $keluar];
                 $tercatat[$bid] = true;
+            }
+            // Peruntukan SPK (termasuk SPK manual di luar Rencana
+            // Belanja): kebutuhan penjaga = max(BOQ, qty peruntukan
+            // SPK) — bahan yang sengaja dibeli untuk pekerjaan
+            // gedung ini diakui peruntukannya walau komponen
+            // analisanya tidak tertaut bahan master (Paku Biasa
+            // bowplank, 22 Des 2026).
+            foreach ($peruntukanSpk[$gid] ?? [] as $bid => $pu) {
+                $keluar = $keluarGedung[$gid][$bid] ?? 0.0;
+                $ditemukan = false;
+                foreach ($barisButuh as &$rPu) {
+                    if ((int) $rPu['bahan_id'] === (int) $bid) {
+                        $rPu['butuh'] = max((float) $rPu['butuh'], (float) $pu['qty']);
+                        $rPu['sisa'] = $rPu['butuh'] - $keluar;
+                        $rPu['label_peruntukan'] = $pu['label'];
+                        $ditemukan = true;
+                        break;
+                    }
+                }
+                unset($rPu);
+                if (! $ditemukan && isset($petaBahan[$bid])) {
+                    $b = $petaBahan[$bid];
+                    $barisButuh[] = ['bahan_id' => (int) $bid, 'kode' => $b['kode'], 'nama' => $b['nama'], 'satuan' => $b['satuan'],
+                        'butuh' => (float) $pu['qty'], 'keluar' => $keluar, 'sisa' => (float) $pu['qty'] - $keluar,
+                        'label_peruntukan' => $pu['label']];
+                    $tercatat[$bid] = true;
+                }
             }
             // Keluar yang tercatat ke gedung ini untuk bahan di luar
             // kebutuhan gedung — ditampilkan agar salah catat terlihat.
@@ -164,7 +192,7 @@ class Material extends BaseController
                 $persen = $totButuh > 0 ? $totSisa / $totButuh * 100 : -1.0;
                 $kebutuhanGedung[] = ['gedung' => $g, 'baris' => $barisButuh, 'persen_sisa' => $persen];
                 foreach ($barisButuh as $r) {
-                    $petaInfo[$gid][$r['bahan_id']] = ['butuh' => $r['butuh'], 'keluar' => $r['keluar'], 'sisa' => $r['sisa'], 'satuan' => (string) ($r['satuan'] ?? '')];
+                    $petaInfo[$gid][$r['bahan_id']] = ['butuh' => $r['butuh'], 'keluar' => $r['keluar'], 'sisa' => $r['sisa'], 'satuan' => (string) ($r['satuan'] ?? ''), 'label_peruntukan' => (string) ($r['label_peruntukan'] ?? '')];
                 }
             }
         }
@@ -204,10 +232,14 @@ class Material extends BaseController
         // per gedung; peruntukan = nama gedung berkebutuhan > 0.
         $petaSisaKebutuhan = [];
         $petaPeruntukan = [];
+        $petaLabelPeruntukan = [];
         foreach ($kebutuhanGedung as $kg) {
             foreach ($kg['baris'] as $r) {
                 if ((float) $r['butuh'] > 0.0005) {
                     $petaPeruntukan[(int) $r['bahan_id']][] = (string) $kg['gedung']['nama'];
+                    if (! empty($r['label_peruntukan'])) {
+                        $petaLabelPeruntukan[(int) $r['bahan_id']][(string) $kg['gedung']['nama']] = (string) $r['label_peruntukan'];
+                    }
                     if ((float) $r['sisa'] > 0) {
                         $petaSisaKebutuhan[(int) $r['bahan_id']] = ($petaSisaKebutuhan[(int) $r['bahan_id']] ?? 0.0) + (float) $r['sisa'];
                     }
@@ -309,7 +341,7 @@ class Material extends BaseController
             'rekap_non_gedung' => $rekapNonGedung, 'stok_bahan' => $stok,
             'bahan_pilih' => $bahanPilih, 'kebutuhan_gedung' => $kebutuhanTampil, 'semua_kebutuhan_gedung' => $kebutuhanGedung,
             'kebutuhan_per_bahan' => $kebutuhanPerBahan,
-            'peta_sisa_kebutuhan' => $petaSisaKebutuhan, 'peta_peruntukan' => $petaPeruntukan,
+            'peta_sisa_kebutuhan' => $petaSisaKebutuhan, 'peta_peruntukan' => $petaPeruntukan, 'peta_label_peruntukan' => $petaLabelPeruntukan,
             'f_gedung' => $fGedung, 'peta_info' => $petaInfo, 'no_bpb_baru' => (string) ($maxBpb + 1)], 'Buku Material — Aplikasi PBJ Sekolah');
     }
 
@@ -345,6 +377,183 @@ class Material extends BaseController
             : redirect()->back()->withInput()->with('galat', $pesan);
     }
 
+
+    /**
+     * Peruntukan bahan menurut SPK (termasuk SPK MANUAL di luar
+     * Rencana Belanja — kasus Paku Biasa bowplank AMWAL 22 Des
+     * 2026): rincian spk_detail_peruntukan (pekerjaan/gedung) dan,
+     * untuk rincian tanpa baris peruntukan, gedung rincian/SPK-nya.
+     * SPK Batal dikecualikan. Hasil [gedung_id][bahan_id] =>
+     * ['qty'=>, 'label'=>] label menyebut pekerjaan + nomor SPK.
+     * Kebutuhan penjaga = max(kebutuhan BOQ, qty peruntukan SPK)
+     * agar SPK dari rencana tidak menghitung dobel, sedangkan
+     * pembelian manual untuk pekerjaan tertentu tetap diakui.
+     */
+    private function peruntukanSpkPerGedung(): array
+    {
+        $db = $this->db();
+        $hasil = [];
+        $tambah = static function (array &$hasil, int $gid, int $bid, float $qty, string $label): void {
+            if ($gid <= 0 || $bid <= 0 || $qty <= 0) {
+                return;
+            }
+            if (! isset($hasil[$gid][$bid])) {
+                $hasil[$gid][$bid] = ['qty' => 0.0, 'label' => []];
+            }
+            $hasil[$gid][$bid]['qty'] += $qty;
+            if ($label !== '' && ! in_array($label, $hasil[$gid][$bid]['label'], true)) {
+                $hasil[$gid][$bid]['label'][] = $label;
+            }
+        };
+        if ($db->tableExists('spk_detail_peruntukan')) {
+            foreach ($db->query(
+                'SELECT COALESCE(pu.gedung_id, p.gedung_id, d.gedung_id, s.gedung_id) AS gid,
+                        d.bahan_id AS bid, SUM(pu.qty) AS qty,
+                        GROUP_CONCAT(DISTINCT p.nama SEPARATOR "; ") AS pekerjaan,
+                        GROUP_CONCAT(DISTINCT s.nomor SEPARATOR ",") AS nomor_spk
+                 FROM spk_detail_peruntukan pu
+                 JOIN spk_detail d ON d.id = pu.detail_id AND d.is_deleted = 0 AND d.bahan_id IS NOT NULL
+                 JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 AND COALESCE(s.status, "") <> "Batal"
+                 LEFT JOIN pekerjaan p ON p.id = pu.pekerjaan_id AND p.is_deleted = 0
+                 WHERE pu.sekolah_id = ? AND pu.is_deleted = 0
+                 GROUP BY gid, d.bahan_id',
+                [$this->sid()]
+            )->getResultArray() as $r) {
+                $label = trim((string) ($r['pekerjaan'] ?? ''));
+                $nomor = array_filter(array_map('intval', explode(',', (string) ($r['nomor_spk'] ?? ''))));
+                $labelSpk = $nomor ? 'SPK ' . implode(', ', array_map(static fn ($n) => str_pad((string) $n, 3, '0', STR_PAD_LEFT), $nomor)) : '';
+                $tambah($hasil, (int) $r['gid'], (int) $r['bid'], (float) $r['qty'],
+                    trim($label . ($label !== '' && $labelSpk !== '' ? ' — ' : '') . $labelSpk));
+            }
+        }
+        // Rincian SPK tanpa baris peruntukan (SPK manual lama): gedung
+        // rincian/SPK menjadi peruntukannya.
+        $adaPu = $db->tableExists('spk_detail_peruntukan')
+            ? 'AND NOT EXISTS (SELECT 1 FROM spk_detail_peruntukan pu WHERE pu.detail_id = d.id AND pu.is_deleted = 0)'
+            : '';
+        foreach ($db->query(
+            'SELECT COALESCE(d.gedung_id, s.gedung_id) AS gid, d.bahan_id AS bid, SUM(d.qty) AS qty,
+                    GROUP_CONCAT(DISTINCT s.nomor SEPARATOR ",") AS nomor_spk
+             FROM spk_detail d
+             JOIN spk s ON s.id = d.spk_id AND s.is_deleted = 0 AND COALESCE(s.status, "") <> "Batal"
+             WHERE s.sekolah_id = ? AND d.is_deleted = 0 AND d.bahan_id IS NOT NULL ' . $adaPu . '
+             GROUP BY gid, d.bahan_id',
+            [$this->sid()]
+        )->getResultArray() as $r) {
+            $nomor = array_filter(array_map('intval', explode(',', (string) ($r['nomor_spk'] ?? ''))));
+            $tambah($hasil, (int) $r['gid'], (int) $r['bid'], (float) $r['qty'],
+                $nomor ? 'SPK ' . implode(', ', array_map(static fn ($n) => str_pad((string) $n, 3, '0', STR_PAD_LEFT), $nomor)) : '');
+        }
+        foreach ($hasil as $gid => $perBahan) {
+            foreach ($perBahan as $bid => $v) {
+                $hasil[$gid][$bid]['label'] = implode('; ', $v['label']);
+            }
+        }
+        return $hasil;
+    }
+
+
+    /**
+     * Peruntukan bahan menurut komponen BOQ gedung (maksud AMWAL
+     * 22 Des 2026): penjaga memeriksa bahan terhadap komponen
+     * analisa pekerjaan BOQ gedung tujuan — termasuk bowplank yang
+     * komponennya memuat paku — walau SPK-nya manual. Komponen
+     * dikenali ke bahan master lewat bahan_id tertaut ATAU nama
+     * setara (normalisasi huruf/tanda baca; nama bahan menjadi
+     * awalan frasa komponen, mis. "Paku Biasa" pada "Paku Biasa
+     * 12cm"), karena komponen perencana bisa belum tertaut atau
+     * tertaut baris master duplikat. Hasil sama bentuknya dengan
+     * peruntukanSpkPerGedung(): [gedung_id][bahan_id] qty+label
+     * pekerjaan BOQ.
+     */
+    private function peruntukanBoqPerGedung(): array
+    {
+        $db = $this->db();
+        $normal = static function (string $nama): string {
+            $n = mb_strtolower(trim($nama));
+            $n = preg_replace('/\([^)]*\)/', ' ', $n);
+            $n = preg_replace('/[^a-z0-9]+/u', ' ', (string) $n);
+            return trim(preg_replace('/\s+/', ' ', (string) $n));
+        };
+        $bahanByNama = [];
+        $bahanList = [];
+        foreach ($db->table('bahan')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $b) {
+            $bahanList[(int) $b['id']] = $b;
+            $bahanByNama[$normal((string) $b['nama'])][] = (int) $b['id'];
+        }
+        $hasil = [];
+        foreach ($db->query(
+            "SELECT p.gedung_id AS gid, p.nama AS pekerjaan,
+                    COALESCE(p.volume_revisi, p.volume) AS volume,
+                    ak.nama AS komponen, ak.satuan AS satuan_komponen, ak.koefisien, ak.bahan_id
+             FROM pekerjaan p
+             JOIN gedung g ON g.id = p.gedung_id AND g.sekolah_id = ? AND g.is_deleted = 0
+             JOIN analisa a ON (a.id = p.analisa_id OR (p.analisa_id IS NULL AND a.kode = p.kode_analisa AND a.sekolah_id = ?))
+             JOIN analisa_komponen ak ON ak.analisa_id = a.id AND ak.jenis = 'bahan'
+             WHERE p.is_deleted = 0 AND a.is_deleted = 0 AND ak.is_deleted = 0",
+            [$this->sid(), $this->sid()]
+        )->getResultArray() as $r) {
+            $bidList = [];
+            if (! empty($r['bahan_id']) && isset($bahanList[(int) $r['bahan_id']])) {
+                $bidList[] = (int) $r['bahan_id'];
+            }
+            $namaKomp = $normal((string) $r['komponen']);
+            foreach ($bahanByNama as $namaBahan => $ids) {
+                if ($namaBahan === '' || $namaKomp === '') {
+                    continue;
+                }
+                if ($namaKomp === $namaBahan || str_starts_with($namaKomp, $namaBahan . ' ')) {
+                    foreach ($ids as $id) {
+                        if (! in_array($id, $bidList, true)) {
+                            $bidList[] = $id;
+                        }
+                    }
+                }
+            }
+            foreach ($bidList as $bid) {
+                $qty = (float) $r['volume'] * (float) $r['koefisien']
+                    * $this->faktorSatuan($r['satuan_komponen'] ?? null, $bahanList[$bid]);
+                if ($qty <= 0) {
+                    continue;
+                }
+                $gid = (int) $r['gid'];
+                if (! isset($hasil[$gid][$bid])) {
+                    $hasil[$gid][$bid] = ['qty' => 0.0, 'label' => []];
+                }
+                $hasil[$gid][$bid]['qty'] += $qty;
+                $label = 'BOQ: ' . trim((string) $r['pekerjaan']);
+                if (! in_array($label, $hasil[$gid][$bid]['label'], true)) {
+                    $hasil[$gid][$bid]['label'][] = $label;
+                }
+            }
+        }
+        foreach ($hasil as $gid => $perBahan) {
+            foreach ($perBahan as $bid => $v) {
+                // Label pekerjaan dibatasi agar kotak penjaga ringkas.
+                $hasil[$gid][$bid]['label'] = implode('; ', array_slice($v['label'], 0, 3))
+                    . (count($v['label']) > 3 ? '; +' . (count($v['label']) - 3) . ' pekerjaan lain' : '');
+            }
+        }
+        return $hasil;
+    }
+
+    /** Gabung dua peta peruntukan (BOQ + SPK): qty terbesar, label digabung. */
+    private function gabungPetaPeruntukan(array $a, array $b): array
+    {
+        foreach ($b as $gid => $perBahan) {
+            foreach ($perBahan as $bid => $v) {
+                if (! isset($a[$gid][$bid])) {
+                    $a[$gid][$bid] = $v;
+                    continue;
+                }
+                $a[$gid][$bid]['qty'] = max((float) $a[$gid][$bid]['qty'], (float) $v['qty']);
+                $label = array_filter([(string) ($a[$gid][$bid]['label'] ?? ''), (string) ($v['label'] ?? '')]);
+                $a[$gid][$bid]['label'] = implode(' · ', array_unique($label));
+            }
+        }
+        return $a;
+    }
+
     /**
      * Peta penjaga peruntukan untuk simpan tunggal/massal: info
      * kebutuhan per (gedung, bahan), sisa kebutuhan total per bahan,
@@ -366,6 +575,7 @@ class Material extends BaseController
         }
         $info = [];
         $sisaTotal = [];
+        $peruntukanSpk = $this->gabungPetaPeruntukan($this->peruntukanBoqPerGedung(), $this->peruntukanSpkPerGedung());
         $namaGedung = [];
         foreach ($db->table('gedung')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->get()->getResultArray() as $g) {
             $gid = (int) $g['id'];
@@ -375,8 +585,19 @@ class Material extends BaseController
                 $butuh = (float) $kb['qty_butuh'];
                 $sisa = $butuh - ($keluarGedung[$gid][$bid] ?? 0.0);
                 $info[$gid][$bid] = ['butuh' => $butuh, 'sisa' => $sisa];
-                if ($butuh > 0.0005 && $sisa > 0) {
-                    $sisaTotal[$bid] = ($sisaTotal[$bid] ?? 0.0) + $sisa;
+            }
+            // Peruntukan SPK manual/rencana: max(BOQ, qty SPK).
+            foreach ($peruntukanSpk[$gid] ?? [] as $bid => $pu) {
+                $butuh = max((float) ($info[$gid][$bid]['butuh'] ?? 0.0), (float) $pu['qty']);
+                $info[$gid][$bid] = ['butuh' => $butuh,
+                    'sisa' => $butuh - ($keluarGedung[$gid][$bid] ?? 0.0),
+                    'label_peruntukan' => $pu['label']];
+            }
+        }
+        foreach ($info as $perBahan) {
+            foreach ($perBahan as $bid => $v) {
+                if ($v['butuh'] > 0.0005 && $v['sisa'] > 0) {
+                    $sisaTotal[$bid] = ($sisaTotal[$bid] ?? 0.0) + $v['sisa'];
                 }
             }
         }

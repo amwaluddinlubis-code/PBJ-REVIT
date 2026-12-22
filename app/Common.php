@@ -226,7 +226,7 @@ if (! function_exists('peringatanPenjagaKeluar')) {
         if ($gedungNama !== null && trim($gedungNama) !== '') {
             if ($infoGedung === null || qtyNol($infoGedung['butuh'] ?? 0)) {
                 $peringatan[] = 'Bahan ini BUKAN peruntukan ' . $gedungNama
-                    . ' menurut kebutuhan BOQ gedung itu — periksa lagi gedung tujuannya.';
+                    . ' menurut kebutuhan BOQ/peruntukan SPK gedung itu — periksa lagi gedung tujuannya.';
             } elseif (qtyLebih($qty, $infoGedung['sisa'] ?? 0)) {
                 $peringatan[] = 'Jumlah keluar ' . des2($qty) . $sat . ' melebihi sisa kebutuhan '
                     . $gedungNama . ' (' . des2(max(0.0, (float) $infoGedung['sisa'])) . $sat . ').';

@@ -149,4 +149,35 @@ class KeluarMassalPenjagaTest extends CIUnitTestCase
         $this->assertStringContainsString('btnBatal.addEventListener', $konfirmasi);
         $this->assertStringContainsString("e.key === 'Escape'", $konfirmasi);
     }
+
+    public function testPeruntukanSpkManualDiakuiPenjaga(): void
+    {
+        // Kasus AMWAL 22 Des 2026: Paku Biasa bahan bowplank dibeli
+        // lewat SPK manual (bukan Rencana Belanja), komponen analisa
+        // tidak tertaut bahan master sehingga kebutuhan BOQ nol —
+        // penjaga berkata bukan peruntukan. Peruntukan SPK kini
+        // digabung: kebutuhan = max(BOQ, qty peruntukan SPK).
+        $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $material = (string) file_get_contents($root . 'app/Controllers/Material.php');
+        $view = (string) file_get_contents($root . 'app/Views/material/index.php');
+
+        $this->assertStringContainsString('peruntukanSpkPerGedung', $material);
+        $this->assertStringContainsString('spk_detail_peruntukan', $material);
+        $this->assertStringContainsString('COALESCE(s.status, "") <> "Batal"', $material);
+        $this->assertStringContainsString('max((float) $rPu[\'butuh\'], (float) $pu[\'qty\'])', $material);
+        $this->assertStringContainsString('max((float) ($info[$gid][$bid][\'butuh\'] ?? 0.0), (float) $pu[\'qty\'])', $material);
+        $this->assertStringContainsString('label_peruntukan', $material);
+        $this->assertStringContainsString('labelPeruntukan', $view);
+        $this->assertStringContainsString('peruntukanBoqPerGedung', $material);
+        $this->assertStringContainsString('gabungPetaPeruntukan', $material);
+        $this->assertStringContainsString("'BOQ: '", $material);
+
+        // Keluar ke gedung peruntukan SPK dalam sisa: aman.
+        $this->assertSame([], peringatanPenjagaKeluar(10.0, 'RKB 3 kopel', ['butuh' => 10.0, 'sisa' => 10.0], 10.0, 10.0, 'kg'));
+        // Tujuan menyimpang tetap diperingatkan.
+        $w = peringatanPenjagaKeluar(10.0, 'Toilet', null, 10.0, 10.0, 'kg');
+        $this->assertCount(1, $w);
+        $this->assertStringContainsString('BUKAN peruntukan Toilet', $w[0]);
+        $this->assertStringContainsString('BOQ/peruntukan SPK', $w[0]);
+    }
 }

@@ -477,6 +477,7 @@ window.petaPenjagaMaterial = {
   info: <?= json_encode($peta_info ?? [], JSON_NUMERIC_CHECK) ?>,
   rekomendasi: <?= json_encode($peta_rekomendasi ?? [], JSON_NUMERIC_CHECK) ?>,
   peruntukan: <?= json_encode($peta_peruntukan ?? [], JSON_NUMERIC_CHECK) ?>,
+  labelPeruntukan: <?= json_encode($peta_label_peruntukan ?? [], JSON_NUMERIC_CHECK) ?>,
   sisaKebutuhan: <?= json_encode($peta_sisa_kebutuhan ?? [], JSON_NUMERIC_CHECK) ?>
 };
 window.fmtQtyMaterial = function (n) {
@@ -499,7 +500,7 @@ window.peringatanKeluarJS = function (bahanId, qty, gedungId, gedungNama, stok, 
   if (gedungId) {
     var e = (peta.info[gedungId] || {})[bahanId];
     if (!e || !(parseFloat(e.butuh) > 0.0005)) {
-      hasil.push('Bahan ini BUKAN peruntukan ' + gedungNama + ' menurut kebutuhan BOQ gedung itu — periksa lagi gedung tujuannya.');
+      hasil.push('Bahan ini BUKAN peruntukan ' + gedungNama + ' menurut kebutuhan BOQ/peruntukan SPK gedung itu — periksa lagi gedung tujuannya.');
     } else if (Math.round((qty - parseFloat(e.sisa)) * 100) > 0) {
       hasil.push('Jumlah keluar ' + fmt(qty) + sat + ' melebihi sisa kebutuhan ' + gedungNama
         + ' (' + fmt(Math.max(0, parseFloat(e.sisa))) + sat + ').');
@@ -522,7 +523,7 @@ window.peringatanKeluarJS = function (bahanId, qty, gedungId, gedungNama, stok, 
 window.ringkasanPenjagaTeks = function (bahanId) {
   var peruntukan = window.petaPenjagaMaterial.peruntukan[bahanId] || [];
   return window.teksSumberBahan(bahanId) + ' Peruntukan gedung: '
-    + (peruntukan.length ? peruntukan.join(', ') : 'tidak ada gedung yang membutuhkan bahan ini menurut BOQ (pemakaian non-gedung)') + '.';
+    + (peruntukan.length ? peruntukan.join(', ') : 'tidak ada gedung yang membutuhkan bahan ini menurut BOQ/peruntukan SPK (pemakaian non-gedung)') + '.';
 };
 window.renderPenjagaBahan = function (el, bahanId, qty, gedungId, gedungNama, stok, satuan, teksKebutuhan) {
   if (!el) return [];
@@ -541,14 +542,16 @@ window.renderPenjagaBahan = function (el, bahanId, qty, gedungId, gedungNama, st
   baris('<strong>Sumber:</strong> ' + escT(window.teksSumberBahan(bahanId).replace(/^Sumber \(FIFO tertua tersisa\): /, '').replace(/\.$/, ''))
     + ' <span class="kecil-teks">(FIFO tertua tersisa)</span>');
   if (gedungId && peruntukan.indexOf(gedungNama) >= 0) {
-    baris('<strong>Peruntukan:</strong> ' + escT(gedungNama) + ' \u2713 termasuk peruntukan bahan ini (' + peruntukan.length + ' gedung).');
+    var labelPu = ((window.petaPenjagaMaterial.labelPeruntukan || {})[bahanId] || {})[gedungNama] || '';
+    baris('<strong>Peruntukan:</strong> ' + escT(gedungNama) + ' \u2713 termasuk peruntukan bahan ini (' + peruntukan.length + ' gedung)'
+      + (labelPu ? ' — ' + escT(labelPu) : '') + '.');
   } else if (gedungId) {
     baris('<strong>Peruntukan:</strong> <span class="lencana merah">Bukan peruntukan ' + escT(gedungNama) + '</span>'
-      + (peruntukan.length ? ' Peruntukan bahan ini: ' + peruntukan.length + ' gedung.' : ' Tidak ada gedung yang membutuhkan bahan ini menurut BOQ.'));
+      + (peruntukan.length ? ' Peruntukan bahan ini: ' + peruntukan.length + ' gedung.' : ' Tidak ada gedung yang membutuhkan bahan ini menurut BOQ/peruntukan SPK.'));
   } else if (peruntukan.length) {
     baris('<strong>Peruntukan:</strong> ' + peruntukan.length + ' gedung — tujuan kosong = gudang bersama/non-gedung.');
   } else {
-    baris('<strong>Peruntukan:</strong> tidak ada gedung yang membutuhkan bahan ini menurut BOQ (pemakaian non-gedung).');
+    baris('<strong>Peruntukan:</strong> tidak ada gedung yang membutuhkan bahan ini menurut BOQ/peruntukan SPK (pemakaian non-gedung).');
   }
   baris('<strong>Stok tersedia:</strong> ' + escT(window.fmtQtyMaterial(Math.max(0, stok)) + (satuan ? ' ' + satuan : ''))
     + (teksKebutuhan ? ' · ' + escT(teksKebutuhan) : ''));
