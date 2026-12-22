@@ -70,7 +70,7 @@
       <li>Invoice No. <?= fmtInvoice($c['nomor_urut'], $c['tanggal'] ?? null) ?>: nilai <?= rp($c['nilai']) ?> tidak sama dengan total SPK <?= fmtSpk($c['spk_nomor']) ?> (<?= rp($c['total_spk']) ?>) — <a href="<?= base_url('invoice') ?>">periksa di Register Invoice</a>.</li>
     <?php endforeach; ?>
     <?php foreach ($sisaNegatif as $n): ?>
-      <li>Sisa bahan negatif: <strong><?= esc($n['kode']) ?> <?= esc($n['nama']) ?></strong> — terpakai <?= vol((float) $n['terpakai'], 2) ?> dari RAB <?= vol((float) $n['qty_rab'], 2) ?> — <a href="<?= base_url('material?tab=sisa') ?>">lihat di Sisa Bahan</a>.</li>
+      <li>Sisa bahan negatif: <strong><?= esc($n['kode']) ?> <?= esc($n['nama']) ?></strong> — terpakai <?= vol((float) $n['terpakai'], 2) ?> dari RAB <?= vol((float) $n['qty_rab'], 2) ?> (kelebihan <?= vol((float) $n['terpakai'] - (float) $n['qty_rab'], 2) ?>) — <a href="<?= base_url('material?tab=sisa') ?>">lihat di Sisa Bahan</a>.</li>
     <?php endforeach; ?>
     <?php foreach ($pecahCek ?? [] as $p): ?>
       <li><?= esc($p) ?></li>

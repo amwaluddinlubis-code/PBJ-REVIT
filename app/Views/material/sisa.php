@@ -17,17 +17,17 @@
   foreach ($bahan as $b) {
       $sisa = (float) $b['qty_rab'] - (float) $b['masuk_spk'];
       $stok = (float) $b['gudang_masuk'] - (float) $b['gudang_keluar'];
-      $status = $sisa < 0 ? 'Melebihi RAB' : (((float) $b['qty_rab'] == 0 && (float) $b['masuk_spk'] == 0) ? 'Tidak ada kebutuhan' : ($sisa == 0 ? 'Sudah penuh' : ($b['masuk_spk'] > 0 ? 'Sebagian' : 'Belum masuk SPK')));
+      $status = statusSisaBahan($b['qty_rab'], $b['masuk_spk']);
       $kelasStatus = ['Melebihi RAB' => 'merah', 'Sudah penuh' => 'hijau', 'Sebagian' => 'kuning', 'Belum masuk SPK' => 'biru', 'Tidak ada kebutuhan' => 'abu'][$status] ?? 'abu';
       if (isset($hitungStatus[$status])) {
           $hitungStatus[$status]++;
       }
-      $stokKosong = $stok <= 0.0005 && (float) $b['qty_rab'] > 0;
+      $stokKosong = ! qtyLebih($stok, 0) && qtyLebih($b['qty_rab'], 0);
       if ($stokKosong) {
           $hitungStatus['Stok kosong']++;
       }
       $barisSisa[] = [
-          'class' => $sisa < 0 ? 'negatif' : '',
+          'class' => qtyNegatif($sisa) ? 'negatif' : '',
           // Chip "Stok kosong" menyaring lewat indeks cari ini,
           // tanpa lencana per baris yang mengulang di hampir semua baris.
           'atribut' => $stokKosong ? 'data-cari-teks="Stok kosong"' : '',

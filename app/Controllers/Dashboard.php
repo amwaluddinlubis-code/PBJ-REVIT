@@ -53,7 +53,7 @@ class Dashboard extends BaseController
             // Bahan tertaut memakai kebutuhan analisa; bahan lain memakai
             // jumlah kolom warisan, sama seperti Master Bahan.
             $qtyRab = $petaButuh[(int) $t['id']] ?? (float) $t['qty_warisan'];
-            if ((float) $t['terpakai'] > $qtyRab) {
+            if (qtyLebih($t['terpakai'], $qtyRab)) {
                 $sisaNegatif[] = [
                     'kode' => $t['kode'], 'nama' => $t['nama'],
                     'qty_rab' => $qtyRab, 'terpakai' => (float) $t['terpakai'],

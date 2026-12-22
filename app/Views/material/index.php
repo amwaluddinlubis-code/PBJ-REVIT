@@ -223,7 +223,7 @@ foreach ($kebutuhan_gedung ?? [] as $kgRingkas) {
                   : ''];
           }
           $barisKebutuhan[] = [
-              'class' => $r['sisa'] < -0.0005 ? 'negatif' : '',
+              'class' => qtyNegatif($r['sisa']) ? 'negatif' : '',
               'sel' => $selKebutuhan,
           ];
       }
@@ -500,16 +500,16 @@ window.peringatanKeluarJS = function (bahanId, qty, gedungId, gedungNama, stok, 
     var e = (peta.info[gedungId] || {})[bahanId];
     if (!e || !(parseFloat(e.butuh) > 0.0005)) {
       hasil.push('Bahan ini BUKAN peruntukan ' + gedungNama + ' menurut kebutuhan BOQ gedung itu — periksa lagi gedung tujuannya.');
-    } else if (qty > parseFloat(e.sisa) + 0.0005) {
+    } else if (Math.round((qty - parseFloat(e.sisa)) * 100) > 0) {
       hasil.push('Jumlah keluar ' + fmt(qty) + sat + ' melebihi sisa kebutuhan ' + gedungNama
         + ' (' + fmt(Math.max(0, parseFloat(e.sisa))) + sat + ').');
     }
   } else {
-    if (qty > stok + 0.0005) {
+    if (Math.round((qty - stok) * 100) > 0) {
       hasil.push('Jumlah keluar ' + fmt(qty) + sat + ' melebihi stok tersedia ' + fmt(Math.max(0, stok)) + sat + '.');
     }
     var sisaTotal = parseFloat(peta.sisaKebutuhan[bahanId] || 0);
-    if (sisaTotal > 0.0005 && qty > sisaTotal + 0.0005) {
+    if (sisaTotal > 0.0005 && Math.round((qty - sisaTotal) * 100) > 0) {
       hasil.push('Jumlah keluar ' + fmt(qty) + sat + ' melebihi sisa kebutuhan total semua gedung (' + fmt(sisaTotal) + sat + ').');
     }
   }

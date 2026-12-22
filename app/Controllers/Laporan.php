@@ -180,7 +180,7 @@ class Laporan extends BaseController
         $r = 2;
         foreach ($baris as $b) {
             $sisa = (float) $b['qty_rab'] - (float) $b['masuk_spk'];
-            $status = $sisa < 0 ? 'Melebihi RAB' : (((float) $b['qty_rab'] == 0 && (float) $b['masuk_spk'] == 0) ? 'Tidak ada kebutuhan' : ($sisa == 0 ? 'Sudah penuh' : ($b['masuk_spk'] > 0 ? 'Sebagian' : 'Belum masuk SPK')));
+            $status = statusSisaBahan($b['qty_rab'], $b['masuk_spk']);
             $sh->fromArray([$b['kode'], $b['nama'], $b['satuan'], (float) $b['qty_rab'], (float) $b['masuk_spk'], $sisa, $status, (float) $b['gudang_masuk'] - (float) $b['gudang_keluar']], null, 'A' . $r++);
         }
         return $this->unduhXlsx($ss, 'sisa-bahan.xlsx');

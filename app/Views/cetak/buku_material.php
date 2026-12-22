@@ -54,7 +54,7 @@
     <td class="angka"><?= $fmt($grup['total_masuk']) ?></td>
     <td class="angka"><?= $fmt($grup['total_keluar']) ?></td>
     <td class="angka"><?= $fmt($grup['sisa_akhir']) ?></td>
-    <td><?= abs((float) $grup['sisa_akhir']) < 0.005 ? '<span class="habis">Habis</span>' : ((float) $grup['sisa_akhir'] < 0 ? '<span class="habis">Minus — keluar melebihi masuk</span>' : 'Masih ada stok') ?></td>
+    <td><?= qtyNol($grup['sisa_akhir']) ? '<span class="habis">Habis</span>' : (qtyNegatif($grup['sisa_akhir']) ? '<span class="habis">Minus — keluar melebihi masuk</span>' : 'Masih ada stok') ?></td>
   </tr>
   <?php endforeach; ?>
   </tbody>
@@ -106,7 +106,7 @@
     <td class="angka"><?= $fmt($grup['total_masuk']) ?></td>
     <td class="angka"><?= $fmt($grup['total_keluar']) ?></td>
     <td class="angka"><?= $fmt($grup['sisa_akhir']) ?></td>
-    <td>Sisa akhir<?= abs((float) $grup['sisa_akhir']) < 0.005 ? ' (habis)' : ((float) $grup['sisa_akhir'] < 0 ? ' (minus)' : '') ?></td>
+    <td>Sisa akhir<?= qtyNol($grup['sisa_akhir']) ? ' (habis)' : (qtyNegatif($grup['sisa_akhir']) ? ' (minus)' : '') ?></td>
   </tr>
   </tbody>
 </table>

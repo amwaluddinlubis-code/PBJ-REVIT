@@ -109,6 +109,38 @@ class HelperAngkaTest extends CIUnitTestCase
         $this->assertSame('-2.5', polos(-2.5, 4));
     }
 
+    public function testToleransiDesimalSisaBahan(): void
+    {
+        // Regresi B048 Kayu Kelas III Balok (22 Des 2026): terpakai
+        // 2,25 dari RAB 2,25 tampil sama tetapi panel Perlu Perhatian
+        // dan status Melebihi RAB berbunyi karena galat float.
+        $this->assertFalse(qtyLebih(2.2500000001, 2.25));
+        $this->assertFalse(qtyNegatif(2.25 - 2.2500000001));
+        $this->assertSame('Sudah penuh', statusSisaBahan(2.25, 2.2500000001));
+        $this->assertSame('0,00', des2(2.25 - 2.2500000001));
+        $this->assertSame('0', vol(2.25 - 2.2500000001, 2));
+        // Kelebihan nyata 0,01 tetap diperingatkan.
+        $this->assertTrue(qtyLebih(2.26, 2.25));
+        $this->assertTrue(qtyNegatif(2.25 - 2.26));
+        $this->assertSame('Melebihi RAB', statusSisaBahan(2.25, 2.26));
+        // Status lain tidak berubah.
+        $this->assertSame('Tidak ada kebutuhan', statusSisaBahan(0, 0));
+        $this->assertSame('Sebagian', statusSisaBahan(2.25, 1.0));
+        $this->assertSame('Belum masuk SPK', statusSisaBahan(2.25, 0));
+        // Penjaga keluar & lencana stok memakai toleransi yang sama.
+        $this->assertSame([], peringatanPenjagaKeluar(2.2500000001, 'RKB', ['butuh' => 2.25, 'sisa' => 2.25], 10.0, 2.25, 'm3'));
+        $this->assertCount(1, peringatanPenjagaKeluar(2.26, 'RKB', ['butuh' => 2.25, 'sisa' => 2.25], 10.0, 2.25, 'm3'));
+        $this->assertNull(statusStokMenipis(2.2500000001, 2.25));
+        $this->assertNotNull(statusStokMenipis(2.24, 2.25));
+        // Situs perbandingan utama memakai helper bersama.
+        $dashboard = file_get_contents(APPPATH . 'Controllers/Dashboard.php');
+        $sisa      = file_get_contents(APPPATH . 'Views/material/sisa.php');
+        $laporan   = file_get_contents(APPPATH . 'Controllers/Laporan.php');
+        $this->assertStringContainsString('qtyLebih($t[\'terpakai\'], $qtyRab)', $dashboard);
+        $this->assertStringContainsString('statusSisaBahan(', $sisa);
+        $this->assertStringContainsString('statusSisaBahan(', $laporan);
+    }
+
     public function testWaktuDbFormatDanKesegaran(): void
     {
         $sebelum = date('Y-m-d H:i:s');

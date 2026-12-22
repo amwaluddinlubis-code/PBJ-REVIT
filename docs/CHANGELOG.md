@@ -2,6 +2,19 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Toleransi Desimal Sisa Bahan
+
+- Panel Perlu Perhatian Dashboard dan status Sisa Bahan tidak lagi
+  memperingatkan bahan yang angka tampilnya sama (mis. terpakai
+  2,25 dari RAB 2,25 yang sebelumnya terbaca "sisa negatif"/
+  "Melebihi RAB" karena galat float kebutuhan BOQ x koefisien).
+  Semua perbandingan sisa/melebihi/negatif bahan kini lewat helper
+  bersama bulatQty()/qtyLebih()/qtyNegatif()/statusSisaBahan()
+  (pembulatan dua desimal sesuai tampilan); kelebihan nyata 0,01
+  tetap diperingatkan beserta angka kelebihannya. Penjaga keluar,
+  lencana stok menipis, Master Bahan, modal kebutuhan gedung, dan
+  cetak Buku Material memakai toleransi yang sama.
+
 ## 22 Desember 2026 — Modal Keluar Massal Disederhanakan
 
 - Tiap baris bahan pada modal Keluar Massal Buku Material kini satu

@@ -150,6 +150,62 @@ if (! function_exists('rekomendasiTanggalKeluar')) {
     }
 }
 
+if (! function_exists('bulatQty')) {
+    /**
+     * Kuantitas bahan dibulatkan ke DUA desimal — ketelitian yang
+     * sama dengan tampilan des2()/vol(...,2). Semua perbandingan
+     * sisa/melebihi/negatif bahan WAJIB lewat bulatQty()/qtyLebih()/
+     * qtyNegatif()/qtyNol() di bawah, bukan float mentah: kebutuhan
+     * BOQ x koefisien menghasilkan 2,2500000001 yang tampil "2,25"
+     * tetapi terbaca melebihi RAB 2,25 (panel Perlu Perhatian &
+     * status Melebihi RAB palsu B048, 22 Des 2026). Yang tampil
+     * sama tidak boleh diperingatkan; kelebihan nyata 0,01 tetap
+     * terbaca melebihi.
+     */
+    function bulatQty($n): float
+    {
+        $r = round((float) $n, 2);
+        return $r == 0.0 ? 0.0 : $r; // hindari -0.0
+    }
+
+    /** $a melebihi $b sesudah pembulatan tampilan 2 desimal. */
+    function qtyLebih($a, $b): bool
+    {
+        return bulatQty((float) $a - (float) $b) > 0;
+    }
+
+    /** Sisa negatif sesudah pembulatan tampilan 2 desimal. */
+    function qtyNegatif($n): bool
+    {
+        return bulatQty($n) < 0;
+    }
+
+    /** Nol sesudah pembulatan tampilan 2 desimal. */
+    function qtyNol($n): bool
+    {
+        return bulatQty($n) == 0.0;
+    }
+
+    /**
+     * Status Sisa Bahan dari Qty RAB vs Masuk SPK (satu definisi
+     * untuk tab Sisa Bahan dan ekspor Excel-nya).
+     */
+    function statusSisaBahan($qtyRab, $masukSpk): string
+    {
+        $sisa = (float) $qtyRab - (float) $masukSpk;
+        if (qtyNegatif($sisa)) {
+            return 'Melebihi RAB';
+        }
+        if (qtyNol($qtyRab) && qtyNol($masukSpk)) {
+            return 'Tidak ada kebutuhan';
+        }
+        if (qtyNol($sisa)) {
+            return 'Sudah penuh';
+        }
+        return qtyLebih($masukSpk, 0) ? 'Sebagian' : 'Belum masuk SPK';
+    }
+}
+
 if (! function_exists('peringatanPenjagaKeluar')) {
     /**
      * Penjaga sumber/peruntukan keluar bahan (keputusan AMWAL 13 Des
@@ -168,19 +224,19 @@ if (! function_exists('peringatanPenjagaKeluar')) {
         $peringatan = [];
         $sat = trim($satuan) !== '' ? ' ' . trim($satuan) : '';
         if ($gedungNama !== null && trim($gedungNama) !== '') {
-            if ($infoGedung === null || (float) ($infoGedung['butuh'] ?? 0) <= 0.0005) {
+            if ($infoGedung === null || qtyNol($infoGedung['butuh'] ?? 0)) {
                 $peringatan[] = 'Bahan ini BUKAN peruntukan ' . $gedungNama
                     . ' menurut kebutuhan BOQ gedung itu — periksa lagi gedung tujuannya.';
-            } elseif ($qty > (float) ($infoGedung['sisa'] ?? 0) + 0.0005) {
+            } elseif (qtyLebih($qty, $infoGedung['sisa'] ?? 0)) {
                 $peringatan[] = 'Jumlah keluar ' . des2($qty) . $sat . ' melebihi sisa kebutuhan '
                     . $gedungNama . ' (' . des2(max(0.0, (float) $infoGedung['sisa'])) . $sat . ').';
             }
         } else {
-            if ($qty > $stok + 0.0005) {
+            if (qtyLebih($qty, $stok)) {
                 $peringatan[] = 'Jumlah keluar ' . des2($qty) . $sat
                     . ' melebihi stok tersedia ' . des2(max(0.0, $stok)) . $sat . '.';
             }
-            if ($sisaKebutuhanTotal > 0.0005 && $qty > $sisaKebutuhanTotal + 0.0005) {
+            if (qtyLebih($sisaKebutuhanTotal, 0) && qtyLebih($qty, $sisaKebutuhanTotal)) {
                 $peringatan[] = 'Jumlah keluar ' . des2($qty) . $sat
                     . ' melebihi sisa kebutuhan total semua gedung ('
                     . des2($sisaKebutuhanTotal) . $sat . ').';
@@ -200,10 +256,10 @@ if (! function_exists('statusStokMenipis')) {
      */
     function statusStokMenipis(float $sisaStok, float $sisaKebutuhanTotal): ?array
     {
-        if ($sisaKebutuhanTotal <= 0.0005 || $sisaStok >= $sisaKebutuhanTotal - 0.0005) {
+        if (qtyNol($sisaKebutuhanTotal) || ! qtyLebih($sisaKebutuhanTotal, $sisaStok)) {
             return null;
         }
-        return ['tingkat' => $sisaStok <= 0.0005 ? 'merah' : 'kuning',
+        return ['tingkat' => ! qtyLebih($sisaStok, 0) ? 'merah' : 'kuning',
             'kurang' => $sisaKebutuhanTotal - max(0.0, $sisaStok)];
     }
 }
@@ -380,7 +436,9 @@ if (! function_exists('des2')) {
      */
     function des2($n): string
     {
-        return number_format((float) $n, 2, ',', '.');
+        // Sisa -0,0000001 tampil '0,00', bukan '-0,00' (toleransi
+        // desimal 22 Des 2026 — tampilan dan perbandingan sejalan).
+        return number_format(bulatQty($n), 2, ',', '.');
     }
 }
 
@@ -394,7 +452,8 @@ if (! function_exists('vol')) {
      */
     function vol($n, int $des = 3): string
     {
-        return rtrim(rtrim(number_format((float) $n, $des, ',', '.'), '0'), ',');
+        $r = round((float) $n, $des);
+        return rtrim(rtrim(number_format($r == 0.0 ? 0.0 : $r, $des, ',', '.'), '0'), ',');
     }
 }
 

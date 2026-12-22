@@ -418,7 +418,7 @@ class Material extends BaseController
         // Validasi stok: yang keluar tidak boleh melebihi stok tersedia
         // (penerimaan BAST − yang sudah keluar) bahan itu.
         $stok = $this->stokPerBahan()[$bahanId] ?? 0.0;
-        if ($keluar > $stok + 0.0005) {
+        if (qtyLebih($keluar, $stok)) {
             return $this->balasForm(false, 'Keluar ' . des2($keluar) . ' ' . ($bahan['satuan'] ?? '')
                 . ' melebihi stok tersedia ' . des2(max($stok, 0)) . ' ' . ($bahan['satuan'] ?? '')
                 . ' untuk ' . $bahan['kode'] . ' — ' . $bahan['nama'] . '. Stok tersedia = penerimaan BAST dikurangi yang sudah keluar.');
@@ -513,7 +513,7 @@ class Material extends BaseController
         unset($b);
         foreach ($totalPerBahan as $bahanId => $total) {
             $stok = $stokPeta[$bahanId] ?? 0.0;
-            if ($total > $stok + 0.0005) {
+            if (qtyLebih($total, $stok)) {
                 $contoh = null;
                 foreach ($baris as $b) {
                     if ($b['bahan_id'] === $bahanId) {
@@ -536,7 +536,7 @@ class Material extends BaseController
             }
             $sebelum = $this->sisaMinimumBahan($bahanId, null, null);
             $sesudah = $this->sisaMinimumBahan($bahanId, null, $baru);
-            if ($sesudah['min'] < -0.0005 && $sesudah['min'] < $sebelum['min'] - 0.0005) {
+            if (qtyNegatif($sesudah['min']) && qtyLebih($sebelum['min'], $sesudah['min'])) {
                 $contoh = $baris[array_search($bahanId, array_column($baris, 'bahan_id'), true)];
                 return $this->balasForm(false, 'Baris ' . $contoh['nomor'] . ' (' . $contoh['bahan']['kode'] . ' — '
                     . $contoh['bahan']['nama'] . '): keluar pada ' . tgl($tanggal)
@@ -691,7 +691,7 @@ class Material extends BaseController
             ? $this->sisaMinimumBahan($bahanId, null, null)
             : $this->sisaMinimumBahan($bahanId, $id, null);
         $sesudah = $this->sisaMinimumBahan($bahanId, $id, ['tanggal' => $tanggal, 'keluar' => $keluar]);
-        if ($sesudah['min'] < -0.0005 && $sesudah['min'] < $sebelum['min'] - 0.0005) {
+        if (qtyNegatif($sesudah['min']) && qtyLebih($sebelum['min'], $sesudah['min'])) {
             return $this->balasForm(false, 'Perubahan ini membuat sisa stok ' . $bahan['kode'] . ' — ' . $bahan['nama']
                 . ' negatif (' . des2($sesudah['min']) . ' ' . ($bahan['satuan'] ?? '')
                 . ' pada ' . tgl($sesudah['tanggal']) . ') — jumlah keluar melebihi stok yang tersedia pada tanggal itu. Kurangi jumlah keluar atau mundurkan tanggalnya sesudah penerimaan BAST.');
@@ -852,12 +852,12 @@ class Material extends BaseController
         $tampilSemua = $this->request->getGet('semua') === '1';
         $jmlSembunyi = 0;
         foreach ($bahan as $b) {
-            if ((float) $b['qty_rab'] == 0.0 && (float) $b['masuk_spk'] == 0.0) {
+            if (qtyNol($b['qty_rab']) && qtyNol($b['masuk_spk'])) {
                 $jmlSembunyi++;
             }
         }
         if (! $tampilSemua && $jmlSembunyi > 0) {
-            $bahan = array_values(array_filter($bahan, static fn ($b) => ! ((float) $b['qty_rab'] == 0.0 && (float) $b['masuk_spk'] == 0.0)));
+            $bahan = array_values(array_filter($bahan, static fn ($b) => ! (qtyNol($b['qty_rab']) && qtyNol($b['masuk_spk']))));
         }
         return $this->tampil('material/sisa', ['bahan' => $bahan, 'jmlSembunyi' => $jmlSembunyi, 'tampilSemua' => $tampilSemua, 'tab_sisa' => true], 'Sisa Bahan — Aplikasi PBJ Sekolah');
     }
