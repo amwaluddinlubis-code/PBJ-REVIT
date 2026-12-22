@@ -2,10 +2,10 @@
   <h2>Laporan Kemajuan &amp; Laporan Akhir — <?= esc($sekolahAktif['nama_sekolah'] ?? '') ?><?= tombol_info('modal-info-laporan-kemajuan', 'Informasi laporan kemajuan & akhir') ?></h2>
   <?= modal_info('modal-info-laporan-kemajuan', 'Informasi Laporan Kemajuan & Akhir', '<p style="margin-top:0;text-align:left">Mengikuti format dokumen Juknis Revitalisasi SMP 2026. <b>Laporan Kemajuan</b> dipakai untuk pengajuan pencairan dana tahap 2 (syarat: kemajuan penyelesaian pekerjaan minimal 50%, dilampiri foto). <b>Laporan Akhir</b> dibuat setelah pekerjaan selesai 100%, memuat dana awal, dana yang digunakan, dan sisa dana. Nomor SK PPK dan nomor PKS pada format resmi diisi manual pada hasil cetak karena tidak tersimpan di aplikasi.</p>') ?>
   <div class="kartu-kpi">
-    <div class="kpi"><div class="label">Kemajuan Fisik Keseluruhan</div><div class="nilai"><?= persen($fisik) ?>%</div></div>
-    <div class="kpi"><div class="label">Dana Diterima (Rp)</div><div class="nilai"><?= rp($diterima) ?></div></div>
-    <div class="kpi"><div class="label">Dana Digunakan (terbayar) (Rp)</div><div class="nilai"><?= rp($digunakan) ?></div></div>
-    <div class="kpi"><div class="label">Sisa Dana (Rp)</div><div class="nilai"><?= rp($sisa) ?></div></div>
+    <div class="kpi"><?= ikonKpi('lpj') ?><div class="label">Kemajuan Fisik Keseluruhan</div><div class="nilai"><?= persen($fisik) ?>%</div></div>
+    <div class="kpi"><?= ikonKpi('masuk') ?><div class="label">Dana Diterima (Rp)</div><div class="nilai"><?= rp($diterima) ?></div></div>
+    <div class="kpi"><?= ikonKpi('centang') ?><div class="label">Dana Digunakan (terbayar) (Rp)</div><div class="nilai"><?= rp($digunakan) ?></div></div>
+    <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Sisa Dana (Rp)</div><div class="nilai"><?= rp($sisa) ?></div></div>
   </div>
   <div class="aksi" style="justify-content:flex-start;gap:8px">
     <a class="tombol abu" href="<?= base_url('laporan-kemajuan/cetak-kemajuan') ?>" target="_blank"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('cetak') ?></span> Cetak Laporan Kemajuan</a>

@@ -1,8 +1,8 @@
 <?php // Ringkasan sisa upah tingkat sekolah (keputusan Wilda 1 Des 2026): kebutuhan dari analisa seluruh gedung didanai, pembayaran tercatat, dan sisanya. ?>
 <div class="kartu-kpi ringkas">
-  <div class="kpi"><div class="label">Total Kebutuhan Upah</div><div class="nilai"><?= rp($total_kebutuhan_upah ?? 0) ?></div></div>
-  <div class="kpi"><div class="label">Sudah Dibayar</div><div class="nilai"><?= rp($total ?? 0) ?></div></div>
-  <div class="kpi"><div class="label">Sisa Upah</div><div class="nilai"><?= rp($sisa_upah ?? 0) ?></div></div>
+  <div class="kpi"><?= ikonKpi('upah') ?><div class="label">Total Kebutuhan Upah</div><div class="nilai"><?= rp($total_kebutuhan_upah ?? 0) ?></div></div>
+  <div class="kpi"><?= ikonKpi('centang') ?><div class="label">Sudah Dibayar</div><div class="nilai"><?= rp($total ?? 0) ?></div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Sisa Upah</div><div class="nilai"><?= rp($sisa_upah ?? 0) ?></div></div>
 </div>
 <div class="panel" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
   <form method="get" action="<?= base_url('upah/cetak-daftar') ?>" target="_blank" style="display:flex;gap:8px;align-items:end">

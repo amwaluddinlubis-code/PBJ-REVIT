@@ -16,11 +16,11 @@
     </div>
   </div>
   <div class="kartu-kpi ringkas" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(160px,240px));justify-content:start">
-    <div class="kpi"><div class="label">Invoice terdaftar</div><div class="nilai"><?= (int) $ringkas['jumlah_invoice'] ?></div></div>
-    <div class="kpi"><div class="label">Belum dibayar</div><div class="nilai"><?= (int) $ringkas['belum_bayar'] ?></div></div>
-    <div class="kpi"><div class="label">Nilai tagihan (bruto)</div><div class="nilai">Rp <?= rp($ringkas['total']) ?></div></div>
+    <div class="kpi"><?= ikonKpi('inv') ?><div class="label">Invoice terdaftar</div><div class="nilai"><?= (int) $ringkas['jumlah_invoice'] ?></div></div>
+    <div class="kpi"><?= ikonKpi('kalender') ?><div class="label">Belum dibayar</div><div class="nilai"><?= (int) $ringkas['belum_bayar'] ?></div></div>
+    <div class="kpi"><?= ikonKpi('inv') ?><div class="label">Nilai tagihan (bruto)</div><div class="nilai">Rp <?= rp($ringkas['total']) ?></div></div>
     <?php if ((float) $ringkas['sisa'] !== (float) $ringkas['total']): ?>
-    <div class="kpi"><div class="label">Sisa harus dibayar</div><div class="nilai">Rp <?= rp($ringkas['sisa']) ?></div></div>
+    <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Sisa harus dibayar</div><div class="nilai">Rp <?= rp($ringkas['sisa']) ?></div></div>
     <?php endif; ?>
   </div>
 </div>

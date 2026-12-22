@@ -10,15 +10,15 @@
   </div>
 </section>
 <div class="kartu-kpi">
-  <div class="kpi"><div class="label">Total RAB</div><div class="nilai"><?= rp($totalRab) ?></div></div>
-  <div class="kpi"><div class="label">Total SPK Terdaftar</div><div class="nilai"><?= rp($totalSpk) ?></div></div>
-  <div class="kpi"><div class="label">Realisasi Dibayar (bersih PPh 22)</div><div class="nilai"><?= rp($realisasi) ?></div></div>
-  <div class="kpi"><div class="label">Sisa Anggaran</div><div class="nilai"><?= rp($sisa) ?></div></div>
+  <div class="kpi"><?= ikonKpi('uang') ?><div class="label">Total RAB</div><div class="nilai"><?= rp($totalRab) ?></div></div>
+  <div class="kpi"><?= ikonKpi('spk') ?><div class="label">Total SPK Terdaftar</div><div class="nilai"><?= rp($totalSpk) ?></div></div>
+  <div class="kpi"><?= ikonKpi('centang') ?><div class="label">Realisasi Dibayar (bersih PPh 22)</div><div class="nilai"><?= rp($realisasi) ?></div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Sisa Anggaran</div><div class="nilai"><?= rp($sisa) ?></div></div>
 </div>
 <?php if (! empty($cadangan)): ?>
 <div class="kartu-kpi ringkas dash-cadangan">
-  <div class="kpi"><div class="label">Pencadangan SPK Aktif</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div><div class="keterangan">Nilai SPK aktif yang belum terbayar — mengurangi pagu yang boleh dipakai SPK baru.</div></div>
-  <div class="kpi"><div class="label">Pagu Tersedia untuk SPK Baru</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div><div class="keterangan">Pagu anggaran − sudah terbayar − pencadangan. Berbeda dari Sisa Anggaran di atas, yang dihitung dari Total RAB gedung, bukan pagu.</div></div>
+  <div class="kpi"><?= ikonKpi('kunci') ?><div class="label">Pencadangan SPK Aktif</div><div class="nilai"><?= rp($cadangan['komitmen']) ?></div><div class="keterangan">Nilai SPK aktif yang belum terbayar — mengurangi pagu yang boleh dipakai SPK baru.</div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Pagu Tersedia untuk SPK Baru</div><div class="nilai"><?= rp($cadangan['tersedia']) ?></div><div class="keterangan">Pagu anggaran − sudah terbayar − pencadangan. Berbeda dari Sisa Anggaran di atas, yang dihitung dari Total RAB gedung, bukan pagu.</div></div>
 </div>
 <?php endif; ?>
 

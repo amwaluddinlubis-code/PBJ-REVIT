@@ -28,10 +28,10 @@
 // dilihat dari susunBulan yang sama dengan tabel di bawahnya;
 // label bruto masuk/keluar vs neto saldo akhir dinyatakan eksplisit. ?>
 <div class="kartu-kpi ringkas" aria-label="KPI <?= esc($nama_buku, 'attr') ?> <?= esc($namaBulan($bulan), 'attr') ?>">
-  <div class="kpi"><div class="label">Saldo Awal <?= esc($namaBulan($bulan)) ?></div><div class="nilai"><?= rp($kpi_buku['saldo_awal']) ?></div></div>
-  <div class="kpi"><div class="label">Masuk (bruto penerimaan)</div><div class="nilai"><?= rp($kpi_buku['masuk']) ?></div></div>
-  <div class="kpi"><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai"><?= rp($kpi_buku['keluar']) ?></div></div>
-  <div class="kpi"><div class="label">Saldo Akhir (neto)</div><div class="nilai"><?= rp($kpi_buku['saldo_akhir']) ?></div>
+  <div class="kpi"><?= ikonKpi('kalender') ?><div class="label">Saldo Awal <?= esc($namaBulan($bulan)) ?></div><div class="nilai"><?= rp($kpi_buku['saldo_awal']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('masuk') ?><div class="label">Masuk (bruto penerimaan)</div><div class="nilai"><?= rp($kpi_buku['masuk']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('keluar-uang') ?><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai"><?= rp($kpi_buku['keluar']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Saldo Akhir (neto)</div><div class="nilai"><?= rp($kpi_buku['saldo_akhir']) ?></div>
     <div class="keterangan"><?= (int) $kpi_buku['jumlah_baris'] ?> baris<?php if ($buku === 'bku'): ?> · Bank <?= rp($kpi_buku['bank_akhir']) ?> + Tunai <?= rp($kpi_buku['tunai_akhir']) ?><?php elseif ($buku === 'pajak'): ?> · kewajiban belum disetor <?= rp($kpi_buku['pajak_kurang'] ?? 0) ?><?php endif; ?></div></div>
 </div>
 <?php if ($buku === 'bank'): ?>
@@ -189,11 +189,11 @@
   <?php if ($buku_terbuka !== null): ?>
   <p style="margin-top:0">Buku terbuka: <strong><?= esc($buku_terbuka['label']) ?></strong> — semua pencatatan uang masuk bulan ini. Sesudah ditutup, pencatatan berikutnya langsung masuk bulan berikutnya dan bulan ini tidak bisa diubah lagi.</p>
   <div class="kartu-kpi ringkas">
-    <div class="kpi"><div class="label">Saldo Awal</div><div class="nilai"><?= rp($ringkas_terbuka['saldo_awal']) ?></div></div>
-    <div class="kpi"><div class="label">Total Masuk</div><div class="nilai"><?= rp($ringkas_terbuka['total_masuk']) ?></div></div>
-    <div class="kpi"><div class="label">Total Keluar</div><div class="nilai"><?= rp($ringkas_terbuka['total_keluar']) ?></div></div>
-    <div class="kpi"><div class="label">Saldo Akhir</div><div class="nilai"><?= rp($ringkas_terbuka['saldo_akhir']) ?></div></div>
-    <div class="kpi"><div class="label">Baris BKU</div><div class="nilai"><?= (int) $ringkas_terbuka['jumlah_baris'] ?></div></div>
+    <div class="kpi"><?= ikonKpi('kalender') ?><div class="label">Saldo Awal</div><div class="nilai"><?= rp($ringkas_terbuka['saldo_awal']) ?></div></div>
+    <div class="kpi"><?= ikonKpi('masuk') ?><div class="label">Total Masuk</div><div class="nilai"><?= rp($ringkas_terbuka['total_masuk']) ?></div></div>
+    <div class="kpi"><?= ikonKpi('keluar-uang') ?><div class="label">Total Keluar</div><div class="nilai"><?= rp($ringkas_terbuka['total_keluar']) ?></div></div>
+    <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Saldo Akhir</div><div class="nilai"><?= rp($ringkas_terbuka['saldo_akhir']) ?></div></div>
+    <div class="kpi"><?= ikonKpi('jurnal') ?><div class="label">Baris BKU</div><div class="nilai"><?= (int) $ringkas_terbuka['jumlah_baris'] ?></div></div>
   </div>
   <?php if ($belum_bayar_bulan > 0): ?>
   <p class="kecil-teks">Perhatian: masih ada <?= (int) $belum_bayar_bulan ?> invoice belum dibayar bertanggal bulan ini. Periksa juga kewajiban pajak masa ini di menu Bukti Setor &amp; Pajak sebelum menutup buku.</p>

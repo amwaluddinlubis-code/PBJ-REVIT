@@ -49,10 +49,10 @@ if (! empty($tutup_terlambat) && $boleh('buku-kas')) {
     <?php if ($boleh('buku-kas')): ?><a class="tombol kecil abu" href="<?= base_url('buku-kas') ?>" title="Buka Buku Kas"><span class="ikon-tombol" aria-hidden="true"><?= ikonSvg('buku') ?></span> Buku Kas</a><?php endif; ?>
   </div>
   <div class="kartu-kpi ringkas" style="margin-top:10px">
-    <div class="kpi"><div class="label">Saldo Bank (neto kas)</div><div class="nilai"><?= rp($saldo_bank) ?></div><div class="keterangan">Uang nyata di bank sesudah pungut/setor tercatat.</div></div>
-    <div class="kpi"><div class="label">Kas Tunai (neto kas)</div><div class="nilai"><?= rp($saldo_tunai) ?></div><div class="keterangan">Uang nyata di kas tunai bendahara.</div></div>
-    <div class="kpi"><div class="label">Total Kas (neto)</div><div class="nilai"><?= rp($saldo_total) ?></div><div class="keterangan">Bank + tunai — bukan pagu, bukan bruto tagihan.</div></div>
-    <div class="kpi"><div class="label">Belum Bergerak (bruto)</div><div class="nilai"><?= rp($invoice['sisa'] + $pajak_belum_setor) ?></div><div class="keterangan">Invoice belum dibayar bruto <?= rp($invoice['sisa']) ?> + pajak dipungut belum disetor <?= rp($pajak_belum_setor) ?>.</div></div>
+    <div class="kpi"><?= ikonKpi('bank') ?><div class="label">Saldo Bank (neto kas)</div><div class="nilai"><?= rp($saldo_bank) ?></div><div class="keterangan">Uang nyata di bank sesudah pungut/setor tercatat.</div></div>
+    <div class="kpi"><?= ikonKpi('uang') ?><div class="label">Kas Tunai (neto kas)</div><div class="nilai"><?= rp($saldo_tunai) ?></div><div class="keterangan">Uang nyata di kas tunai bendahara.</div></div>
+    <div class="kpi"><?= ikonKpi('jurnal') ?><div class="label">Total Kas (neto)</div><div class="nilai"><?= rp($saldo_total) ?></div><div class="keterangan">Bank + tunai — bukan pagu, bukan bruto tagihan.</div></div>
+    <div class="kpi"><?= ikonKpi('kalender') ?><div class="label">Belum Bergerak (bruto)</div><div class="nilai"><?= rp($invoice['sisa'] + $pajak_belum_setor) ?></div><div class="keterangan">Invoice belum dibayar bruto <?= rp($invoice['sisa']) ?> + pajak dipungut belum disetor <?= rp($pajak_belum_setor) ?>.</div></div>
   </div>
   <p class="kecil-teks" style="margin-bottom:0">Bruto vs neto: tagihan invoice dan upah tercatat <strong>bruto</strong>; pajak yang dipungut (PPN/PPh 22/PPh 21) baris tersendiri, jadi yang keluar kas ke penyedia/pekerja adalah <strong>neto/bersih</strong> (bruto − pungut). Upah tercatat bruto <?= rp($upah) ?> · PPh 21 dipungut <?= rp($upah_pph21) ?> · bersih keluar kas tunai <?= rp($upah_bersih) ?>. Saldo di atas neto kas dari Buku Kas yang sama.</p>
 </div>
@@ -85,10 +85,10 @@ if (! empty($tutup_terlambat) && $boleh('buku-kas')) {
 </details>
 
 <div class="kartu-kpi ringkas">
-  <div class="kpi"><div class="label">Invoice Belum Dibayar (bruto)</div><div class="nilai"><?= rp($invoice['sisa']) ?></div><div class="keterangan"><?= (int) $invoice['belum'] ?> dari <?= (int) $invoice['jumlah'] ?> invoice · sudah dibayar bruto <?= rp($invoice['terbayar']) ?>.</div></div>
-  <div class="kpi"><div class="label">Dana Diterima</div><div class="nilai"><?= rp($penerimaan) ?></div><div class="keterangan"><?= $pagu > 0 ? 'dari pagu ' . rp($pagu) . ' (' . persen($pagu > 0 ? $penerimaan / $pagu * 100 : 0) . '%)' : 'pagu belum diisi di Pengaturan' ?>.</div></div>
-  <div class="kpi"><div class="label">Pajak Belum Disetor (pungut)</div><div class="nilai"><?= rp($pajak_belum_setor) ?></div><div class="keterangan"><?= count($kewajiban_kurang ?? []) ?> kewajiban jenis+masa berkekurangan.</div></div>
-  <div class="kpi"><div class="label">Upah Bersih Keluar Kas</div><div class="nilai"><?= rp($upah_bersih) ?></div><div class="keterangan">Bruto <?= rp($upah) ?> − PPh 21 <?= rp($upah_pph21) ?>.</div></div>
+  <div class="kpi"><?= ikonKpi('inv') ?><div class="label">Invoice Belum Dibayar (bruto)</div><div class="nilai"><?= rp($invoice['sisa']) ?></div><div class="keterangan"><?= (int) $invoice['belum'] ?> dari <?= (int) $invoice['jumlah'] ?> invoice · sudah dibayar bruto <?= rp($invoice['terbayar']) ?>.</div></div>
+  <div class="kpi"><?= ikonKpi('masuk') ?><div class="label">Dana Diterima</div><div class="nilai"><?= rp($penerimaan) ?></div><div class="keterangan"><?= $pagu > 0 ? 'dari pagu ' . rp($pagu) . ' (' . persen($pagu > 0 ? $penerimaan / $pagu * 100 : 0) . '%)' : 'pagu belum diisi di Pengaturan' ?>.</div></div>
+  <div class="kpi"><?= ikonKpi('dok') ?><div class="label">Pajak Belum Disetor (pungut)</div><div class="nilai"><?= rp($pajak_belum_setor) ?></div><div class="keterangan"><?= count($kewajiban_kurang ?? []) ?> kewajiban jenis+masa berkekurangan.</div></div>
+  <div class="kpi"><?= ikonKpi('upah') ?><div class="label">Upah Bersih Keluar Kas</div><div class="nilai"><?= rp($upah_bersih) ?></div><div class="keterangan">Bruto <?= rp($upah) ?> − PPh 21 <?= rp($upah_pph21) ?>.</div></div>
 </div>
 
 <div class="panel" aria-label="Jalur pencatatan keuangan">

@@ -26,10 +26,10 @@
 
 <?php if (empty($kpi_spj)): ?>
 <div class="kartu-kpi ringkas" aria-label="KPI SPJ Bulanan">
-  <div class="kpi"><div class="label">Saldo Awal SPJ</div><div class="nilai">—</div></div>
-  <div class="kpi"><div class="label">Masuk (bruto penerimaan)</div><div class="nilai">—</div></div>
-  <div class="kpi"><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai">—</div></div>
-  <div class="kpi"><div class="label">Saldo Akhir (neto)</div><div class="nilai">—</div><div class="keterangan">Belum ada bulan tertutup — KPI terisi dari snapshot beku sesudah Tutup Buku pertama.</div></div>
+  <div class="kpi"><?= ikonKpi('kalender') ?><div class="label">Saldo Awal SPJ</div><div class="nilai">—</div></div>
+  <div class="kpi"><?= ikonKpi('masuk') ?><div class="label">Masuk (bruto penerimaan)</div><div class="nilai">—</div></div>
+  <div class="kpi"><?= ikonKpi('keluar-uang') ?><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai">—</div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Saldo Akhir (neto)</div><div class="nilai">—</div><div class="keterangan">Belum ada bulan tertutup — KPI terisi dari snapshot beku sesudah Tutup Buku pertama.</div></div>
 </div>
 <?php endif; ?>
 <?php if ($daftar_tutup === []): ?>
@@ -40,10 +40,10 @@
 <?php else: ?>
 <?php if (! empty($kpi_spj)): ?>
 <div class="kartu-kpi ringkas" aria-label="KPI SPJ <?= esc($namaBulan($bulan), 'attr') ?>">
-  <div class="kpi"><div class="label">Saldo Awal <?= esc($namaBulan($bulan)) ?></div><div class="nilai"><?= rp($kpi_spj['saldo_awal']) ?></div></div>
-  <div class="kpi"><div class="label">Masuk (bruto penerimaan)</div><div class="nilai"><?= rp($kpi_spj['masuk']) ?></div></div>
-  <div class="kpi"><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai"><?= rp($kpi_spj['keluar']) ?></div></div>
-  <div class="kpi"><div class="label">Saldo Akhir (neto)</div><div class="nilai"><?= rp($kpi_spj['saldo_akhir']) ?></div><div class="keterangan"><?= (int) $kpi_spj['jumlah_bukti'] ?> bukti snapshot beku.</div></div>
+  <div class="kpi"><?= ikonKpi('kalender') ?><div class="label">Saldo Awal <?= esc($namaBulan($bulan)) ?></div><div class="nilai"><?= rp($kpi_spj['saldo_awal']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('masuk') ?><div class="label">Masuk (bruto penerimaan)</div><div class="nilai"><?= rp($kpi_spj['masuk']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('keluar-uang') ?><div class="label">Keluar (bruto pengeluaran)</div><div class="nilai"><?= rp($kpi_spj['keluar']) ?></div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Saldo Akhir (neto)</div><div class="nilai"><?= rp($kpi_spj['saldo_akhir']) ?></div><div class="keterangan"><?= (int) $kpi_spj['jumlah_bukti'] ?> bukti snapshot beku.</div></div>
 </div>
 <?php endif; ?>
 <details class="panel panel-lipat" data-lipat-id="spj-bulan" open>

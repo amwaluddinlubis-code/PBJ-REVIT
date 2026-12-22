@@ -150,4 +150,34 @@ class HelperAngkaTest extends CIUnitTestCase
         // Sama dengan date('Y-m-d H:i:s') polos (toleransi pergantian detik).
         $this->assertTrue($w === $sebelum || $w === $sesudah, "waktuDb() = {$w}, di luar [{$sebelum}, {$sesudah}]");
     }
+
+    public function testIkonKpiSatuPerKartu(): void
+    {
+        // Ikon baru KPI terdaftar dan terbungkus kotak tint.
+        foreach (['bank', 'masuk', 'keluar-uang', 'uang', 'kunci', 'sisa'] as $k) {
+            $html = ikonKpi($k);
+            $this->assertStringContainsString('class="kpi-ikon"', $html);
+            $this->assertStringContainsString('<svg', $html);
+            $this->assertStringNotContainsString('<svg viewBox="0 0 24 24"></svg>', $html, "ikon {$k} kosong");
+        }
+        // Seluruh kartu KPI di semua view tepat satu ikonKpi().
+        $kartu = 0;
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(APPPATH . 'Views'));
+        foreach ($it as $berkas) {
+            if (! $berkas->isFile() || $berkas->getExtension() !== 'php') {
+                continue;
+            }
+            $isi = file_get_contents($berkas->getPathname());
+            if (preg_match_all('/<div class="kpi(?:-kartu)?">(.*?)<div class="(?:nilai|kpi-nilai)/s', $isi, $m)) {
+                foreach ($m[1] as $kepala) {
+                    $kartu++;
+                    $this->assertSame(1, substr_count($kepala, 'ikonKpi('), $berkas->getFilename());
+                }
+            }
+        }
+        $this->assertGreaterThanOrEqual(63, $kartu);
+        // Ikon ::before lama dimatikan bila ikon eksplisit ada (anti ganda).
+        $css = file_get_contents(FCPATH . 'assets/app.css');
+        $this->assertStringContainsString('.kpi:has(> .kpi-ikon)::before', $css);
+    }
 }

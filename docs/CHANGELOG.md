@@ -2,6 +2,17 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 22 Desember 2026 — Ikon Semua Kartu KPI
+
+- Semua kartu KPI di seluruh aplikasi (63 kartu: Register SPK,
+  Dashboard, Keuangan, Buku Kas/SPJ Bulanan, Invoice, Kemajuan,
+  Laporan, LPJ, Rencana Belanja, Upah, Biaya Non-Gedung) kini
+  berikon SVG sesuai makna lewat helper bersama ikonKpi()
+  (kotak tint 30px di atas label, terbaca terang dan gelap).
+  Tepat satu ikon per kartu: ikon ::before lama dimatikan bila
+  ikon eksplisit ada, termasuk kartu Pencadangan/Pagu Dashboard.
+  Ikon baru: bank, masuk, keluar-uang. Angka tidak berubah.
+
 ## 22 Desember 2026 — Penjaga Keluar Mengenali Komponen BOQ & SPK Manual
 
 - Penjaga Catat Barang Keluar (tunggal, Keluar Massal, Keluar Sisa)

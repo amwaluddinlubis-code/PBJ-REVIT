@@ -1,8 +1,8 @@
 <div class="kartu-kpi">
-  <div class="kpi"><div class="label">Total Anggaran (Rp)</div><div class="nilai"><?= $anggaran > 0 ? rp($anggaran) : 'Belum diatur' ?></div></div>
-  <div class="kpi"><div class="label">Total BOQ Gedung (Rp)</div><div class="nilai"><?= rp(array_sum(array_column($rekap, 'nilai_boq'))) ?></div></div>
-  <div class="kpi"><div class="label">Belanja Terbayar (Rp)</div><div class="nilai"><?= rp($terbayar) ?></div></div>
-  <div class="kpi"><div class="label">Sisa Pagu (Rp)</div><div class="nilai"><?= $sisa_pagu !== null ? rp($sisa_pagu) : '—' ?></div></div>
+  <div class="kpi"><?= ikonKpi('uang') ?><div class="label">Total Anggaran (Rp)</div><div class="nilai"><?= $anggaran > 0 ? rp($anggaran) : 'Belum diatur' ?></div></div>
+  <div class="kpi"><?= ikonKpi('gedung') ?><div class="label">Total BOQ Gedung (Rp)</div><div class="nilai"><?= rp(array_sum(array_column($rekap, 'nilai_boq'))) ?></div></div>
+  <div class="kpi"><?= ikonKpi('centang') ?><div class="label">Belanja Terbayar (Rp)</div><div class="nilai"><?= rp($terbayar) ?></div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Sisa Pagu (Rp)</div><div class="nilai"><?= $sisa_pagu !== null ? rp($sisa_pagu) : '—' ?></div></div>
 </div>
 <?php if ($tanpa_gedung_nilai > 0): ?>
 <div class="peringatan">

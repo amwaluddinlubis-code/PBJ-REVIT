@@ -1,9 +1,9 @@
 <div class="kartu-kpi">
-  <div class="kpi"><div class="label">Total RAB (Rp)</div><div class="nilai"><?= rp($totalRab) ?></div></div>
-  <div class="kpi"><div class="label">Total SPK (bernomor) (Rp)</div><div class="nilai"><?= rp($totalSpk) ?></div></div>
-  <div class="kpi"><div class="label">Total Invoice (Rp)</div><div class="nilai"><?= rp($totalInvoice) ?></div></div>
-  <div class="kpi"><div class="label">Realisasi Bersih (stl. PPh 22) (Rp)</div><div class="nilai"><?= rp($realisasi) ?></div></div>
-  <div class="kpi"><div class="label">Sisa Anggaran (Rp)</div><div class="nilai<?= $sisa < 0 ? ' teks-turun' : '' ?>"><?= rp($sisa) ?></div><?php if ($sisa < 0): ?><div class="kecil-teks teks-turun">Realisasi melebihi Total RAB.</div><?php endif; ?></div>
+  <div class="kpi"><?= ikonKpi('uang') ?><div class="label">Total RAB (Rp)</div><div class="nilai"><?= rp($totalRab) ?></div></div>
+  <div class="kpi"><?= ikonKpi('spk') ?><div class="label">Total SPK (bernomor) (Rp)</div><div class="nilai"><?= rp($totalSpk) ?></div></div>
+  <div class="kpi"><?= ikonKpi('inv') ?><div class="label">Total Invoice (Rp)</div><div class="nilai"><?= rp($totalInvoice) ?></div></div>
+  <div class="kpi"><?= ikonKpi('centang') ?><div class="label">Realisasi Bersih (stl. PPh 22) (Rp)</div><div class="nilai"><?= rp($realisasi) ?></div></div>
+  <div class="kpi"><?= ikonKpi('sisa') ?><div class="label">Sisa Anggaran (Rp)</div><div class="nilai<?= $sisa < 0 ? ' teks-turun' : '' ?>"><?= rp($sisa) ?></div><?php if ($sisa < 0): ?><div class="kecil-teks teks-turun">Realisasi melebihi Total RAB.</div><?php endif; ?></div>
 </div>
 
 <div class="panel">

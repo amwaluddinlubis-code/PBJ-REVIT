@@ -481,6 +481,37 @@ a:hover {
   display: none;
 }
 
+/* Ikon kartu KPI eksplisit (ikonKpi(), 22 Des 2026): kotak tint
+   30px di atas label, sama gaya ikon ::before kartu besar;
+   ringkas kini ikut berikon. Angka tidak bergeser. */
+.kpi-ikon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  margin-bottom: 7px;
+  background: var(--ta-biru-50);
+  color: #0049b8;
+}
+.kpi-ikon svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.kpi:has(> .kpi-ikon)::before { display: none; }
+html.gelap .kpi-ikon {
+  background: rgba(125, 184, 255, .16);
+  color: #7db8ff;
+}
+.biaya-hero .kpi-ikon { margin-bottom: 2px; }
+
 .kartu-kpi.ringkas .kpi .nilai {
   font-size: var(--ui-text-base);
 }
@@ -5879,3 +5910,13 @@ html.gelap .validasi-lain-isi{background:#16263f;border-color:#3d5578}
 a.taut-gedung{color:var(--ta-biru);font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
 a.taut-gedung:hover{text-decoration-style:solid}
 html.gelap a.taut-gedung{color:#7db8ff}
+
+/* Ikon KPI eksplisit ikonKpi() (22 Des 2026): tepat SATU ikon per
+   kartu — ikon ::before lama (termasuk dash-cadangan yang
+   display:block belakangan) dimatikan bila ikon eksplisit ada. */
+body .kartu-kpi .kpi:has(> .kpi-ikon)::before,
+body .kartu-kpi.ringkas.dash-cadangan .kpi:has(> .kpi-ikon)::before,
+html.gelap body .kartu-kpi .kpi:has(> .kpi-ikon)::before,
+html.gelap body .kartu-kpi.ringkas.dash-cadangan .kpi:has(> .kpi-ikon)::before {
+  display: none;
+}

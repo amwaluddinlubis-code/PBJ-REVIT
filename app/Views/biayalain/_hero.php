@@ -9,19 +9,19 @@ $warnaSelisih = $selisih < 0 ? 'negatif' : ($selisih > 0 ? 'positif' : '');
   <div class="panel biaya-hero">
     <div class="kpi-grid">
       <div class="kpi-kartu">
-        <div class="kpi-label">Total Biaya Non-Gedung (Rp)</div>
+        <?= ikonKpi('kotak') ?> (Rp)</div>
         <div class="kpi-nilai"><?= rp($total) ?></div>
       </div>
       <div class="kpi-kartu">
-        <div class="kpi-label">Total Keseluruhan (BOQ + Non-Gedung)</div>
+        <?= ikonKpi('grid') ?> (BOQ + Non-Gedung)</div>
         <div class="kpi-nilai"><?= rp($totalKeseluruhan) ?></div>
       </div>
       <div class="kpi-kartu">
-        <div class="kpi-label">Pagu Anggaran</div>
+        <?= ikonKpi('uang') ?></div>
         <div class="kpi-nilai"><?= rp($pagu) ?></div>
       </div>
       <div class="kpi-kartu">
-        <div class="kpi-label">Selisih Pagu − Total (Rp)</div>
+        <?= ikonKpi('sisa') ?> − Total (Rp)</div>
         <div class="kpi-nilai <?= $warnaSelisih ?>"><?= rp($selisih) ?></div>
       </div>
     </div>
