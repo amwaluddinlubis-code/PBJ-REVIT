@@ -2,6 +2,14 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 23 Desember 2026 — Detail Rekap Keluar per Gedung
+
+- Panel Rekap Keluar per Gedung Buku Material mendapat tombol
+  Detail ikon mata tiap baris: modal hanya-baca catatan keluar
+  bahan itu ke gedung itu (No. Urut, Tanggal, Jlh Keluar,
+  Keterangan) ditutup baris Total yang sama dengan angka Sudah
+  Keluar pada rekap. Angka dan logika stok tidak berubah.
+
 ## 22 Desember 2026 — Perbaikan Dashboard Audit PC
 
 - Enam kartu KPI Dashboard satu grid proporsional 3x2 (empat kartu

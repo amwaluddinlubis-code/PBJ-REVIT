@@ -92,4 +92,28 @@ class TautanMaterialTest extends CIUnitTestCase
         $this->assertStringContainsString('WHERE m.id = ? AND b.sekolah_id = ?', $material);
         $this->assertStringContainsString('sisaMinimumBahan($bahanId, $id', $material);
     }
+
+    public function testDetailRekapKeluarPerGedung(): void
+    {
+        // Tombol Detail ikon mata tiap baris Rekap Keluar per Gedung
+        // (keputusan AMWAL 23 Des 2026): modal catatan keluar bahan
+        // itu ke gedung itu — No. Urut | Tanggal | Jlh Keluar |
+        // Keterangan + Total sama angka Sudah Keluar. Hanya-baca.
+        $root = rtrim(realpath(HOMEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $material = (string) file_get_contents($root . 'app/Controllers/Material.php');
+        $this->assertStringContainsString('g.id AS gedung_id', $material);
+        $this->assertStringContainsString('b.id AS bahan_id', $material);
+        $this->assertStringContainsString("if ((int) (\$rk['gedung_id'] ?? 0) === (int) \$r['gedung_id'])", $material);
+        $view = (string) file_get_contents($root . 'app/Views/material/index.php');
+        $this->assertStringContainsString('modal-rekap-gedung-', $view);
+        $this->assertStringContainsString("ikonSvg('mata')", $view);
+        $this->assertStringContainsString("include('material/_modal_rekap_gedung')", $view);
+        $modal = (string) file_get_contents($root . 'app/Views/material/_modal_rekap_gedung.php');
+        $this->assertStringContainsString('Detail Keluar — ', $modal);
+        $this->assertStringContainsString('<th class="angka">No. Urut</th><th>Tanggal</th><th class="angka">Jlh Keluar</th><th>Keterangan</th>', $modal);
+        $this->assertStringContainsString('data-form-modal', $modal);
+        $this->assertStringNotContainsString('material/hapus', $modal);
+        $this->assertStringNotContainsString('bukaUbahMaterial', $modal);
+        $this->assertStringContainsString('</span> Mengerti</button>', $modal);
+    }
 }

@@ -257,10 +257,19 @@ foreach ($kebutuhan_gedung ?? [] as $kgRingkas) {
   <?php
   $barisRekap = [];
   foreach ($rekap_gedung as $r) {
+      $labelRekap = $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')';
+      // Tombol Detail ikon mata tiap baris (keputusan AMWAL 23 Des
+      // 2026): modal catatan keluar bahan itu ke gedung itu —
+      // No. Urut, Tanggal, Jlh Keluar, Keterangan.
+      $aksiRekap = '<button type="button" class="tombol kecil abu" onclick="bukaInfoPanel(event,\'modal-rekap-gedung-' . (int) $r['gedung_id'] . '-' . (int) $r['bahan_id'] . '\')"'
+          . ' title="Detail keluar ' . esc($labelRekap, 'attr') . ' ke ' . esc($r['gedung_nama'], 'attr') . '"'
+          . ' aria-label="Detail keluar ' . esc($labelRekap, 'attr') . ' ke ' . esc($r['gedung_nama'], 'attr') . '">'
+          . '<span class="ikon-tombol" aria-hidden="true">' . ikonSvg('mata') . '</span> Detail</button>';
       $barisRekap[] = ['sel' => [
           ['html' => '<strong>' . esc($r['gedung_nama']) . '</strong>'],
-          $r['kode'] . ' — ' . $r['nama'] . ' (' . ($r['satuan'] ?? '') . ')',
+          $labelRekap,
           ['teks' => $fmt($r['keluar']), 'angka' => true],
+          ['html' => $aksiRekap],
       ]];
   }
   echo tabel_bantu([
@@ -269,11 +278,13 @@ foreach ($kebutuhan_gedung ?? [] as $kgRingkas) {
           ['judul' => 'Gedung'],
           ['judul' => 'Bahan'],
           ['judul' => 'Sudah Keluar', 'angka' => true],
+          ['judul' => 'Aksi'],
       ],
       'baris' => $barisRekap,
   ]);
   ?>
 </details>
+<?= $this->include('material/_modal_rekap_gedung') ?>
 <?php endif; ?>
 
 <?php if (! empty($rekap_non_gedung)): ?>

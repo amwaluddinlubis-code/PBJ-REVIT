@@ -92,14 +92,31 @@ class Material extends BaseController
         unset($g);
         $gabungan = array_values($gabungan);
         usort($gabungan, static fn ($a, $b) => strcmp((string) $a['kode'], (string) $b['kode']));
-        // Rekap KELUAR per gedung (hanya catatan keluar yang gedungnya terisi)
-        $rekapGedung = $db->query(
-            'SELECT g.nama AS gedung_nama, b.kode, b.nama, b.satuan, SUM(m.keluar) AS keluar
+        // Rekap KELUAR per gedung (hanya catatan keluar yang gedungnya terisi).
+        // Tiap baris membawa catatan keluarnya (dari buku besar yang sama)
+        // untuk modal Detail per baris (keputusan AMWAL 23 Des 2026):
+        // No. Urut, Tanggal, Jlh Keluar, Keterangan.
+        $rekapGedung = [];
+        foreach ($db->query(
+            'SELECT g.id AS gedung_id, g.nama AS gedung_nama, b.id AS bahan_id, b.kode, b.nama, b.satuan, SUM(m.keluar) AS keluar
              FROM buku_material m JOIN bahan b ON b.id = m.bahan_id JOIN gedung g ON g.id = m.gedung_id
              WHERE b.sekolah_id = ? AND m.is_deleted = 0 AND b.is_deleted = 0 AND m.keluar > 0
-             GROUP BY g.nama, b.kode, b.nama, b.satuan ORDER BY g.nama, b.kode',
+             GROUP BY g.id, g.nama, b.id, b.kode, b.nama, b.satuan ORDER BY g.nama, b.kode',
             [$this->sid()]
-        )->getResultArray();
+        )->getResultArray() as $r) {
+            $r['catatan'] = [];
+            foreach ($gabungan as $g) {
+                if ((int) $g['bahan_id'] !== (int) $r['bahan_id']) {
+                    continue;
+                }
+                foreach ($g['rincian_keluar'] as $rk) {
+                    if ((int) ($rk['gedung_id'] ?? 0) === (int) $r['gedung_id']) {
+                        $r['catatan'][] = $rk;
+                    }
+                }
+            }
+            $rekapGedung[] = $r;
+        }
         $bahan = $db->table('bahan')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('kode')->get()->getResultArray();
         $gedung = $db->table('gedung')->where(['sekolah_id' => $this->sid(), 'is_deleted' => 0])->orderBy('nama')->get()->getResultArray();
         // Stok tersedia per bahan (penerimaan BAST − catatan keluar) —
