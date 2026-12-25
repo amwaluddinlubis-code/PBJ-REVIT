@@ -170,10 +170,18 @@ class HelperAngkaTest extends CIUnitTestCase
                 continue;
             }
             $isi = file_get_contents($berkas->getPathname());
+            // Karakter kontrol tidak boleh masuk view: penggantian
+            // regex ikon KPI 22 Des 2026 pernah memakan label kartu
+            // Biaya Non-Gedung dan menyisakan \x02 + </div> yatim,
+            // sehingga panel KPI dan isi halaman di bawahnya rusak.
+            $this->assertDoesNotMatchRegularExpression('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $isi, $berkas->getFilename());
             if (preg_match_all('/<div class="kpi(?:-kartu)?">(.*?)<div class="(?:nilai|kpi-nilai)/s', $isi, $m)) {
                 foreach ($m[1] as $kepala) {
                     $kartu++;
                     $this->assertSame(1, substr_count($kepala, 'ikonKpi('), $berkas->getFilename());
+                    // Kepala kartu wajib memuat label utuh, bukan
+                    // sisa label sesudah ikon.
+                    $this->assertMatchesRegularExpression('/<div class="(?:label|kpi-label)">.+<\/div>/s', $kepala, $berkas->getFilename());
                 }
             }
         }

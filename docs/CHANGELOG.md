@@ -2,6 +2,17 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 25 Desember 2026 — Perbaikan Panel KPI Biaya Non-Gedung
+
+- Label empat kartu KPI Biaya Non-Gedung pulih utuh (Total Biaya
+  Non-Gedung, Total Keseluruhan, Pagu Anggaran, Selisih Pagu −
+  Total). Penggantian regex ikon KPI 22 Desember 2026 (6191f5b)
+  memakan awal label kartu ini dan menyisakan karakter kontrol +
+  penutup div yatim, sehingga kartu bertumpuk vertikal, dua angka
+  keluar panel, dan isi halaman di bawahnya melebar ke bawah
+  sidebar. Tes kini menolak karakter kontrol di view dan mewajibkan
+  label utuh pada kepala tiap kartu KPI.
+
 ## 23 Desember 2026 — Detail Rekap Keluar per Gedung
 
 - Panel Rekap Keluar per Gedung Buku Material mendapat tombol
