@@ -226,18 +226,14 @@ window.inisiasiPaginasi = function (akar) {
         totalRows.forEach(function (tr) { wadahBaris.appendChild(tr); });
         wadahBaris.appendChild(barisKosong);
         Array.prototype.forEach.call(kepala.cells, function (lain) {
-          var p = lain.querySelector('.panah-urut');
-          if (p) p.remove();
-        });
-        Array.prototype.forEach.call(kepala.cells, function (lain) {
           lain.removeAttribute('aria-sort');
         });
-        var thAktif = kepala.cells[idx];
-        thAktif.setAttribute('aria-sort', naik ? 'ascending' : 'descending');
-        var panah = document.createElement('span');
-        panah.className = 'panah-urut';
-        panah.textContent = naik ? ' ▲' : ' ▼';
-        thAktif.appendChild(panah);
+        // Panah arah urut digambar CSS dari aria-sort saja
+        // (th[aria-sort]::after di app.css). Jangan tambahkan span
+        // panah di sini: dua sumber panah membuat ikon tampil ganda
+        // (▲ ▲) dan membingungkan (keluhan AMWAL 25 Des 2026), selain
+        // ikut terbawa ke judul kolom ekspor CSV.
+        kepala.cells[idx].setAttribute('aria-sort', naik ? 'ascending' : 'descending');
       }
     Array.prototype.forEach.call(kepala.cells, function (th, idx) {
       if (th.hasAttribute('data-tanpa-urut')) return;

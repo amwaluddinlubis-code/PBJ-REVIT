@@ -2,6 +2,16 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 25 Desember 2026 — Panah Urut Header Tabel Tidak Lagi Ganda
+
+- Klik header tabel sebelumnya menampilkan dua panah sekaligus
+  (▲ ▲ / ▼ ▼): satu span yang ditambahkan paginasi.js dan satu
+  lagi dari CSS `th[aria-sort]::after`. Span JS dicabut; panah
+  kini hanya digambar CSS dari `aria-sort`, berwarna biru aksen,
+  dan tidak lagi ikut terbawa ke judul kolom ekspor CSV.
+  Perilaku urutnya tidak berubah: klik pertama naik (▲), klik
+  kedua pada kolom yang sama turun (▼).
+
 ## 25 Desember 2026 — Tabel Biaya Non-Gedung Muat Selebar Panel
 
 - Tabel 12 kolom Biaya Non-Gedung kini dimuat penuh selebar panel

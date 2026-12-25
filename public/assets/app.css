@@ -3359,11 +3359,6 @@ th.bisa-urut:hover {
   text-decoration: underline;
 }
 
-th .panah-urut {
-  font-size: var(--ui-text-2xs);
-  opacity: .75;
-}
-
 tr.baris-kosong td {
   text-align: center;
   color: var(--ta-teks-2);
@@ -5658,8 +5653,10 @@ table.rapat td,table.rapat th{padding-top:5px;padding-bottom:5px;vertical-align:
 html.gelap .teks-naik{color:#7ee2a0}html.gelap .teks-turun{color:#ff9d9d}
 /* Checkbox wajar + panah urut kepala tabel. */
 body:not(.login) input[type="checkbox"]{width:18px;height:18px;accent-color:var(--ta-biru,#0968f6);vertical-align:middle;cursor:pointer}
-th[aria-sort="ascending"]::after{content:" ▲";font-size:9px}
-th[aria-sort="descending"]::after{content:" ▼";font-size:9px}
+/* Satu-satunya panah urut: dari aria-sort yang dipasang paginasi.js.
+   Jangan gambar panah kedua lewat JS (ikon ganda, 25 Des 2026). */
+th[aria-sort="ascending"]::after{content:" ▲";font-size:9px;color:var(--ta-biru,#0968f6)}
+th[aria-sort="descending"]::after{content:" ▼";font-size:9px;color:var(--ta-biru,#0968f6)}
 th[data-urut],table[data-paginasi] th:not([data-tanpa-urut]){cursor:pointer}
 /* Tombol nonaktif tetap terbaca. */
 button[disabled],.tombol[disabled]{opacity:.62;cursor:not-allowed;filter:saturate(.55)}

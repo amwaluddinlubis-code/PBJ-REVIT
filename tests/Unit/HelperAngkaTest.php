@@ -194,5 +194,13 @@ class HelperAngkaTest extends CIUnitTestCase
         // layout tetap + lebar persen, bukan min-width 1180px.
         $this->assertStringContainsString('.biaya-data table.tabel-biaya{table-layout:fixed;width:100%;min-width:920px}', $css);
         $this->assertStringNotContainsString('table.tabel-biaya{min-width:1180px}', $css);
+        // Panah urut header tabel hanya satu sumber: CSS ::after dari
+        // aria-sort. paginasi.js tidak boleh menambah span panah lagi
+        // (ikon ganda ▲ ▲, keluhan AMWAL 25 Des 2026).
+        $this->assertStringContainsString('th[aria-sort="ascending"]::after', $css);
+        $this->assertStringContainsString('th[aria-sort="descending"]::after', $css);
+        $js = file_get_contents(FCPATH . 'assets/paginasi.js');
+        $this->assertStringNotContainsString('panah-urut', $js);
+        $this->assertStringContainsString("setAttribute('aria-sort'", $js);
     }
 }
