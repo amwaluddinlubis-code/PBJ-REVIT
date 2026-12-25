@@ -5676,12 +5676,33 @@ html.gelap .langkah-progres li.selesai{color:#7ee2a0}
 .isian-persen input{width:76px;text-align:right;margin:0}
 .isian-persen span{color:var(--ui-text-2,#475569);font-weight:600}
 html.gelap .isian-persen span{color:#b8c4d6}
-/* Biaya Non-Gedung: gulir dalam panel, kolom Aksi tetap terlihat. */
+/* Biaya Non-Gedung: 12 kolom dimuat penuh selebar panel (keputusan
+   AMWAL 25 Des 2026) — kolom Aksi terlihat tanpa geser kanan.
+   Lebar kolom persen tetap (table-layout:fixed); uraian membungkus,
+   angka satu baris rata kanan. Di layar sempit tabel berhenti
+   menyusut pada 920px dan gulir dalam panel seperti semula. */
 .biaya-data .tabel-envelop,.biaya-data .bungkus-tabel{overflow-x:auto;max-width:100%}
-table.tabel-biaya{min-width:1180px}
+.biaya-data table.tabel-biaya{table-layout:fixed;width:100%;min-width:920px}
+table.tabel-biaya th,table.tabel-biaya td{padding-left:6px;padding-right:6px}
+.biaya-data table.tabel-biaya th{white-space:normal;line-height:1.25;letter-spacing:0;font-size:10px}
+table.tabel-biaya th:nth-child(1){width:7%}
+table.tabel-biaya th:nth-child(2){width:15.5%}
+table.tabel-biaya th:nth-child(3){width:6.5%}
+table.tabel-biaya th:nth-child(4){width:5.5%}
+table.tabel-biaya th:nth-child(5){width:8.5%}
+table.tabel-biaya th:nth-child(6){width:9%}
+table.tabel-biaya th:nth-child(7){width:8.5%}
+table.tabel-biaya th:nth-child(8){width:8.5%}
+table.tabel-biaya th:nth-child(9){width:8%}
+table.tabel-biaya th:nth-child(10){width:9%}
+table.tabel-biaya th:nth-child(11){width:5.5%}
+table.tabel-biaya th:nth-child(12){width:8.5%}
+table.tabel-biaya td:nth-child(2){white-space:normal;word-break:break-word}
+table.tabel-biaya .baris-uraian b,table.tabel-biaya .baris-uraian .kecil-teks{max-width:none;white-space:normal;overflow:visible;text-overflow:clip}
+table.tabel-biaya td:first-child input[type="text"]{width:62px!important;max-width:100%}
+table.tabel-biaya .aksi-baris{flex-wrap:wrap}
 table.tabel-biaya th:last-child,table.tabel-biaya td:last-child{position:sticky;right:0;background:var(--ui-surface,#fff);box-shadow:-6px 0 8px -6px rgba(15,23,42,.25);z-index:2}
 html.gelap table.tabel-biaya th:last-child,html.gelap table.tabel-biaya td:last-child{background:#16233a}
-table.tabel-biaya td:nth-child(2){min-width:220px;white-space:normal;word-break:break-word}
 
 /* ===== Audit GUI menu Pembangunan Gedung 12 Des 2026 ===== */
 /* Baris bab BOQ/LPJ: tint token, terbaca terang+dark (bukan #fcfcfd sebaris). */

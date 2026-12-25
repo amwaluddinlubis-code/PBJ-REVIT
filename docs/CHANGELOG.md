@@ -2,6 +2,15 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 25 Desember 2026 — Tabel Biaya Non-Gedung Muat Selebar Panel
+
+- Tabel 12 kolom Biaya Non-Gedung kini dimuat penuh selebar panel
+  (lebar kolom persen tetap, uraian membungkus, kepala kolom
+  membungkus dua baris): kolom Aksi berisi tombol Ubah dan lencana
+  SPK selalu terlihat tanpa geser kanan pada layar PC/laptop.
+  Di layar sempit tabel berhenti menyusut pada 920px dan gulir
+  dalam panel seperti semula. Angka dan isi tabel tidak berubah.
+
 ## 25 Desember 2026 — Perbaikan Panel KPI Biaya Non-Gedung
 
 - Label empat kartu KPI Biaya Non-Gedung pulih utuh (Total Biaya

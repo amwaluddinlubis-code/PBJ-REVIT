@@ -69,7 +69,7 @@
     ], 'class' => 'subtotal-baris'];
     echo tabel_bantu([
         'kolom' => [
-            ['judul_html' => '<input type="checkbox" title="Pilih semua baris biaya" @change="pilihSemua($event)">', 'lebar' => '100px'],
+            ['judul_html' => '<input type="checkbox" title="Pilih semua baris biaya" @change="pilihSemua($event)">'],
             ['judul' => 'Uraian'],
             ['judul' => 'Volume', 'angka' => true],
             ['judul' => 'Periode', 'angka' => true],
@@ -79,8 +79,8 @@
             ['judul' => 'Sisa Belum Masuk SPK', 'angka' => true],
             ['judul' => 'Potongan Pajak', 'angka' => true],
             ['judul' => 'Bersih Diterima', 'angka' => true],
-            ['judul' => 'Sumber', 'lebar' => '110px'],
-            ['judul' => 'Aksi', 'lebar' => '140px'],
+            ['judul' => 'Sumber'],
+            ['judul' => 'Aksi'],
         ],
         'baris' => $barisTabel,
         'cari' => 'Cari baris biaya…',

@@ -189,5 +189,10 @@ class HelperAngkaTest extends CIUnitTestCase
         // Ikon ::before lama dimatikan bila ikon eksplisit ada (anti ganda).
         $css = file_get_contents(FCPATH . 'assets/app.css');
         $this->assertStringContainsString('.kpi:has(> .kpi-ikon)::before', $css);
+        // Tabel Biaya Non-Gedung 12 kolom dimuat selebar panel agar
+        // kolom Aksi terlihat tanpa geser kanan (25 Des 2026):
+        // layout tetap + lebar persen, bukan min-width 1180px.
+        $this->assertStringContainsString('.biaya-data table.tabel-biaya{table-layout:fixed;width:100%;min-width:920px}', $css);
+        $this->assertStringNotContainsString('table.tabel-biaya{min-width:1180px}', $css);
     }
 }
