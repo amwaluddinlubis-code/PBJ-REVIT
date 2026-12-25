@@ -41,16 +41,16 @@
         <th class="angka">Volume Berjalan</th><?php if ($adaRealisasi): ?><th class="angka">Realisasi</th><?php endif; ?><th class="angka">Sisa Volume</th>
         <th style="width:130px">Volume Rencana</th>
       </tr>
-      <?php foreach ($daftar_pekerjaan as $p): $pid = (int) $p['id']; $terpilih = in_array($pid, $pilihan_ids ?? [], true); ?>
-      <tr>
-        <td><input type="checkbox" name="pilih_pekerjaan[]" value="<?= $pid ?>"<?= $terpilih ? ' checked' : '' ?> style="width:auto;margin:0"></td>
+      <?php foreach ($daftar_pekerjaan as $p): $pid = (int) $p['id']; $terpilih = in_array($pid, $pilihan_ids ?? [], true); $bisa = ! empty($p['bisa_dipilih']); ?>
+      <tr<?= $bisa ? '' : ' style="opacity:.55"' ?>>
+        <td><input type="checkbox" name="pilih_pekerjaan[]" value="<?= $pid ?>"<?= $terpilih && $bisa ? ' checked' : '' ?><?= $bisa ? '' : ' disabled title="Realisasi sudah ' . persen((float) ($p['persen_realisasi'] ?? 100)) . '% (≥ 95%) — tidak bisa dipilih"' ?> style="width:auto;margin:0"></td>
         <td><?= esc($p['gedung_nama']) ?></td>
-        <td><?= esc($p['nama']) ?><?php if (! empty($p['bab'])): ?><br><span class="kecil-teks"><?= esc($p['bab']) ?></span><?php endif; ?></td>
+        <td><?= esc($p['nama']) ?><?php if (! $bisa): ?> <span class="lencana hijau" title="Sisa volume ≤ 5% — pekerjaan dianggap selesai dan diurutkan ke belakang">Selesai <?= persen((float) ($p['persen_realisasi'] ?? 100)) ?>%</span><?php endif; ?><?php if (! empty($p['bab'])): ?><br><span class="kecil-teks"><?= esc($p['bab']) ?></span><?php endif; ?></td>
         <td><?= esc($p['kode_analisa'] ?? '') ?><?php if (! empty($p['nama_analisa'])): ?><br><span class="kecil-teks"><?= esc($p['nama_analisa']) ?></span><?php endif; ?></td>
         <td class="angka"><?= des2((float) $p['volume_berjalan']) ?> <?= esc($p['satuan'] ?? '') ?></td>
         <?php if ($adaRealisasi): ?><td class="angka"><?= des2((float) $p['realisasi']) ?></td><?php endif; ?>
         <td class="angka"><b><?= des2((float) $p['sisa_volume']) ?></b></td>
-        <td><input type="text" name="vol[<?= $pid ?>]" value="<?= esc(str_replace('.', ',', polos($terpilih ? ($vol_rencana[$pid] ?? $p['sisa_volume']) : $p['sisa_volume'], 4))) ?>" inputmode="decimal" style="margin:0" aria-label="Volume rencana <?= esc($p['nama'], 'attr') ?>"></td>
+        <td><input type="text" name="vol[<?= $pid ?>]" value="<?= esc(str_replace('.', ',', polos($terpilih ? ($vol_rencana[$pid] ?? $p['sisa_volume']) : $p['sisa_volume'], 4))) ?>" inputmode="decimal" style="margin:0"<?= $bisa ? '' : ' disabled' ?> aria-label="Volume rencana <?= esc($p['nama'], 'attr') ?>"></td>
       </tr>
       <?php endforeach; ?>
     </table>
@@ -63,11 +63,11 @@
   </form>
   <script>
   document.getElementById('centang-semua-pekerjaan').addEventListener('change', function () {
-    document.querySelectorAll('input[name="pilih_pekerjaan[]"]').forEach(function (c) { c.checked = document.getElementById('centang-semua-pekerjaan').checked; });
+    document.querySelectorAll('input[name="pilih_pekerjaan[]"]:not(:disabled)').forEach(function (c) { c.checked = document.getElementById('centang-semua-pekerjaan').checked; });
   });
   </script>
 </details>
-<?= modal_info('modal-info-rencana-langkah1', 'Informasi Langkah 1 — Pilih Pekerjaan', '<p style="margin-top:0;text-align:left">Centang pekerjaan yang mau direncanakan belanjanya — boleh dari satu gedung atau gabungan beberapa gedung. Volume Rencana bawaan = sisa volume (volume berjalan − realisasi tercatat); silakan diubah bila belanja direncanakan bertahap.</p>') ?>
+<?= modal_info('modal-info-rencana-langkah1', 'Informasi Langkah 1 — Pilih Pekerjaan', '<p style="margin-top:0;text-align:left">Centang pekerjaan yang mau direncanakan belanjanya — boleh dari satu gedung atau gabungan beberapa gedung. Volume Rencana bawaan = sisa volume (volume berjalan − realisasi tercatat); silakan diubah bila belanja direncanakan bertahap. Hanya pekerjaan yang sisa volumenya masih lebih dari 5% yang bisa dipilih; pekerjaan yang realisasinya sudah 95% atau lebih dianggap selesai, tidak bisa dicentang, dan ditampilkan di urutan belakang.</p>') ?>
 
 <?php if (empty($hasil)): ?>
 <div class="panel">

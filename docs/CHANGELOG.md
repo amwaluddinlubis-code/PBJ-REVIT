@@ -2,6 +2,18 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 25 Desember 2026 — Langkah 1 Rencana Belanja: Sisa > 5% Saja
+
+- Pada Langkah 1 Rencana Belanja hanya pekerjaan yang sisa
+  volumenya masih lebih dari 5% volume berjalan yang bisa
+  dicentang. Pekerjaan yang realisasinya sudah 95% atau lebih
+  dianggap selesai: centang dan isian Volume Rencana nonaktif,
+  berlabel "Selesai xx,x%", tampil redup, dan diurutkan ke
+  belakang sesudah semua pekerjaan yang masih bisa dipilih
+  (urutan dokumen di dalam tiap kelompok dipertahankan).
+  Centang-semua melewati yang nonaktif, dan server menolak
+  pekerjaan >= 95% walau tautan GET lama masih mencentangnya.
+
 ## 25 Desember 2026 — Urut Header BOQ Tidak Lagi Mengacak Bab
 
 - Klik header tabel BOQ sebelumnya mengacak urutan: baris judul

@@ -43,15 +43,27 @@ class Rencana extends BaseController
         foreach ($db->query($sqlPek, $bindPek)->getResultArray() as $p) {
             $p['realisasi'] = $realisasi[(int) $p['id']] ?? 0.0;
             $p['sisa_volume'] = max(0, (float) $p['volume_berjalan'] - $p['realisasi']);
+            // Langkah 1 hanya boleh memilih pekerjaan yang sisa
+            // volumenya masih > 5% volume berjalan; yang realisasinya
+            // sudah >= 95% dianggap selesai — tidak bisa dicentang dan
+            // diurutkan ke belakang (keputusan AMWAL 25 Des 2026).
+            $vb = (float) $p['volume_berjalan'];
+            $p['persen_realisasi'] = $vb > 0 ? min(100.0, $p['realisasi'] / $vb * 100) : 100.0;
+            $p['bisa_dipilih'] = $vb > 0 && $p['sisa_volume'] * 100 > $vb * 5 + 1e-9;
             $daftarPekerjaan[(int) $p['id']] = $p;
         }
+        // Yang bisa dipilih di depan (urutan dokumen dipertahankan),
+        // yang sudah >= 95% di belakang.
+        uasort($daftarPekerjaan, static fn ($a, $b) => ($b['bisa_dipilih'] ? 1 : 0) <=> ($a['bisa_dipilih'] ? 1 : 0));
 
         // Pilihan pengguna: pekerjaan tercentang + volume rencana per pekerjaan.
         $pilihanIds = array_values(array_filter(array_map('intval', (array) $this->request->getGet('pilih_pekerjaan')), static fn ($i) => $i > 0));
         $volPost = (array) $this->request->getGet('vol');
         $volRencana = [];
         foreach ($pilihanIds as $pid) {
-            if (! isset($daftarPekerjaan[$pid])) {
+            // Penjaga server: pekerjaan >= 95% tidak ikut dihitung
+            // walau tautan GET lama/manipulasi masih mencentangnya.
+            if (! isset($daftarPekerjaan[$pid]) || ! $daftarPekerjaan[$pid]['bisa_dipilih']) {
                 continue;
             }
             $v = isset($volPost[$pid]) ? desimalIndo($volPost[$pid]) : $daftarPekerjaan[$pid]['sisa_volume'];

@@ -213,5 +213,14 @@ class HelperAngkaTest extends CIUnitTestCase
         $this->assertStringContainsString("tr.classList.contains('baris-bab')", $js);
         $this->assertStringContainsString("=== 'AKSI') return;", $js);
         $this->assertStringContainsString('function pulihkanUrut()', $js);
+        // Langkah 1 Rencana Belanja: hanya sisa volume > 5% yang bisa
+        // dipilih; realisasi >= 95% nonaktif + diurutkan ke belakang,
+        // dijaga juga di server (keputusan AMWAL 25 Des 2026).
+        $rencana = file_get_contents(APPPATH . 'Controllers/Rencana.php');
+        $this->assertStringContainsString('bisa_dipilih', $rencana);
+        $this->assertStringContainsString('uasort(', $rencana);
+        $viewRencana = file_get_contents(APPPATH . 'Views/rencana/index.php');
+        $this->assertStringContainsString('Selesai <?= persen(', $viewRencana);
+        $this->assertStringContainsString('pilih_pekerjaan[]"]:not(:disabled)', $viewRencana);
     }
 }
