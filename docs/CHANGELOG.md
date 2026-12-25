@@ -2,6 +2,20 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 25 Desember 2026 — Urut Header BOQ Tidak Lagi Mengacak Bab
+
+- Klik header tabel BOQ sebelumnya mengacak urutan: baris judul
+  BAB (3 sel: judul, subtotal, Aksi kosong) tidak dikenali
+  paginasi.js sebagai judul grup, sehingga ikut terurut sebagai
+  baris data dan pekerjaan tercerai dari babnya. Kini
+  `baris-bab` adalah judul segmen: klik header hanya
+  mengurutkan pekerjaan di dalam babnya masing-masing, urutan
+  bab tetap urutan dokumen, baris rincian analisa tetap
+  mengikuti pekerjaannya. Kolom Aksi juga tidak lagi bisa
+  diklik untuk mengurutkan (isinya tombol/isian). Klik header
+  yang sama kini berputar naik → turun → urutan asli dokumen,
+  jadi urutan awal selalu bisa dikembalikan tanpa muat ulang.
+
 ## 25 Desember 2026 — Hover Kolom Aksi Sticky Ikut Barisnya
 
 - Sel kolom Aksi yang menempel (sticky) berlatar putih opak

@@ -207,5 +207,11 @@ class HelperAngkaTest extends CIUnitTestCase
         $this->assertStringContainsString('table.tabel-boq tbody tr:hover td:last-child', $css);
         $this->assertStringContainsString('table.tabel-boq tbody tr.baris-bab td:last-child{background:#eef4fe}', $css);
         $this->assertStringContainsString('table.tabel-boq tbody tr.baris-bab:hover td:last-child{background:#e2ebfe}', $css);
+        // Baris BAB adalah judul segmen: klik header hanya mengurutkan
+        // di dalam bab, pekerjaan tidak tercerai dari babnya; kolom
+        // Aksi tidak bisa diurutkan (keluhan AMWAL 25 Des 2026).
+        $this->assertStringContainsString("tr.classList.contains('baris-bab')", $js);
+        $this->assertStringContainsString("=== 'AKSI') return;", $js);
+        $this->assertStringContainsString('function pulihkanUrut()', $js);
     }
 }

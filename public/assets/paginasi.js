@@ -40,7 +40,15 @@ window.inisiasiPaginasi = function (akar) {
 
     function isTotal(tr) { return tr.classList.contains('baris-total') || tr.classList.contains('total'); }
     function isGrup(tr) {
+      // baris-bab (judul bab BOQ, 3 sel: judul colspan + subtotal +
+      // Aksi kosong) adalah judul grup juga. Tanpa ini ia ikut terurut
+      // sebagai baris data dan pekerjaan tercerai dari babnya saat
+      // header diklik — urutan tabel BOQ jadi berantakan (keluhan
+      // AMWAL 25 Des 2026). Dengan segmen per bab, klik header hanya
+      // mengurutkan pekerjaan DI DALAM babnya; urutan bab tetap
+      // urutan dokumen.
       return tr.classList.contains('baris-grup')
+        || tr.classList.contains('baris-bab')
         || (tr.cells.length === 1 && kepala.cells.length > 1 && tr.cells[0].colSpan >= kepala.cells.length);
     }
 
@@ -71,6 +79,11 @@ window.inisiasiPaginasi = function (akar) {
       segmen.forEach(function (s) { semuaUnit = semuaUnit.concat(s.units); });
     }
     segarkanSemuaUnit();
+    // Urutan asli dokumen per segmen, untuk klik ketiga pada header
+    // yang sama: naik -> turun -> kembali urutan asli.
+    segmen.forEach(function (sg) {
+      sg.units.forEach(function (u, i) { u.urutanAwal = i; });
+    });
 
     var adaPaginasi = tabel.hasAttribute('data-paginasi');
     var ukuran = adaPaginasi ? (parseInt(tabel.getAttribute('data-paginasi'), 10) || 10) : 0;
@@ -235,14 +248,38 @@ window.inisiasiPaginasi = function (akar) {
         // ikut terbawa ke judul kolom ekspor CSV.
         kepala.cells[idx].setAttribute('aria-sort', naik ? 'ascending' : 'descending');
       }
+    function pulihkanUrut() {
+      urutKolom = -1;
+      urutNaik = true;
+      segmen.forEach(function (sg) {
+        sg.units.sort(function (u1, u2) { return u1.urutanAwal - u2.urutanAwal; });
+      });
+      segarkanSemuaUnit();
+      segmen.forEach(function (s) {
+        if (s.header) wadahBaris.appendChild(s.header);
+        s.units.forEach(function (u) {
+          wadahBaris.appendChild(u.row);
+          if (u.rincian) wadahBaris.appendChild(u.rincian);
+        });
+      });
+      totalRows.forEach(function (tr) { wadahBaris.appendChild(tr); });
+      wadahBaris.appendChild(barisKosong);
+      Array.prototype.forEach.call(kepala.cells, function (lain) {
+        lain.removeAttribute('aria-sort');
+      });
+    }
     Array.prototype.forEach.call(kepala.cells, function (th, idx) {
       if (th.hasAttribute('data-tanpa-urut')) return;
       if (th.querySelector('input, select, textarea, button')) return;
       if ((th.textContent || '').trim() === '') return;
+      // Kolom Aksi isinya tombol/isian, mengurutkannya tidak bermakna.
+      if ((th.textContent || '').trim().toUpperCase() === 'AKSI') return;
       th.classList.add('bisa-urut');
-      th.title = 'Klik untuk mengurutkan';
+      th.title = 'Klik untuk mengurutkan (klik lagi: turun, klik ketiga: urutan asli)';
       th.addEventListener('click', function () {
-        terapkanUrut(idx, urutKolom === idx ? !urutNaik : true);
+        if (urutKolom !== idx) terapkanUrut(idx, true);
+        else if (urutNaik) terapkanUrut(idx, false);
+        else pulihkanUrut();
         halaman = 1;
         simpanStatus();
         gambar();
