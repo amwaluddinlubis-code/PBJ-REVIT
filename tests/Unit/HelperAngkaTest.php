@@ -202,5 +202,10 @@ class HelperAngkaTest extends CIUnitTestCase
         $js = file_get_contents(FCPATH . 'assets/paginasi.js');
         $this->assertStringNotContainsString('panah-urut', $js);
         $this->assertStringContainsString("setAttribute('aria-sort'", $js);
+        // Kolom Aksi sticky ikut hover baris + tint baris BAB (opak),
+        // bukan putih sendiri (keluhan AMWAL 25 Des 2026).
+        $this->assertStringContainsString('table.tabel-boq tbody tr:hover td:last-child', $css);
+        $this->assertStringContainsString('table.tabel-boq tbody tr.baris-bab td:last-child{background:#eef4fe}', $css);
+        $this->assertStringContainsString('table.tabel-boq tbody tr.baris-bab:hover td:last-child{background:#e2ebfe}', $css);
     }
 }

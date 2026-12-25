@@ -2,6 +2,17 @@
 
 Format: rilis per migrasi. Rincian lengkap ada di `git log` dan `AGENTS.md`.
 
+## 25 Desember 2026 — Hover Kolom Aksi Sticky Ikut Barisnya
+
+- Sel kolom Aksi yang menempel (sticky) berlatar putih opak
+  menimpa hover baris dan tint biru baris BAB, sehingga pada
+  baris BAB BOQ sel Aksi tampak putih sendiri dan tidak ikut
+  berubah saat baris di-hover. Latarnya kini disamakan secara
+  opak: hover mengikuti hover baris, baris BAB mengikuti tint
+  bab (lebih pekat saat hover), baris total mengikuti latar
+  total — terang dan gelap. Berlaku untuk semua tabel
+  berkolom Aksi sticky: BOQ, Biaya Non-Gedung, dan Bahan.
+
 ## 25 Desember 2026 — Panah Urut Header Tabel Tidak Lagi Ganda
 
 - Klik header tabel sebelumnya menampilkan dua panah sekaligus

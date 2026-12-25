@@ -5710,6 +5710,30 @@ html.gelap tr.baris-bab td,html.gelap td.sel-bab{background:rgba(125,184,255,.14
 table.tabel-boq{min-width:1080px}
 table.tabel-boq th:last-child,table.tabel-boq td:last-child{position:sticky;right:0;background:var(--ui-surface,#fff);box-shadow:-6px 0 8px -6px rgba(15,23,42,.25);z-index:2}
 html.gelap table.tabel-boq th:last-child,html.gelap table.tabel-boq td:last-child{background:#16233a}
+/* Kolom Aksi sticky berlatar opak menimpa hover baris dan tint baris
+   BAB/total, sehingga sel Aksi tampak putih sendiri (keluhan AMWAL
+   25 Des 2026, baris BAB BOQ). Samakan latarnya: hover ikut hover,
+   BAB ikut tint bab, total ikut latar total — tetap opak agar isi
+   kolom di belakangnya tidak tembus saat digulir. Berlaku untuk
+   semua tabel berkolom Aksi sticky (BOQ, Biaya Non-Gedung, Bahan). */
+table.tabel-boq tbody tr.total td:last-child,table.tabel-boq tbody tr.baris-total td:last-child,
+table.tabel-biaya tbody tr.total td:last-child,table.tabel-biaya tbody tr.baris-total td:last-child,
+table.tabel-bahan tbody tr.total td:last-child,table.tabel-bahan tbody tr.baris-total td:last-child{background:var(--ui-surface-total,#f3f7fc)}
+html.gelap table.tabel-boq tbody tr.total td:last-child,html.gelap table.tabel-boq tbody tr.baris-total td:last-child,
+html.gelap table.tabel-biaya tbody tr.total td:last-child,html.gelap table.tabel-biaya tbody tr.baris-total td:last-child,
+html.gelap table.tabel-bahan tbody tr.total td:last-child,html.gelap table.tabel-bahan tbody tr.baris-total td:last-child{background:#14233b}
+table.tabel-boq tbody tr:hover td:last-child,
+table.tabel-biaya tbody tr:hover td:last-child,
+table.tabel-bahan tbody tr:hover td:last-child{background:#f3f5f7}
+html.gelap table.tabel-boq tbody tr:hover td:last-child,
+html.gelap table.tabel-biaya tbody tr:hover td:last-child,
+html.gelap table.tabel-bahan tbody tr:hover td:last-child{background:#1c2f4d}
+table.tabel-boq tbody tr.baris-bab td:last-child{background:#eef4fe}
+html.gelap table.tabel-boq tbody tr.baris-bab td:last-child{background:#243856}
+table.tabel-boq tbody tr.baris-bab:hover td{background:rgba(9,104,246,.13)}
+html.gelap table.tabel-boq tbody tr.baris-bab:hover td{background:rgba(125,184,255,.22)}
+table.tabel-boq tbody tr.baris-bab:hover td:last-child{background:#e2ebfe}
+html.gelap table.tabel-boq tbody tr.baris-bab:hover td:last-child{background:#2d4465}
 /* Select rata kiri seperti isian teks. */
 select,.ui-daisy-select button{text-align:left}
 
