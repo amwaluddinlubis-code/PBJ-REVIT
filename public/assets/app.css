@@ -6134,3 +6134,141 @@ html.gelap body .login-eye svg {
 html.gelap body .tab-rincian-tombol:not(.aktif) {
   background: #16263f;
 }
+
+/* Perbaikan audit tombol semua halaman (26 Des 2026): label tidak
+   terpotong, ikon tidak bertumpuk di atas teks, chip saring/tab
+   ikut pil teal, tombol berkas bawaan ikut gaya, nama pekerjaan
+   BOQ kembali tautan teks (bukan pil). */
+:root body button,
+:root body .tombol {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+:root body .mk-tombol {
+  flex-shrink: 1;
+  white-space: normal;
+}
+
+:root body button .ikon-tombol,
+:root body .tombol .ikon-tombol {
+  vertical-align: -2px;
+}
+
+/* Chip saring tautan (Survei/Negosiasi/SPK) + chip tombol. */
+:root body a.chip-saring,
+:root body .chip-saring a,
+:root body .chip-saring button,
+:root body .chip-saring-grup a {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--ui-radius-pill);
+  background: #fff;
+  color: var(--ui-teal);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 10px rgba(16, 24, 40, .07);
+  padding: 4px 12px;
+  font-size: var(--ui-text-xs);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+:root body a.chip-saring.aktif,
+:root body .chip-saring a.aktif,
+:root body .chip-saring button.aktif,
+:root body .chip-saring-grup a.aktif {
+  background: var(--ui-accent);
+  border-color: #e2e8f0;
+  color: #fff;
+}
+
+:root body .chip-saring-grup {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Tab segmented: tidak aktif teal tebal, aktif putih teal. */
+:root body .tab a,
+:root body .tab span {
+  color: var(--ui-teal);
+  font-weight: 700;
+}
+
+:root body .tab .aktif {
+  background: #fff;
+  color: var(--ui-teal);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 10px rgba(16, 24, 40, .07);
+}
+
+/* Tombol pilih berkas bawaan peramban. */
+:root body input[type="file"]::file-selector-button {
+  border: 1px solid #e2e8f0;
+  border-radius: var(--ui-radius-pill);
+  background: #fff;
+  color: var(--ui-teal);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 10px rgba(16, 24, 40, .07);
+  padding: 5px 14px;
+  margin-right: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Nama pekerjaan BOQ: tautan teks, bukan pil melayang. */
+:root body button.tautan-pekerjaan {
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--ui-teal);
+  font-weight: 700;
+  white-space: normal;
+  text-align: left;
+}
+
+:root body button.tautan-pekerjaan:hover {
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: #ca8a04;
+}
+
+html.gelap body a.chip-saring,
+html.gelap body .chip-saring a,
+html.gelap body .chip-saring button,
+html.gelap body .chip-saring-grup a {
+  background: #15243a;
+  border-color: #334155;
+  color: #5eead4;
+}
+
+html.gelap body a.chip-saring.aktif,
+html.gelap body .chip-saring a.aktif,
+html.gelap body .chip-saring button.aktif,
+html.gelap body .chip-saring-grup a.aktif {
+  background: var(--ui-accent);
+  color: #fff;
+}
+
+html.gelap body .tab a,
+html.gelap body .tab span,
+html.gelap body .tab .aktif {
+  color: #5eead4;
+}
+
+html.gelap body .tab .aktif {
+  background: rgba(255, 255, 255, .14);
+}
+
+html.gelap body input[type="file"]::file-selector-button {
+  background: #15243a;
+  border-color: #334155;
+  color: #5eead4;
+}
+
+html.gelap body button.tautan-pekerjaan {
+  color: #5eead4;
+}

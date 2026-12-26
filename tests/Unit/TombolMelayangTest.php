@@ -44,6 +44,10 @@ final class TombolMelayangTest extends CIUnitTestCase
             'font-weight: 700;',
             'color: var(--ui-teal);',
             '--ui-teal: #0f766e;',
+            'a.chip-saring',
+            '::file-selector-button',
+            'button.tautan-pekerjaan',
+            'flex-shrink: 0;',
         ] as $jarum) {
             $this->assertStringContainsString(
                 $jarum,
