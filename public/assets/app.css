@@ -44,6 +44,7 @@
   --ui-accent-soft: var(--ina-blue-50, #eff5fd);
   --ui-accent-hover: #003a94;
   --ui-accent-ring: var(--ina-blue-100, #dbeafe);
+  --ui-teal: #0f766e;
   --ui-danger: #800000;
   --ui-danger-hover: #660000;
   /* Emas (gold) — skala kuning IDDS; dipakai tombol info "?" */
@@ -5982,3 +5983,154 @@ body .kartu-kpi.dash-kpi.empat{grid-template-columns:repeat(4,minmax(0,1fr))}
 .judul-perhatian{display:flex;align-items:center;gap:7px}
 .judul-perhatian .ikon-tombol{color:#b96f00}
 html.gelap .judul-perhatian .ikon-tombol{color:#f2cf8a}
+
+
+/* ===== Gaya tombol melayang (26 Des 2026, perintah AMWAL) =====
+   Meniru pil "Lihat" pada kolom sandi login dan menerapkannya ke
+   SEMUA tombol aplikasi: bentuk pil penuh, border tipis abu muda,
+   bayangan lembut seolah melayang, teks+ikon tebal. Warna latar
+   tiap varian TIDAK berubah (utama biru, bahaya merah, ekspor
+   hijau muda, abu putih); tombol berlatar terang teks+ikonnya
+   teal, tombol solid tetap teks putih agar terbaca. Bagian ini
+   sengaja diletakkan paling akhir agar menang atas lapisan aturan
+   tombol sebelumnya tanpa mengubah warna varian di atas. */
+:root body button,
+:root body .tombol,
+:root body .mk-tombol,
+:root body .btn-hapus-baris,
+:root body .btn-kembalikan,
+:root body .tombol-buka-form,
+:root body .paginasi button,
+:root body .tab-rincian-tombol,
+:root body .tombol-info,
+:root body .tombol-ikon-top,
+:root body .tombol-samping,
+:root body .tombol-user,
+:root body .login-eye {
+  border: 1px solid #e2e8f0;
+  border-radius: var(--ui-radius-pill);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 10px rgba(16, 24, 40, .07);
+  font-weight: 700;
+}
+
+/* Varian terang yang lapisan lama mematikan bayangannya. */
+:root body button.abu,
+:root body .tombol.abu,
+:root body button.ekspor,
+:root body .tombol.ekspor {
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 10px rgba(16, 24, 40, .07);
+}
+
+:root body button:not(:disabled):hover,
+:root body .tombol:hover,
+:root body .mk-tombol:hover,
+:root body .btn-hapus-baris:hover,
+:root body .btn-kembalikan:hover,
+:root body .tombol-buka-form:hover,
+:root body .paginasi button:hover:not(:disabled),
+:root body .tab-rincian-tombol:hover,
+:root body .tombol-info:hover,
+:root body .tombol-ikon-top:hover {
+  box-shadow: 0 2px 4px rgba(16, 24, 40, .08), 0 8px 16px rgba(16, 24, 40, .10);
+  transform: translateY(-1px);
+}
+
+:root body button:not(:disabled):active,
+:root body .tombol:active,
+:root body .mk-tombol:active,
+:root body .btn-hapus-baris:active,
+:root body .btn-kembalikan:active,
+:root body .tombol-buka-form:active,
+:root body .paginasi button:active:not(:disabled),
+:root body .tab-rincian-tombol:active {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+  transform: translateY(0) scale(.98);
+}
+
+/* Tombol berlatar terang: teks + ikon teal tebal. */
+:root body button.abu,
+:root body .tombol.abu,
+:root body button.ekspor,
+:root body .tombol.ekspor,
+:root body .paginasi button:not(.aktif),
+:root body .mk-tombol.batal,
+:root body .btn-kembalikan,
+:root body .tab-rincian-tombol:not(.aktif),
+:root body .login-eye {
+  color: var(--ui-teal);
+}
+
+:root body button.abu .ikon-tombol,
+:root body .tombol.abu .ikon-tombol,
+:root body button.ekspor .ikon-tombol,
+:root body .tombol.ekspor .ikon-tombol,
+:root body .btn-kembalikan .ikon-tombol,
+:root body .login-eye svg {
+  color: var(--ui-teal);
+  stroke: var(--ui-teal);
+}
+
+/* Ikon tombol ikut tebal seperti teksnya. */
+.ikon-tombol svg {
+  stroke-width: 2.2;
+}
+
+/* Pil mata login: putih melayang di dalam kolom sandi. */
+:root body .login-eye {
+  background: #fff;
+  padding: 6px 10px;
+}
+
+:root body .login-eye:hover {
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(16, 24, 40, .08), 0 8px 16px rgba(16, 24, 40, .10);
+  transform: translateY(-50%);
+}
+
+:root body .login-eye:active {
+  transform: translateY(-50%) scale(.97);
+}
+
+/* Tema gelap: border abu muda diganti garis gelap agar tidak
+   menyala, teal diterangkan agar terbaca di latar gelap. */
+html.gelap body button,
+html.gelap body .tombol,
+html.gelap body .mk-tombol,
+html.gelap body .btn-hapus-baris,
+html.gelap body .btn-kembalikan,
+html.gelap body .tombol-buka-form,
+html.gelap body .paginasi button,
+html.gelap body .tab-rincian-tombol,
+html.gelap body .tombol-info,
+html.gelap body .tombol-ikon-top,
+html.gelap body .tombol-samping,
+html.gelap body .tombol-user,
+html.gelap body .login-eye {
+  border-color: #334155;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 4px 10px rgba(0, 0, 0, .30);
+}
+
+html.gelap body button.abu,
+html.gelap body .tombol.abu,
+html.gelap body button.ekspor,
+html.gelap body .tombol.ekspor,
+html.gelap body .paginasi button:not(.aktif),
+html.gelap body .mk-tombol.batal,
+html.gelap body .btn-kembalikan,
+html.gelap body .tab-rincian-tombol:not(.aktif),
+html.gelap body .login-eye {
+  color: #5eead4;
+}
+
+html.gelap body .login-eye {
+  background: #0f1a2e;
+}
+
+html.gelap body .login-eye svg {
+  stroke: #5eead4;
+}
+
+html.gelap body .tab-rincian-tombol:not(.aktif) {
+  background: #16263f;
+}
